@@ -5395,6 +5395,7 @@ function viewMgmt() {
               <div class="stu-name">${esc(pr.name)} ${pr.id===p.id?'<span class="chip ok" style="padding:1px 6px;font-size:.68rem">Aktif</span>':''}</div>
               <div class="stu-meta">${pr.classes.length} sınıf · ${pr.students.length} öğrenci</div>
             </div>
+            <button class="btn btn-xs" onclick="openEditTeacherModal('${pr.id}')">Düzenle</button>
             ${pr.id!==p.id?`<button class="btn btn-xs btn-primary" onclick="switchTeacher('${pr.id}')">Geç</button>`:''}
             <button class="btn btn-xs btn-err" ${STATE.profiles.length<=1?'disabled':''} onclick="confirmDelete('Profili sil','${escJs(pr.name)} profili ve tüm verileri silinecek.',()=>deleteTeacher('${pr.id}'))">Sil</button>
           </div>
@@ -5778,6 +5779,62 @@ function applyCustomAutoLock() {
   saveState();
   toast(`Otomatik kilit: ${v} dk`, 'ok');
   render();
+}
+function openEditTeacherModal(profId) {
+  const run = () => {
+    const pr = STATE.profiles.find(x => x.id === profId);
+    if (!pr) return;
+    showModal(`
+      <div class="modal" style="max-width:420px">
+        <div class="modal-title">Öğretmen Profilini Düzenle</div>
+        <p class="text-muted text-xs mt-1">PIN veya kurtarma cevabını değiştirmek istemiyorsan o alanı boş bırak.</p>
+        <div class="mt-2">
+          <label class="text-xs" style="font-weight:700">ÖĞRETMEN ADI</label>
+          <input id="etName" class="input mt-1" value="${esc(pr.name)}" placeholder="Öğretmen Adı">
+        </div>
+        <div class="mt-2">
+          <label class="text-xs" style="font-weight:700">YENİ 4 HANELİ PIN (opsiyonel)</label>
+          <input id="etPin" class="input mt-1 tnum" maxlength="4" inputmode="numeric" placeholder="Değiştirmek için 4 haneli yeni PIN gir">
+        </div>
+        <div class="mt-2">
+          <label class="text-xs" style="font-weight:700">KURTARMA SORUSU</label>
+          <input id="etQ" class="input mt-1" value="${esc(pr.secQ || '')}" placeholder="Ör. Favori ders?">
+        </div>
+        <div class="mt-2">
+          <label class="text-xs" style="font-weight:700">YENİ KURTARMA CEVABI (opsiyonel)</label>
+          <input id="etA" class="input mt-1" placeholder="Değiştirmek için yeni cevabı gir">
+        </div>
+        <div class="modal-actions">
+          <button class="btn" onclick="closeModal()">Vazgeç</button>
+          <button class="btn btn-primary" onclick="saveEditedTeacher('${pr.id}')">Kaydet</button>
+        </div>
+      </div>
+    `);
+  };
+  if (STATE.settings.rePinOnCritical) requireCriticalPin(run);
+  else run();
+}
+function saveEditedTeacher(profId) {
+  const pr = STATE.profiles.find(x => x.id === profId);
+  if (!pr) return;
+  const name = (document.getElementById('etName')?.value || '').trim();
+  const pin  = (document.getElementById('etPin')?.value || '').trim();
+  const q    = (document.getElementById('etQ')?.value || '').trim();
+  const a    = (document.getElementById('etA')?.value || '').trim();
+  if (!name) { toast('Öğretmen adı boş olamaz', 'err'); return; }
+  if (pin && !/^\d{4}$/.test(pin)) { toast('PIN 4 haneli rakam olmalı', 'err'); return; }
+  if (!q) { toast('Kurtarma sorusu boş olamaz', 'err'); return; }
+  const changes = [];
+  if (pr.name !== name) { pr.name = name; changes.push('Ad'); }
+  if (pin) { pr.pinHash = simpleHash(pin); changes.push('PIN'); }
+  if (pr.secQ !== q) { pr.secQ = q; changes.push('Kurtarma Sorusu'); }
+  if (a) { pr.secAHash = simpleHash(trNorm(a)); changes.push('Kurtarma Cevabı'); }
+  logAudit('Profil Güncellendi', `${pr.name}${changes.length ? ' (' + changes.join(', ') + ')' : ''}`);
+  saveState();
+  syncClassSelects();
+  closeModal();
+  render();
+  toast(changes.length ? 'Profil güncellendi' : 'Değişiklik yapılmadı', 'ok');
 }
 function openChangePinModal() {
   showModal(`

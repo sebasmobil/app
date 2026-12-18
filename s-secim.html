@@ -2144,6 +2144,8 @@ let UI = {
   timerTotal: 60,
   timerLeft: 60,
   timerRunning: false,
+  timerEndAt: 0,
+  timerLastBeepSec: -1,
   timerHandle: null,
   timerAccOpen: true,
   timerCustomOpen: false,
@@ -2234,6 +2236,7 @@ document.addEventListener('visibilitychange', () => {
     _audioHiddenAt = Date.now();
     if (UI.unlocked && STATE.settings.lockOnHide) lockNow();
   } else {
+    if (UI.timerRunning) { syncTimerTick(); if (UI.timerRunning) _acquireWakeLock(); }
     const sleptLong = _audioHiddenAt && (Date.now() - _audioHiddenAt > 2000);
     _audioHiddenAt = 0;
     if (sleptLong || !audioCtx || audioCtx.state === 'interrupted' || audioCtx.state === 'closed') {
@@ -2831,8 +2834,12 @@ function attStatus(stuId, date=UI.attDate) {
   const v = P().attendance[date]?.[stuId];
   return v === 'Y' ? 'Y' : 'G'; // G=Var, Y=Yok
 }
-function toggleAlwaysAbsent(stuId) {
-  if (!UI.unlocked) { openPinModal(() => toggleAlwaysAbsent(stuId)); return; }
+function toggleAlwaysAbsent(stuId, reopenProfile=false) {
+  if (!UI.unlocked) {
+    toast('Önce öğretmen kilidini açmalısın', 'err');
+    openPinModal(() => toggleAlwaysAbsent(stuId, reopenProfile));
+    return;
+  }
   const s = P().students.find(x => x.id === stuId);
   if (!s) return;
   s.alwaysAbsent = !s.alwaysAbsent;
@@ -2846,6 +2853,7 @@ function toggleAlwaysAbsent(stuId) {
   }
   logAudit('Sürekli Devamsız', `${s.name} → ${s.alwaysAbsent?'Açık':'Kapalı'}`);
   saveState(); render();
+  if (reopenProfile) openProfileModal(stuId, _profShowAll);
 }
 function isAbsentToday(stuId) {
   return attStatus(stuId, todayISO()) === 'Y';
@@ -3238,32 +3246,62 @@ function setTimerSec(sec) {
   updateTimerPills();
   if (UI.tab === 'timer' || UI.timerAccOpen) render();
 }
+let _timerWakeLock = null;
+async function _acquireWakeLock() {
+  try {
+    if ('wakeLock' in navigator && document.visibilityState === 'visible' && !_timerWakeLock) {
+      _timerWakeLock = await navigator.wakeLock.request('screen');
+      _timerWakeLock.addEventListener('release', () => { _timerWakeLock = null; });
+    }
+  } catch (e) { /* unsupported or denied */ }
+}
+function _releaseWakeLock() {
+  try {
+    if (_timerWakeLock) { _timerWakeLock.release().catch(() => {}); _timerWakeLock = null; }
+  } catch (e) {}
+}
+function syncTimerTick() {
+  if (!UI.timerRunning || !UI.timerEndAt) return;
+  const rem = Math.max(0, Math.ceil((UI.timerEndAt - Date.now()) / 1000));
+  if (rem !== UI.timerLeft) {
+    UI.timerLeft = rem;
+    if (rem <= 5 && rem > 0 && rem !== UI.timerLastBeepSec) {
+      UI.timerLastBeepSec = rem;
+      beep(740, 0.1, 'triangle', 0.18);
+    }
+  }
+  if (rem <= 0) {
+    UI.timerLeft = 0;
+    stopTimer();
+    playAlarm();
+    toast('Süre doldu!', 'err');
+    return;
+  }
+  updateTimerPills();
+  updateTimerDOM();
+}
 function toggleTimer() {
   if (UI.timerRunning) stopTimer();
   else {
     getAudio(); // unlock AudioContext on user tap
     if (UI.timerLeft <= 0) UI.timerLeft = UI.timerTotal;
     UI.timerRunning = true;
-    UI.timerHandle = setInterval(() => {
-      UI.timerLeft--;
-      if (UI.timerLeft <= 5 && UI.timerLeft > 0) beep(740, 0.1, 'triangle', 0.18);
-      if (UI.timerLeft <= 0) {
-        UI.timerLeft = 0;
-        stopTimer();
-        playAlarm();
-        toast('Süre doldu!', 'err');
-      }
-      updateTimerPills();
-      updateTimerDOM();
-    }, 1000);
+    UI.timerEndAt = Date.now() + UI.timerLeft * 1000;
+    UI.timerLastBeepSec = -1;
+    _acquireWakeLock();
+    clearInterval(UI.timerHandle);
+    UI.timerHandle = setInterval(syncTimerTick, 250);
     updateTimerPills();
     updateTimerDOM();
   }
 }
 function stopTimer() {
   UI.timerRunning = false;
+  UI.timerEndAt = 0;
+  UI.timerLastBeepSec = -1;
   clearInterval(UI.timerHandle);
   UI.timerHandle = null;
+  _releaseWakeLock();
   updateTimerPills();
   updateTimerDOM();
 }
@@ -5651,6 +5689,7 @@ function closeModal() {
   const root = document.getElementById('modalRoot');
   root.className = 'hide';
   root.innerHTML = '';
+  pinCallback = null;
 }
 function confirmDelete(title, message, onYes) {
   if (!UI.unlocked) {
@@ -5724,7 +5763,9 @@ function pinPress(d) {
       if (simpleHash(pinBuf) === P().pinHash) {
         closeModal();
         unlockWithTeacher();
-        if (pinCallback) pinCallback();
+        const _pendingCb = pinCallback;
+        pinCallback = null;
+        if (_pendingCb) _pendingCb();
       } else {
         UI.failedPins++;
         pinBuf = '';
@@ -5877,7 +5918,7 @@ function openProfileModal(stuId, keepShowAll=false) {
             <div class="text-muted">${esc(classNameById(s.classId))}${s.no?' · No: '+esc(s.no):''}</div>
             <div class="row mt-1" style="gap:5px">
               <button class="btn btn-xs" onclick="document.getElementById('photoInp').click()">Fotoğraf Değiştir</button>
-              <button class="btn btn-xs ${s.alwaysAbsent?'btn-err':''}" onclick="toggleAlwaysAbsent('${s.id}');openProfileModal('${s.id}')">${s.alwaysAbsent?'Sürekli Devamsızlıktan Çıkar':'Sürekli Devamsız Yap'}</button>
+              <button class="btn btn-xs ${s.alwaysAbsent?'btn-err':''}" onclick="toggleAlwaysAbsent('${s.id}', true)">${s.alwaysAbsent?'Sürekli Devamsızlıktan Çıkar':'Sürekli Devamsız Yap'}</button>
             </div>
           </div>
         </div>
@@ -5900,8 +5941,8 @@ function openProfileModal(stuId, keepShowAll=false) {
           ${P().categories.map(c => `<button class="chip ${UI.activeCat===c?'active':''}" onclick="UI.activeCat=(UI.activeCat==='${escJs(c)}'?'':'${escJs(c)}');openProfileModal('${s.id}',_profShowAll)">${esc(c)}</button>`).join('')}
         </div>
         <div class="row" style="gap:6px;flex-wrap:wrap">
-          <button class="btn btn-ok btn-sm" style="flex:1" onclick="if(!UI.activeCat){flashLabelError('profCatBox');return;}givePM('${s.id}',1,UI.activeCat,'');UI.activeCat='';openProfileModal('${s.id}',_profShowAll);render()">+1 Ver</button>
-          <button class="btn btn-err btn-sm" style="flex:1" onclick="if(!UI.activeCat){flashLabelError('profCatBox');return;}givePM('${s.id}',-1,UI.activeCat,'');UI.activeCat='';openProfileModal('${s.id}',_profShowAll);render()">−1 Ver</button>
+          <button class="btn btn-ok btn-sm" style="flex:1" onclick="if(!UI.activeCat){flashLabelError('profCatBox');return;}if(!UI.unlocked){toast('Önce öğretmen kilidini açmalısın','err');const _c=UI.activeCat;openPinModal(()=>{givePM('${s.id}',1,_c,'');UI.activeCat='';openProfileModal('${s.id}',_profShowAll);render();});return;}givePM('${s.id}',1,UI.activeCat,'');UI.activeCat='';openProfileModal('${s.id}',_profShowAll);render()">+1 Ver</button>
+          <button class="btn btn-err btn-sm" style="flex:1" onclick="if(!UI.activeCat){flashLabelError('profCatBox');return;}if(!UI.unlocked){toast('Önce öğretmen kilidini açmalısın','err');const _c=UI.activeCat;openPinModal(()=>{givePM('${s.id}',-1,_c,'');UI.activeCat='';openProfileModal('${s.id}',_profShowAll);render();});return;}givePM('${s.id}',-1,UI.activeCat,'');UI.activeCat='';openProfileModal('${s.id}',_profShowAll);render()">−1 Ver</button>
           <button class="btn btn-sm btn-primary" style="flex:1" onclick="openCustomScoreModal('${s.id}')">Puan Gir</button>
         </div>
       </div>

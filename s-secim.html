@@ -705,10 +705,12 @@ html[data-theme="dark"] .seg button:hover:not(.active) {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-start;
-  gap: 20px 10px;
-  padding: 12px 6px 22px;
-  max-height: 360px;
+  align-items: center;
+  align-content: flex-start;
+  gap: 24px 12px;
+  padding: 26px 14px 30px;
+  min-height: 132px;
+  max-height: 380px;
   overflow-y: auto;
 }
 .balloon {
@@ -1972,7 +1974,7 @@ body.tab-mgmt .multi-cls-strip { display: none !important; }
 
   <!-- Narrow Topbar (< 880px) -->
   <div class="top-sticky-wrap">
-    <div class="app-credit-bar">S-Seçim 3.9 | ©sebasmobil 2026 | AGPL v3.0</div>
+    <div class="app-credit-bar">S-Seçim 4.6 | ©sebasmobil 2026 | AGPL v3.0</div>
     <header class="topbar">
     <div class="brand">
       <div class="brand-mark" style="background:transparent;padding:0;overflow:hidden"><img src="data:image/png;base64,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" alt="S-Seçim" style="width:100%;height:100%;object-fit:cover;display:block"></div>
@@ -2056,7 +2058,7 @@ body.tab-mgmt .multi-cls-strip { display: none !important; }
 
 <script>
 /* ═══════════════════════════════════════════════════════════
-   S-Seçim v3.9 — Clean-Slate Single-File Architecture
+   S-Seçim v4.6 — Clean-Slate Single-File Architecture
    Zero external dependencies · Zero native alert/confirm/prompt
    ═══════════════════════════════════════════════════════════ */
 'use strict';
@@ -2094,6 +2096,11 @@ const trNorm = s => String(s ?? '').toLocaleLowerCase('tr-TR')
   .replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c')
   .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const trMatch = (hay, needle) => trNorm(hay).includes(trNorm(needle));
+function fmtName(name) {
+  const raw = String(name ?? '');
+  if (typeof STATE === 'undefined' || !STATE?.settings?.titleCaseNames) return raw;
+  return raw.replace(/[\p{L}\p{M}]+/gu, w => w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1).toLocaleLowerCase('tr-TR'));
+}
 const initials = name => {
   const p = String(name||'').trim().split(/\s+/);
   if (!p[0]) return '?';
@@ -2179,6 +2186,8 @@ function defaultState() {
       confetti: true,
       wheelSound: 'tak',
       sortBy: 'no',
+      titleCaseNames: false,
+      pinEnabled: true,
       allowPickWhenLocked: false,
       scramblePinKeypad: false,
       lockOnHide: false,
@@ -3024,7 +3033,39 @@ function isOffHoursNow() {
   const curMin = h * 60 + d.getMinutes();
   return (sch.isManual || sch.confidence === 'high' || sch.confidence === 'med') && (curMin < sch.startMin || curMin > sch.endMin);
 }
+function isPinActive() {
+  return STATE.settings.pinEnabled !== false;
+}
+function togglePinEnabled(enable) {
+  if (enable) {
+    STATE.settings.pinEnabled = true;
+    UI.unlocked = false;
+    UI.lockDeadline = 0;
+    clearInterval(lockTickHandle);
+    saveState();
+    logAudit('PIN Koruması Açıldı', 'Uygulama yeniden PIN korumasına alındı');
+    updateLockIcons();
+    updateStatusBanner();
+    render();
+    toast('PIN koruması açıldı — kilit aktif', 'ok');
+    return;
+  }
+  // Turning OFF requires current PIN verification
+  openPinModal(() => {
+    STATE.settings.pinEnabled = false;
+    UI.unlocked = true;
+    UI.lockDeadline = 0;
+    clearInterval(lockTickHandle);
+    saveState();
+    logAudit('PIN Koruması Kapatıldı', 'Uygulama PIN sormadan çalışacak şekilde ayarlandı');
+    updateLockIcons();
+    updateStatusBanner();
+    render();
+    toast('PIN koruması kapatıldı — artık PIN sormadan çalışır', 'ok');
+  }, { force: true });
+}
 function requireCriticalPin(cb) {
+  if (!isPinActive()) return cb();
   const offHours = STATE.settings.strictOffHours && isOffHoursNow();
   if (STATE.settings.rePinOnCritical || offHours || !UI.unlocked) {
     if (offHours && !STATE.settings.rePinOnCritical) toast('Ders saati dışı kritik işlem — PIN gerekli', 'err');
@@ -3052,6 +3093,7 @@ function unlockWithTeacher() {
   updateStatusBanner();
 }
 function lockNow() {
+  if (!isPinActive()) return;
   if (!UI.unlocked) return;
   UI.unlocked = false;
   UI.lockDeadline = 0;
@@ -3075,33 +3117,45 @@ function startLockTicker() {
   }, 1000);
 }
 function onLockBtn() {
+  if (!isPinActive()) {
+    UI.mgmtSub = 'security';
+    goTab('mgmt');
+    toast('PIN koruması kapalı — buradan açabilirsin');
+    return;
+  }
   if (UI.unlocked) lockNow();
   else openPinModal(() => { toast(`${P().name} giriş yaptı`, 'ok'); render(); });
 }
 function requirePin(cb) {
-  if (UI.unlocked) return cb();
+  if (!isPinActive() || UI.unlocked) return cb();
   openPinModal(cb);
 }
 function updateLockIcons() {
   const _poL = document.getElementById('projectorOverlay');
   if (_poL && !_poL.classList.contains('hide')) updateProjectorContent();
-  const isOpen = UI.unlocked && UI.lockDeadline > Date.now();
+  const pinOn = isPinActive();
+  const isOpen = pinOn && UI.unlocked && UI.lockDeadline > Date.now();
   const rem = isOpen ? Math.ceil((UI.lockDeadline - Date.now()) / 1000) : 0;
-  const ico = UI.unlocked ? ICONS.unlock : ICONS.lock;
+  const ico = (!pinOn || UI.unlocked) ? ICONS.unlock : ICONS.lock;
   const topEl = document.getElementById('topLockBtn');
   if (topEl) {
     topEl.classList.remove('hide');
-    topEl.classList.toggle('active', UI.unlocked);
-    topEl.classList.toggle('lock-pill-open', isOpen);
-    topEl.innerHTML = isOpen ? `${ICONS.unlock}<span class="tnum">${fmtTime(rem)}</span>` : ico;
-    topEl.title = isOpen ? `${P().name} · Kalan: ${fmtTime(rem)} (Kilitlemek için dokun)` : 'Öğretmen Kilidi';
+    topEl.classList.toggle('active', !pinOn || UI.unlocked);
+    topEl.classList.toggle('lock-pill-open', isOpen || !pinOn);
+    if (!pinOn) {
+      topEl.innerHTML = `${ICONS.unlock}<span>PIN Yok</span>`;
+      topEl.title = 'PIN koruması kapalı — Ayarlardan açmak için dokun';
+    } else {
+      topEl.innerHTML = isOpen ? `${ICONS.unlock}<span class="tnum">${fmtTime(rem)}</span>` : ico;
+      topEl.title = isOpen ? `${P().name} · Kalan: ${fmtTime(rem)} (Kilitlemek için dokun)` : 'Öğretmen Kilidi';
+    }
   }
   const railEl = document.getElementById('railLockBtn');
   if (railEl) {
-    railEl.classList.toggle('active', UI.unlocked);
+    railEl.classList.toggle('active', !pinOn || UI.unlocked);
     railEl.classList.toggle('lock-pill-open', isOpen);
     railEl.innerHTML = ico;
-    railEl.title = isOpen ? `${P().name} · Kalan: ${fmtTime(rem)} (Kilitlemek için dokun)` : 'Öğretmen Kilidi';
+    railEl.title = !pinOn ? 'PIN koruması kapalı — Ayarlardan aç' : (isOpen ? `${P().name} · Kalan: ${fmtTime(rem)} (Kilitlemek için dokun)` : 'Öğretmen Kilidi');
   }
 }
 function updateStatusBanner() {
@@ -3184,12 +3238,12 @@ function toggleAlwaysAbsent(stuId, reopenProfile=false) {
   if (s.alwaysAbsent) {
     if (!P().attendance[UI.attDate]) P().attendance[UI.attDate] = {};
     P().attendance[UI.attDate][stuId] = 'Y';
-    toast(`${s.name} sürekli devamsız işaretlendi`, 'ok');
+    toast(`${fmtName(s.name)} sürekli devamsız işaretlendi`, 'ok');
   } else {
     if (P().attendance[UI.attDate]) delete P().attendance[UI.attDate][stuId];
-    toast(`${s.name} sürekli devamsızlıktan çıkarıldı`);
+    toast(`${fmtName(s.name)} sürekli devamsızlıktan çıkarıldı`);
   }
-  logAudit('Sürekli Devamsız', `${s.name} → ${s.alwaysAbsent?'Açık':'Kapalı'}`);
+  logAudit('Sürekli Devamsız', `${fmtName(s.name)} → ${s.alwaysAbsent?'Açık':'Kapalı'}`);
   saveState(); render();
   if (reopenProfile) openProfileModal(stuId, _profShowAll);
 }
@@ -3279,11 +3333,11 @@ function givePM(stuId, val, cat=UI.activeCat, note=UI.activeNote, skipToast=fals
   const id = uid('sc');
   P().scores.unshift({ id, stuId, classId: s.classId, cat, type:'pm', val, note: note || '', ts: Date.now() });
   if (!skipToast) {
-    pushUndo(`${s.name} (${val>0?'+':''}${val})`, [id]);
+    pushUndo(`${fmtName(s.name)} (${val>0?'+':''}${val})`, [id]);
     beep(val > 0 ? 740 : 300, 0.08, 'triangle', 0.1);
-    toast(`${s.name}: ${val>0?'+':''}${val} (${cat})`, val>0?'ok':'err');
+    toast(`${fmtName(s.name)}: ${val>0?'+':''}${val} (${cat})`, val>0?'ok':'err');
   }
-  logAudit('Puan İşlemi', `${s.name} → ${val>0?'+':''}${val} [${cat}]${note?' · '+note:''}`, { isScoreEdit:true, stuId });
+  logAudit('Puan İşlemi', `${fmtName(s.name)} → ${val>0?'+':''}${val} [${cat}]${note?' · '+note:''}`, { isScoreEdit:true, stuId });
   saveState();
   if (!skipToast && STATE.settings.singleActionLock && UI.unlocked) {
     setTimeout(() => { if (UI.unlocked && STATE.settings.singleActionLock) lockNow(); }, 250);
@@ -3303,11 +3357,11 @@ function giveGrade(stuId, val, cat=UI.activeCat, note=UI.activeNote, hwId='', sk
   const id = uid('sc');
   P().scores.unshift({ id, stuId, classId: s.classId, cat, type:'grade', val: num, note: note || '', hwId, ts: Date.now() });
   if (!skipToast) {
-    pushUndo(`${s.name} (${num} puan)`, [id]);
+    pushUndo(`${fmtName(s.name)} (${num} puan)`, [id]);
     beep(620, 0.08, 'triangle', 0.1);
-    toast(`${s.name}: ${num} puan (${cat})`, 'ok');
+    toast(`${fmtName(s.name)}: ${num} puan (${cat})`, 'ok');
   }
-  logAudit('Not Girişi', `${s.name} → ${num} puan [${cat}]`, { isScoreEdit:true, stuId });
+  logAudit('Not Girişi', `${fmtName(s.name)} → ${num} puan [${cat}]`, { isScoreEdit:true, stuId });
   saveState();
   return id;
 }
@@ -3540,23 +3594,24 @@ function syncClassSelects() {
 }
 function openClassPickerModal() {
   const p = P();
-  const isMulti = STATE.settings.multiClass;
-  const selIds = new Set(isMulti ? (p.multiClassIds || [p.activeClassId]) : [p.activeClassId]);
+  const validIds = (STATE.settings.multiClass && Array.isArray(p.multiClassIds) && p.multiClassIds.length)
+    ? p.multiClassIds.filter(id => p.classes.some(c => c.id === id))
+    : (p.activeClassId ? [p.activeClassId] : []);
+  if (!validIds.length && p.classes.length) validIds.push(p.classes[0].id);
+  const selIds = new Set(validIds);
+  const selCount = selIds.size;
   showModal(`
     <div class="modal" style="max-width:380px">
-      <div class="between mb-2">
+      <div class="between mb-2" style="align-items:baseline">
         <div class="modal-title">Sınıf Seçimi</div>
-        <div class="seg">
-          <button class="${!isMulti?'active':''}" onclick="STATE.settings.multiClass=false;saveState();openClassPickerModal();render()">Tek</button>
-          <button class="${isMulti?'active':''}" onclick="STATE.settings.multiClass=true;if(!P().multiClassIds?.length)P().multiClassIds=[P().activeClassId];saveState();openClassPickerModal();render()">Çoklu</button>
-        </div>
+        <span class="text-xs text-muted">${selCount > 1 ? `${selCount} sınıf seçili` : 'Birden fazla seçebilirsin'}</span>
       </div>
       <div class="cls-pick-grid">
         ${p.classes.map(c => {
           const cnt = p.students.filter(s => s.classId===c.id).length;
-          const active = isMulti ? selIds.has(c.id) : p.activeClassId === c.id;
+          const active = selIds.has(c.id);
           return `
-            <div class="cls-pick-card ${active?'selected':''}" onclick="${isMulti?`toggleMultiClassId('${c.id}');openClassPickerModal()`:`selectClass('${c.id}');closeModal()`}">
+            <div class="cls-pick-card ${active?'selected':''}" onclick="toggleMultiClassId('${c.id}');openClassPickerModal()">
               ${active ? '<span class="cls-pick-badge">✓</span>' : ''}
               <div class="cls-pick-name">${esc(c.name)}</div>
               <div class="cls-pick-meta">${cnt} öğr.</div>
@@ -3565,13 +3620,15 @@ function openClassPickerModal() {
         }).join('') || `<div class="text-muted text-sm" style="grid-column:1/-1;text-align:center;padding:18px">Henüz sınıf yok</div>`}
       </div>
       <div class="modal-actions">
-        <button class="btn btn-primary btn-sm" onclick="closeModal();render()">Tamam</button>
+        <button class="btn btn-primary btn-sm" onclick="closeModal();render()">${selCount > 1 ? `Tamam (${selCount} sınıf)` : 'Tamam'}</button>
       </div>
     </div>
   `);
 }
 function selectClass(clsId) {
-  P().activeClassId = clsId;
+  const p = P();
+  p.activeClassId = clsId;
+  p.multiClassIds = [clsId];
   STATE.settings.multiClass = false;
   UI.winner = null;
   UI.showSpotlight = false;
@@ -3588,12 +3645,20 @@ function toggleMultiClass() {
 }
 function toggleMultiClassId(clsId) {
   const p = P();
-  if (!Array.isArray(p.multiClassIds)) p.multiClassIds = [p.activeClassId];
-  if (p.multiClassIds.includes(clsId)) {
-    if (p.multiClassIds.length > 1) p.multiClassIds = p.multiClassIds.filter(x => x !== clsId);
-  } else p.multiClassIds.push(clsId);
+  let ids = (STATE.settings.multiClass && Array.isArray(p.multiClassIds) && p.multiClassIds.length)
+    ? p.multiClassIds.filter(id => p.classes.some(c => c.id === id))
+    : (p.activeClassId ? [p.activeClassId] : []);
+  if (ids.includes(clsId)) {
+    if (ids.length > 1) ids = ids.filter(x => x !== clsId);
+  } else {
+    ids.push(clsId);
+  }
+  p.multiClassIds = ids;
+  p.activeClassId = ids[0];
+  STATE.settings.multiClass = ids.length > 1;
   UI.winner = null;
   UI.showSpotlight = false;
+  UI.hwSelected.clear();
   saveState(); render();
 }
 
@@ -3985,7 +4050,7 @@ function drawWheel() {
     ctx.fillStyle = '#ffffff';
     const fs = list.length > 18 ? 10.5 : list.length > 12 ? 12 : 13.5;
     ctx.font = `700 ${fs}px system-ui, sans-serif`;
-    const label = stu.name.length > 14 ? stu.name.slice(0,13)+'…' : stu.name;
+    const label = fmtName(stu.name).length > 14 ? fmtName(stu.name).slice(0,13)+'…' : fmtName(stu.name);
     ctx.fillText(label, 38, 0, r - 46);
     ctx.restore();
   });
@@ -4042,7 +4107,7 @@ function spinPick(fromProjector=false) {
         setTimeout(() => toast('Tur tamamlandı, yeni tur otomatik sıfırlandı!', 'ok'), 650);
       }
     }
-    pushUndo(`Seçim: ${winner.name}`, [], pickId);
+    pushUndo(`Seçim: ${fmtName(winner.name)}`, [], pickId);
     saveState();
     playWin();
     fireConfetti();
@@ -4089,7 +4154,7 @@ function spinPick(fromProjector=false) {
     const targetIdx = totalItems - 4;
     items[targetIdx] = winner;
     if (reel) {
-      reel.innerHTML = items.map((s, i) => `<div class="slot-item" data-ri="${i}">${esc(s.name)}</div>`).join('');
+      reel.innerHTML = items.map((s, i) => `<div class="slot-item" data-ri="${i}">${esc(fmtName(s.name))}</div>`).join('');
       reel.style.transition = 'none';
       reel.style.transform = `translateY(${centerOffset}px)`;
     }
@@ -4116,7 +4181,7 @@ function spinPick(fromProjector=false) {
     const _gs = document.getElementById('gridStage');
     if (_gs && pool.length > 20) {
       const _sp = _samplePoolForStage(pool, 20, winner.id);
-      _gs.innerHTML = _sp.list.map((s, idx) => `<div class="grid-tile" data-grid-i="${idx}" data-stu-id="${s.id}">${esc(s.name)}</div>`).join('') + `<div class="text-xs text-muted" style="grid-column:1/-1;text-align:center;padding:6px 0">+${_sp.hidden} kişi daha havuzda (${pool.length} kişi)</div>`;
+      _gs.innerHTML = _sp.list.map((s, idx) => `<div class="grid-tile" data-grid-i="${idx}" data-stu-id="${s.id}">${esc(fmtName(s.name))}</div>`).join('') + `<div class="text-xs text-muted" style="grid-column:1/-1;text-align:center;padding:6px 0">+${_sp.hidden} kişi daha havuzda (${pool.length} kişi)</div>`;
     }
     const tiles = [...document.querySelectorAll('#gridStage .grid-tile')];
     if (!tiles.length) { finalize(); return; }
@@ -4149,7 +4214,7 @@ function spinPick(fromProjector=false) {
     const _bs = document.getElementById('balloonStage');
     if (_bs && pool.length > 18) {
       const _sp = _samplePoolForStage(pool, 18, winner.id);
-      _bs.innerHTML = _sp.list.map((s, idx) => `<div class="balloon" data-stu-id="${s.id}" style="background-color:${WHEEL_PALETTE[idx%WHEEL_PALETTE.length]};animation-delay:${(idx%6)*0.28}s">${esc(s.name.split(' ')[0])}<span class="balloon-str"></span></div>`).join('') + `<div class="text-xs text-muted" style="width:100%;text-align:center;padding-top:4px">+${_sp.hidden} balon daha havuzda (${pool.length} kişi)</div>`;
+      _bs.innerHTML = _sp.list.map((s, idx) => `<div class="balloon" data-stu-id="${s.id}" style="background-color:${WHEEL_PALETTE[idx%WHEEL_PALETTE.length]};animation-delay:${(idx%6)*0.28}s">${esc(fmtName(s.name).split(' ')[0])}<span class="balloon-str"></span></div>`).join('') + `<div class="text-xs text-muted" style="width:100%;text-align:center;padding-top:4px">+${_sp.hidden} balon daha havuzda (${pool.length} kişi)</div>`;
     }
     const bals = [...document.querySelectorAll('#balloonStage .balloon')];
     const winEl = bals.find(b => b.dataset.stuId === winner.id);
@@ -4177,7 +4242,7 @@ function spinPick(fromProjector=false) {
     }
     if (stage) {
       stage.innerHTML = racers.map((s, idx) =>
-        `<div class="race-lane"><div class="race-fill" data-stu-id="${s.id}" style="width:18%;background:${WHEEL_PALETTE[idx%WHEEL_PALETTE.length]}">${esc(s.name.split(' ')[0])}</div><span class="race-finish">🏁</span></div>`
+        `<div class="race-lane"><div class="race-fill" data-stu-id="${s.id}" style="width:18%;background:${WHEEL_PALETTE[idx%WHEEL_PALETTE.length]}">${esc(fmtName(s.name).split(' ')[0])}</div><span class="race-finish">🏁</span></div>`
       ).join('');
     }
     const fills = [...document.querySelectorAll('#raceStage .race-fill')];
@@ -4202,7 +4267,7 @@ function spinPick(fromProjector=false) {
     if (!list.some(s => s.id === winner.id)) list = [...list.slice(0, 13), winner];
     if (stage) {
       stage.innerHTML = list.map((s, i) =>
-        `<div class="vortex-chip" data-stu-id="${s.id}" style="background:${WHEEL_PALETTE[i%WHEEL_PALETTE.length]}">${esc(s.name.split(' ')[0])}</div>`
+        `<div class="vortex-chip" data-stu-id="${s.id}" style="background:${WHEEL_PALETTE[i%WHEEL_PALETTE.length]}">${esc(fmtName(s.name).split(' ')[0])}</div>`
       ).join('');
     }
     const chips = [...document.querySelectorAll('#vortexStage .vortex-chip')];
@@ -4223,7 +4288,7 @@ function spinPick(fromProjector=false) {
         chips.forEach(c => {
           if (c.dataset.stuId === winner.id) {
             c.classList.add('win');
-            c.textContent = winner.name;
+            c.textContent = fmtName(winner.name);
             c.style.transform = 'translate(0px,0px) scale(1.08)';
           } else {
             c.style.opacity = '0';
@@ -4243,7 +4308,7 @@ function spinPick(fromProjector=false) {
     const launch = () => {
       const p = step / total;
       if (fill) fill.style.width = `${Math.round(p * 100)}%`;
-      if (nameEl) nameEl.textContent = step < total ? pool[Math.floor(Math.random()*pool.length)].name : winner.name;
+      if (nameEl) nameEl.textContent = step < total ? fmtName(pool[Math.floor(Math.random()*pool.length)].name) : fmtName(winner.name);
       if (icon) icon.style.transform = p > 0.72 ? `translateY(${-Math.round((p-0.72)*320)}px) scale(1.15)` : '';
       playWheelTick(p < 0.72 ? 'rocketLow' : 'rocketWhoosh');
       if (step < total) {
@@ -4261,7 +4326,7 @@ function spinPick(fromProjector=false) {
     let step = 0, total = 20;
     const throwTick = () => {
       const p = step / total;
-      if (nameEl) nameEl.textContent = step < total ? pool[Math.floor(Math.random()*pool.length)].name : winner.name;
+      if (nameEl) nameEl.textContent = step < total ? fmtName(pool[Math.floor(Math.random()*pool.length)].name) : fmtName(winner.name);
       if (pin) {
         if (step < total) {
           const rx = Math.round((Math.random()-0.5) * 150 * (1 - p*0.7));
@@ -4284,7 +4349,7 @@ function spinPick(fromProjector=false) {
     const _ss = document.getElementById('spotStage');
     if (_ss && pool.length > 20) {
       const _sp = _samplePoolForStage(pool, 20, winner.id);
-      _ss.innerHTML = _sp.list.map(s => `<span class="spot-name" data-stu-id="${s.id}">${esc(s.name)}</span>`).join('') + `<div class="text-xs" style="width:100%;text-align:center;color:#94a3b8;padding-top:6px">+${_sp.hidden} kişi daha havuzda (${pool.length} kişi)</div>`;
+      _ss.innerHTML = _sp.list.map(s => `<span class="spot-name" data-stu-id="${s.id}">${esc(fmtName(s.name))}</span>`).join('') + `<div class="text-xs" style="width:100%;text-align:center;color:#94a3b8;padding-top:6px">+${_sp.hidden} kişi daha havuzda (${pool.length} kişi)</div>`;
     }
     const nodes = [...document.querySelectorAll('#spotStage .spot-name')];
     if (!nodes.length) { finalize(); return; }
@@ -4320,7 +4385,7 @@ function spinPick(fromProjector=false) {
         const sc = step < total ? (0.94 + Math.random() * 0.14) : 1.12;
         cube.style.transform = `rotate(${rot}deg) scale(${sc})`;
       }
-      if (nameEl) nameEl.textContent = step < total ? pool[Math.floor(Math.random() * pool.length)].name : winner.name;
+      if (nameEl) nameEl.textContent = step < total ? fmtName(pool[Math.floor(Math.random() * pool.length)].name) : fmtName(winner.name);
       playWheelTick('diceClack');
       if (step < total) {
         step++;
@@ -4352,7 +4417,7 @@ function spinPick(fromProjector=false) {
         setTimeout(() => {
           const wCap = caps.find(c => c.dataset.stuId === winner.id);
           if (wCap) wCap.classList.add('picked');
-          if (grab) { grab.textContent = winner.name; grab.classList.add('show'); }
+          if (grab) { grab.textContent = fmtName(winner.name); grab.classList.add('show'); }
           if (cable) cable.style.height = '28px';
           playWheelTick('tak');
           setTimeout(finalize, 650);
@@ -4362,12 +4427,12 @@ function spinPick(fromProjector=false) {
     move();
   } else if (style === 'typewriter') {
     const scr = document.getElementById('typeScreen');
-    const target = winner.name;
+    const target = fmtName(winner.name);
     let fakeStep = 0;
     const fakeTotal = 9;
     const scramble = () => {
       if (fakeStep < fakeTotal) {
-        if (scr) scr.textContent = pool[Math.floor(Math.random() * pool.length)].name;
+        if (scr) scr.textContent = fmtName(pool[Math.floor(Math.random() * pool.length)].name);
         playWheelTick('typeKey');
         fakeStep++;
         setTimeout(scramble, 85);
@@ -4402,7 +4467,7 @@ function spinPick(fromProjector=false) {
         lastPing = pingStep;
         blips.forEach(b => b.classList.remove('lit'));
         if (blips.length) blips[Math.floor(Math.random() * blips.length)].classList.add('lit');
-        if (readout) readout.textContent = pool[Math.floor(Math.random() * pool.length)].name;
+        if (readout) readout.textContent = fmtName(pool[Math.floor(Math.random() * pool.length)].name);
         playWheelTick('sonarPing');
       }
       if (p < 1) requestAnimationFrame(scan);
@@ -4410,7 +4475,7 @@ function spinPick(fromProjector=false) {
         blips.forEach(b => b.classList.remove('lit'));
         const wBlip = blips.find(b => b.dataset.stuId === winner.id);
         if (wBlip) wBlip.classList.add('lit');
-        if (readout) readout.textContent = winner.name;
+        if (readout) readout.textContent = fmtName(winner.name);
         playWheelTick('sonarPing');
         setTimeout(finalize, 480);
       }
@@ -4424,7 +4489,7 @@ function spinPick(fromProjector=false) {
     const fm = document.getElementById('flipWinnerMeta');
     if (fc) fc.classList.remove('flipped');
     setTimeout(() => {
-      if (fn) fn.textContent = winner.name;
+      if (fn) fn.textContent = fmtName(winner.name);
       if (fm) fm.textContent = `${classNameById(winner.classId)}${winner.no?' · #'+winner.no:''}`;
       UI.cardFlipped = true;
       if (fc) fc.classList.add('flipped');
@@ -4485,9 +4550,9 @@ function updateProjectorContent() {
   const st = stuStats(w.id);
   box.innerHTML = `
     <div style="display:flex;justify-content:center">
-      <div class="avatar avatar-xl">${w.photo?`<img src="${w.photo}" alt="">`:initials(w.name)}</div>
+      <div class="avatar avatar-xl">${w.photo?`<img src="${w.photo}" alt="">`:initials(fmtName(w.name))}</div>
     </div>
-    <div class="proj-name">${esc(w.name)}</div>
+    <div class="proj-name">${esc(fmtName(w.name))}</div>
     <div class="proj-sub">${esc(classNameById(w.classId))}${w.no?' · No: '+esc(w.no):''} · <span class="tnum">${st.picks}× çıktı</span></div>
     <div class="row" style="justify-content:center;margin-top:16px">
       <span class="chip ok tnum" style="font-size:1.15rem;padding:7px 16px">+${st.plus}</span>
@@ -4551,26 +4616,26 @@ function viewPick() {
       <div class="slot-focus-band"></div>
       <div id="slotReel" class="slot-reel" style="transform:translateY(${88 - (2 * 44)}px)">
         ${(activePool.length ? activePool : [{name:'Kimse Yok'}]).concat(activePool.length ? activePool.slice(0,5) : []).map((s, idx) =>
-          `<div class="slot-item" data-slot-i="${idx}">${esc(s.name)}</div>`
+          `<div class="slot-item" data-slot-i="${idx}">${esc(fmtName(s.name))}</div>`
         ).join('')}
       </div>
     </div>
   ` : STATE.settings.animStyle === 'grid' ? `
     <div class="grid-stage" id="gridStage">
       ${(() => { const _sp = _samplePoolForStage(activePool, 20); return _sp.list.map((s, idx) =>
-        `<div class="grid-tile" data-grid-i="${idx}" data-stu-id="${s.id}">${esc(s.name)}</div>`
+        `<div class="grid-tile" data-grid-i="${idx}" data-stu-id="${s.id}">${esc(fmtName(s.name))}</div>`
       ).join('') + (_sp.hidden ? `<div class="text-xs text-muted" style="grid-column:1/-1;text-align:center;padding:6px 0">+${_sp.hidden} kişi daha havuzda (seçim tüm ${activePool.length} kişi arasından adil yapılır)</div>` : '') || `<div class="text-muted" style="grid-column:1/-1;text-align:center;padding:30px">Seçilebilir öğrenci yok</div>`; })()}
     </div>
   ` : STATE.settings.animStyle === 'balloon' ? `
     <div class="balloon-stage" id="balloonStage">
       ${(() => { const _sp = _samplePoolForStage(activePool, 18); return _sp.list.map((s, idx) =>
-        `<div class="balloon" data-stu-id="${s.id}" style="background-color:${WHEEL_PALETTE[idx%WHEEL_PALETTE.length]};animation-delay:${(idx%6)*0.28}s">${esc(s.name.split(' ')[0])}<span class="balloon-str"></span></div>`
+        `<div class="balloon" data-stu-id="${s.id}" style="background-color:${WHEEL_PALETTE[idx%WHEEL_PALETTE.length]};animation-delay:${(idx%6)*0.28}s">${esc(fmtName(s.name).split(' ')[0])}<span class="balloon-str"></span></div>`
       ).join('') + (_sp.hidden ? `<div class="text-xs text-muted" style="width:100%;text-align:center;padding-top:4px">+${_sp.hidden} balon daha havuzda (${activePool.length} kişi)</div>` : '') || `<div class="text-muted" style="padding:30px">Seçilebilir öğrenci yok</div>`; })()}
     </div>
   ` : STATE.settings.animStyle === 'race' ? `
     <div class="race-stage" id="raceStage">
       ${(activePool.length ? activePool.slice(0,8) : []).map((s, idx) =>
-        `<div class="race-lane"><div class="race-fill" data-stu-id="${s.id}" style="width:18%;background:${WHEEL_PALETTE[idx%WHEEL_PALETTE.length]}">${esc(s.name.split(' ')[0])}</div><span class="race-finish">🏁</span></div>`
+        `<div class="race-lane"><div class="race-fill" data-stu-id="${s.id}" style="width:18%;background:${WHEEL_PALETTE[idx%WHEEL_PALETTE.length]}">${esc(fmtName(s.name).split(' ')[0])}</div><span class="race-finish">🏁</span></div>`
       ).join('') || `<div class="text-muted" style="text-align:center;padding:30px">Seçilebilir öğrenci yok</div>`}
     </div>
   ` : STATE.settings.animStyle === 'vortex' ? `
@@ -4578,7 +4643,7 @@ function viewPick() {
       ${(activePool.length ? activePool.slice(0, 14) : []).map((s, i, arr) => {
         const ang = (i / arr.length) * Math.PI * 2;
         const rad = 84;
-        return `<div class="vortex-chip" data-stu-id="${s.id}" style="background:${WHEEL_PALETTE[i%WHEEL_PALETTE.length]};transform:translate(${Math.round(Math.cos(ang)*rad)}px,${Math.round(Math.sin(ang)*rad*0.72)}px)">${esc(s.name.split(' ')[0])}</div>`;
+        return `<div class="vortex-chip" data-stu-id="${s.id}" style="background:${WHEEL_PALETTE[i%WHEEL_PALETTE.length]};transform:translate(${Math.round(Math.cos(ang)*rad)}px,${Math.round(Math.sin(ang)*rad*0.72)}px)">${esc(fmtName(s.name).split(' ')[0])}</div>`;
       }).join('') || `<div class="text-muted">Seçilebilir öğrenci yok</div>`}
     </div>
   ` : STATE.settings.animStyle === 'rocket' ? `
@@ -4598,13 +4663,13 @@ function viewPick() {
   ` : STATE.settings.animStyle === 'spot' ? `
     <div class="spot-stage" id="spotStage">
       ${(() => { const _sp = _samplePoolForStage(activePool, 20); return _sp.list.map((s, idx) =>
-        `<span class="spot-name" data-stu-id="${s.id}">${esc(s.name)}</span>`
+        `<span class="spot-name" data-stu-id="${s.id}">${esc(fmtName(s.name))}</span>`
       ).join('') + (_sp.hidden ? `<div class="text-xs" style="width:100%;text-align:center;color:#94a3b8;padding-top:6px">+${_sp.hidden} kişi daha havuzda (${activePool.length} kişi)</div>` : '') || `<div class="text-muted" style="padding:30px;color:#fff">Seçilebilir öğrenci yok</div>`; })()}
     </div>
   ` : STATE.settings.animStyle === 'dice' ? `
     <div class="dice-stage">
       <div class="dice-cube" id="diceCube">🎲</div>
-      <div class="dice-name" id="diceName">${esc(w ? w.name : (activePool.length ? 'Atmaya Hazır' : 'Öğrenci Yok'))}</div>
+      <div class="dice-name" id="diceName">${esc(w ? fmtName(w.name) : (activePool.length ? 'Atmaya Hazır' : 'Öğrenci Yok'))}</div>
     </div>
   ` : STATE.settings.animStyle === 'claw' ? `
     <div class="claw-stage" id="clawStage">
@@ -4612,18 +4677,18 @@ function viewPick() {
       <div class="claw-carriage" id="clawCarriage">
         <div class="claw-cable" id="clawCable"></div>
         <div class="claw-hook">🪝</div>
-        <div class="claw-grabbed ${w?'show':''}" id="clawGrabbed">${esc(w ? w.name : '')}</div>
+        <div class="claw-grabbed ${w?'show':''}" id="clawGrabbed">${esc(w ? fmtName(w.name) : '')}</div>
       </div>
       <div class="claw-pit">
         ${(activePool.length ? activePool.slice(0, 14) : []).map((s, idx) =>
-          `<div class="claw-cap" data-stu-id="${s.id}" style="background:${WHEEL_PALETTE[idx%WHEEL_PALETTE.length]}">${esc(s.name.split(' ')[0])}</div>`
+          `<div class="claw-cap" data-stu-id="${s.id}" style="background:${WHEEL_PALETTE[idx%WHEEL_PALETTE.length]}">${esc(fmtName(s.name).split(' ')[0])}</div>`
         ).join('') || `<div class="text-muted" style="color:#fff">Seçilebilir öğrenci yok</div>`}
       </div>
     </div>
   ` : STATE.settings.animStyle === 'typewriter' ? `
     <div class="type-stage">
       <div class="type-label">Sınıf Seçici Terminal</div>
-      <div class="type-screen"><span id="typeScreen">${esc(w ? w.name : 'HAZIR...')}</span><span class="type-cursor"></span></div>
+      <div class="type-screen"><span id="typeScreen">${esc(w ? fmtName(w.name) : 'HAZIR...')}</span><span class="type-cursor"></span></div>
     </div>
   ` : STATE.settings.animStyle === 'radar' ? `
     <div class="radar-stage" id="radarStage">
@@ -4640,7 +4705,7 @@ function viewPick() {
           return `<div class="radar-blip" data-stu-id="${s.id}" style="left:${x}%;top:${y}%"></div>`;
         }).join('')}
       </div>
-      <div class="radar-readout" id="radarReadout">${esc(w ? w.name : 'Taramaya Hazır')}</div>
+      <div class="radar-readout" id="radarReadout">${esc(w ? fmtName(w.name) : 'Taramaya Hazır')}</div>
     </div>
   ` : `
     <div class="flip-stage">
@@ -4650,7 +4715,7 @@ function viewPick() {
           <div style="font-weight:700;margin-top:6px">Seçmek için butona bas</div>
         </div>
         <div class="flip-face flip-front">
-          <div id="flipWinnerName" style="font-size:1.55rem;font-weight:800">${esc(w?w.name:'Hazır')}</div>
+          <div id="flipWinnerName" style="font-size:1.55rem;font-weight:800">${esc(w?fmtName(w.name):'Hazır')}</div>
           <div id="flipWinnerMeta" class="text-muted mt-1">${w?esc(classNameById(w.classId))+(w.no?' · #'+esc(w.no):''):''}</div>
         </div>
       </div>
@@ -4757,9 +4822,9 @@ function winnerCardHTML(w) {
         style="position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--ink-2);font-size:1.1rem;font-weight:700;display:grid;place-items:center;z-index:2">×</button>
 
       <div class="row-nowrap" style="cursor:pointer;gap:12px;padding-right:38px" onclick="openProfileModal('${w.id}')">
-        <div class="avatar avatar-lg">${w.photo?`<img src="${w.photo}" alt="">`:initials(w.name)}</div>
+        <div class="avatar avatar-lg">${w.photo?`<img src="${w.photo}" alt="">`:initials(fmtName(w.name))}</div>
         <div style="min-width:0;flex:1">
-          <div class="winner-name">${esc(w.name)}</div>
+          <div class="winner-name">${esc(fmtName(w.name))}</div>
           <div class="text-muted tnum">${esc(classNameById(w.classId))}${w.no?' · #'+esc(w.no):''} · <span class="pill-plus">+${st.plus}</span> / <span class="pill-minus">-${st.minus}</span> · ${st.picks}× çıktı</div>
         </div>
       </div>
@@ -4835,9 +4900,9 @@ function pickListRowsHTML(list) {
     const abs = isAbsentToday(s.id);
     return `
       <div class="stu-row ${abs?'absent':''}">
-        <div class="avatar" onclick="openProfileModal('${s.id}')" style="cursor:pointer">${s.photo?`<img src="${s.photo}" alt="">`:initials(s.name)}</div>
+        <div class="avatar" onclick="openProfileModal('${s.id}')" style="cursor:pointer">${s.photo?`<img src="${s.photo}" alt="">`:initials(fmtName(s.name))}</div>
         <div class="stu-info" onclick="openProfileModal('${s.id}')">
-          <div class="stu-name truncate">${esc(s.name)} ${abs?'<span class="chip err" style="padding:1px 6px;font-size:.68rem">YOK</span>':''}</div>
+          <div class="stu-name truncate">${esc(fmtName(s.name))} ${abs?'<span class="chip err" style="padding:1px 6px;font-size:.68rem">YOK</span>':''}</div>
           <div class="stu-meta tnum">
             ${s.no?`<span>#${esc(s.no)}</span>`:''}
             ${STATE.settings.multiClass?`<span>${esc(classNameById(s.classId))}</span>`:''}
@@ -4910,7 +4975,7 @@ function viewAtt() {
       <div class="card mb-2" style="padding:10px 12px;background:var(--err-soft);border-color:var(--err-border)">
         <div class="text-xs" style="font-weight:800;color:var(--err);margin-bottom:5px">GELMEYENLER (${absList.length})</div>
         <div class="chip-row">
-          ${absList.map(s => `<button class="chip err" style="padding:3px 9px" onclick="tapAttTile('${s.id}')" title="Geri almak için dokun">${s.alwaysAbsent?'[Sürekli Devamsız] ':''}${esc(s.name)}${s.no?` #${esc(s.no)}`:''} ×</button>`).join('')}
+          ${absList.map(s => `<button class="chip err" style="padding:3px 9px" onclick="tapAttTile('${s.id}')" title="Geri almak için dokun">${s.alwaysAbsent?'[Sürekli Devamsız] ':''}${esc(fmtName(s.name))}${s.no?` #${esc(s.no)}`:''} ×</button>`).join('')}
         </div>
       </div>
     ` : ''}
@@ -4932,7 +4997,7 @@ function attListRowsHTML(list) {
       <div class="att-row ${isAbs?'absent':''} ${isSD?'pinned':''}" style="${(isAbs||isSD)?'flex-direction:column;align-items:stretch;gap:7px':''}" onclick="tapAttTile('${s.id}')">
         <div class="row-nowrap" style="width:100%;gap:10px">
           <span class="att-row-no tnum">${s.no ? '#'+esc(s.no) : '—'}</span>
-          <span class="att-row-name">${esc(s.name)}</span>
+          <span class="att-row-name">${esc(fmtName(s.name))}</span>
           <span class="att-row-pill ${isAbs?'err':'ok'}">${isSD?'Sürekli Devamsız':(isAbs?'YOK':'Var')}</span>
         </div>
         ${(isAbs || isSD) ? `
@@ -4955,7 +5020,7 @@ function updateAttList() {
 function tapAttTile(stuId) {
   const stu = P().students.find(x => x.id === stuId);
   if (stu && stu.alwaysAbsent) {
-    toast(`${stu.name} sürekli devamsız. Değiştirmek için "Sürekli Devamsızlıktan Çıkar"a bas.`, 'err');
+    toast(`${fmtName(stu.name)} sürekli devamsız. Değiştirmek için "Sürekli Devamsızlıktan Çıkar"a bas.`, 'err');
     return;
   }
   const cur = attStatus(stuId, UI.attDate);
@@ -5157,13 +5222,13 @@ function hwListRowsHTML(students, hw) {
     return `
       <div class="stu-row ${sel?'selected':''}" style="cursor:pointer" onclick="hwToggle('${s.id}')">
         <input class="chk" type="checkbox" ${sel?'checked':''} onclick="event.stopPropagation();hwToggle('${s.id}')">
-        <div class="avatar">${s.photo?`<img src="${s.photo}" alt="">`:initials(s.name)}</div>
+        <div class="avatar">${s.photo?`<img src="${s.photo}" alt="">`:initials(fmtName(s.name))}</div>
         <div class="stu-info">
-          <div class="stu-name">${esc(s.name)}</div>
+          <div class="stu-name">${esc(fmtName(s.name))}</div>
           <div class="stu-meta">${s.no?`#${esc(s.no)} · `:''}${rec?.grade!==undefined&&rec?.grade!==null?`<strong>Not: ${rec.grade}</strong>`:''}${rec?.pm?` · ${rec.pm>0?'+':''}${rec.pm}`:''}</div>
         </div>
         ${badge}
-        ${rec ? `<button class="btn btn-xs" title="İşareti temizle" onclick="event.stopPropagation();confirmDelete('Ödev işaretini temizle','${escJs(s.name)} için ${UI.hwDate} tarihli ödev işareti silinecek.',()=>hwClearStudent('${s.id}'))">×</button>` : ''}
+        ${rec ? `<button class="btn btn-xs" title="İşareti temizle" onclick="event.stopPropagation();confirmDelete('Ödev işaretini temizle','${escJs(fmtName(s.name))} için ${UI.hwDate} tarihli ödev işareti silinecek.',()=>hwClearStudent('${s.id}'))">×</button>` : ''}
       </div>
     `;
   }).join('');
@@ -5345,7 +5410,7 @@ function viewGrp() {
                   const s = p.students.find(x => x.id === id);
                   if (!s) return '';
                   const isSel = UI.grpSelected.has(id);
-                  return `<button class="chip ${isSel?'active':'soft'}" onclick="toggleGrpMember('${s.id}')">${isSel?'✓ ':''}${esc(s.name)}</button>`;
+                  return `<button class="chip ${isSel?'active':'soft'}" onclick="toggleGrpMember('${s.id}')">${isSel?'✓ ':''}${esc(fmtName(s.name))}</button>`;
                 }).join('')}
               </div>
             </div>
@@ -5549,7 +5614,7 @@ function viewHist() {
           ${ranked.map((r, i) => `
             <tr style="cursor:pointer" onclick="openProfileModal('${r.s.id}')">
               <td class="tnum" style="font-weight:800">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td>
-              <td><strong>${esc(r.s.name)}</strong> ${r.s.no?`<span class="text-xs">#${esc(r.s.no)}</span>`:''}</td>
+              <td><strong>${esc(r.fmtName(s.name))}</strong> ${r.s.no?`<span class="text-xs">#${esc(r.s.no)}</span>`:''}</td>
               <td class="tnum"><span class="pill-plus">+${r.st.plus}</span> / <span class="pill-minus">-${r.st.minus}</span></td>
               <td class="tnum" style="font-weight:800">${r.st.net>0?'+':''}${r.st.net}</td>
               <td class="tnum">${r.st.gradeAvg!==null?r.st.gradeAvg:'—'}</td>
@@ -5580,7 +5645,7 @@ function viewHist() {
         <strong>Bu turda çıkmayanlar (${unpicked.length})</strong>
         <button class="btn btn-sm btn-err" onclick="confirmDelete('Turu sıfırla','Bu turdaki seçilen öğrenciler listesi sıfırlanacak.',()=>resetRound())">Turu Sıfırla</button>
       </div>
-      ${unpicked.length ? `<div class="chip-row">${unpicked.map(s => `<button type="button" class="chip soft" style="cursor:pointer" onclick="openProfileModal('${s.id}')">${esc(s.name)}</button>`).join('')}</div>`
+      ${unpicked.length ? `<div class="chip-row">${unpicked.map(s => `<button type="button" class="chip soft" style="cursor:pointer" onclick="openProfileModal('${s.id}')">${esc(fmtName(s.name))}</button>`).join('')}</div>`
         : `<div class="text-muted">Harika! Bu turdaki herkes seçildi.</div>`}
     `;
   } else if (UI.histSub === 'summary') {
@@ -5590,7 +5655,7 @@ function viewHist() {
         <tbody>
           ${students.map(s => {
             const st = stuStats(s.id);
-            return `<tr><td style="cursor:pointer" onclick="openProfileModal('${s.id}')"><strong>${esc(s.name)}</strong></td>${p.categories.map(c => {
+            return `<tr><td style="cursor:pointer" onclick="openProfileModal('${s.id}')"><strong>${esc(fmtName(s.name))}</strong></td>${p.categories.map(c => {
               const b = st.byCat[c];
               return `<td class="tnum">${b?`<span class="pill-plus">+${b.plus}</span>/<span class="pill-minus">-${b.minus}</span>${b.gradeCnt?` (${Math.round(b.gradeSum/b.gradeCnt)})`:''}`:'—'}</td>`;
             }).join('')}</tr>`;
@@ -5708,8 +5773,9 @@ function viewMgmt() {
         </div>
         <div class="between mb-2" style="gap:6px;flex-wrap:wrap">
           <input id="mgmtSearchInp" class="input" style="max-width:240px;padding:6px 10px" placeholder="${UI.mgmtClassFilter==='all'?'Tüm sınıflarda ara…':esc(classNameById(UI.mgmtClassFilter))+' içinde ara…'}" value="${esc(UI.mgmtSearch)}" oninput="UI.mgmtSearch=this.value;render();const el=document.getElementById('mgmtSearchInp');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}">
-          <div class="row" style="gap:4px">
+          <div class="row" style="gap:4px;flex-wrap:wrap">
             ${sortSelectHTML()}
+            <button type="button" class="chip ${STATE.settings.titleCaseNames?'active':'soft'}" style="padding:5px 10px;font-size:.78rem;cursor:pointer" onclick="STATE.settings.titleCaseNames=!STATE.settings.titleCaseNames;saveState();render();toast(STATE.settings.titleCaseNames?'İsimler ilk harfi büyük gösteriliyor':'İsimler orijinal haliyle gösteriliyor')" title="Orijinal kaydı bozmadan sadece görünümde tüm kelimelerin ilk harfini büyütür">${STATE.settings.titleCaseNames?'✓ ':''}Baş Harfleri Büyük</button>
             <button class="btn btn-xs" onclick="mgmtSelectClass()">Görünenleri Seç</button>
             <button class="btn btn-xs" onclick="UI.mgmtSelected.clear();render()">Temizle</button>
           </div>
@@ -5728,13 +5794,13 @@ function viewMgmt() {
           ${students.map(s => `
             <div class="stu-row ${UI.mgmtSelected.has(s.id)?'selected':''}">
               <input class="chk" type="checkbox" ${UI.mgmtSelected.has(s.id)?'checked':''} onchange="mgmtToggle('${s.id}')">
-              <div class="avatar">${s.photo?`<img src="${s.photo}" alt="">`:initials(s.name)}</div>
+              <div class="avatar">${s.photo?`<img src="${s.photo}" alt="">`:initials(fmtName(s.name))}</div>
               <div class="stu-info" style="cursor:pointer" onclick="openProfileModal('${s.id}')">
-                <div class="stu-name">${esc(s.name)} ${s.alwaysAbsent?'<span class="chip err" style="padding:1px 6px;font-size:.66rem">Sürekli Devamsız</span>':''}</div>
+                <div class="stu-name">${esc(fmtName(s.name))} ${s.alwaysAbsent?'<span class="chip err" style="padding:1px 6px;font-size:.66rem">Sürekli Devamsız</span>':''}</div>
                 <div class="stu-meta">${esc(classNameById(s.classId))}${s.no?' · #'+esc(s.no):''}</div>
               </div>
               <button class="btn btn-xs" onclick="openEditStudentModal('${s.id}')">Düzenle</button>
-              <button class="btn btn-xs btn-err" onclick="confirmDelete('Öğrenciyi sil','${escJs(s.name)} (${escJs(classNameById(s.classId))}) ve tüm kayıtları silinecek.',()=>deleteStudent('${s.id}'))">Sil</button>
+              <button class="btn btn-xs btn-err" onclick="confirmDelete('Öğrenciyi sil','${escJs(fmtName(s.name))} (${escJs(classNameById(s.classId))}) ve tüm kayıtları silinecek.',()=>deleteStudent('${s.id}'))">Sil</button>
             </div>
           `).join('')}
         </div>
@@ -6040,6 +6106,16 @@ function viewMgmt() {
       </div>
       <div class="card">
         <div class="card-title mb-2">Otomatik Kilit & PIN</div>
+        <div class="row mb-3" style="justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2)">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.92rem">PIN Koruması ${isPinActive() ? 'Açık' : 'Kapalı'}</div>
+            <div class="text-xs text-muted">${isPinActive() ? 'Kapatmak için mevcut PIN doğrulaması istenir.' : 'Uygulama şu an PIN sormadan tüm işlemlere açık çalışıyor.'}</div>
+          </div>
+          <label class="row" style="gap:6px;cursor:pointer;flex-shrink:0">
+            <input class="chk" type="checkbox" ${isPinActive()?'checked':''} onchange="togglePinEnabled(this.checked);this.checked=isPinActive()">
+            <span class="text-sm" style="font-weight:700">${isPinActive()?'Aktif':'Pasif'}</span>
+          </label>
+        </div>
         <div class="mb-3">
           <div class="text-xs text-muted mb-1" style="font-weight:700">OTOMATİK KİLİT SÜRESİ</div>
           <div class="chip-row" style="gap:5px">
@@ -6149,7 +6225,7 @@ function moveSelectedStudents() {
   const list = P().students.filter(s => UI.mgmtSelected.has(s.id));
   if (!list.length) return;
   const tName = classNameById(target);
-  const preview = list.slice(0, 5).map(s => `${s.name} (${classNameById(s.classId)})`).join(', ');
+  const preview = list.slice(0, 5).map(s => `${fmtName(s.name)} (${classNameById(s.classId)})`).join(', ');
   const extra = list.length > 5 ? ` ve ${list.length - 5} öğrenci daha` : '';
   confirmDelete(
     'Sınıf Taşıma Onayı',
@@ -6269,21 +6345,276 @@ function downloadBlob(content, filename, mime) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
+function _bytesToB64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+function _b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function _applyBackupObject(parsed) {
+  if (!parsed || typeof parsed !== 'object') return { ok: false, msg: 'Geçersiz yedek dosyası' };
+  // Full state backup
+  if (Array.isArray(parsed.profiles) && parsed.profiles.length) {
+    STATE = parsed;
+    if (!STATE.settings) STATE.settings = defaultState().settings;
+    if (!STATE.profiles.some(x => x.id === STATE.activeProfileId)) {
+      STATE.activeProfileId = STATE.profiles[0].id;
+    }
+    const ap = P();
+    if (ap && Array.isArray(ap.classes) && ap.classes.length && !ap.classes.some(c => c.id === ap.activeClassId)) {
+      ap.activeClassId = ap.classes[0].id;
+    }
+    saveState();
+    applyTheme();
+    if (typeof updateStatusBanner === 'function') updateStatusBanner();
+    if (typeof updateLockIcons === 'function') updateLockIcons();
+    render();
+    return { ok: true, msg: `Tam yedek geri yüklendi (${STATE.profiles.length} profil)` };
+  }
+  // Selective backup ({ app, exportedAt, scope, sections, data })
+  if (parsed.data && typeof parsed.data === 'object') {
+    const d = parsed.data;
+    const p = P();
+    const restored = [];
+    if (Array.isArray(d.classes)) {
+      const byId = new Map((p.classes || []).map(c => [c.id, c]));
+      d.classes.forEach(c => { if (c && c.id) byId.set(c.id, c); });
+      p.classes = Array.from(byId.values());
+      restored.push(`${d.classes.length} sınıf`);
+    }
+    if (Array.isArray(d.students)) {
+      const byId = new Map((p.students || []).map(s => [s.id, s]));
+      d.students.forEach(s => { if (s && s.id) byId.set(s.id, s); });
+      p.students = Array.from(byId.values());
+      restored.push(`${d.students.length} öğrenci`);
+    }
+    if (Array.isArray(d.scores)) {
+      const byId = new Map((p.scores || []).map(sc => [sc.id || `${sc.stuId}_${sc.ts}_${sc.type}_${sc.val}`, sc]));
+      d.scores.forEach(sc => { if (sc) byId.set(sc.id || `${sc.stuId}_${sc.ts}_${sc.type}_${sc.val}`, sc); });
+      p.scores = Array.from(byId.values());
+      restored.push(`${d.scores.length} puan`);
+    }
+    if (d.attendance && typeof d.attendance === 'object') {
+      p.attendance = p.attendance || {};
+      Object.entries(d.attendance).forEach(([dt, map]) => {
+        p.attendance[dt] = Object.assign({}, p.attendance[dt] || {}, map || {});
+      });
+      restored.push('yoklama');
+    }
+    if (d.hwLogs && typeof d.hwLogs === 'object') {
+      p.hwLogs = p.hwLogs || {};
+      Object.entries(d.hwLogs).forEach(([dt, map]) => {
+        p.hwLogs[dt] = Object.assign({}, p.hwLogs[dt] || {}, map || {});
+      });
+      restored.push('ödev');
+    }
+    if (Array.isArray(d.pickHistory)) {
+      const byKey = new Map((p.pickHistory || []).map(pk => [`${pk.ts}_${pk.stuId}_${pk.classId}`, pk]));
+      d.pickHistory.forEach(pk => { if (pk) byKey.set(`${pk.ts}_${pk.stuId}_${pk.classId}`, pk); });
+      p.pickHistory = Array.from(byKey.values());
+      restored.push('seçim geçmişi');
+    }
+    if (d.pickedRound && typeof d.pickedRound === 'object') {
+      p.pickedRound = Object.assign({}, p.pickedRound || {}, d.pickedRound);
+    }
+    if (Array.isArray(d.categories)) p.categories = d.categories;
+    if (Array.isArray(d.savedGroups)) p.savedGroups = d.savedGroups;
+    if (Array.isArray(d.timerProfiles)) p.timerProfiles = d.timerProfiles;
+    if (d.settings && typeof d.settings === 'object') {
+      STATE.settings = Object.assign({}, STATE.settings || {}, d.settings);
+    }
+    if (Array.isArray(d.audit)) p.audit = d.audit;
+    if (!restored.length && !d.categories && !d.savedGroups && !d.timerProfiles && !d.settings && !d.audit) {
+      return { ok: false, msg: 'Yedek dosyasında geri yüklenecek bölüm bulunamadı' };
+    }
+    if (Array.isArray(p.classes) && p.classes.length && !p.classes.some(c => c.id === p.activeClassId)) {
+      p.activeClassId = p.classes[0].id;
+    }
+    saveState();
+    applyTheme();
+    if (typeof updateStatusBanner === 'function') updateStatusBanner();
+    if (typeof updateLockIcons === 'function') updateLockIcons();
+    render();
+    return { ok: true, msg: restored.length ? `Seçmeli yedek yüklendi (${restored.join(', ')})` : 'Seçmeli ayar/kayıt yedeği yüklendi' };
+  }
+  return { ok: false, msg: 'Geçersiz yedek dosyası formatı' };
+}
 function exportBackupJSON() {
-  downloadBlob(JSON.stringify(STATE, null, 2), `sinifstudyo-yedek-${todayISO()}.json`, 'application/json');
-  toast('JSON yedek indirildi', 'ok');
+  if (STATE.settings.lockExports && !UI.unlocked) { toast('Yedek almak için önce kilidi aç','err'); openPinModal(()=>exportBackupJSON()); return; }
+  downloadBlob(JSON.stringify(STATE, null, 2), `s-secim-tam-yedek-${todayISO()}.json`, 'application/json');
+  toast('Tam JSON yedek indirildi', 'ok');
+}
+function _summarizeBackup(parsed) {
+  if (!parsed || typeof parsed !== 'object') return null;
+  if (Array.isArray(parsed.profiles) && parsed.profiles.length) {
+    let clsCount = 0, stuCount = 0, scoreCount = 0, attDays = 0, hwDays = 0, pickCount = 0;
+    const clsNames = [];
+    const profNames = [];
+    parsed.profiles.forEach(pr => {
+      if (pr && pr.name) profNames.push(pr.name);
+      const cs = Array.isArray(pr?.classes) ? pr.classes : [];
+      clsCount += cs.length;
+      cs.forEach(c => { if (c?.name && clsNames.length < 8) clsNames.push(c.name); });
+      stuCount += Array.isArray(pr?.students) ? pr.students.length : 0;
+      scoreCount += Array.isArray(pr?.scores) ? pr.scores.length : 0;
+      attDays += pr?.attendance && typeof pr.attendance === 'object' ? Object.keys(pr.attendance).length : 0;
+      hwDays += pr?.hwLogs && typeof pr.hwLogs === 'object' ? Object.keys(pr.hwLogs).length : 0;
+      pickCount += Array.isArray(pr?.pickHistory) ? pr.pickHistory.length : 0;
+    });
+    return {
+      kind: 'full',
+      label: 'Tam Yedek',
+      version: parsed.version || '',
+      exportedAt: parsed.exportedAt || '',
+      scope: 'Tüm Profiller',
+      profCount: parsed.profiles.length,
+      profNames,
+      clsCount,
+      clsNames,
+      stuCount,
+      scoreCount,
+      attDays,
+      hwDays,
+      pickCount,
+      extras: [parsed.settings ? 'Ayarlar' : ''].filter(Boolean)
+    };
+  }
+  if (parsed.data && typeof parsed.data === 'object') {
+    const d = parsed.data;
+    const cs = Array.isArray(d.classes) ? d.classes : [];
+    const hasAny = cs.length || (Array.isArray(d.students) && d.students.length) ||
+      (Array.isArray(d.scores) && d.scores.length) ||
+      (d.attendance && Object.keys(d.attendance).length) ||
+      (d.hwLogs && Object.keys(d.hwLogs).length) ||
+      (Array.isArray(d.pickHistory) && d.pickHistory.length) ||
+      Array.isArray(d.categories) || Array.isArray(d.savedGroups) ||
+      Array.isArray(d.timerProfiles) || (d.settings && typeof d.settings === 'object') ||
+      Array.isArray(d.audit);
+    if (!hasAny) return null;
+    const extras = [];
+    if (Array.isArray(d.categories)) extras.push('Kategoriler');
+    if (Array.isArray(d.savedGroups)) extras.push('Gruplar');
+    if (Array.isArray(d.timerProfiles)) extras.push('Zamanlayıcı Profilleri');
+    if (d.settings && typeof d.settings === 'object') extras.push('Ayarlar');
+    if (Array.isArray(d.audit)) extras.push('Güvenlik Kayıtları');
+    return {
+      kind: 'selective',
+      label: 'Seçmeli Yedek',
+      version: parsed.version || '',
+      exportedAt: parsed.exportedAt || '',
+      scope: parsed.scope === 'all' ? 'Tüm Sınıflar' : (parsed.scope || 'Seçili Kapsam'),
+      profCount: 0,
+      profNames: [],
+      clsCount: cs.length,
+      clsNames: cs.slice(0, 8).map(c => c?.name).filter(Boolean),
+      stuCount: Array.isArray(d.students) ? d.students.length : 0,
+      scoreCount: Array.isArray(d.scores) ? d.scores.length : 0,
+      attDays: d.attendance && typeof d.attendance === 'object' ? Object.keys(d.attendance).length : 0,
+      hwDays: d.hwLogs && typeof d.hwLogs === 'object' ? Object.keys(d.hwLogs).length : 0,
+      pickCount: Array.isArray(d.pickHistory) ? d.pickHistory.length : 0,
+      extras
+    };
+  }
+  return null;
+}
+function openBackupPreviewModal(parsed, fileName, isEncrypted) {
+  const sum = _summarizeBackup(parsed);
+  if (!sum) {
+    toast('Yedek dosyasında geri yüklenecek geçerli veri bulunamadı', 'err');
+    return;
+  }
+  window._pendingBackup = { parsed, fileName, isEncrypted: !!isEncrypted };
+  const isFull = sum.kind === 'full';
+  let dateStr = '';
+  if (sum.exportedAt) {
+    const dt = new Date(sum.exportedAt);
+    if (!isNaN(dt.getTime())) dateStr = dt.toLocaleString('tr-TR');
+  }
+  const statItem = (lbl, val) => `
+    <div style="padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)">
+      <div class="text-xs text-muted">${lbl}</div>
+      <div class="tnum" style="font-weight:800;font-size:1.05rem">${val}</div>
+    </div>`;
+  const warnBg = isFull ? 'rgba(220,38,38,.10)' : 'rgba(217,119,6,.12)';
+  const warnBorder = isFull ? 'rgba(220,38,38,.35)' : 'rgba(217,119,6,.38)';
+  const warnText = isFull
+    ? '<strong>Dikkat:</strong> Tam yedek yüklendiğinde mevcut <strong>TÜM profiller, sınıflar, öğrenciler ve kayıtlar</strong> bu yedekle değiştirilecektir.'
+    : '<strong>Bilgi:</strong> Seçmeli yedekte aynı kimlikteki kayıtlar güncellenir, yeni kayıtlar mevcut verilerinize eklenir.';
+  showModal(`
+    <div class="modal" style="max-width:440px">
+      <div class="between mb-2" style="gap:8px;align-items:center">
+        <div class="modal-title">Yedek Önizleme</div>
+        <div class="row" style="gap:4px">
+          ${isEncrypted ? '<span class="chip ok" style="font-size:.7rem">Şifreli (AES-GCM)</span>' : ''}
+          <span class="chip ${isFull?'err':'warn'}" style="font-size:.7rem">${sum.label}</span>
+        </div>
+      </div>
+      <div class="text-xs text-muted mb-2" style="line-height:1.45">
+        Dosya: <strong>${esc(fileName || 'yedek.json')}</strong><br>
+        Kapsam: <strong>${esc(sum.scope)}</strong>${sum.version ? ` · Sürüm: <strong>${esc(sum.version)}</strong>` : ''}${dateStr ? `<br>Tarih: <strong>${esc(dateStr)}</strong>` : ''}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0">
+        ${isFull ? statItem('Profil', sum.profCount) : ''}
+        ${statItem('Sınıf', sum.clsCount)}
+        ${statItem('Öğrenci', sum.stuCount)}
+        ${statItem('Puan Kaydı', sum.scoreCount)}
+        ${statItem('Yoklama Günü', sum.attDays)}
+        ${statItem('Ödev Günü', sum.hwDays)}
+        ${statItem('Seçim Geçmişi', sum.pickCount)}
+      </div>
+      ${sum.clsNames.length ? `<div class="text-xs text-muted mb-2">Sınıflar: <strong>${esc(sum.clsNames.join(', '))}${sum.clsCount > sum.clsNames.length ? ` (+${sum.clsCount - sum.clsNames.length})` : ''}</strong></div>` : ''}
+      ${sum.extras.length ? `<div class="text-xs text-muted mb-2">Ek Bölümler: <strong>${esc(sum.extras.join(', '))}</strong></div>` : ''}
+      <div style="padding:10px 12px;border-radius:10px;background:${warnBg};border:1px solid ${warnBorder};font-size:.82rem;line-height:1.4;margin-bottom:12px">
+        ${warnText}
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="window._pendingBackup=null;closeModal()">Vazgeç</button>
+        <button class="btn ${isFull?'btn-err':'btn-primary'}" onclick="confirmPendingBackupRestore()">Evet, Geri Yükle</button>
+      </div>
+    </div>
+  `);
+}
+function confirmPendingBackupRestore() {
+  const pend = window._pendingBackup;
+  window._pendingBackup = null;
+  if (!pend || !pend.parsed) { closeModal(); return; }
+  const res = _applyBackupObject(pend.parsed);
+  closeModal();
+  if (res.ok) {
+    toast((pend.isEncrypted ? 'Şifreli yedek yüklendi: ' : '') + res.msg, 'ok');
+  } else {
+    toast(res.msg, 'err');
+  }
 }
 function importBackupJSON(inp) {
-  const file = inp.files?.[0]; if (!file) return;
+  const file = inp.files?.[0];
+  if (!file) return;
   const r = new FileReader();
   r.onload = () => {
     try {
-      const parsed = JSON.parse(r.result);
-      if (!parsed.profiles?.length) throw new Error();
-      STATE = parsed; saveState(); render(); toast('Yedek geri yüklendi', 'ok');
-    } catch (e) { toast('Geçersiz yedek dosyası', 'err'); }
+      const text = String(r.result || '').replace(/^\uFEFF/, '');
+      const parsed = JSON.parse(text);
+      if (parsed && parsed.encrypted === true) {
+        openImportEncryptedModal(file);
+        return;
+      }
+      openBackupPreviewModal(parsed, file.name, false);
+    } catch (e) {
+      toast('Geçersiz yedek dosyası (JSON okunamadı)', 'err');
+    } finally {
+      inp.value = '';
+    }
   };
-  r.readAsText(file);
+  r.onerror = () => { toast('Dosya okunamadı', 'err'); inp.value = ''; };
+  r.readAsText(file, 'utf-8');
 }
 function exportExcelCSV() {
   if (STATE.settings.lockExports && !UI.unlocked) { toast('Dışa aktarmak için önce kilidi aç','err'); openPinModal(()=>exportExcelCSV()); return; }
@@ -6291,10 +6622,10 @@ function exportExcelCSV() {
   const rows = [['Sınıf','No','Ad Soyad','Artı','Eksi','Net','Not Ort.','Seçim Sayısı']];
   p.students.forEach(s => {
     const st = stuStats(s.id);
-    rows.push([classNameById(s.classId), s.no||'', s.name, st.plus, st.minus, st.net, st.gradeAvg??'', st.picks]);
+    rows.push([classNameById(s.classId), s.no||'', fmtName(s.name), st.plus, st.minus, st.net, st.gradeAvg??'', st.picks]);
   });
   const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\r\n');
-  downloadBlob(csv, `sinifstudyo-rapor-${todayISO()}.csv`, 'text/csv;charset=utf-8');
+  downloadBlob(csv, `s-secim-rapor-${todayISO()}.csv`, 'text/csv;charset=utf-8');
   toast('Excel uyumlu CSV indirildi', 'ok');
 }
 
@@ -6344,7 +6675,11 @@ function _refreshPinDigits() {
   }
   pinDigits = base;
 }
-function openPinModal(cb) {
+function openPinModal(cb, opts) {
+  if (!isPinActive() && !(opts && opts.force)) {
+    if (cb) cb();
+    return;
+  }
   pinBuf = ''; pinCallback = cb;
   _refreshPinDigits();
   renderPinModal();
@@ -6554,22 +6889,18 @@ async function doExportEncryptedBackup() {
     const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
     const pkg = {
       app: 'S-Seçim',
+      version: '4.0',
       encrypted: true,
       alg: 'AES-GCM-256',
-      salt: btoa(String.fromCharCode(...salt)),
-      iv: btoa(String.fromCharCode(...iv)),
-      ct: btoa(String.fromCharCode(...new Uint8Array(ct)))
+      salt: _bytesToB64(salt),
+      iv: _bytesToB64(iv),
+      ct: _bytesToB64(new Uint8Array(ct))
     };
-    const blob = new Blob([JSON.stringify(pkg)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `s-secim-sifreli-yedek-${todayISO()}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    downloadBlob(JSON.stringify(pkg), `s-secim-sifreli-yedek-${todayISO()}.json`, 'application/json');
     logAudit('Şifreli Yedek Alındı', 'AES-GCM parolalı yedek indirildi');
     closeModal();
     toast('Şifreli yedek indirildi', 'ok');
-  } catch (e) { toast('Şifreleme başarısız', 'err'); }
+  } catch (e) { toast('Şifreleme başarısız: ' + (e?.message || 'bilinmeyen hata'), 'err'); }
 }
 
 function openImportEncryptedModal(file) {
@@ -6591,23 +6922,26 @@ async function doImportEncryptedBackup() {
   const file = window._encPendingFile;
   const pw = (document.getElementById('decPwInp')?.value || '');
   if (!file || !pw) { toast('Parola gerekli', 'err'); return; }
+  if (!(window.crypto && crypto.subtle)) { toast('Bu tarayıcı şifre çözmeyi desteklemiyor', 'err'); return; }
   try {
-    const pkg = JSON.parse(await file.text());
+    const raw = (await file.text()).replace(/^\uFEFF/, '');
+    const pkg = JSON.parse(raw);
     if (!pkg.encrypted || !pkg.salt || !pkg.iv || !pkg.ct) { toast('Geçerli şifreli yedek dosyası değil', 'err'); return; }
-    const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-    const key = await _deriveAesKey(pw, b64(pkg.salt));
-    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(pkg.iv) }, key, b64(pkg.ct));
+    const key = await _deriveAesKey(pw, _b64ToBytes(pkg.salt));
+    let pt;
+    try {
+      pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: _b64ToBytes(pkg.iv) }, key, _b64ToBytes(pkg.ct));
+    } catch (decErr) {
+      toast('Parola hatalı veya dosya değiştirilmiş', 'err');
+      return;
+    }
     const parsed = JSON.parse(new TextDecoder().decode(pt));
-    if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length) {
-      STATE = parsed;
-      saveState();
-      applyTheme();
-      closeModal();
-      render();
-      toast('Şifreli yedek başarıyla yüklendi', 'ok');
-    } else toast('Yedek içeriği geçersiz', 'err');
-  } catch (e) { toast('Parola hatalı veya dosya bozuk', 'err'); }
-  window._encPendingFile = null;
+    const fileName = file.name;
+    window._encPendingFile = null;
+    openBackupPreviewModal(parsed, fileName, true);
+  } catch (e) {
+    toast('Dosya okunamadı veya bozuk JSON', 'err');
+  }
 }
 
 function openEditTeacherModal(profId) {
@@ -6623,8 +6957,8 @@ function openEditTeacherModal(profId) {
           <input id="etName" class="input mt-1" value="${esc(pr.name)}" placeholder="Öğretmen Adı">
         </div>
         <div class="mt-2">
-          <label class="text-xs" style="font-weight:700">YENİ 4 HANELİ PIN (opsiyonel)</label>
-          <input id="etPin" class="input mt-1 tnum" maxlength="4" inputmode="numeric" placeholder="Değiştirmek için 4 haneli yeni PIN gir">
+          <label class="text-xs" style="font-weight:700">YENİ PIN (opsiyonel, 4 veya 6 hane)</label>
+          <input id="etPin" class="input mt-1 tnum" maxlength="6" inputmode="numeric" placeholder="Değiştirmek için 4 veya 6 haneli yeni PIN gir">
         </div>
         <div class="mt-2">
           <label class="text-xs" style="font-weight:700">TUZAK / PANİK PIN (opsiyonel, 4 veya 6 hane)</label>
@@ -6706,11 +7040,11 @@ function openProfileModal(stuId, keepShowAll=false) {
       <div class="between">
         <div class="row-nowrap">
           <div class="avatar avatar-lg" onclick="document.getElementById('photoInp').click()" style="cursor:pointer" title="Fotoğraf yükle">
-            ${s.photo?`<img src="${s.photo}" alt="">`:initials(s.name)}
+            ${s.photo?`<img src="${s.photo}" alt="">`:initials(fmtName(s.name))}
           </div>
           <input id="photoInp" type="file" accept="image/*" class="hide" onchange="uploadStuPhoto('${s.id}', this)">
           <div>
-            <div class="modal-title">${esc(s.name)}</div>
+            <div class="modal-title">${esc(fmtName(s.name))}</div>
             <div class="text-muted">${esc(classNameById(s.classId))}${s.no?' · No: '+esc(s.no):''}</div>
             <div class="row mt-1" style="gap:5px">
               <button class="btn btn-xs" onclick="document.getElementById('photoInp').click()">Fotoğraf Değiştir</button>
@@ -6810,7 +7144,7 @@ function openQuickReasonModal(stuId, val) {
     <div class="modal" style="max-width:400px">
       <div class="between">
         <div>
-          <div class="modal-title">${esc(s.name)}</div>
+          <div class="modal-title">${esc(fmtName(s.name))}</div>
           <div class="text-muted mt-1">Ne için <strong style="color:${isPlus?'var(--ok)':'var(--err)'}">${isPlus?'+1':'−1'}</strong> veriyorsun?</div>
         </div>
         <span class="chip ${isPlus?'ok':'err'} tnum" style="font-size:1.1rem;padding:6px 12px">${isPlus?'+1':'−1'}</span>
@@ -6962,7 +7296,7 @@ function openEditScoreModal(scoreId, returnStuId='') {
   }
   showModal(`
     <div class="modal">
-      <div class="modal-title">Kaydı Düzenle${s?` — ${esc(s.name)}`:''}</div>
+      <div class="modal-title">Kaydı Düzenle${s?` — ${esc(fmtName(s.name))}`:''}</div>
       <div class="mt-2">
         <label class="text-xs" style="font-weight:700">TÜR</label>
         <div id="esTypeSeg" class="seg mt-1" style="width:100%">
@@ -7029,7 +7363,7 @@ function openCustomScoreModal(stuId) {
   const s = P().students.find(x => x.id === stuId); if (!s) return;
   showModal(`
     <div class="modal">
-      <div class="modal-title">${esc(s.name)} — Özel Puan</div>
+      <div class="modal-title">${esc(fmtName(s.name))} — Özel Puan</div>
       <div class="mt-2">
         <div class="between">
           <label class="text-xs" style="font-weight:700">ETİKET / PUAN TÜRÜ (ZORUNLU)</label>
@@ -7122,7 +7456,7 @@ function saveStudent(stuId) {
       closeModal();
       confirmDelete(
         'Sınıf Değişikliği Onayı',
-        `"${s.name}" adlı öğrenci "${oldCls}" sınıfından "${newCls}" sınıfına taşınacak. Onaylıyor musun?`,
+        `"${fmtName(s.name)}" adlı öğrenci "${oldCls}" sınıfından "${newCls}" sınıfına taşınacak. Onaylıyor musun?`,
         () => {
           s.name = name; s.no = no; s.classId = classId;
           logAudit('Öğrenci Sınıf Değişti', `${name}: ${oldCls} → ${newCls}`);
@@ -7208,6 +7542,7 @@ function exportSelectiveBackupJSON() {
   const scopeStuIds = new Set(p.students.filter(s => scope === 'all' || s.classId === scope).map(s => s.id));
   const payload = {
     app: 'S-Seçim',
+    version: '4.0',
     exportedAt: new Date().toISOString(),
     scope: scope === 'all' ? 'all' : classNameById(scope),
     sections: { incStu, incScore, incAtt, incHw, incPicks, incMeta, incAudit },
@@ -7251,13 +7586,8 @@ function exportSelectiveBackupJSON() {
     payload.data.settings = STATE.settings;
     payload.data.audit = p.audit;
   }
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  const tag = scope === 'all' ? 'tum' : classNameById(scope).replace(/\s+/g,'_');
-  a.download = `sinifstudyo_yedek_${tag}_${todayISO()}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
+  const tag = scope === 'all' ? 'tum' : classNameById(scope).replace(/[^a-zA-Z0-9ğüşıöçĞÜŞİÖÇ_-]+/g,'_');
+  downloadBlob(JSON.stringify(payload, null, 2), `s-secim-yedek-${tag}-${todayISO()}.json`, 'application/json');
   toast('Seçmeli yedek indirildi', 'ok');
 }
 

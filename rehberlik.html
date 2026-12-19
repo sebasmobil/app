@@ -129,6 +129,60 @@
       pointer-events: none;
       visibility: hidden;
     }
+
+    /* Karanlık tema garanti kuralları (iOS/WebKit ve dinamik kartlarda beyaz parlamayı önler) */
+    .bg-sky-600 { background-color: #0284c7 !important; }
+    .bg-emerald-600 { background-color: #059669 !important; }
+    html.dark .dark\:bg-slate-800,
+    html.dark .dark\:bg-slate-800\/30,
+    html.dark .dark\:bg-slate-800\/40,
+    html.dark .dark\:bg-slate-800\/50,
+    html.dark .dark\:bg-slate-800\/60 { background-color: #1e293b !important; }
+    html.dark .dark\:bg-slate-900,
+    html.dark .dark\:bg-slate-900\/95 { background-color: #0f172a !important; }
+    html.dark .dark\:bg-slate-950 { background-color: #020617 !important; }
+    html.dark .dark\:bg-rose-950,
+    html.dark .dark\:bg-rose-950\/40,
+    html.dark .dark\:bg-rose-950\/50,
+    html.dark .dark\:bg-rose-950\/60,
+    html.dark .dark\:bg-rose-950\/70 { background-color: rgba(76, 5, 25, 0.72) !important; }
+    html.dark .dark\:bg-emerald-950,
+    html.dark .dark\:bg-emerald-950\/35,
+    html.dark .dark\:bg-emerald-950\/40,
+    html.dark .dark\:bg-emerald-950\/50,
+    html.dark .dark\:bg-emerald-950\/60,
+    html.dark .dark\:bg-emerald-950\/70 { background-color: rgba(2, 44, 34, 0.72) !important; }
+    html.dark .dark\:bg-sky-950,
+    html.dark .dark\:bg-sky-950\/40,
+    html.dark .dark\:bg-sky-950\/50,
+    html.dark .dark\:bg-sky-950\/60,
+    html.dark .dark\:bg-sky-950\/70 { background-color: rgba(8, 47, 73, 0.72) !important; }
+    html.dark .dark\:bg-amber-950,
+    html.dark .dark\:bg-amber-950\/40,
+    html.dark .dark\:bg-amber-950\/50,
+    html.dark .dark\:bg-amber-950\/60,
+    html.dark .dark\:bg-amber-950\/70 { background-color: rgba(69, 26, 3, 0.72) !important; }
+    html.dark .dark\:bg-indigo-950,
+    html.dark .dark\:bg-indigo-950\/40,
+    html.dark .dark\:bg-indigo-950\/50,
+    html.dark .dark\:bg-indigo-950\/70 { background-color: rgba(30, 27, 75, 0.75) !important; }
+    html.dark .dark\:bg-purple-950\/60,
+    html.dark .dark\:bg-purple-950\/70 { background-color: rgba(59, 7, 100, 0.72) !important; }
+    html.dark .dark\:bg-orange-950\/70 { background-color: rgba(67, 20, 7, 0.72) !important; }
+    html.dark .dark\:text-white { color: #f8fafc !important; }
+    html.dark .dark\:text-slate-100 { color: #f1f5f9 !important; }
+    html.dark .dark\:text-slate-200 { color: #e2e8f0 !important; }
+    html.dark .dark\:text-slate-300 { color: #cbd5e1 !important; }
+    html.dark .dark\:text-slate-400 { color: #94a3b8 !important; }
+    html.dark .dark\:text-rose-200,
+    html.dark .dark\:text-rose-300 { color: #fda4af !important; }
+    html.dark .dark\:text-emerald-200,
+    html.dark .dark\:text-emerald-300 { color: #6ee7b7 !important; }
+    html.dark .dark\:text-sky-300 { color: #7dd3fc !important; }
+    html.dark .dark\:text-amber-200,
+    html.dark .dark\:text-amber-300 { color: #fcd34d !important; }
+    html.dark .dark\:text-indigo-200,
+    html.dark .dark\:text-indigo-300 { color: #a5b4fc !important; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased overflow-x-hidden">
@@ -153,7 +207,7 @@
   <!-- Toast Container -->
 
   <!-- MODAL: Parent Occupations (Anne & Baba Meslekleri) -->
-  <div id="parentJobsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+  <div id="parentJobsModal" class="fixed inset-0 z-[55] hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
         <div>
@@ -212,7 +266,7 @@
   </div>
 
   <!-- MODAL: Bulk Contact / WhatsApp / Copy List -->
-  <div id="contactListModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+  <div id="contactListModal" class="fixed inset-0 z-[55] hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
         <div>
@@ -242,18 +296,21 @@
   </div>
 
   <!-- MODAL: Emergency Health Card -->
-  <div id="emergencyCardModal" class="fixed inset-0 z-50 hidden print-target-modal bg-slate-950/75 backdrop-blur-md overscroll-contain flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white dark:bg-slate-900 border-2 border-rose-500 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-      <div class="bg-rose-600 text-white px-5 py-3 flex items-center justify-between">
+  <div id="emergencyCardModal" class="fixed inset-0 z-[70] hidden print-target-modal bg-slate-950/75 backdrop-blur-md overscroll-contain flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 border-2 border-rose-500 rounded-2xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="shrink-0 bg-rose-600 text-white px-5 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2 font-bold text-sm"><i data-lucide="heart-pulse" class="h-5 w-5"></i> ACİL SAĞLIK KARTI</div>
-        <button id="closeEmergencyBtn" type="button" class="no-print p-1 rounded-lg hover:bg-white/20"><i data-lucide="x" class="h-5 w-5"></i></button>
+        <button id="closeEmergencyBtn" type="button" aria-label="Acil kartı kapat" class="no-print p-1.5 rounded-lg bg-white/15 hover:bg-white/25"><i data-lucide="x" class="h-5 w-5"></i></button>
       </div>
-      <div id="emergencyCardBody" class="p-5 space-y-4"></div>
+      <div id="emergencyCardBody" class="modal-scroll-area flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3 scrollbar-thin"></div>
+      <div class="no-print shrink-0 px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/60 flex justify-end">
+        <button id="closeEmergencyFooterBtn" type="button" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-100 dark:text-slate-900 text-white text-xs font-semibold">Kapat</button>
+      </div>
     </div>
   </div>
 
   <!-- MODAL: Teacher Privacy-Filtered Summary -->
-  <div id="teacherSummaryModal" class="fixed inset-0 z-50 hidden print-target-modal bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-3 sm:p-4">
+  <div id="teacherSummaryModal" class="fixed inset-0 z-[70] hidden print-target-modal bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-lg max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-sm font-bold">Öğretmen Paylaşım Özeti (Gizlilik Filtreli)</h3>
@@ -268,7 +325,7 @@
   </div>
 
   <!-- MODAL: Term-End Printable Risk Map Report -->
-  <div id="termReportModal" class="fixed inset-0 z-50 hidden print-target-modal bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+  <div id="termReportModal" class="fixed inset-0 z-[55] hidden print-target-modal bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="no-print shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
         <h3 class="text-sm font-bold">Dönem Sonu Risk Haritası Raporu</h3>
@@ -282,7 +339,7 @@
   </div>
 
   <!-- MODAL: Data Completeness & Consistency Audit -->
-  <div id="dataAuditModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+  <div id="dataAuditModal" class="fixed inset-0 z-[55] hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-2xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
@@ -297,7 +354,7 @@
   </div>
 
   <!-- MODAL: Home Visits Planner -->
-  <div id="homeVisitsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+  <div id="homeVisitsModal" class="fixed inset-0 z-[55] hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-2xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
@@ -311,7 +368,7 @@
   </div>
 
   <!-- MODAL: Archived Graduates -->
-  <div id="archivedStudentsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+  <div id="archivedStudentsModal" class="fixed inset-0 z-[55] hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-sm font-bold">Mezun Arşivi (Salt Okunur)</h3>
@@ -321,7 +378,7 @@
     </div>
   </div>
 
-  <div id="toastContainer" class="fixed bottom-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-2"></div>
+  <div id="toastContainer" class="fixed bottom-20 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-2"></div>
 
   <!-- Main App Shell -->
   <div id="appShell" class="flex flex-col min-h-screen w-full overflow-x-hidden transition-[filter] duration-150">
@@ -329,7 +386,7 @@
     <div id="topBarWrapper" class="fixed top-0 inset-x-0 z-30 shadow-sm">
       <div id="sebasInfoStrip" class="w-full bg-slate-100/95 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800/80 backdrop-blur no-print" style="padding-top: env(safe-area-inset-top, 0px);">
         <div class="max-w-[1400px] mx-auto px-2 h-[22px] flex items-center justify-center">
-          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.9 | ©sebasmobil 2026 | AGPL v3.0</span>
+          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.13 | ©sebasmobil 2026 | AGPL v3.0</span>
         </div>
       </div>
       <header class="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5">
@@ -1034,9 +1091,6 @@
 
       <!-- Fixed Footer -->
       <div class="shrink-0 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/60 flex items-center justify-between gap-2">
-        <button id="deleteStudentInModalBtn" type="button" class="hidden px-3 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs font-medium">
-          Sil
-        </button>
         <div class="flex items-center gap-2 ml-auto">
           <button id="cancelStudentModalBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium">
             Kapat
@@ -1082,7 +1136,7 @@
   </div>
 
   <!-- MODAL: Quick Confirm -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-950/55 backdrop-blur-md overscroll-contain flex items-center justify-center p-4">
+  <div id="confirmModal" class="fixed inset-0 z-[80] hidden bg-slate-950/55 backdrop-blur-md overscroll-contain flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
       <h3 id="confirmTitle" class="text-sm font-bold">Onay</h3>
       <p id="confirmMessage" class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
@@ -1094,7 +1148,7 @@
   </div>
 
   <!-- MODAL: New Note -->
-  <div id="noteModal" class="fixed inset-0 z-50 hidden bg-slate-950/55 backdrop-blur-md overscroll-contain flex items-center justify-center p-4">
+  <div id="noteModal" class="fixed inset-0 z-[65] hidden bg-slate-950/55 backdrop-blur-md overscroll-contain flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold">Yeni Görüşme / İzleme Kaydı</h3>
@@ -2247,7 +2301,6 @@
     document.getElementById('studentModalSubtitle').textContent = isNew
       ? 'Temel kimlik bilgilerini girip kaydedin; form verilerini sekmelerden düzenleyebilirsiniz.'
       : `Okul No: ${base.okulNo || '-'} • Sınıf: ${base.sinif || '-'}`;
-    document.getElementById('deleteStudentInModalBtn').classList.toggle('hidden', isNew);
     const pBtn = document.getElementById('printStudentBtn');
     pBtn.classList.toggle('hidden', isNew);
     pBtn.classList.toggle('flex', !isNew);
@@ -2278,7 +2331,7 @@
       const conflicts = getConflicts(draft);
       const tags = getCriticalTags(draft);
       body.innerHTML = `
-        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="text-xs text-slate-500 dark:text-slate-400">Genel Risk Değerlendirmesi</div>
             <div class="text-base font-bold mt-0.5">${r.label} Risk • ${r.score} puan</div>
@@ -2288,7 +2341,7 @@
         </div>
 
         ${conflicts.length ? `
-          <div class="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-3.5 text-xs text-rose-700 dark:text-rose-300 space-y-1">
+          <div class="rounded-2xl bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-800 p-3.5 text-xs text-rose-700 dark:text-rose-200 space-y-1">
             <div class="font-bold flex items-center gap-1.5"><i data-lucide="alert-triangle" class="h-4 w-4 shrink-0"></i> Formlar Arası Çelişki</div>
             ${conflicts.map(c => `<div class="break-words">• ${escapeHtml(c)}</div>`).join('')}
           </div>
@@ -2299,7 +2352,7 @@
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Hızlı Veli İletişimi</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               ${draft.form2?.f2_anneTel ? `
-                <a href="tel:${cleanTel(draft.form2.f2_anneTel)}" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 transition">
+                <a href="tel:${cleanTel(draft.form2.f2_anneTel)}" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition">
                   <div class="min-w-0">
                     <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Anne ${draft.form2.f2_anneMeslek ? '• ' + escapeHtml(draft.form2.f2_anneMeslek) : ''}</div>
                     <div class="text-xs font-bold text-slate-900 dark:text-white sensitive-data">${escapeHtml(draft.form2.f2_anneTel)}</div>
@@ -2308,7 +2361,7 @@
                 </a>
               ` : ''}
               ${draft.form2?.f2_babaTel ? `
-                <a href="tel:${cleanTel(draft.form2.f2_babaTel)}" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-sky-950/70 transition">
+                <a href="tel:${cleanTel(draft.form2.f2_babaTel)}" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-sky-50 dark:bg-sky-950 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 dark:hover:bg-sky-900 transition">
                   <div class="min-w-0">
                     <div class="text-[11px] font-semibold text-sky-700 dark:text-sky-300">Baba ${draft.form2.f2_babaMeslek ? '• ' + escapeHtml(draft.form2.f2_babaMeslek) : ''}</div>
                     <div class="text-xs font-bold text-slate-900 dark:text-white sensitive-data">${escapeHtml(draft.form2.f2_babaTel)}</div>
@@ -3116,15 +3169,21 @@
     gsInput.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeExpandableSearch(true);
     });
-    // Close search bar + keyboard when tapping any empty area outside search controls
-    document.addEventListener('pointerdown', (e) => {
+    // Hide keyboard when tapping results, and only collapse bar (without wiping active results) on empty taps outside results/modals
+    document.addEventListener('click', (e) => {
       if (!expSearchBar.classList.contains('is-open')) return;
       if (e.target.closest('#expandableSearchBar') || e.target.closest('#searchToggleBtn')) return;
-      if (e.target.closest('button, a, input, select, textarea, label, summary, [data-open-student]')) {
+      const inResults = e.target.closest('#studentsTableBody, #searchFocusBanner, #studentModal, #emergencyCardModal, #teacherSummaryModal, #confirmModal');
+      if (inResults) {
         gsInput.blur();
         return;
       }
-      closeExpandableSearch(true);
+      if (e.target.closest('button, a, input, select, textarea, label, summary')) {
+        gsInput.blur();
+        return;
+      }
+      // If user hasn't typed anything, collapse cleanly; if results are showing, just hide keyboard & collapse bar WITHOUT wiping the found student list
+      closeExpandableSearch(!gsInput.value.trim());
     });
     const clearFocusBannerBtn = document.getElementById('clearSearchFocusBtn');
     if (clearFocusBannerBtn) {
@@ -3307,14 +3366,6 @@
     document.getElementById('cancelStudentModalBtn').addEventListener('click', () => document.getElementById('studentModal').classList.add('hidden'));
     document.getElementById('saveStudentModalBtn').addEventListener('click', saveStudentFromModal);
     document.getElementById('printStudentBtn').addEventListener('click', () => printStudentProfile(state.modal.draft));
-    document.getElementById('deleteStudentInModalBtn').addEventListener('click', () => {
-      const s = state.modal.draft;
-      openConfirm('Öğrenciyi Sil', `${s.adSoyad} silinsin mi?`, () => {
-        state.students = state.students.filter(x => x.id !== s.id);
-        saveStudents(); document.getElementById('studentModal').classList.add('hidden');
-        refreshCurrentView(); showToast('Öğrenci silindi.', 'info');
-      });
-    });
 
     document.getElementById('confirmCancelBtn').addEventListener('click', () => { document.getElementById('confirmModal').classList.add('hidden'); state.confirmCb = null; });
     document.getElementById('confirmOkBtn').addEventListener('click', () => {
@@ -3512,6 +3563,7 @@
     }
   }
   function copyTextToClipboard(text, msg = 'Panoya kopyalandı.') {
+    if (!text) { showToast('Kopyalanacak metin bulunamadı.', 'warning'); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => showToast(msg, 'success')).catch(() => fallbackCopy(text, msg));
     } else fallbackCopy(text, msg);
@@ -4332,11 +4384,23 @@
     });
 
     document.getElementById('emergencyCardBtn')?.addEventListener('click', () => openEmergencyCard(state.modal.draft));
-    document.getElementById('closeEmergencyBtn')?.addEventListener('click', () => document.getElementById('emergencyCardModal').classList.add('hidden'));
+    const hideEmergency = () => document.getElementById('emergencyCardModal').classList.add('hidden');
+    document.getElementById('closeEmergencyBtn')?.addEventListener('click', hideEmergency);
+    document.getElementById('closeEmergencyFooterBtn')?.addEventListener('click', hideEmergency);
+    document.getElementById('emergencyCardModal')?.addEventListener('click', e => { if (e.target.id === 'emergencyCardModal') hideEmergency(); });
+    document.getElementById('teacherSummaryModal')?.addEventListener('click', e => { if (e.target.id === 'teacherSummaryModal') document.getElementById('teacherSummaryModal').classList.add('hidden'); });
 
     document.getElementById('teacherSummaryBtn')?.addEventListener('click', () => openTeacherSummary(state.modal.draft));
     document.getElementById('closeTeacherSummaryBtn')?.addEventListener('click', () => document.getElementById('teacherSummaryModal').classList.add('hidden'));
-    document.getElementById('copyTeacherSummaryBtn')?.addEventListener('click', () => copyTextToClipboard(document.getElementById('teacherSummaryPlainText')?.textContent || '', 'Özet kopyalandı.'));
+    document.getElementById('copyTeacherSummaryBtn')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      const val = document.getElementById('teacherSummaryPlainText')?.textContent || '';
+      copyTextToClipboard(val, 'Öğretmen paylaşım metni kopyalandı.');
+      const orig = btn.textContent;
+      btn.textContent = '✓ Kopyalandı!';
+      btn.classList.add('border-emerald-500', 'text-emerald-600', 'dark:text-emerald-300');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('border-emerald-500', 'text-emerald-600', 'dark:text-emerald-300'); }, 1800);
+    });
     document.getElementById('printTeacherSummaryBtn')?.addEventListener('click', () => {
       document.body.classList.add('print-modal-mode');
       window.print();

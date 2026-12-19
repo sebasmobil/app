@@ -328,7 +328,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   grid-template-columns: repeat(6, 1fr);
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding: 4px 2px max(6px, env(safe-area-inset-bottom));
+  padding: 4px 2px max(4px, calc(env(safe-area-inset-bottom) * 0.45));
   box-shadow: 0 -2px 10px rgba(0,0,0,.05);
 }
 .bnav-btn {
@@ -337,14 +337,14 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 6px 2px;
+  padding: 5px 2px;
   border-radius: var(--radius-xs);
   color: var(--ink-3);
-  font-size: .68rem;
+  font-size: .7rem;
   font-weight: 600;
   position: relative;
 }
-.bnav-btn svg { width: 19px; height: 19px; }
+.bnav-btn svg { width: 23px; height: 23px; }
 .bnav-btn.active { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 3px 0 var(--accent); }
 
 /* Main Content */
@@ -1745,9 +1745,22 @@ label.row > span { min-width: 0; overflow-wrap: anywhere; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 12px;
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--border);
+  padding: 4px 12px;
+  background: var(--accent-soft);
+  border-bottom: 1.5px solid var(--accent-border);
+}
+.mobile-class-bar #topClassBtn {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.mobile-class-bar #topClassBtn:hover {
+  filter: brightness(1.06);
+}
+.mobile-class-bar #mobileClassMeta {
+  color: var(--accent);
+  font-weight: 800;
 }
 @media (min-width: 880px) {
   .mobile-class-bar { display: none; }
@@ -1825,6 +1838,123 @@ label.row > span { min-width: 0; overflow-wrap: anywhere; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+body.privacy-blur .stu-name,
+body.privacy-blur .picker-list-item,
+body.privacy-blur .winner-name,
+body.privacy-blur .att-name,
+body.privacy-blur .chip.num {
+  filter: blur(5px);
+  transition: filter .15s;
+}
+body.privacy-blur .stu-name:hover,
+body.privacy-blur .stu-name:active,
+body.privacy-blur .winner-name:hover,
+body.privacy-blur .att-name:hover {
+  filter: none;
+}
+body.decoy-mode .app-shell {
+  outline: 2px dashed rgba(245,158,11,.35);
+}
+
+.mid-alert-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, .52);
+  backdrop-filter: blur(4px);
+  animation: midFadeIn .22s ease-out;
+  cursor: pointer;
+}
+.mid-alert-card {
+  width: min(560px, 94vw);
+  padding: 28px 24px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  color: #ffffff;
+  text-align: center;
+  box-shadow: 0 22px 60px rgba(0,0,0,.45), 0 0 0 6px rgba(254, 243, 199, .45);
+  animation: midPop .32s cubic-bezier(.22,1.28,.36,1), midPulse 1.1s ease-in-out infinite alternate;
+}
+.mid-alert-icon { font-size: 3.4rem; line-height: 1; margin-bottom: 10px; }
+.mid-alert-title {
+  font-size: clamp(2rem, 6.8vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -.02em;
+  text-shadow: 0 3px 10px rgba(0,0,0,.28);
+}
+.mid-alert-sub {
+  margin-top: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  opacity: .92;
+}
+@keyframes midFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes midPop { from { transform: scale(.72); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes midPulse { from { transform: scale(1); } to { transform: scale(1.03); } }
+
+.mobile-class-bar {
+  transition: padding .18s ease, opacity .18s ease;
+}
+.mobile-class-bar #topClassBtn {
+  transition: font-size .18s ease, padding .18s ease, min-height .18s ease;
+}
+.top-sticky-wrap.scrolled .mobile-class-bar {
+  padding: 3px 12px !important;
+  background: var(--accent-soft) !important;
+  box-shadow: var(--shadow-sm);
+}
+.top-sticky-wrap.scrolled .mobile-class-bar #topClassBtn {
+  font-size: .96rem !important;
+  padding: 3px 12px !important;
+  min-height: 30px !important;
+  border-color: var(--accent-border) !important;
+}
+.top-sticky-wrap.scrolled .mobile-class-bar #mobileClassMeta {
+  font-size: .75rem !important;
+  opacity: .85;
+}
+body.tab-mgmt .mobile-class-bar {
+  display: none !important;
+}
+
+.multi-cls-strip {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 2px 12px 5px;
+  background: var(--accent-soft);
+  border-bottom: 1.5px solid var(--accent-border);
+  scrollbar-width: none;
+}
+.multi-cls-strip::-webkit-scrollbar { display: none; }
+.multi-cls-strip .chip {
+  flex-shrink: 0;
+  font-size: .72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+}
+.multi-cls-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--accent-border);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: .72rem;
+  font-weight: 800;
+  cursor: pointer;
+  margin-left: 6px;
+}
+body.tab-mgmt .multi-cls-strip { display: none !important; }
+@media (min-width: 880px) { .multi-cls-strip { display: none !important; } }
 </style>
 </head>
 <body>
@@ -1852,7 +1982,7 @@ label.row > span { min-width: 0; overflow-wrap: anywhere; }
 
   <!-- Narrow Topbar (< 880px) -->
   <div class="top-sticky-wrap">
-    <div class="app-credit-bar">S-Seçim 1.0 | ©sebasmobil 2026 | AGPL v3.0</div>
+    <div class="app-credit-bar">S-Seçim 2.8 | ©sebasmobil 2026 | AGPL v3.0</div>
     <header class="topbar">
     <div class="brand">
       <div class="brand-mark" style="background:transparent;padding:0;overflow:hidden"><img src="data:image/png;base64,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" alt="S-Seçim" style="width:100%;height:100%;object-fit:cover;display:block"></div>
@@ -1867,10 +1997,10 @@ label.row > span { min-width: 0; overflow-wrap: anywhere; }
     <button class="icon-btn" id="topThemeBtn" onclick="cycleTheme()" title="Tema (Sistem / Gündüz / Gece)" aria-label="Tema Değiştir"></button>
     <button class="icon-btn" id="topLockBtn" onclick="onLockBtn()" title="Öğretmen Kilidi" aria-label="Öğretmen Kilidi"></button>
     </header>
-  </div>
-  <div class="mobile-class-bar" style="padding:8px 12px">
-    <button id="topClassBtn" class="btn" style="font-size:1.28rem;font-weight:900;letter-spacing:-.01em;max-width:260px;border-radius:99px;padding:7px 18px;min-height:44px;line-height:1.1" onclick="openClassPickerModal()" title="Sınıf / Çoklu Sınıf seç"></button>
-    <span id="mobileClassMeta" class="text-sm text-muted" style="font-weight:700"></span>
+    <div class="mobile-class-bar" style="padding:4px 12px">
+      <button id="topClassBtn" class="btn" style="font-size:1.12rem;font-weight:900;letter-spacing:-.01em;max-width:260px;border-radius:99px;padding:4px 14px;min-height:34px;line-height:1.1" onclick="openClassPickerModal()" title="Sınıf / Çoklu Sınıf seç"></button>
+      <span id="mobileClassMeta" class="text-sm text-muted" style="font-weight:700;display:inline-flex;align-items:center"></span>
+    </div>
   </div>
 
   <div class="body-wrap">
@@ -1936,7 +2066,7 @@ label.row > span { min-width: 0; overflow-wrap: anywhere; }
 
 <script>
 /* ═══════════════════════════════════════════════════════════
-   S-Seçim v1.0 — Clean-Slate Single-File Architecture
+   S-Seçim v2.8 — Clean-Slate Single-File Architecture
    Zero external dependencies · Zero native alert/confirm/prompt
    ═══════════════════════════════════════════════════════════ */
 'use strict';
@@ -2067,11 +2197,22 @@ function defaultState() {
       silentPinKeypad: false,
       singleActionLock: false,
       smartLearnSchedule: true,
+      autoLockOnSuspicious: false,
+      ignoreWeekendSuspicious: false,
+      guestModeLock: false,
+      strictOffHours: false,
+      lockExports: true,
+      privacyBlur: false,
       manualSchedStart: '',
       manualSchedEnd: '',
       lockoutStrikes: 0,
       lockoutUntil: 0,
-      lastTimerSec: 60
+      lastTimerSec: 60,
+      timerAlerts: [
+        { on: false, val: 5,  unit: 'm' },
+        { on: false, val: 10, unit: 'm' },
+        { on: false, val: 15, unit: 'm' }
+      ]
     },
     profiles: [prof],
     activeProfileId: prof.id
@@ -2084,6 +2225,8 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
+    const sig = localStorage.getItem(SIG_KEY);
+    if (sig && sig !== _stateChecksum(raw)) _tamperDetected = true;
     const parsed = JSON.parse(raw);
     if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length) {
       STATE = parsed;
@@ -2097,8 +2240,98 @@ function loadState() {
     }
   } catch (e) { /* ignore corrupt storage */ }
 }
+const SNAP_KEY = STORAGE_KEY + '_snaps';
+const SIG_KEY  = STORAGE_KEY + '_sig';
+let _tamperDetected = false;
+
+function _stateChecksum(str) {
+  let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8,'0') + (h1 >>> 0).toString(16).padStart(8,'0');
+}
+
+function _randomSalt(len=16) {
+  const bytes = new Uint8Array(len);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for (let i=0;i<len;i++) bytes[i] = Math.floor(Math.random()*256);
+  return [...bytes].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+async function sha256Hex(str) {
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+  return 'sh:' + simpleHash(str);
+}
+
+async function setProfilePinSecure(prof, pinStr) {
+  prof.pinLen = pinStr.length;
+  prof.pinHash = simpleHash(pinStr); // legacy fallback
+  const salt = _randomSalt(12);
+  prof.pinSalt = salt;
+  prof.pinHashV2 = await sha256Hex(salt + ':' + pinStr);
+}
+
+async function verifyProfilePinAsync(prof, pinStr) {
+  if (prof.pinHashV2 && prof.pinSalt) {
+    const h = await sha256Hex(prof.pinSalt + ':' + pinStr);
+    return h === prof.pinHashV2;
+  }
+  return simpleHash(pinStr) === prof.pinHash;
+}
+
+function _saveDailySnapshot() {
+  try {
+    const today = todayISO();
+    const snaps = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]');
+    if (snaps.length && snaps[0].date === today) return;
+    snaps.unshift({ date: today, ts: Date.now(), data: JSON.stringify(STATE) });
+    while (snaps.length > 7) snaps.pop();
+    localStorage.setItem(SNAP_KEY, JSON.stringify(snaps));
+  } catch (e) {}
+}
+
+function getDailySnapshots() {
+  try { return JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); } catch (e) { return []; }
+}
+
+function restoreDailySnapshot(dateStr) {
+  const snaps = getDailySnapshots();
+  const s = snaps.find(x => x.date === dateStr);
+  if (!s) { toast('Geri yükleme noktası bulunamadı', 'err'); return; }
+  try {
+    const parsed = JSON.parse(s.data);
+    if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length) {
+      STATE = parsed;
+      logAudit('Snapshot Geri Yüklendi', `${dateStr} tarihli otomatik yedek geri yüklendi`);
+      saveState();
+      applyTheme();
+      render();
+      toast(`${dateStr} yedeği geri yüklendi`, 'ok');
+    }
+  } catch (e) { toast('Yedek okunamadı', 'err'); }
+}
+
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) { toast('Depolama alanı dolu olabilir.', 'err'); }
+  try {
+    const raw = JSON.stringify(STATE);
+    localStorage.setItem(STORAGE_KEY, raw);
+    localStorage.setItem(SIG_KEY, _stateChecksum(raw));
+  } catch (e) { toast('Depolama alanı dolu olabilir.', 'err'); }
+}
+
+function togglePrivacyBlur() {
+  STATE.settings.privacyBlur = !STATE.settings.privacyBlur;
+  document.body.classList.toggle('privacy-blur', !!STATE.settings.privacyBlur);
+  saveState();
+  toast(STATE.settings.privacyBlur ? 'Gizli mod açık (isimler bulanık)' : 'Gizli mod kapatıldı', 'ok');
 }
 const P = () => STATE.profiles.find(p => p.id === STATE.activeProfileId) || STATE.profiles[0];
 
@@ -2146,11 +2379,15 @@ let UI = {
   timerRunning: false,
   timerEndAt: 0,
   timerLastBeepSec: -1,
+  timerFiredAlerts: {},
   timerHandle: null,
   timerAccOpen: true,
   timerCustomOpen: false,
   lockCustomOpen: false,
-  lastEditByStu: {}      // stuId -> [timestamps]
+  lastEditByStu: {},     // stuId -> [timestamps]
+  recentMutActions: [],  // [{ts, action}] for rapid burst & reversal detection
+  auditFilter: 'all',    // all | suspicious | pin | score | reset
+  auditSearch: ''
 };
 
 /* ── Audio (Web Audio API — iOS/Android background & lock recovery) ── */
@@ -2547,8 +2784,10 @@ function predictTeacherSchedule(prof=P()) {
   const hourCounts = Array(24).fill(0);
   const dowCounts = Array(7).fill(0);
   const mins = [];
+  const resetAt = prof.usageResetAt || 0;
   const addTs = (ts) => {
     if (!ts || typeof ts !== 'number') return;
+    if (resetAt && ts <= resetAt) return;
     const dt = new Date(ts);
     if (isNaN(dt.getTime())) return;
     hourCounts[dt.getHours()]++;
@@ -2620,13 +2859,98 @@ function clearManualSchedule() {
   render();
 }
 function resetUsageHistory() {
-  P().usageSamples = [];
+  const prof = P();
+  prof.usageSamples = [];
+  prof.usageResetAt = Date.now();
+  _lastUsageSampleTs = 0;
   saveState();
-  toast('Alışkanlık verisi sıfırlandı', 'ok');
+  toast('Alışkanlık verisi sıfırlandı (0 kayıt)', 'ok');
   render();
 }
 
 /* ── Audit Log & Smart Suspicious Detection ── */
+function computeSecurityScore(prof=P()) {
+  const s = STATE.settings || {};
+  let score = 0;
+  const tips = [];
+  if (prof && prof.pinHash !== simpleHash('1234')) score += 20; else tips.push('Demo PIN (1234) değiştirilmeli');
+  if (s.rePinOnCritical) score += 15; else tips.push('Kritik işlemlerde yeniden PIN isteğini aç');
+  if (s.inactivityLock) score += 15; else tips.push('Hareketsizlikte otomatik kilidi aç');
+  if ((prof?.autoLockMin || 10) <= 15) score += 10; else tips.push('Otomatik kilit süresini ≤15 dk yap');
+  if (s.scramblePinKeypad) score += 10; else tips.push('Karışık PIN tuş takımını açabilirsin');
+  if (s.silentPinKeypad) score += 5;
+  if (s.lockOnHide) score += 10; else tips.push('Arka plana atınca kilitlemeyi açabilirsin');
+  if (s.smartLearnSchedule) score += 10;
+  if (s.autoLockOnSuspicious) score += 5;
+  const level = score >= 75 ? 'Yüksek' : (score >= 45 ? 'Orta' : 'Düşük');
+  const cls = score >= 75 ? 'ok' : (score >= 45 ? 'warn' : 'err');
+  return { score: Math.min(100, score), level, cls, tips };
+}
+
+function predictClassSchedules(prof=P()) {
+  const resetAt = prof.usageResetAt || 0;
+  const byCls = {};
+  (prof.classes || []).forEach(c => { byCls[c.id] = { name: c.name, mins: [] }; });
+  const pushTs = (clsId, ts) => {
+    if (!clsId || !byCls[clsId] || !ts || typeof ts !== 'number') return;
+    if (resetAt && ts <= resetAt) return;
+    const dt = new Date(ts);
+    if (isNaN(dt.getTime())) return;
+    byCls[clsId].mins.push(dt.getHours() * 60 + dt.getMinutes());
+  };
+  (prof.scores || []).forEach(x => pushTs(x.classId, x.ts));
+  (prof.pickHistory || []).forEach(x => pushTs(x.classId, x.ts));
+  return Object.values(byCls).filter(c => c.mins.length >= 3).map(c => {
+    c.mins.sort((a, b) => a - b);
+    const p10 = c.mins[Math.floor(c.mins.length * 0.1)];
+    const p90 = c.mins[Math.min(c.mins.length - 1, Math.floor(c.mins.length * 0.9))];
+    return {
+      name: c.name,
+      count: c.mins.length,
+      startText: _fmtMinHHMM(Math.max(0, Math.floor((p10 - 15) / 5) * 5)),
+      endText: _fmtMinHHMM(Math.min(1439, Math.ceil((p90 + 15) / 5) * 5))
+    };
+  });
+}
+
+function approveAuditEntry(id) {
+  const e = (P().auditLog || []).find(x => x.id === id);
+  if (!e) return;
+  e.suspicious = false;
+  e.read = true;
+  e.approved = true;
+  saveState();
+  updateBadges();
+  updateStatusBanner();
+  render();
+  toast('Kayıt onaylandı (sorun yok)', 'ok');
+}
+
+function exportAuditCSV() {
+  if (STATE.settings.lockExports && !UI.unlocked) { toast('Rapor indirmek için önce kilidi aç','err'); openPinModal(()=>exportAuditCSV()); return; }
+  const logs = P().auditLog || [];
+  const q = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  const rows = [['Tarih', 'İşlem', 'Detay', 'Durum', 'Gerekçe', 'Onaylı']];
+  logs.forEach(l => {
+    rows.push([
+      fmtDateTime(l.ts),
+      l.action,
+      l.detail,
+      l.suspicious ? 'Şüpheli' : 'Normal',
+      l.reason || '',
+      l.approved ? 'Evet' : 'Hayır'
+    ]);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.map(q).join(';')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `s-secim-guvenlik-raporu-${todayISO()}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Güvenlik raporu (CSV) indirildi', 'ok');
+}
+
 function logAudit(action, detail, opts={}) {
   const prof = P();
   const now = Date.now();
@@ -2638,7 +2962,7 @@ function logAudit(action, detail, opts={}) {
 
   if (opts.forceReason) reasons.push(opts.forceReason);
   if (h >= 23 || h < 6) reasons.push('Gece saati erişimi (23:00–06:00)');
-  if (dow === 0 || dow === 6) reasons.push('Hafta sonu işlemi');
+  if ((dow === 0 || dow === 6) && !STATE.settings.ignoreWeekendSuspicious) reasons.push('Hafta sonu işlemi');
   if (STATE.settings.smartLearnSchedule && !opts.skipSchedCheck) {
     const sch = predictTeacherSchedule(prof);
     const reliable = sch.isManual || sch.confidence === 'high' || sch.confidence === 'med';
@@ -2659,6 +2983,18 @@ function logAudit(action, detail, opts={}) {
     UI.lastEditByStu[opts.stuId] = arr;
     if (arr.length >= 3) reasons.push('Aynı öğrenciye 2 dk içinde 3+ işlem');
   }
+  // Rapid burst & deletion-after-edit detection
+  const isMut = /Puan|Not|Silindi|Sıfırlandı|Devamsız|Ödev/i.test(action);
+  if (isMut) {
+    UI.recentMutActions = (UI.recentMutActions || []).filter(x => now - x.ts < 30000);
+    UI.recentMutActions.push({ ts: now, action });
+    if (UI.recentMutActions.length >= 6) {
+      reasons.push(`Hızlı seri işlem (30 sn içinde ${UI.recentMutActions.length} işlem)`);
+    }
+    if (/Silindi|Sıfırlandı/i.test(action) && UI.recentMutActions.slice(0, -1).some(x => /Puan|Not|Devamsız/i.test(x.action))) {
+      reasons.push('Yakın tarihli kayıt silme / iz değiştirme şüphesi');
+    }
+  }
 
   const entry = {
     id: uid('log'),
@@ -2667,13 +3003,17 @@ function logAudit(action, detail, opts={}) {
     detail,
     suspicious: reasons.length > 0,
     reason: reasons.join(' · '),
-    read: false
+    read: false,
+    approved: false
   };
   prof.auditLog.unshift(entry);
-  if (prof.auditLog.length > 250) prof.auditLog.length = 250;
+  if (prof.auditLog.length > 500) prof.auditLog.length = 500;
   saveState();
   updateBadges();
   updateStatusBanner();
+  if (entry.suspicious && STATE.settings.autoLockOnSuspicious && UI.unlocked && /Silindi|Sıfırlandı|Hızlı seri|İz/i.test(entry.reason + ' ' + action)) {
+    setTimeout(() => { if (UI.unlocked) { lockNow(); toast('Şüpheli işlem nedeniyle kilit kapatıldı', 'err'); } }, 200);
+  }
 }
 const unreadSuspiciousCount = () => P().auditLog.filter(l => l.suspicious && !l.read).length;
 
@@ -2686,10 +3026,18 @@ const unreadSuspiciousCount = () => P().auditLog.filter(l => l.suspicious && !l.
   }, { passive: true, capture: true });
 });
 
+function isOffHoursNow() {
+  const d = new Date();
+  const h = d.getHours();
+  if (h >= 23 || h < 6) return true;
+  const sch = predictTeacherSchedule(P());
+  const curMin = h * 60 + d.getMinutes();
+  return (sch.isManual || sch.confidence === 'high' || sch.confidence === 'med') && (curMin < sch.startMin || curMin > sch.endMin);
+}
 function requireCriticalPin(cb) {
-  if (STATE.settings.rePinOnCritical) {
-    openPinModal(cb);
-  } else if (!UI.unlocked) {
+  const offHours = STATE.settings.strictOffHours && isOffHoursNow();
+  if (STATE.settings.rePinOnCritical || offHours || !UI.unlocked) {
+    if (offHours && !STATE.settings.rePinOnCritical) toast('Ders saati dışı kritik işlem — PIN gerekli', 'err');
     openPinModal(cb);
   } else {
     cb();
@@ -3126,13 +3474,15 @@ function toggleMute() {
 function ringBell() { playBell(); toast('Dikkat zili çalındı'); }
 
 function goTab(tab) {
-  if (tab === 'mgmt' && !UI.unlocked) {
-    openPinModal(() => { UI.tab = 'mgmt'; render(); });
+  const guestBlocked = STATE.settings.guestModeLock && ['att','hw','grp','hist','mgmt'].includes(tab);
+  if ((tab === 'mgmt' || guestBlocked) && !UI.unlocked) {
+    toast(guestBlocked ? 'Misafir kilidi aktif — önce PIN gir' : 'Önce öğretmen kilidini açmalısın', 'err');
+    openPinModal(() => { UI.tab = tab; render(); });
     return;
   }
   UI.tab = tab;
   render();
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.top-sticky-wrap')?.classList.remove('scrolled');
 }
 function updateBadges() {
   const susp = unreadSuspiciousCount();
@@ -3155,7 +3505,10 @@ function updateBadges() {
 function activeScopeLabel() {
   const p = P();
   if (STATE.settings.multiClass && p.multiClassIds?.length > 1) {
-    return `${p.multiClassIds.length} Sınıf ▾`;
+    const valid = p.multiClassIds.filter(id => p.classes.some(c => c.id === id));
+    if (valid.length > 1) {
+      return `${valid.map(id => classNameById(id)).join(' · ')} ▾`;
+    }
   }
   return `${classNameById(p.activeClassId)} ▾`;
 }
@@ -3163,12 +3516,32 @@ function syncClassSelects() {
   const p = P();
   const lbl = activeScopeLabel();
   const tb = document.getElementById('topClassBtn');
-  if (tb) tb.innerHTML = `<span class="truncate">${esc(lbl)}</span>`;
+  const scopeArr = activeScopeClassIds();
+  if (tb) {
+    tb.innerHTML = `<span id="topClassBtnTxt" style="white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis">${esc(lbl)}</span>`;
+    tb.style.maxWidth = 'calc(100vw - 108px)';
+    tb.style.padding = '4px 14px';
+    tb.style.fontSize = '1.12rem';
+    // Only shrink if the text actually overflows available width!
+    requestAnimationFrame(() => {
+      const txt = document.getElementById('topClassBtnTxt');
+      if (!tb || !txt) return;
+      let px = 18;
+      tb.style.fontSize = px + 'px';
+      while (px > 10 && txt.scrollWidth > txt.clientWidth + 1) {
+        px -= 1;
+        tb.style.fontSize = px + 'px';
+      }
+      if (px <= 13) tb.style.padding = '4px 10px';
+    });
+  }
   const mm = document.getElementById('mobileClassMeta');
   if (mm) {
-    const scopeIds = new Set(activeScopeClassIds());
+    const scopeIds = new Set(scopeArr);
     const cnt = p.students.filter(s => scopeIds.has(s.classId)).length;
-    mm.textContent = p.classes.length ? `${cnt} öğrenci` : 'Sınıf yok';
+    mm.textContent = p.classes.length ? (scopeArr.length > 1 ? `${cnt} öğr.` : `${cnt} öğrenci`) : 'Sınıf yok';
+    mm.style.whiteSpace = 'nowrap';
+    mm.style.flexShrink = '0';
   }
   const rb = document.getElementById('railClassBtn');
   if (rb) rb.innerHTML = `<span class="truncate">${esc(lbl.replace(' ▾',''))}</span><span style="opacity:.6">▾</span>`;
@@ -3260,11 +3633,77 @@ function _releaseWakeLock() {
     if (_timerWakeLock) { _timerWakeLock.release().catch(() => {}); _timerWakeLock = null; }
   } catch (e) {}
 }
+function _getTimerAlerts() {
+  if (!Array.isArray(STATE.settings.timerAlerts) || STATE.settings.timerAlerts.length !== 3) {
+    STATE.settings.timerAlerts = [
+      { on: false, val: 5,  unit: 'm' },
+      { on: false, val: 10, unit: 'm' },
+      { on: false, val: 15, unit: 'm' }
+    ];
+  }
+  return STATE.settings.timerAlerts;
+}
+function updateTimerAlert(idx, field, value) {
+  const arr = _getTimerAlerts();
+  if (!arr[idx]) return;
+  if (field === 'on') arr[idx].on = !!value;
+  else if (field === 'val') arr[idx].val = Math.max(1, Math.min(999, parseInt(value, 10) || 1));
+  else if (field === 'unit') arr[idx].unit = value === 's' ? 's' : 'm';
+  saveState();
+  render();
+}
+let _midAlertTimer = null;
+function showMidAlertBanner(labelText) {
+  const existing = document.getElementById('midAlertOverlay');
+  if (existing) existing.remove();
+  clearTimeout(_midAlertTimer);
+  const el = document.createElement('div');
+  el.id = 'midAlertOverlay';
+  el.className = 'mid-alert-overlay';
+  el.innerHTML = `
+    <div class="mid-alert-card">
+      <div class="mid-alert-icon">⏳</div>
+      <div class="mid-alert-title">${esc(labelText)}</div>
+      <div class="mid-alert-sub">Kapatmak için dokun</div>
+    </div>
+  `;
+  el.onclick = () => { clearTimeout(_midAlertTimer); el.remove(); };
+  document.body.appendChild(el);
+  _midAlertTimer = setTimeout(() => { el.remove(); }, 6000);
+}
+function playMidAlert() {
+  if (STATE.settings.muted) return;
+  // Clear 3-note ascending chime repeated twice (~2.3s total)
+  const seq = [
+    [0,    659.25, 0.36, 0.22],
+    [220,  880.00, 0.36, 0.22],
+    [440, 1046.50, 0.52, 0.24],
+    [1050, 659.25, 0.36, 0.22],
+    [1270, 880.00, 0.36, 0.22],
+    [1490,1046.50, 0.72, 0.26]
+  ];
+  seq.forEach(([delay, freq, dur, vol]) => {
+    setTimeout(() => beep(freq, dur, 'triangle', vol), delay);
+  });
+}
 function syncTimerTick() {
   if (!UI.timerRunning || !UI.timerEndAt) return;
   const rem = Math.max(0, Math.ceil((UI.timerEndAt - Date.now()) / 1000));
   if (rem !== UI.timerLeft) {
     UI.timerLeft = rem;
+    if (rem > 0) {
+      const alerts = _getTimerAlerts();
+      for (let i = 0; i < alerts.length; i++) {
+        const a = alerts[i];
+        if (!a || !a.on) continue;
+        const sec = a.unit === 's' ? a.val : a.val * 60;
+        if (sec > 0 && sec < UI.timerTotal && rem <= sec && !UI.timerFiredAlerts[i]) {
+          UI.timerFiredAlerts[i] = true;
+          playMidAlert();
+          showMidAlertBanner(`SON ${a.val} ${a.unit === 's' ? 'SANİYE' : 'DAKİKA'} KALDI!`);
+        }
+      }
+    }
     if (rem <= 5 && rem > 0 && rem !== UI.timerLastBeepSec) {
       UI.timerLastBeepSec = rem;
       beep(740, 0.1, 'triangle', 0.18);
@@ -3284,7 +3723,8 @@ function toggleTimer() {
   if (UI.timerRunning) stopTimer();
   else {
     getAudio(); // unlock AudioContext on user tap
-    if (UI.timerLeft <= 0) UI.timerLeft = UI.timerTotal;
+    if (UI.timerLeft <= 0) { UI.timerLeft = UI.timerTotal; UI.timerFiredAlerts = {}; }
+    if (UI.timerLeft === UI.timerTotal) UI.timerFiredAlerts = {};
     UI.timerRunning = true;
     UI.timerEndAt = Date.now() + UI.timerLeft * 1000;
     UI.timerLastBeepSec = -1;
@@ -3316,6 +3756,7 @@ function closeFsTimer(e) {
 function stopAndResetTimer() {
   stopTimer();
   UI.timerLeft = UI.timerTotal;
+  UI.timerFiredAlerts = {};
   closeFsTimer();
   updateTimerPills();
   updateTimerDOM();
@@ -3413,8 +3854,13 @@ function timerWidgetHTML(compact=false) {
           <button class="btn" onclick="setTimerSec(UI.timerTotal)">Sıfırla</button>
         </div>
       `}
+      ${(() => {
+        const armed = _getTimerAlerts().filter(a => a.on);
+        if (!armed.length || UI.timerCustomOpen) return '';
+        return `<div class="chip-row" style="justify-content:center;gap:4px">${armed.map(a => `<span class="chip warn tnum" style="font-size:.7rem;padding:2px 7px">🔔 Son ${a.val} ${a.unit==='s'?'sn':'dk'}</span>`).join('')}</div>`;
+      })()}
       ${UI.timerCustomOpen ? `
-      <div style="width:100%;max-width:340px;padding:10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;align-items:center">
+      <div style="width:100%;max-width:360px;padding:10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;align-items:center">
         <div class="row" style="justify-content:center">
           <input id="custMin" class="input tnum" type="number" min="0" max="60" value="${Math.floor(UI.timerTotal/60)}" style="width:74px" aria-label="Dakika">
           <span class="text-muted">dk</span>
@@ -3426,6 +3872,23 @@ function timerWidgetHTML(compact=false) {
           <span class="text-xs" style="font-weight:700">Bitiş saati:</span>
           <input id="targetEndTime" class="input tnum" type="time" style="width:auto;padding:5px 9px" aria-label="Bitiş saati">
           <button class="btn btn-sm btn-ok" onclick="startTimerUntilClock()">Saate Göre Başlat</button>
+        </div>
+        <div style="width:100%;padding-top:8px;border-top:1px solid var(--border)">
+          <div class="text-xs text-muted mb-1" style="font-weight:700;text-align:center">ARA UYARILAR (Sınav / Etkinlik — en fazla 3)</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${_getTimerAlerts().map((a, idx) => `
+              <div class="row-nowrap" style="justify-content:center;gap:6px">
+                <input class="chk" type="checkbox" ${a.on?'checked':''} onchange="updateTimerAlert(${idx},'on',this.checked)" aria-label="Ara uyarı ${idx+1}">
+                <span class="text-xs" style="font-weight:700">Son</span>
+                <input class="input tnum" type="number" min="1" max="999" value="${a.val}" style="width:66px;padding:4px 6px" onchange="updateTimerAlert(${idx},'val',this.value)" aria-label="Uyarı süresi ${idx+1}">
+                <select class="select" style="width:auto;padding:4px 8px" onchange="updateTimerAlert(${idx},'unit',this.value)" aria-label="Uyarı birimi ${idx+1}">
+                  <option value="m" ${a.unit==='m'?'selected':''}>dk</option>
+                  <option value="s" ${a.unit==='s'?'selected':''}>sn</option>
+                </select>
+                <span class="text-xs text-muted">kala</span>
+              </div>
+            `).join('')}
+          </div>
         </div>
       </div>
       ` : ''}
@@ -3514,12 +3977,13 @@ function drawWheel() {
 
     ctx.save();
     ctx.rotate(start + arc/2);
-    ctx.textAlign = 'right';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
     ctx.fillStyle = '#ffffff';
-    const fs = list.length > 18 ? 10 : list.length > 12 ? 11.5 : 13;
+    const fs = list.length > 18 ? 10.5 : list.length > 12 ? 12 : 13.5;
     ctx.font = `700 ${fs}px system-ui, sans-serif`;
     const label = stu.name.length > 14 ? stu.name.slice(0,13)+'…' : stu.name;
-    ctx.fillText(label, r - 12, fs/3);
+    ctx.fillText(label, 38, 0, r - 46);
     ctx.restore();
   });
   ctx.restore();
@@ -4021,6 +4485,7 @@ function updateProjectorContent() {
    9. PAGE RENDERERS
    ═══════════════════════════════════════════════════════════ */
 function render() {
+  document.body.classList.toggle('tab-mgmt', UI.tab === 'mgmt');
   applyTheme();
   syncClassSelects();
   updateBadges();
@@ -4635,22 +5100,21 @@ function viewHw() {
             <button class="btn btn-xs" onclick="UI.hwSelected.clear();render()">Kapat</button>
           </div>
         </div>
-        <div class="row mb-1">
-          <button class="btn btn-sm btn-ok" onclick="hwApplyStatus('done')">Yaptı</button>
-          <button class="btn btn-sm btn-warn" onclick="hwApplyStatus('part')">Eksik</button>
-          <button class="btn btn-sm btn-err" onclick="hwApplyStatus('miss')">Yapmadı</button>
-          <button class="btn btn-sm" onclick="confirmDelete('Seçilmeyenleri işaretle','Seçili olmayan öğrencilere Yapmadı ve 0 puan verilecek.',()=>hwMarkUnselectedZero())">Seçilmeyenlere 0</button>
+        <div class="row mb-2" style="gap:6px;flex-wrap:wrap;align-items:center">
+          <div class="row-nowrap" style="gap:4px">
+            <button type="button" class="btn btn-xs" style="min-width:30px" onclick="const el=document.getElementById('hwPMQty');if(el)el.value=Math.max(1,(parseInt(el.value,10)||1)-1)">−</button>
+            <input id="hwPMQty" class="input tnum" type="number" min="1" max="999" value="1" style="width:58px;padding:4px 6px;text-align:center;font-weight:800" aria-label="Puan adedi">
+            <button type="button" class="btn btn-xs" style="min-width:30px" onclick="const el=document.getElementById('hwPMQty');if(el)el.value=Math.min(999,(parseInt(el.value,10)||1)+1)">+</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-ok" style="font-weight:800" onclick="hwApplyPM(Math.max(1,parseInt(document.getElementById('hwPMQty')?.value,10)||1))">+ Ver</button>
+          <button type="button" class="btn btn-sm btn-err" style="font-weight:800" onclick="hwApplyPM(-Math.max(1,parseInt(document.getElementById('hwPMQty')?.value,10)||1))">− Ver</button>
+          <button type="button" class="btn btn-sm" style="margin-left:auto" onclick="confirmDelete('Seçili kayıtları sıfırla','Seçili öğrencilerin bu tarihteki ödev artı/eksi puanları temizlenecek. Emin misin?',()=>hwResetSelectedPM())">Sıfırla</button>
         </div>
-        <div class="row mb-1">
-          <span class="text-xs" style="font-weight:700">Çoklu +/−:</span>
-          ${[1,2,3,5].map(n => `<button class="btn btn-xs btn-ok tnum" onclick="hwApplyPM(${n})">+${n}</button>`).join('')}
-          ${[-1,-2,-3,-5].map(n => `<button class="btn btn-xs btn-err tnum" onclick="hwApplyPM(${n})">${n}</button>`).join('')}
-        </div>
-        <div class="row">
-          <span class="text-xs" style="font-weight:700">Puan:</span>
-          ${[100,75,50,25,0].map(g => `<button class="btn btn-xs tnum" onclick="hwApplyGrade(${g})">${g}</button>`).join('')}
-          <input id="hwCustomGrade" class="input tnum" type="number" min="0" max="100" placeholder="Özel" style="width:74px;padding:3px 7px">
-          <button class="btn btn-xs btn-primary" onclick="hwApplyGrade(document.getElementById('hwCustomGrade').value)">Ver</button>
+        <div class="row" style="gap:5px;flex-wrap:wrap;align-items:center">
+          <span class="text-xs" style="font-weight:700">Not:</span>
+          ${[100,75,50,25,0].map(g => `<button type="button" class="btn btn-xs tnum" onclick="hwApplyGrade(${g})">${g}</button>`).join('')}
+          <input id="hwCustomGrade" class="input tnum" type="number" min="0" max="100" placeholder="Özel" style="width:68px;padding:3px 7px">
+          <button type="button" class="btn btn-xs btn-primary" onclick="hwApplyGrade(document.getElementById('hwCustomGrade').value)">Ver</button>
         </div>
       </div>
     ` : ''}
@@ -4661,7 +5125,11 @@ function hwListRowsHTML(students, hw) {
   return students.map(s => {
     const rec = hw?.records?.[s.id];
     const sel = UI.hwSelected.has(s.id);
-    const badge = rec?.status==='done' ? `<span class="chip ok">Yaptı</span>`
+    const pmVal = typeof rec?.pm === 'number' ? rec.pm : 0;
+    const badge = pmVal > 0 ? `<span class="chip ok tnum" style="font-weight:800">+${pmVal}</span>`
+      : pmVal < 0 ? `<span class="chip err tnum" style="font-weight:800">−${Math.abs(pmVal)}</span>`
+      : rec?.grade != null ? `<span class="chip active tnum" style="font-weight:800">${rec.grade}</span>`
+      : rec?.status==='done' ? `<span class="chip ok">Yaptı</span>`
       : rec?.status==='part' ? `<span class="chip warn">Eksik</span>`
       : rec?.status==='miss' ? `<span class="chip err">Yapmadı</span>`
       : `<span class="chip soft">Bekliyor</span>`;
@@ -4731,11 +5199,38 @@ function hwApplyPM(val) {
   UI.hwSelected.forEach(id => {
     const scId = givePM(id, val, cat, `${UI.hwDate} Ödev`, true);
     if (scId) ids.push(scId);
-    hw.records[id] = { ...(hw.records[id]||{}), pm: (hw.records[id]?.pm||0) + val, status: hw.records[id]?.status || (val>0?'done':'miss') };
+    hw.records[id] = { ...(hw.records[id]||{}), pm: (hw.records[id]?.pm||0) + val };
   });
   pushUndo(`Toplu ${val>0?'+':''}${val} (${ids.length} kişi)`, ids);
   UI.hwSelected.clear();
   saveState(); toast(`${ids.length} öğrenciye ${val>0?'+':''}${val} verildi`, val>0?'ok':'err'); render();
+}
+function hwResetSelectedPM() {
+  if (!UI.unlocked) { openPinModal(() => hwResetSelectedPM()); return; }
+  const p = P();
+  const hw = getOrCreateHwForDate(UI.hwDate, false);
+  const noteTag = `${UI.hwDate} Ödev`;
+  const selIds = new Set(UI.hwSelected);
+  if (!selIds.size) return;
+  let removed = 0;
+  p.scores = p.scores.filter(sc => {
+    const match = selIds.has(sc.stuId) && sc.note === noteTag && (sc.type === 'plus' || sc.type === 'minus');
+    if (match) removed++;
+    return !match;
+  });
+  if (hw && hw.records) {
+    selIds.forEach(id => {
+      if (hw.records[id]) {
+        delete hw.records[id].pm;
+        if (hw.records[id].grade == null) delete hw.records[id];
+      }
+    });
+  }
+  UI.hwSelected.clear();
+  logAudit('Ödev Puanı Sıfırlandı', `${selIds.size} öğrenci (${UI.hwDate})`);
+  saveState();
+  render();
+  toast(`${selIds.size} öğrencinin ödev artı/eksi kaydı temizlendi`, 'ok');
 }
 function hwApplyGrade(raw) {
   if (!UI.unlocked) { openPinModal(() => hwApplyGrade(raw)); return; }
@@ -5250,6 +5745,9 @@ function viewMgmt() {
           <button class="btn btn-sm" onclick="document.getElementById('importJsonInp').click()">JSON Yedek Yükle</button>
           <input id="importJsonInp" type="file" accept=".json" class="hide" onchange="importBackupJSON(this)">
           <button class="btn btn-sm btn-ok" onclick="exportExcelCSV()">Excel CSV İndir</button>
+          <button class="btn btn-sm" onclick="openExportEncryptedModal()">🔒 Şifreli Yedek İndir</button>
+          <button class="btn btn-sm" onclick="document.getElementById('importEncInp').click()">🔓 Şifreli Yedek Yükle</button>
+          <input id="importEncInp" type="file" accept=".json" class="hide" onchange="openImportEncryptedModal(this.files[0]);this.value=''">
         </div>
       </div>
 
@@ -5274,6 +5772,22 @@ function viewMgmt() {
         <div class="row" style="flex-wrap:wrap">
           <button class="btn btn-sm btn-warn" onclick="confirmSelectiveReset()">Seçilenleri Sıfırla</button>
           <button class="btn btn-sm btn-err" onclick="requireCriticalPin(()=>confirmDelete('Fabrika ayarlarına dön','Tüm sınıflar, öğrenciler, yoklama, ödev ve puan kayıtları silinip uygulama sıfırdan başlayacak. Emin misin?',()=>{localStorage.removeItem(STORAGE_KEY);location.reload();}))">Tüm Uygulamayı Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="card mt-2">
+        <div class="card-title mb-1">Otomatik Günlük Geri Yükleme Noktaları</div>
+        <p class="text-muted text-xs mb-2">Son 7 güne ait günlük otomatik yedekler cihazında saklanır.</p>
+        <div class="student-list" style="max-height:180px">
+          ${getDailySnapshots().map(sn => `
+            <div class="stu-row">
+              <div class="stu-info">
+                <div class="stu-name tnum">${esc(sn.date)}</div>
+                <div class="stu-meta">${fmtDateTime(sn.ts)}</div>
+              </div>
+              <button class="btn btn-xs" onclick="requireCriticalPin(()=>confirmDelete('Yedeği geri yükle','${escJs(sn.date)} tarihli anlık görüntü geri yüklenecek. Devam edilsin mi?',()=>restoreDailySnapshot('${escJs(sn.date)}')))">Geri Yükle</button>
+            </div>
+          `).join('') || `<div class="text-muted text-sm">Henüz kayıtlı günlük yedek yok.</div>`}
         </div>
       </div>
     `;
@@ -5304,15 +5818,54 @@ function viewMgmt() {
       </div>
     `;
   } else if (UI.mgmtSub === 'audit') {
-    const logs = p.auditLog;
+    const allLogs = p.auditLog || [];
     const sch = predictTeacherSchedule(p);
+    const clsSch = predictClassSchedules(p);
+    const sec = computeSecurityScore(p);
     const dowNames = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
     const activeDayStr = sch.activeDows.map(i => dowNames[i]).join(', ');
     const maxH = Math.max(...sch.hourCounts, 1);
     const confLabel = sch.confidence === 'manual' ? 'Manuel ayar' : (sch.confidence === 'high' ? 'Güvenilir' : (sch.confidence === 'med' ? 'Orta' : 'Öğreniliyor'));
     const confCls = sch.confidence === 'manual' ? 'active' : (sch.confidence === 'high' ? 'ok' : (sch.confidence === 'med' ? 'warn' : 'soft'));
     const startH = Math.floor(sch.startMin / 60), endH = Math.floor(sch.endMin / 60);
+    const pinFailCnt = allLogs.filter(l => /Hatalı PIN/i.test(l.action)).length;
+    const suspCnt = allLogs.filter(l => l.suspicious).length;
+    const af = UI.auditFilter || 'all';
+    const aq = trNorm(UI.auditSearch || '');
+    const logs = allLogs.filter(l => {
+      if (af === 'suspicious' && !l.suspicious) return false;
+      if (af === 'pin' && !/PIN|Kilit|Giriş/i.test(l.action)) return false;
+      if (af === 'score' && !/Puan|Not|Devamsız|Ödev/i.test(l.action)) return false;
+      if (af === 'reset' && !/Silindi|Sıfırlandı|Sıfırlama/i.test(l.action)) return false;
+      if (aq && !trNorm(l.action + ' ' + l.detail + ' ' + (l.reason || '')).includes(aq)) return false;
+      return true;
+    });
     body = `
+      <div class="card mb-2">
+        <div class="between mb-2">
+          <div>
+            <div class="card-title">Güvenlik Durumu</div>
+            <div class="text-xs text-muted">Aktif PIN & kilit ayarlarına göre anlık değerlendirme</div>
+          </div>
+          <span class="chip ${sec.cls}" style="font-weight:900">${sec.level} · ${sec.score}/100</span>
+        </div>
+        <div class="grid-3 mb-2" style="gap:6px">
+          <div style="padding:8px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);text-align:center">
+            <div class="tnum" style="font-size:1.15rem;font-weight:900;color:var(--err)">${suspCnt}</div>
+            <div class="text-xs text-muted">Şüpheli</div>
+          </div>
+          <div style="padding:8px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);text-align:center">
+            <div class="tnum" style="font-size:1.15rem;font-weight:900;color:var(--warn)">${pinFailCnt}</div>
+            <div class="text-xs text-muted">Hatalı PIN</div>
+          </div>
+          <div style="padding:8px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);text-align:center">
+            <div class="tnum" style="font-size:1.15rem;font-weight:900;color:var(--accent)">${allLogs.length}</div>
+            <div class="text-xs text-muted">Toplam Log</div>
+          </div>
+        </div>
+        ${sec.tips.length ? `<div class="text-xs text-muted"><strong>Öneri:</strong> ${sec.tips.slice(0,2).map(esc).join(' · ')}</div>` : `<div class="text-xs" style="color:var(--ok);font-weight:700">✓ Tüm temel güvenlik katmanları aktif.</div>`}
+      </div>
+
       <div class="card mb-2">
         <div class="between mb-1">
           <div class="card-title">Tahmini Ders Programı (Otomatik Öğrenme)</div>
@@ -5328,6 +5881,14 @@ function viewMgmt() {
             <div style="font-size:.88rem;font-weight:700;margin-top:3px">${esc(activeDayStr)}</div>
           </div>
         </div>
+        ${clsSch.length ? `
+          <div class="mb-2">
+            <div class="text-xs text-muted mb-1" style="font-weight:700">SINIF BAZLI AKTİF SAATLER</div>
+            <div class="chip-row" style="gap:5px">
+              ${clsSch.map(c => `<span class="chip soft tnum" style="font-size:.72rem"><strong>${esc(c.name)}</strong>: ${c.startText}–${c.endText}</span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
         <div class="text-xs text-muted mb-1">24 Saatlik Kullanım Dağılımı</div>
         <div style="display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:42px;padding:4px 4px 2px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border)">
           ${sch.hourCounts.map((c, hr) => {
@@ -5337,10 +5898,20 @@ function viewMgmt() {
           }).join('')}
         </div>
         <div class="between text-xs text-muted mt-1 mb-2"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
-        <label style="display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;cursor:pointer;line-height:1.35" class="mb-2">
-          <input class="chk" style="flex-shrink:0;margin-top:2px" type="checkbox" ${STATE.settings.smartLearnSchedule?'checked':''} onchange="STATE.settings.smartLearnSchedule=this.checked;saveState();toast(this.checked?'Alışkanlık dışı saat uyarıları aktif':'Alışkanlık dışı saat uyarıları kapatıldı')">
-          <span class="text-sm">Alışılmış saat/gün dışındaki işlemleri otomatik şüpheli işaretle</span>
-        </label>
+        <div style="display:flex;flex-direction:column;gap:8px" class="mb-2">
+          <label class="row text-sm" style="cursor:pointer;gap:8px">
+            <input class="chk" type="checkbox" ${STATE.settings.smartLearnSchedule?'checked':''} onchange="STATE.settings.smartLearnSchedule=this.checked;saveState();render()">
+            <span>Alışılmış saat/gün dışındaki işlemleri otomatik şüpheli işaretle</span>
+          </label>
+          <label class="row text-sm" style="cursor:pointer;gap:8px">
+            <input class="chk" type="checkbox" ${STATE.settings.ignoreWeekendSuspicious?'checked':''} onchange="STATE.settings.ignoreWeekendSuspicious=this.checked;saveState();toast(this.checked?'Hafta sonu yanlış alarm olarak işaretlenmeyecek':'Hafta sonu uyarıları yeniden aktif')">
+            <span>Hafta sonu işlemlerini şüpheli işaretleme</span>
+          </label>
+          <label class="row text-sm" style="cursor:pointer;gap:8px">
+            <input class="chk" type="checkbox" ${STATE.settings.autoLockOnSuspicious?'checked':''} onchange="STATE.settings.autoLockOnSuspicious=this.checked;saveState();render()">
+            <span>Kritik şüpheli işlemde kilidi anında otomatik kapat</span>
+          </label>
+        </div>
         <div class="row" style="gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border)">
           <span class="text-xs text-muted" style="font-weight:700">Manuel:</span>
           <input id="manSchedStart" type="time" class="input tnum" style="width:auto;padding:4px 6px" value="${esc(STATE.settings.manualSchedStart||sch.startText)}">
@@ -5348,28 +5919,35 @@ function viewMgmt() {
           <input id="manSchedEnd" type="time" class="input tnum" style="width:auto;padding:4px 6px" value="${esc(STATE.settings.manualSchedEnd||sch.endText)}">
           <button type="button" class="btn btn-xs btn-primary" onclick="saveManualSchedule()">Kaydet</button>
           ${sch.isManual?`<button type="button" class="btn btn-xs" onclick="clearManualSchedule()">Otomatiğe Dön</button>`:''}
-          <button type="button" class="btn btn-xs btn-warn" style="margin-left:auto" onclick="confirmDelete('Alışkanlık verisini sıfırla','Öğrenilen kullanım saati örnekleri temizlenecek. Emin misin?',()=>resetUsageHistory())">Veriyi Sıfırla</button>
+          <button type="button" class="btn btn-xs btn-warn" style="margin-left:auto" onclick="confirmDelete('Alışkanlık verisini sıfırla','Öğrenilen kullanım saati örnekleri temizlenecek. Öğrenci puanları korunur. Emin misin?',()=>resetUsageHistory())">Veriyi Sıfırla</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
           <div class="card-title">Akıllı İzleme & Şüpheli İşlem Logu</div>
-          <div class="row">
-            <button class="btn btn-sm" onclick="markAuditRead()">Tümünü Okundu Yap</button>
+          <div class="row" style="gap:6px">
+            <button class="btn btn-xs btn-ok" onclick="exportAuditCSV()">CSV İndir</button>
+            <button class="btn btn-xs" onclick="markAuditRead()">Tümünü Okundu</button>
           </div>
         </div>
-        <div class="text-muted mb-2">Gece (23:00–06:00), hafta sonu, <strong>alışılmış ders saati/günü dışı erişimler</strong>, kilit açılır açılmaz yapılan düzenlemeler, hızlı tekrar işlemler ve hatalı PIN denemeleri otomatik işaretlenir.</div>
+        <div class="chip-row mb-2" style="gap:5px">
+          ${[['all','Tümü'],['suspicious','Şüpheliler'],['pin','PIN / Kilit'],['score','Puan / Not'],['reset','Silme / Sıfır.']].map(([k,lbl]) =>
+            `<button type="button" class="chip ${af===k?'active':''}" onclick="UI.auditFilter='${k}';render()">${lbl}</button>`
+          ).join('')}
+        </div>
+        <input id="auditSearchInp" class="input mb-2" placeholder="Günlükte ara..." value="${esc(UI.auditSearch||'')}" oninput="UI.auditSearch=this.value;const pos=this.selectionStart;render();setTimeout(()=>{const el=document.getElementById('auditSearchInp');if(el){el.focus();try{el.setSelectionRange(pos,pos);}catch(e){}}},0)">
         <div class="student-list" style="max-height:460px">
           ${logs.length ? logs.map(l => `
-            <div class="log-item ${l.suspicious?'suspicious':''}">
-              <div style="flex:1">
-                <div style="font-weight:700">${l.suspicious?'⚠ ':''}${esc(l.action)} <span class="text-xs">· ${fmtDateTime(l.ts)}</span></div>
+            <div class="log-item ${l.suspicious?'suspicious':''}" style="align-items:flex-start">
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:700">${l.suspicious?'⚠ ':''}${l.approved?'✓ ':''}${esc(l.action)} <span class="text-xs">· ${fmtDateTime(l.ts)}</span></div>
                 <div class="text-muted">${esc(l.detail)}</div>
-                ${l.reason?`<div class="text-xs" style="color:var(--err);font-weight:700;margin-top:2px">${esc(l.reason)}</div>`:''}
+                ${l.reason?`<div class="text-xs" style="color:${l.approved?'var(--ok)':'var(--err)'};font-weight:700;margin-top:2px">${esc(l.reason)}${l.approved?' (Onaylandı)':''}</div>`:''}
               </div>
+              ${l.suspicious ? `<button type="button" class="btn btn-xs" style="flex-shrink:0" onclick="approveAuditEntry('${l.id}')">Sorun Yok</button>` : ''}
             </div>
-          `).join('') : `<div class="text-muted">Henüz kayıt yok.</div>`}
+          `).join('') : `<div class="text-muted">Bu filtrede kayıt yok.</div>`}
         </div>
       </div>
     `;
@@ -5486,7 +6064,29 @@ function viewMgmt() {
           </label>
         </div>
         <div class="text-xs text-muted mb-2">Hatalı PIN kademeli bekleme aktif: 3 hata → <strong>30 sn</strong>, 6 hata → <strong>2 dk</strong>, 9+ hata → <strong>5 dk</strong>.</div>
-        <button class="btn btn-sm" onclick="requireCriticalPin(()=>openChangePinModal())">PIN Değiştir</button>
+        <div style="display:flex;flex-direction:column;gap:8px" class="mb-2">
+          <label style="display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;cursor:pointer;line-height:1.35">
+            <input class="chk" style="flex-shrink:0;margin-top:2px" type="checkbox" ${STATE.settings.guestModeLock?'checked':''} onchange="STATE.settings.guestModeLock=this.checked;saveState();toast(this.checked?'Misafir kilidi açıldı':'Misafir kilidi kapatıldı')">
+            <span>Misafir / öğrenci kilidi (kilitliyken diğer sekmeleri koru)</span>
+          </label>
+          <label style="display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;cursor:pointer;line-height:1.35">
+            <input class="chk" style="flex-shrink:0;margin-top:2px" type="checkbox" ${STATE.settings.strictOffHours?'checked':''} onchange="STATE.settings.strictOffHours=this.checked;saveState();toast(this.checked?'Mesai dışı çift onay aktif':'Mesai dışı çift onay kapalı')">
+            <span>Ders saati dışında kritik işlemlerde her zaman yeniden PIN iste</span>
+          </label>
+          <label style="display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;cursor:pointer;line-height:1.35">
+            <input class="chk" style="flex-shrink:0;margin-top:2px" type="checkbox" ${STATE.settings.lockExports?'checked':''} onchange="STATE.settings.lockExports=this.checked;saveState()">
+            <span>Kilitliyken JSON / CSV dışa aktarmayı engelle</span>
+          </label>
+          <label style="display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;cursor:pointer;line-height:1.35">
+            <input class="chk" style="flex-shrink:0;margin-top:2px" type="checkbox" ${STATE.settings.privacyBlur?'checked':''} onchange="togglePrivacyBlur()">
+            <span>Gizli mod — öğrenci isimlerini bulanıklaştır (omuz sörfü koruması)</span>
+          </label>
+        </div>
+        <div class="row mt-2" style="gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-primary" onclick="requireCriticalPin(()=>openChangePinModal())">PIN Değiştir (4/6 hane)</button>
+          <button class="btn btn-sm" onclick="openRecoveryCodesModal()">Kurtarma Kodları Üret</button>
+          <button class="btn btn-sm" onclick="togglePrivacyBlur()">${STATE.settings.privacyBlur?'Gizli Modu Kapat':'Gizli Modu Aç'}</button>
+        </div>
       </div>
     `;
   }
@@ -5665,6 +6265,7 @@ function importBackupJSON(inp) {
   r.readAsText(file);
 }
 function exportExcelCSV() {
+  if (STATE.settings.lockExports && !UI.unlocked) { toast('Dışa aktarmak için önce kilidi aç','err'); openPinModal(()=>exportExcelCSV()); return; }
   const p = P();
   const rows = [['Sınıf','No','Ad Soyad','Artı','Eksi','Net','Not Ort.','Seçim Sayısı']];
   p.students.forEach(s => {
@@ -5734,10 +6335,10 @@ function renderPinModal() {
   showModal(`
     <div class="modal" style="max-width:340px;text-align:center">
       <div class="modal-title">Öğretmen Kilidi</div>
-      <div class="text-muted mt-1">${esc(P().name)} · 4 haneli PIN gir</div>
+      <div class="text-muted mt-1">${esc(P().name)} · ${_targetPinLen()} haneli PIN gir</div>
       <div class="text-xs mt-1">(Demo PIN: <strong>1234</strong>)${scrambled ? ' · <strong>🔀 Karışık tuşlar</strong>' : ''}</div>
       <div class="pin-dots">
-        ${[0,1,2,3].map(i => `<div class="pin-dot ${i<pinBuf.length?'filled':''}"></div>`).join('')}
+        ${Array.from({length:_targetPinLen()},(_,i) => `<div class="pin-dot ${i<pinBuf.length?'filled':''}"></div>`).join('')}
       </div>
       ${lockedOut ? `<div class="chip err mb-2" style="margin:0 auto">Çok fazla hatalı deneme · ${remSec} sn bekle</div>` : ''}
       <div class="pin-pad ${STATE.settings.silentPinKeypad?'silent':''}">
@@ -5752,15 +6353,32 @@ function renderPinModal() {
     </div>
   `);
 }
+function _targetPinLen() { return P()?.pinLen === 6 ? 6 : 4; }
 function pinPress(d) {
-  if (Date.now() < UI.lockoutUntil || pinBuf.length >= 4) return;
+  const maxL = _targetPinLen();
+  if (Date.now() < UI.lockoutUntil || pinBuf.length >= maxL) return;
   pinBuf += d;
   if (!STATE.settings.silentPinKeypad) beep(520, 0.04, 'sine', 0.06);
-  if (STATE.settings.scramblePinKeypad && pinBuf.length < 4) _refreshPinDigits();
+  if (STATE.settings.scramblePinKeypad && pinBuf.length < maxL) _refreshPinDigits();
   renderPinModal();
-  if (pinBuf.length === 4) {
-    setTimeout(() => {
-      if (simpleHash(pinBuf) === P().pinHash) {
+  if (pinBuf.length === maxL) {
+    const entered = pinBuf;
+    setTimeout(async () => {
+      const pr = P();
+      if (pr.decoyPinHash && simpleHash(entered) === pr.decoyPinHash) {
+        pinBuf = '';
+        closeModal();
+        UI.decoyMode = true;
+        document.body.classList.add('decoy-mode');
+        logAudit('Tuzak PIN Kullanıldı', `${pr.name} için panik/tuzak PIN ile açıldı`, { forceReason:'Tuzak/Panik PIN tetiklendi' });
+        toast('Demo görünüm açıldı', 'ok');
+        render();
+        return;
+      }
+      const ok = await verifyProfilePinAsync(pr, entered);
+      if (ok) {
+        UI.decoyMode = false;
+        document.body.classList.remove('decoy-mode');
         closeModal();
         unlockWithTeacher();
         const _pendingCb = pinCallback;
@@ -5821,6 +6439,155 @@ function applyCustomAutoLock() {
   toast(`Otomatik kilit: ${v} dk`, 'ok');
   render();
 }
+function openRecoveryCodesModal() {
+  requireCriticalPin(() => {
+    const pr = P();
+    const codes = Array.from({length: 5}, () => _randomSalt(4).toUpperCase().replace(/^(.{4})(.{4})$/, '$1-$2'));
+    pr.recoveryCodes = codes.map(c => simpleHash(c.replace(/-/g,'')));
+    logAudit('Kurtarma Kodları Üretildi', `${pr.name} için 5 tek kullanımlık kod oluşturuldu`);
+    saveState();
+    showModal(`
+      <div class="modal" style="max-width:380px">
+        <div class="modal-title">Tek Kullanımlık Kurtarma Kodları</div>
+        <p class="text-muted text-xs mt-1">Bu kodları güvenli bir yere yaz veya ekran görüntüsü al. Her kod yalnızca <strong>1 kez</strong> çalışır ve bu pencere kapanınca tekrar gösterilmez.</p>
+        <div style="display:grid;gap:6px;margin:12px 0;padding:12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-family:monospace;font-size:1.05rem;font-weight:900;text-align:center;letter-spacing:.08em">
+          ${codes.map(c => `<div>${c}</div>`).join('')}
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="closeModal()">Not Aldım, Kapat</button>
+        </div>
+      </div>
+    `);
+  });
+}
+
+function openUseRecoveryCodeModal() {
+  showModal(`
+    <div class="modal" style="max-width:360px">
+      <div class="modal-title">Kurtarma Kodu ile Aç</div>
+      <p class="text-muted text-xs mt-1">Ürettiğin 8 haneli tek kullanımlık kodu gir (tire olmadan da olur).</p>
+      <input id="recCodeInp" class="input mt-2" placeholder="Ör. A1B2-C3D4" style="text-transform:uppercase;font-family:monospace">
+      <div class="modal-actions">
+        <button class="btn" onclick="openPinModal(pinCallback)">Geri</button>
+        <button class="btn btn-primary" onclick="verifyRecoveryCode()">Kilidi Aç</button>
+      </div>
+    </div>
+  `);
+}
+function verifyRecoveryCode() {
+  const raw = (document.getElementById('recCodeInp')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!raw) return;
+  const pr = P();
+  const h = simpleHash(raw);
+  const idx = (pr.recoveryCodes || []).indexOf(h);
+  if (idx === -1) {
+    toast('Geçersiz veya kullanılmış kurtarma kodu', 'err');
+    logAudit('Hatalı Kurtarma Kodu', `${pr.name} için geçersiz kod denendi`, { forceReason:'Hatalı kurtarma kodu' });
+    return;
+  }
+  pr.recoveryCodes.splice(idx, 1);
+  logAudit('Kurtarma Kodu Kullanıldı', `${pr.name} tek kullanımlık kod ile giriş yaptı (kalan: ${pr.recoveryCodes.length})`, { forceReason:'Kurtarma kodu ile giriş' });
+  saveState();
+  closeModal();
+  unlockWithTeacher();
+  const _cb = pinCallback; pinCallback = null;
+  if (_cb) _cb();
+  toast('Kod kabul edildi, PIN değiştirmen önerilir', 'ok');
+}
+
+async function _deriveAesKey(password, salt) {
+  const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+    baseKey,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+function openExportEncryptedModal() {
+  if (STATE.settings.lockExports && !UI.unlocked) { toast('Önce kilidi aç', 'err'); openPinModal(()=>openExportEncryptedModal()); return; }
+  if (!(window.crypto && crypto.subtle)) { toast('Tarayıcı şifrelemeyi desteklemiyor', 'err'); return; }
+  showModal(`
+    <div class="modal" style="max-width:380px">
+      <div class="modal-title">Şifreli Yedek İndir (AES-GCM)</div>
+      <p class="text-muted text-xs mt-1">Yedek dosyasını korumak için en az 4 karakterli bir parola belirle. Bu parola olmadan dosya açılamaz.</p>
+      <input id="encPwInp" type="password" class="input mt-2" placeholder="Yedek parolası">
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal()">Vazgeç</button>
+        <button class="btn btn-primary" onclick="doExportEncryptedBackup()">Şifrele & İndir</button>
+      </div>
+    </div>
+  `);
+}
+async function doExportEncryptedBackup() {
+  const pw = (document.getElementById('encPwInp')?.value || '');
+  if (pw.length < 4) { toast('En az 4 karakterli parola gir', 'err'); return; }
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await _deriveAesKey(pw, salt);
+    const data = new TextEncoder().encode(JSON.stringify(STATE));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+    const pkg = {
+      app: 'S-Seçim',
+      encrypted: true,
+      alg: 'AES-GCM-256',
+      salt: btoa(String.fromCharCode(...salt)),
+      iv: btoa(String.fromCharCode(...iv)),
+      ct: btoa(String.fromCharCode(...new Uint8Array(ct)))
+    };
+    const blob = new Blob([JSON.stringify(pkg)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `s-secim-sifreli-yedek-${todayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    logAudit('Şifreli Yedek Alındı', 'AES-GCM parolalı yedek indirildi');
+    closeModal();
+    toast('Şifreli yedek indirildi', 'ok');
+  } catch (e) { toast('Şifreleme başarısız', 'err'); }
+}
+
+function openImportEncryptedModal(file) {
+  if (!file) return;
+  window._encPendingFile = file;
+  showModal(`
+    <div class="modal" style="max-width:380px">
+      <div class="modal-title">Şifreli Yedek Yükle</div>
+      <p class="text-muted text-xs mt-1">Dosya: <strong>${esc(file.name)}</strong></p>
+      <input id="decPwInp" type="password" class="input mt-2" placeholder="Yedek parolasını gir">
+      <div class="modal-actions">
+        <button class="btn" onclick="window._encPendingFile=null;closeModal()">Vazgeç</button>
+        <button class="btn btn-primary" onclick="doImportEncryptedBackup()">Çöz & Yükle</button>
+      </div>
+    </div>
+  `);
+}
+async function doImportEncryptedBackup() {
+  const file = window._encPendingFile;
+  const pw = (document.getElementById('decPwInp')?.value || '');
+  if (!file || !pw) { toast('Parola gerekli', 'err'); return; }
+  try {
+    const pkg = JSON.parse(await file.text());
+    if (!pkg.encrypted || !pkg.salt || !pkg.iv || !pkg.ct) { toast('Geçerli şifreli yedek dosyası değil', 'err'); return; }
+    const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const key = await _deriveAesKey(pw, b64(pkg.salt));
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(pkg.iv) }, key, b64(pkg.ct));
+    const parsed = JSON.parse(new TextDecoder().decode(pt));
+    if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length) {
+      STATE = parsed;
+      saveState();
+      applyTheme();
+      closeModal();
+      render();
+      toast('Şifreli yedek başarıyla yüklendi', 'ok');
+    } else toast('Yedek içeriği geçersiz', 'err');
+  } catch (e) { toast('Parola hatalı veya dosya bozuk', 'err'); }
+  window._encPendingFile = null;
+}
+
 function openEditTeacherModal(profId) {
   const run = () => {
     const pr = STATE.profiles.find(x => x.id === profId);
@@ -5836,6 +6603,10 @@ function openEditTeacherModal(profId) {
         <div class="mt-2">
           <label class="text-xs" style="font-weight:700">YENİ 4 HANELİ PIN (opsiyonel)</label>
           <input id="etPin" class="input mt-1 tnum" maxlength="4" inputmode="numeric" placeholder="Değiştirmek için 4 haneli yeni PIN gir">
+        </div>
+        <div class="mt-2">
+          <label class="text-xs" style="font-weight:700">TUZAK / PANİK PIN (opsiyonel, 4 veya 6 hane)</label>
+          <input id="etDecoyPin" class="input mt-1 tnum" maxlength="6" inputmode="numeric" placeholder="Girilirse zararsız demo görünüm açar">
         </div>
         <div class="mt-2">
           <label class="text-xs" style="font-weight:700">KURTARMA SORUSU</label>
@@ -5855,19 +6626,22 @@ function openEditTeacherModal(profId) {
   if (STATE.settings.rePinOnCritical) requireCriticalPin(run);
   else run();
 }
-function saveEditedTeacher(profId) {
+async function saveEditedTeacher(profId) {
   const pr = STATE.profiles.find(x => x.id === profId);
   if (!pr) return;
   const name = (document.getElementById('etName')?.value || '').trim();
   const pin  = (document.getElementById('etPin')?.value || '').trim();
+  const decoy = (document.getElementById('etDecoyPin')?.value || '').trim();
   const q    = (document.getElementById('etQ')?.value || '').trim();
   const a    = (document.getElementById('etA')?.value || '').trim();
   if (!name) { toast('Öğretmen adı boş olamaz', 'err'); return; }
-  if (pin && !/^\d{4}$/.test(pin)) { toast('PIN 4 haneli rakam olmalı', 'err'); return; }
+  if (pin && !/^\d{4}$|^\d{6}$/.test(pin)) { toast('PIN 4 veya 6 haneli rakam olmalı', 'err'); return; }
+  if (decoy && !/^\d{4}$|^\d{6}$/.test(decoy)) { toast('Tuzak PIN 4 veya 6 haneli rakam olmalı', 'err'); return; }
   if (!q) { toast('Kurtarma sorusu boş olamaz', 'err'); return; }
   const changes = [];
   if (pr.name !== name) { pr.name = name; changes.push('Ad'); }
-  if (pin) { pr.pinHash = simpleHash(pin); changes.push('PIN'); }
+  if (pin) { await setProfilePinSecure(pr, pin); changes.push('PIN (SHA-256)'); }
+  if (decoy) { pr.decoyPinHash = simpleHash(decoy); changes.push('Tuzak PIN'); }
   if (pr.secQ !== q) { pr.secQ = q; changes.push('Kurtarma Sorusu'); }
   if (a) { pr.secAHash = simpleHash(trNorm(a)); changes.push('Kurtarma Cevabı'); }
   logAudit('Profil Güncellendi', `${pr.name}${changes.length ? ' (' + changes.join(', ') + ')' : ''}`);
@@ -5881,7 +6655,7 @@ function openChangePinModal() {
   showModal(`
     <div class="modal">
       <div class="modal-title">PIN Değiştir</div>
-      <input id="newPinInp" class="input mt-2 tnum" maxlength="4" inputmode="numeric" placeholder="Yeni 4 haneli PIN">
+      <input id="newPinInp" class="input mt-2 tnum" maxlength="6" inputmode="numeric" placeholder="Yeni 4 veya 6 haneli PIN">
       <div class="modal-actions">
         <button class="btn" onclick="closeModal()">Vazgeç</button>
         <button class="btn btn-primary" onclick="saveNewPin()">Kaydet</button>
@@ -5889,12 +6663,12 @@ function openChangePinModal() {
     </div>
   `);
 }
-function saveNewPin() {
+async function saveNewPin() {
   const v = (document.getElementById('newPinInp')?.value || '').trim();
-  if (!/^\d{4}$/.test(v)) { toast('4 haneli rakam gir', 'err'); return; }
-  P().pinHash = simpleHash(v);
-  logAudit('PIN Değiştirildi', `${P().name} yeni PIN belirledi`);
-  saveState(); closeModal(); toast('PIN güncellendi', 'ok');
+  if (!/^\d{4}$|^\d{6}$/.test(v)) { toast('4 veya 6 haneli rakam gir', 'err'); return; }
+  await setProfilePinSecure(P(), v);
+  logAudit('PIN Değiştirildi', `${P().name} yeni ${v.length} haneli PIN belirledi (SHA-256)`);
+  saveState(); closeModal(); toast(`${v.length} haneli PIN güncellendi`, 'ok');
 }
 
 /* Student Profile Card */
@@ -6394,6 +7168,7 @@ function openClassDetailModal(clsId) {
 }
 
 function exportSelectiveBackupJSON() {
+  if (STATE.settings.lockExports && !UI.unlocked) { toast('Yedek almak için önce kilidi aç','err'); openPinModal(()=>exportSelectiveBackupJSON()); return; }
   const p = P();
   const scope = document.getElementById('bkScope')?.value || 'all';
   const incStu   = !!document.getElementById('bk_students')?.checked;
@@ -7023,6 +7798,29 @@ document.addEventListener('mouseup', e => {
 /* Boot */
 loadState();
 render();
+
+/* Smooth sticky class bar shrink on scroll (window + internal .student-list) */
+(function(){
+  let _scrollTick = false;
+  let _lastTop = 0;
+  function applyScrollShrink(val) {
+    const wrap = document.querySelector('.top-sticky-wrap');
+    if (wrap) wrap.classList.toggle('scrolled', val > 18);
+  }
+  document.addEventListener('scroll', (e) => {
+    const t = e.target;
+    if (t && t.closest && (t.closest('.modal-backdrop') || t.closest('.sidebar'))) return;
+    const innerTop = (t && typeof t.scrollTop === 'number') ? t.scrollTop : 0;
+    const winTop = window.scrollY || document.documentElement.scrollTop || 0;
+    _lastTop = Math.max(winTop, innerTop);
+    if (_scrollTick) return;
+    _scrollTick = true;
+    requestAnimationFrame(() => {
+      applyScrollShrink(_lastTop);
+      _scrollTick = false;
+    });
+  }, { passive: true, capture: true });
+})();
 </script>
 </body>
 </html>

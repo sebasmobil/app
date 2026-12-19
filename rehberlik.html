@@ -75,6 +75,10 @@
     .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.65); }
 
     @media print {
+      body.print-modal-mode #appShell { display: none !important; }
+      body.print-modal-mode .print-target-modal { position: static !important; inset: auto !important; background: #fff !important; padding: 0 !important; display: block !important; backdrop-filter: none !important; }
+      body.print-modal-mode .print-target-modal > div { max-width: 100% !important; max-height: none !important; border: none !important; box-shadow: none !important; }
+      body.print-modal-mode .print-target-modal .modal-scroll-area { overflow: visible !important; max-height: none !important; }
       aside, header, #topBarWrapper, #sebasInfoStrip, #bottomTabBar, .no-print, #toastContainer { display: none !important; }
       body, main { background: #ffffff !important; color: #0f172a !important; margin: 0 !important; padding: 0 !important; }
       #printArea { display: block !important; width: 100% !important; }
@@ -147,6 +151,132 @@
   </div>
 
   <!-- Toast Container -->
+
+  <!-- MODAL: Phonebook (Rehber) -->
+  <div id="phonebookModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="contact" class="h-4 w-4 text-accent-600"></i> Veli Telefon Rehberi</h3>
+          <p id="phonebookSubtitle" class="text-[11px] text-slate-500">Hızlı arama ve WhatsApp erişimi</p>
+        </div>
+        <button id="closePhonebookBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="shrink-0 px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+        <div class="relative">
+          <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"></i>
+          <input id="phonebookSearchInput" type="search" placeholder="Rehberde ara (Ad, Sınıf, Telefon)..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-accent-500">
+        </div>
+      </div>
+      <div id="phonebookModalBody" class="modal-scroll-area flex-1 min-h-0 overflow-y-auto p-4 space-y-2 scrollbar-thin"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Bulk Contact / WhatsApp / Copy List -->
+  <div id="contactListModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold">Veli İletişim &amp; WhatsApp Listesi</h3>
+          <p id="contactListSubtitle" class="text-[11px] text-slate-500">Filtrelenen öğrenciler</p>
+        </div>
+        <button id="closeContactListBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="shrink-0 px-4 py-3 border-b border-slate-100 dark:border-slate-800 space-y-2 bg-slate-50/70 dark:bg-slate-800/40">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" id="copyNamesBtn" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium hover:border-accent-400">İsimleri Kopyala</button>
+          <button type="button" id="copyPhonesBtn" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium hover:border-accent-400">Numaraları Kopyala</button>
+          <button type="button" id="copyFullListBtn" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium hover:border-accent-400">Sınıf + Ad + Tel Kopyala</button>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-500 mb-1">WhatsApp Hazır Mesajı</label>
+          <input id="waTemplateInput" type="text" value="Merhaba, okul rehberlik servisinden öğrenci hakkında kısa bilgi paylaşmak/görüşmek için yazıyorum." class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs">
+        </div>
+      </div>
+      <div id="contactListBody" class="modal-scroll-area flex-1 min-h-0 overflow-y-auto p-4 space-y-2 scrollbar-thin"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Emergency Health Card -->
+  <div id="emergencyCardModal" class="fixed inset-0 z-50 hidden print-target-modal bg-slate-950/75 backdrop-blur-md overscroll-contain flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 border-2 border-rose-500 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="bg-rose-600 text-white px-5 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2 font-bold text-sm"><i data-lucide="heart-pulse" class="h-5 w-5"></i> ACİL SAĞLIK KARTI</div>
+        <button id="closeEmergencyBtn" type="button" class="no-print p-1 rounded-lg hover:bg-white/20"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+      <div id="emergencyCardBody" class="p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Teacher Privacy-Filtered Summary -->
+  <div id="teacherSummaryModal" class="fixed inset-0 z-50 hidden print-target-modal bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-lg max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Öğretmen Paylaşım Özeti (Gizlilik Filtreli)</h3>
+        <button id="closeTeacherSummaryBtn" type="button" class="no-print p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div id="teacherSummaryBody" class="modal-scroll-area flex-1 min-h-0 overflow-y-auto p-5 space-y-3 text-sm scrollbar-thin"></div>
+      <div class="no-print shrink-0 px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 bg-slate-50/70 dark:bg-slate-800/40">
+        <button id="copyTeacherSummaryBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium">Metni Kopyala</button>
+        <button id="printTeacherSummaryBtn" type="button" class="px-4 py-2 rounded-xl bg-accent-600 text-white text-xs font-semibold">Yazdır</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Term-End Printable Risk Map Report -->
+  <div id="termReportModal" class="fixed inset-0 z-50 hidden print-target-modal bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="no-print shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold">Dönem Sonu Risk Haritası Raporu</h3>
+        <div class="flex items-center gap-2">
+          <button id="printTermReportBtn" type="button" class="px-3 py-1.5 rounded-lg bg-accent-600 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="h-3.5 w-3.5"></i> Yazdır / PDF</button>
+          <button id="closeTermReportBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="h-4 w-4"></i></button>
+        </div>
+      </div>
+      <div id="termReportBody" class="modal-scroll-area flex-1 min-h-0 overflow-y-auto p-5 space-y-4 scrollbar-thin"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Data Completeness & Consistency Audit -->
+  <div id="dataAuditModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-2xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">Eksik / Tutarsız Bilgi Denetçisi</h3>
+          <p class="text-[11px] text-slate-500">Tamamlanması gereken kayıtları tek yerden açın.</p>
+        </div>
+        <button id="closeDataAuditBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div id="dataAuditTabs" class="shrink-0 px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap gap-1.5 bg-slate-50/70 dark:bg-slate-800/40"></div>
+      <div id="dataAuditBody" class="modal-scroll-area flex-1 min-h-0 overflow-y-auto p-4 space-y-2 scrollbar-thin"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Home Visits Planner -->
+  <div id="homeVisitsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-2xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">Ev Ziyareti Planı (Adres Gruplu)</h3>
+          <p class="text-[11px] text-slate-500">Öğrenci kartından “Ev ziyareti planlandı” işaretlenen kayıtlar.</p>
+        </div>
+        <button id="closeHomeVisitsBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div id="homeVisitsBody" class="modal-scroll-area flex-1 min-h-0 overflow-y-auto p-4 space-y-3 scrollbar-thin"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Archived Graduates -->
+  <div id="archivedStudentsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Mezun Arşivi (Salt Okunur)</h3>
+        <button id="closeArchivedModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div id="archivedStudentsBody" class="modal-scroll-area flex-1 min-h-0 overflow-y-auto p-4 space-y-2 scrollbar-thin"></div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="fixed bottom-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-2"></div>
 
   <!-- Main App Shell -->
@@ -155,7 +285,7 @@
     <div id="topBarWrapper" class="fixed top-0 inset-x-0 z-30 shadow-sm">
       <div id="sebasInfoStrip" class="w-full bg-slate-100/95 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800/80 backdrop-blur no-print" style="padding-top: env(safe-area-inset-top, 0px);">
         <div class="max-w-[1400px] mx-auto px-2 h-[22px] flex items-center justify-center">
-          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.0 | ©sebasmobil 2026 | AGPL v3.0</span>
+          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.5 | ©sebasmobil 2026 | AGPL v3.0</span>
         </div>
       </div>
       <header class="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5">
@@ -280,7 +410,41 @@
             </div>
           </div>
 
+          <!-- Backup Warning Banner -->
+          <div id="backupWarningBanner" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-200">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="shield-alert" class="h-4 w-4 shrink-0"></i>
+              <span id="backupWarningText" class="font-medium">Henüz yedek alınmadı. Verilerinizi güvenceye almak için yedek alabilirsiniz.</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="bannerQuickBackupBtn" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">Yedek Al</button>
+              <button type="button" id="bannerDismissBackupBtn" class="px-2 py-1.5 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/50 font-medium">Gizle</button>
+            </div>
+          </div>
+
           <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4"></div>
+
+          <!-- Dashboard Practical Tools Strip -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="dashOpenTermReportBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-accent-500 text-xs font-semibold shadow-sm transition">
+              <i data-lucide="file-text" class="h-3.5 w-3.5 text-accent-600"></i> Dönem Sonu Raporu
+            </button>
+            <button type="button" id="dashOpenDataAuditBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500 text-xs font-semibold shadow-sm transition">
+              <i data-lucide="search-check" class="h-3.5 w-3.5 text-amber-600"></i> Eksik Veri Denetçisi
+            </button>
+            <button type="button" id="dashOpenHomeVisitsBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-xs font-semibold shadow-sm transition">
+              <i data-lucide="home" class="h-3.5 w-3.5 text-emerald-600"></i> Ev Ziyaretleri
+            </button>
+          </div>
+
+          <!-- Recent Students Strip -->
+          <div id="recentStudentsWrap" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+            <div class="flex items-center gap-2 mb-2">
+              <i data-lucide="history" class="h-3.5 w-3.5 text-slate-400"></i>
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Son İncelenen Öğrenciler</span>
+            </div>
+            <div id="recentStudentsStrip" class="flex flex-wrap gap-1.5"></div>
+          </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
@@ -322,6 +486,44 @@
               <div id="recentNotesList" class="space-y-2"></div>
             </div>
           </div>
+
+          <!-- Class-based Risk Comparison Chart -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold">Sınıf Bazlı Risk Karşılaştırması</h3>
+              <span class="text-xs text-slate-400">Kritik/Yüksek vs Orta/Düşük</span>
+            </div>
+            <div class="relative h-60"><canvas id="classRiskChart"></canvas></div>
+          </div>
+
+          <!-- Follow-ups & Personal Todos -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold flex items-center gap-2">
+                  <i data-lucide="calendar-clock" class="h-4 w-4 text-amber-500"></i>
+                  Takip Bekleyenler
+                </h3>
+                <span id="followUpCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">0</span>
+              </div>
+              <div id="followUpList" class="space-y-2"></div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold flex items-center gap-2">
+                  <i data-lucide="check-square" class="h-4 w-4 text-emerald-600"></i>
+                  Yapılacaklar / Görevler
+                </h3>
+                <span id="todoOpenCount" class="text-[11px] text-slate-400">0 açık</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="newTodoInput" type="text" placeholder="Hızlı görev ekle (ör. 6/B veli toplantısı)..." class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs">
+                <button type="button" id="addTodoBtn" class="shrink-0 px-3 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs font-semibold">Ekle</button>
+              </div>
+              <div id="todoList" class="space-y-1.5 max-h-60 overflow-y-auto scrollbar-thin"></div>
+            </div>
+          </div>
         </section>
 
         <!-- VIEW: STUDENTS (Liste | Kıyasla | Günlük birleşik) -->
@@ -335,6 +537,12 @@
               <button data-stutab="notes" class="stutab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Görüşme Günlüğü</button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button id="togglePhonebookBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1.5 transition">
+                <i data-lucide="contact" class="h-3.5 w-3.5"></i> Rehber
+              </button>
+              <button id="openContactListBtn" type="button" class="px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="message-circle" class="h-3.5 w-3.5"></i> İletişim / WA
+              </button>
               <button id="exportFilteredCsvBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1.5">
                 <i data-lucide="download" class="h-3.5 w-3.5"></i> CSV İndir
               </button>
@@ -355,6 +563,9 @@
                 <option value="high">Yüksek Risk</option>
                 <option value="medium">Orta Risk</option>
                 <option value="low">Düşük Risk</option>
+              </select>
+              <select id="filterCustomTag" class="flex-1 min-w-[125px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium">
+                <option value="">Tüm Etiketler</option>
               </select>
               <button id="openQuickFilterBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-accent-300 dark:border-accent-700 bg-accent-50/70 dark:bg-slate-800 hover:bg-accent-100 dark:hover:bg-slate-700 px-3 py-2 text-xs font-semibold text-accent-700 dark:text-accent-200 shrink-0 transition">
                 <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
@@ -605,6 +816,14 @@
                 <label class="block text-xs font-medium mb-1.5">JSON Yedeğinden Geri Yükle</label>
                 <input id="restoreJsonInput" type="file" accept=".json" class="block w-full max-w-full overflow-hidden text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:text-xs file:font-medium hover:file:bg-slate-200 cursor-pointer">
               </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <label class="block text-xs font-semibold flex items-center gap-1.5"><i data-lucide="key-round" class="h-3.5 w-3.5 text-accent-600"></i> Şifreli Yedek (AES-256)</label>
+                <div class="flex flex-wrap gap-2">
+                  <input id="backupPasswordInput" type="password" placeholder="Yedek şifresi (en az 4 karakter)" class="flex-1 min-w-[150px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs">
+                  <button id="exportEncryptedBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium">Şifreli İndir</button>
+                </div>
+                <p id="lastBackupStatusText" class="text-[11px] text-slate-400">Son yedek: henüz alınmadı.</p>
+              </div>
             </div>
 
             <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
@@ -619,6 +838,16 @@
                 <button id="removePinBtn" class="hidden shrink-0 px-3 py-2 rounded-lg border border-rose-200 text-rose-600 text-xs font-medium">Kaldır</button>
               </div>
               <p id="pinStatusText" class="text-[11px] text-slate-400">PIN kilidi şu an kapalı.</p>
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                <label for="autoLockSelect" class="text-xs font-medium text-slate-600 dark:text-slate-300">Otomatik Kilit (Hareketsizlik)</label>
+                <select id="autoLockSelect" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs">
+                  <option value="0">Kapalı</option>
+                  <option value="2">2 dakika</option>
+                  <option value="5">5 dakika</option>
+                  <option value="10">10 dakika</option>
+                  <option value="15">15 dakika</option>
+                </select>
+              </div>
             </div>
 
             <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3 md:col-span-2">
@@ -635,6 +864,31 @@
                 </div>
               </div>
               <div id="riskRulesBody" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[420px] overflow-y-auto scrollbar-thin pr-1"></div>
+            </div>
+
+            <!-- Custom Tags Manager -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="tags" class="h-4 w-4 text-accent-600"></i> Özel Etiket &amp; Renk Kodları
+              </h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="newTagNameInput" type="text" maxlength="24" placeholder="Etiket adı (ör. Burs, Dikkat)" class="flex-1 min-w-[130px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs">
+                <input id="newTagColorInput" type="color" value="#6366f1" title="Etiket rengi" class="h-8 w-10 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer bg-transparent">
+                <button id="addCustomTagBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-accent-600 hover:bg-accent-700 text-white text-xs font-semibold">Ekle</button>
+              </div>
+              <div id="customTagsSettingsList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Year-End Class Promotion & Graduate Archive -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="graduation-cap" class="h-4 w-4 text-emerald-600"></i> Yıl Sonu Sınıf Atlatma &amp; Arşiv
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tüm öğrencilerin sınıfını bir üst kademeye taşır (ör. 5/A → 6/A). 8. ve 12. sınıflar mezun arşivine alınır.</p>
+              <div class="flex flex-wrap gap-2">
+                <button id="promoteClassesBtn" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Sınıfları Bir Üst Kademeye Taşı</button>
+                <button id="openArchivedModalBtn" type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium">Mezun Arşivi (<span id="archivedCountText">0</span>)</button>
+              </div>
             </div>
 
             <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3 md:col-span-2">
@@ -692,7 +946,13 @@
           <p id="studentModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="printStudentBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium items-center gap-1">
+          <button id="emergencyCardBtn" type="button" title="Acil Sağlık Kartı" class="hidden px-2 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-xs font-semibold items-center gap-1">
+            <i data-lucide="heart-pulse" class="h-3.5 w-3.5"></i> <span class="hidden sm:inline">Acil</span>
+          </button>
+          <button id="teacherSummaryBtn" type="button" title="Öğretmen İçin Gizlilik Filtreli Özet" class="hidden px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium items-center gap-1">
+            <i data-lucide="share-2" class="h-3.5 w-3.5"></i> <span class="hidden sm:inline">Özet</span>
+          </button>
+                    <button id="printStudentBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium items-center gap-1">
             <i data-lucide="printer" class="h-3.5 w-3.5"></i> <span class="hidden sm:inline">Yazdır</span>
           </button>
           <button id="closeStudentModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -802,11 +1062,25 @@
         </div>
       </div>
       <div>
+        <label class="block text-[11px] font-medium text-slate-500 mb-1">Hızlı Şablon</label>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-note-tpl="veli" class="px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-accent-100 dark:hover:bg-slate-700 text-[11px] font-medium">Veli Görüşmesi</button>
+          <button type="button" data-note-tpl="ogrenci" class="px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-accent-100 dark:hover:bg-slate-700 text-[11px] font-medium">Bireysel</button>
+          <button type="button" data-note-tpl="ogretmen" class="px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-accent-100 dark:hover:bg-slate-700 text-[11px] font-medium">Öğretmen</button>
+          <button type="button" data-note-tpl="takip" class="px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-accent-100 dark:hover:bg-slate-700 text-[11px] font-medium">Kısa Takip</button>
+        </div>
+      </div>
+            <div>
         <label class="block text-xs font-medium mb-1">Konu / Başlık</label>
         <input id="noteTitleInput" type="text" placeholder="Örn: Devamsızlık takibi ve aile görüşmesi" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs">
       </div>
       <div>
-        <label class="block text-xs font-medium mb-1">Görüşme Özeti ve Sonuç</label>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-xs font-medium">Görüşme Özeti ve Sonuç</label>
+          <button type="button" id="voiceNoteBtn" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 text-[11px] font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="mic" class="h-3 w-3"></i> <span id="voiceNoteLabel">Sesle Yaz</span>
+          </button>
+        </div>
         <textarea id="noteContentInput" rows="4" placeholder="Gizliliğe dikkat ederek özet bilgi, alınan kararlar ve bir sonraki adım..." class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs"></textarea>
       </div>
       <div class="flex justify-end gap-2 pt-2">
@@ -1134,7 +1408,10 @@
     compareIds: ['std-101', 'std-102'],
     import: { type: 'roster', fileName: '', headers: [], rows: [], mapping: {}, auditRows: [] },
     modal: { studentId: null, isNew: false, tab: 'basic', draft: null },
-    charts: { risk: null, factors: null },
+    charts: { risk: null, factors: null, classRisk: null },
+    phonebookMode: false,
+    auditFilterTab: 'noPhone',
+    backupBannerDismissed: false,
     confirmCb: null,
   };
 
@@ -1151,6 +1428,11 @@
     if (!savedStudents) safeSet(STORAGE_KEY, state.students);
     const savedSettings = safeGet(SETTINGS_KEY, null);
     if (savedSettings) state.settings = { ...state.settings, ...savedSettings };
+    if (!Array.isArray(state.settings.customTags)) state.settings.customTags = [];
+    if (!Array.isArray(state.settings.todos)) state.settings.todos = [];
+    if (!Array.isArray(state.settings.recentStudentIds)) state.settings.recentStudentIds = [];
+    if (!Array.isArray(state.settings.archivedStudents)) state.settings.archivedStudents = [];
+    if (typeof state.settings.autoLockMinutes !== 'number') state.settings.autoLockMinutes = 0;
     const savedTemplates = safeGet(TEMPLATES_KEY, null);
     if (savedTemplates) state.templates = savedTemplates;
   }
@@ -1734,6 +2016,7 @@
     const q = trNorm(document.getElementById('globalSearchInput').value);
     const fClass = document.getElementById('filterClass').value;
     const fRisk = document.getElementById('filterRisk').value;
+    const fCustomTag = document.getElementById('filterCustomTag')?.value || '';
     const fTag = document.getElementById('filterTag').value;
     const fForm = document.getElementById('filterFormStatus').value;
     const sort = document.getElementById('sortStudents').value;
@@ -1741,6 +2024,7 @@
     let list = state.students.filter(s => {
       if (fClass && (s.sinif || '') !== fClass) return false;
       if (fRisk && calcRisk(s).level !== fRisk) return false;
+      if (fCustomTag && !(s.customTags || []).includes(fCustomTag)) return false;
       if (fTag && !getCriticalTags(s).some(t => t.key === fTag)) return false;
       for (const qfId of state.quickFilters) {
         const def = QUICK_FILTER_DEFS.find(d => d.id === qfId);
@@ -3104,7 +3388,7 @@
   }
 
   function syncModalScrollLock() {
-    const ids = ['studentModal', 'confirmModal', 'noteModal', 'pinOverlay', 'kpiListModal', 'quickFilterModal'];
+    const ids = ['studentModal', 'confirmModal', 'noteModal', 'pinOverlay', 'kpiListModal', 'quickFilterModal', 'phonebookModal', 'contactListModal', 'emergencyCardModal', 'teacherSummaryModal', 'termReportModal', 'dataAuditModal', 'homeVisitsModal', 'archivedStudentsModal'];
     const anyOpen = ids.some(id => {
       const el = document.getElementById(id);
       return el && !el.classList.contains('hidden');
@@ -3114,11 +3398,803 @@
   }
   function initModalObserver() {
     const observer = new MutationObserver(syncModalScrollLock);
-    ['studentModal', 'confirmModal', 'noteModal', 'pinOverlay', 'kpiListModal', 'quickFilterModal'].forEach(id => {
+    ['studentModal', 'confirmModal', 'noteModal', 'pinOverlay', 'kpiListModal', 'quickFilterModal', 'phonebookModal', 'contactListModal', 'emergencyCardModal', 'teacherSummaryModal', 'termReportModal', 'dataAuditModal', 'homeVisitsModal', 'archivedStudentsModal'].forEach(id => {
       const el = document.getElementById(id);
       if (el) observer.observe(el, { attributes: true, attributeFilter: ['class'] });
     });
     syncModalScrollLock();
+  }
+
+  /* ============ PDR İZLEME v1.1 — PAKET 1–4 EKLENTİLERİ ============ */
+  function normDigits(v) { return String(v || '').replace(/\D+/g, '').slice(-10); }
+  function waHref(tel, msg) {
+    let d = String(tel || '').replace(/\D+/g, '');
+    if (d.length === 10) d = '90' + d;
+    else if (d.length === 11 && d.startsWith('0')) d = '90' + d.slice(1);
+    return `https://wa.me/${d}?text=${encodeURIComponent(msg || '')}`;
+  }
+  function getAvatarHtml(s, sizeCls = 'h-10 w-10 text-xs') {
+    if (s.photo) {
+      return `<img src="${s.photo}" alt="" class="${sizeCls} rounded-full object-cover shrink-0 ring-1 ring-slate-200 dark:ring-slate-700">`;
+    }
+    const parts = (s.adSoyad || '?').trim().split(/\s+/);
+    const init = ((parts[0]?.[0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toLocaleUpperCase('tr-TR') || '?';
+    const colors = ['bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300', 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300', 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300', 'bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300', 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300', 'bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300'];
+    let h = 0; for (let i = 0; i < (s.adSoyad || '').length; i++) h = (h * 31 + s.adSoyad.charCodeAt(i)) % colors.length;
+    return `<div class="${sizeCls} rounded-full flex items-center justify-center font-bold shrink-0 ${colors[h]}">${escapeHtml(init)}</div>`;
+  }
+  function findSiblings(s) {
+    const p1 = normDigits(s.form2?.f2_anneTel), p2 = normDigits(s.form2?.f2_babaTel);
+    const parts = trNorm(s.adSoyad).split(' ').filter(Boolean);
+    const surname = parts.length > 1 ? parts[parts.length - 1] : '';
+    const addr = trNorm(s.form2?.f2_adres || '');
+    return state.students.filter(o => {
+      if (o.id === s.id) return false;
+      const op1 = normDigits(o.form2?.f2_anneTel), op2 = normDigits(o.form2?.f2_babaTel);
+      if ((p1.length >= 10 && (p1 === op1 || p1 === op2)) || (p2.length >= 10 && (p2 === op1 || p2 === op2))) return true;
+      const oParts = trNorm(o.adSoyad).split(' ').filter(Boolean);
+      const oSur = oParts.length > 1 ? oParts[oParts.length - 1] : '';
+      const oAddr = trNorm(o.form2?.f2_adres || '');
+      if (surname && surname === oSur && addr.length >= 8 && addr === oAddr) return true;
+      return false;
+    });
+  }
+  function getCustomTagObj(id) { return (state.settings.customTags || []).find(t => t.id === id); }
+  function recordRiskHistory(s) {
+    const r = calcRisk(s);
+    const today = new Date().toISOString().slice(0, 10);
+    s.riskHistory = Array.isArray(s.riskHistory) ? s.riskHistory : [];
+    const last = s.riskHistory[s.riskHistory.length - 1];
+    if (!last || last.score !== r.score || last.date !== today) {
+      if (last && last.date === today) { last.score = r.score; last.level = r.level; }
+      else s.riskHistory.push({ date: today, score: r.score, level: r.level });
+      if (s.riskHistory.length > 12) s.riskHistory = s.riskHistory.slice(-12);
+    }
+  }
+  function copyTextToClipboard(text, msg = 'Panoya kopyalandı.') {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(msg, 'success')).catch(() => fallbackCopy(text, msg));
+    } else fallbackCopy(text, msg);
+  }
+  function fallbackCopy(text, msg) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast(msg, 'success'); } catch { showToast('Kopyalanamadı.', 'error'); }
+    document.body.removeChild(ta);
+  }
+
+  function renderV11DashboardExtras() {
+    // 1. Backup warning banner
+    const banner = document.getElementById('backupWarningBanner');
+    const statusText = document.getElementById('lastBackupStatusText');
+    const last = state.settings.lastBackupAt ? new Date(state.settings.lastBackupAt) : null;
+    if (statusText) {
+      statusText.textContent = last ? `Son yedek: ${last.toLocaleDateString('tr-TR')} ${last.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : 'Son yedek: henüz alınmadı.';
+    }
+    const daysSince = last ? Math.floor((Date.now() - last.getTime()) / 86400000) : 999;
+    if (banner) {
+      const show = !state.backupBannerDismissed && daysSince >= 7 && state.students.length > 0;
+      banner.classList.toggle('hidden', !show);
+      if (show) {
+        document.getElementById('backupWarningText').textContent = last
+          ? `Son yedeklemeden bu yana ${daysSince} gün geçti. Güncel yedek almanız önerilir.`
+          : 'Henüz yedek alınmadı. Verilerinizi güvenceye almak için yedek alabilirsiniz.';
+      }
+    }
+
+    // 2. Recent students strip
+    const recIds = (state.settings.recentStudentIds || []).filter(id => state.students.some(s => s.id === id)).slice(0, 5);
+    const recWrap = document.getElementById('recentStudentsWrap');
+    const recStrip = document.getElementById('recentStudentsStrip');
+    if (recWrap && recStrip) {
+      recWrap.classList.toggle('hidden', recIds.length === 0);
+      recStrip.innerHTML = recIds.map(id => {
+        const s = state.students.find(x => x.id === id);
+        return `<button type="button" data-open-student="${s.id}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-accent-100 dark:hover:bg-slate-700 text-xs font-medium sensitive-name transition"><span>${escapeHtml(s.adSoyad)}</span><span class="text-[10px] text-slate-400">${escapeHtml(s.sinif || '')}</span></button>`;
+      }).join('');
+    }
+
+    // 3. Class-based risk comparison chart
+    const canvas = document.getElementById('classRiskChart');
+    if (canvas && typeof Chart !== 'undefined') {
+      const byClass = {};
+      state.students.forEach(s => {
+        const cls = (s.sinif || 'Belirsiz').trim() || 'Belirsiz';
+        if (!byClass[cls]) byClass[cls] = { high: 0, low: 0 };
+        const r = calcRisk(s);
+        if (r.level === 'critical' || r.level === 'high') byClass[cls].high++;
+        else byClass[cls].low++;
+      });
+      const labels = Object.keys(byClass).sort((a, b) => a.localeCompare(b, 'tr'));
+      if (state.charts.classRisk) state.charts.classRisk.destroy();
+      const dark = document.documentElement.classList.contains('dark');
+      state.charts.classRisk = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Kritik / Yüksek', data: labels.map(l => byClass[l].high), backgroundColor: '#e11d48', borderRadius: 6 },
+            { label: 'Orta / Düşük', data: labels.map(l => byClass[l].low), backgroundColor: '#3b82f6', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, ticks: { color: dark ? '#cbd5e1' : '#475569' }, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: dark ? '#cbd5e1' : '#475569' }, grid: { color: dark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.2)' } }
+          },
+          plugins: { legend: { position: 'bottom', labels: { color: dark ? '#cbd5e1' : '#334155', boxWidth: 12 } } }
+        }
+      });
+    }
+
+    // 4. Follow-ups card
+    const today = new Date().toISOString().slice(0, 10);
+    const followUps = state.students
+      .filter(s => s.followUpDate)
+      .sort((a, b) => (a.followUpDate || '').localeCompare(b.followUpDate || ''));
+    const fuBadge = document.getElementById('followUpCountBadge');
+    const fuList = document.getElementById('followUpList');
+    if (fuBadge) fuBadge.textContent = followUps.length;
+    if (fuList) {
+      fuList.innerHTML = followUps.length ? followUps.slice(0, 6).map(s => {
+        const overdue = s.followUpDate < today;
+        const isToday = s.followUpDate === today;
+        const badgeCls = overdue ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' : (isToday ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300');
+        return `<button type="button" data-open-student="${s.id}" class="w-full text-left flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold truncate sensitive-name">${escapeHtml(s.adSoyad)} <span class="text-slate-400 font-normal">• ${escapeHtml(s.sinif || '-')}</span></div>
+            ${s.followUpNote ? `<div class="text-[11px] text-slate-500 truncate">${escapeHtml(s.followUpNote)}</div>` : ''}
+          </div>
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${overdue ? 'Gecikti: ' : ''}${escapeHtml(s.followUpDate)}</span>
+        </button>`;
+      }).join('') : '<p class="text-xs text-slate-400 py-2">Planlanmış takip tarihi yok. Öğrenci kartından ekleyebilirsiniz.</p>';
+    }
+
+    // 5. Personal Todos
+    renderTodos();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  function renderTodos() {
+    const todos = state.settings.todos || [];
+    const list = document.getElementById('todoList');
+    const cnt = document.getElementById('todoOpenCount');
+    if (cnt) cnt.textContent = `${todos.filter(t => !t.done).length} açık`;
+    if (!list) return;
+    list.innerHTML = todos.length ? todos.map(t => `
+      <div class="flex items-center gap-2 p-2 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+        <input type="checkbox" data-toggle-todo="${t.id}" ${t.done ? 'checked' : ''} class="h-4 w-4 rounded border-slate-300 shrink-0">
+        <span class="flex-1 min-w-0 text-xs break-words ${t.done ? 'line-through text-slate-400' : ''}">${escapeHtml(t.text)}</span>
+        <button type="button" data-del-todo="${t.id}" class="shrink-0 p-1 rounded text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+      </div>
+    `).join('') : '<p class="text-xs text-slate-400 py-1">Henüz görev eklenmedi.</p>';
+  }
+
+  function renderCustomTagsUI() {
+    const tags = state.settings.customTags || [];
+    const sel = document.getElementById('filterCustomTag');
+    if (sel) {
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">Tüm Etiketler</option>' + tags.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+      sel.value = tags.some(t => t.id === cur) ? cur : '';
+    }
+    const list = document.getElementById('customTagsSettingsList');
+    if (list) {
+      list.innerHTML = tags.length ? tags.map(t => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-white" style="background:${escapeHtml(t.color)}">
+          ${escapeHtml(t.name)}
+          <button type="button" data-del-custom-tag="${t.id}" class="hover:opacity-75 font-bold">×</button>
+        </span>
+      `).join('') : '<span class="text-xs text-slate-400">Henüz özel etiket oluşturulmadı.</span>';
+    }
+    const archCnt = document.getElementById('archivedCountText');
+    if (archCnt) archCnt.textContent = (state.settings.archivedStudents || []).length;
+    const autoLock = document.getElementById('autoLockSelect');
+    if (autoLock) autoLock.value = String(state.settings.autoLockMinutes || 0);
+  }
+
+  function renderPhonebookModal() {
+    const q = trNorm(document.getElementById('phonebookSearchInput')?.value || '');
+    const base = state.students.slice().sort((a, b) => (a.adSoyad || '').localeCompare(b.adSoyad || '', 'tr-TR'));
+    const list = q ? base.filter(s => trNorm([s.adSoyad, s.sinif, s.okulNo, s.form2?.f2_anneTel, s.form2?.f2_babaTel].join(' ')).includes(q)) : base;
+    document.getElementById('phonebookSubtitle').textContent = `${list.length} öğrenci gösteriliyor`;
+    const body = document.getElementById('phonebookModalBody');
+    body.innerHTML = list.length ? list.map(s => {
+      const aTel = s.form2?.f2_anneTel || '';
+      const bTel = s.form2?.f2_babaTel || '';
+      return `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" data-open-student="${s.id}" class="flex items-center gap-2.5 min-w-0 text-left">
+            ${getAvatarHtml(s, 'h-9 w-9 text-xs')}
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate sensitive-name">${escapeHtml(s.adSoyad)}</div>
+              <div class="text-[11px] text-slate-400">Sınıf: ${escapeHtml(s.sinif || '-')} • No: ${escapeHtml(s.okulNo || '-')}</div>
+            </div>
+          </button>
+        </div>
+        ${(aTel || bTel) ? `<div class="flex flex-wrap items-center gap-1.5">
+          ${aTel ? `<a href="tel:${cleanTel(aTel)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold"><i data-lucide="phone" class="h-3.5 w-3.5"></i> Anne: ${escapeHtml(aTel)}</a><a href="${waHref(aTel, '')}" target="_blank" rel="noopener noreferrer" title="WhatsApp ile yaz" class="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white"><i data-lucide="message-circle" class="h-4 w-4"></i></a>` : ''}
+          ${bTel ? `<a href="tel:${cleanTel(bTel)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs font-semibold"><i data-lucide="phone" class="h-3.5 w-3.5"></i> Baba: ${escapeHtml(bTel)}</a><a href="${waHref(bTel, '')}" target="_blank" rel="noopener noreferrer" title="WhatsApp ile yaz" class="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white"><i data-lucide="message-circle" class="h-4 w-4"></i></a>` : ''}
+        </div>` : '<div class="text-[11px] text-slate-400">Telefon kaydı yok.</div>'}
+      </div>`;
+    }).join('') : '<p class="text-xs text-slate-400 py-6 text-center">Aramayla eşleşen kayıt yok.</p>';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+  function openPhonebookModal() {
+    renderPhonebookModal();
+    document.getElementById('phonebookModal').classList.remove('hidden');
+  }
+
+  function openContactListModal() {
+    const list = getFilteredStudents();
+    document.getElementById('contactListSubtitle').textContent = `${list.length} öğrenci listeleniyor`;
+    const msg = document.getElementById('waTemplateInput').value || '';
+    const body = document.getElementById('contactListBody');
+    body.innerHTML = list.length ? list.map(s => {
+      const aTel = s.form2?.f2_anneTel || '';
+      const bTel = s.form2?.f2_babaTel || '';
+      return `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" data-open-student="${s.id}" class="text-xs font-bold hover:text-accent-600 text-left sensitive-name">${escapeHtml(s.adSoyad)} <span class="text-slate-400 font-normal">• ${escapeHtml(s.sinif || '-')}</span></button>
+        </div>
+        ${(aTel || bTel) ? `<div class="space-y-1.5">
+          ${aTel ? `<div class="flex flex-wrap items-center gap-1.5">
+            <a href="${waHref(aTel, msg)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[175px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition"><i data-lucide="message-circle" class="h-3.5 w-3.5 shrink-0"></i><span>Anne (WhatsApp): ${escapeHtml(aTel)}</span></a>
+            <a href="tel:${cleanTel(aTel)}" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition"><i data-lucide="phone" class="h-3.5 w-3.5"></i><span>Ara</span></a>
+          </div>` : ''}
+          ${bTel ? `<div class="flex flex-wrap items-center gap-1.5">
+            <a href="${waHref(bTel, msg)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[175px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition"><i data-lucide="message-circle" class="h-3.5 w-3.5 shrink-0"></i><span>Baba (WhatsApp): ${escapeHtml(bTel)}</span></a>
+            <a href="tel:${cleanTel(bTel)}" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition"><i data-lucide="phone" class="h-3.5 w-3.5"></i><span>Ara</span></a>
+          </div>` : ''}
+        </div>` : '<div class="text-[11px] text-slate-400">Telefon kaydı yok.</div>'}
+      </div>`;
+    }).join('') : '<p class="text-xs text-slate-400 py-4 text-center">Listede öğrenci yok.</p>';
+    document.getElementById('contactListModal').classList.remove('hidden');
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  function openEmergencyCard(s) {
+    if (!s) return;
+    const f2 = s.form2 || {};
+    const items = [
+      ['Kan Grubu', f2.f2_kanGrubu || 'Belirtilmemiş'],
+      ['Çölyak', f2.f2_colyak || 'Hayır'],
+      ['Alerji', f2.f2_alerji || 'Yok'],
+      ['Sürekli Hastalık', f2.f2_surekliHastalik || 'Yok'],
+      ['Düzenli İlaç', f2.f2_ilac || 'Yok'],
+      ['Geçirilen Ameliyat / Rahatsızlık', f2.f2_ameliyat || 'Yok'],
+    ];
+    document.getElementById('emergencyCardBody').innerHTML = `
+      <div class="text-center space-y-1">
+        <div class="text-2xl font-extrabold tracking-tight">${escapeHtml(s.adSoyad)}</div>
+        <div class="text-sm font-semibold text-slate-500">Sınıf: ${escapeHtml(s.sinif || '-')} • No: ${escapeHtml(s.okulNo || '-')}</div>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        ${items.map(([k, v]) => `<div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 flex items-center justify-between gap-2"><span class="text-xs font-semibold text-rose-800 dark:text-rose-200">${escapeHtml(k)}</span><span class="text-sm font-bold text-right">${escapeHtml(v)}</span></div>`).join('')}
+      </div>
+      <div class="grid grid-cols-1 gap-2 pt-1">
+        ${f2.f2_anneTel ? `<a href="tel:${cleanTel(f2.f2_anneTel)}" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-center text-base font-bold flex items-center justify-center gap-2"><i data-lucide="phone-call" class="h-5 w-5"></i> ANNEYİ ARA (${escapeHtml(f2.f2_anneTel)})</a>` : ''}
+        ${f2.f2_babaTel ? `<a href="tel:${cleanTel(f2.f2_babaTel)}" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-center text-base font-bold flex items-center justify-center gap-2"><i data-lucide="phone-call" class="h-5 w-5"></i> BABAYI ARA (${escapeHtml(f2.f2_babaTel)})</a>` : ''}
+      </div>`;
+    document.getElementById('emergencyCardModal').classList.remove('hidden');
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  function openTeacherSummary(s) {
+    if (!s) return;
+    const f2 = s.form2 || {};
+    const lines = [
+      `Öğrenci: ${s.adSoyad} (${s.sinif || '-'})`,
+      `Kan Grubu: ${f2.f2_kanGrubu || '-'}`,
+      isYes(f2.f2_colyak) ? 'Çölyak: EVET (Glütensiz beslenme hassasiyeti)' : null,
+      isFilledPositive(f2.f2_alerji) ? `Alerji: ${f2.f2_alerji}` : null,
+      isFilledPositive(f2.f2_surekliHastalik) ? `Sürekli Hastalık: ${f2.f2_surekliHastalik}` : null,
+      isFilledPositive(f2.f2_ilac) ? `Düzenli İlaç: ${f2.f2_ilac}` : null,
+      isFilledPositive(f2.f2_ekAciklama) ? `Öğretmen Notu: ${f2.f2_ekAciklama}` : null,
+      'Not: Aile, gelir ve özel rehberlik verileri gizlilik nedeniyle paylaşılmamıştır.'
+    ].filter(Boolean);
+    const plain = lines.join('\n');
+    document.getElementById('teacherSummaryBody').innerHTML = `
+      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 whitespace-pre-line text-xs leading-relaxed" id="teacherSummaryPlainText">${escapeHtml(plain)}</div>
+      <p class="text-[11px] text-slate-400">Bu özet sadece sınıf içinde dikkat edilmesi gereken sağlık ve genel bilgileri içerir; hassas aile bilgilerini dışarıda bırakır.</p>`;
+    document.getElementById('teacherSummaryModal').classList.remove('hidden');
+  }
+
+  function openTermReportModal() {
+    const total = state.students.length;
+    const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+    let health = 0, conflicts = 0;
+    const byClass = {};
+    state.students.forEach(s => {
+      const r = calcRisk(s); counts[r.level]++;
+      const f1 = s.form1 || {}, f2 = s.form2 || {};
+      if (isYes(f2.f2_colyak) || isFilledPositive(f2.f2_alerji) || isFilledPositive(f2.f2_surekliHastalik) || isYes(f1.f1_ogrenciKronik)) health++;
+      if (getConflicts(s).length) conflicts++;
+      const c = (s.sinif || 'Belirsiz').trim() || 'Belirsiz';
+      if (!byClass[c]) byClass[c] = { total: 0, ch: 0, ml: 0, h: 0 };
+      byClass[c].total++;
+      if (r.level === 'critical' || r.level === 'high') byClass[c].ch++; else byClass[c].ml++;
+      if (isYes(f2.f2_colyak) || isFilledPositive(f2.f2_alerji) || isFilledPositive(f2.f2_surekliHastalik) || isYes(f1.f1_ogrenciKronik)) byClass[c].h++;
+    });
+    const rows = Object.keys(byClass).sort((a, b) => a.localeCompare(b, 'tr')).map(c => `
+      <tr class="border-b border-slate-200 dark:border-slate-800">
+        <td class="py-2 px-2 font-semibold">${escapeHtml(c)}</td>
+        <td class="py-2 px-2 text-center">${byClass[c].total}</td>
+        <td class="py-2 px-2 text-center text-rose-600 font-semibold">${byClass[c].ch}</td>
+        <td class="py-2 px-2 text-center">${byClass[c].ml}</td>
+        <td class="py-2 px-2 text-center text-emerald-600">${byClass[c].h}</td>
+      </tr>`).join('');
+    document.getElementById('termReportBody').innerHTML = `
+      <div class="text-center border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h2 class="text-lg font-bold">PDR İzleme — Dönem Sonu Risk Haritası Raporu</h2>
+        <p class="text-xs text-slate-500">Tarih: ${new Date().toLocaleDateString('tr-TR')} • Toplam Öğrenci: ${total}</p>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+        <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40"><div class="text-[11px] text-rose-600 font-semibold">Kritik / Yüksek</div><div class="text-xl font-bold">${counts.critical + counts.high}</div></div>
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40"><div class="text-[11px] text-amber-600 font-semibold">Orta Risk</div><div class="text-xl font-bold">${counts.medium}</div></div>
+        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40"><div class="text-[11px] text-emerald-600 font-semibold">Sağlık Uyarısı</div><div class="text-xl font-bold">${health}</div></div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800"><div class="text-[11px] text-slate-500 font-semibold">Form Çelişkisi</div><div class="text-xl font-bold">${conflicts}</div></div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead><tr class="bg-slate-100 dark:bg-slate-800"><th class="py-2 px-2 text-left">Sınıf</th><th class="py-2 px-2">Toplam</th><th class="py-2 px-2">Kritik/Yüksek</th><th class="py-2 px-2">Orta/Düşük</th><th class="py-2 px-2">Sağlık</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="5" class="py-4 text-center text-slate-400">Kayıt yok</td></tr>'}</tbody>
+        </table>
+      </div>`;
+    document.getElementById('termReportModal').classList.remove('hidden');
+  }
+
+  function renderDataAuditModal() {
+    const groups = {
+      noPhone: { label: 'Telefon Eksik', list: state.students.filter(s => !s.form2?.f2_anneTel && !s.form2?.f2_babaTel) },
+      noClass: { label: 'Sınıf Boş', list: state.students.filter(s => !(s.sinif || '').trim()) },
+      noF1: { label: 'Form 1 Yok', list: state.students.filter(s => !hasFormData(s.form1)) },
+      noF2: { label: 'Form 2 Yok', list: state.students.filter(s => !hasFormData(s.form2)) },
+      conflict: { label: 'Çelişkili', list: state.students.filter(s => getConflicts(s).length > 0) },
+    };
+    const cur = groups[state.auditFilterTab] ? state.auditFilterTab : 'noPhone';
+    document.getElementById('dataAuditTabs').innerHTML = Object.entries(groups).map(([k, g]) => `
+      <button type="button" data-audit-tab="${k}" class="px-2.5 py-1 rounded-full text-xs font-semibold transition ${k === cur ? 'bg-accent-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">${g.label} (${g.list.length})</button>
+    `).join('');
+    document.getElementById('dataAuditBody').innerHTML = groups[cur].list.length ? groups[cur].list.map(s => `
+      <button type="button" data-open-student="${s.id}" class="w-full text-left flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-accent-500 transition">
+        <div class="min-w-0"><div class="text-xs font-bold sensitive-name truncate">${escapeHtml(s.adSoyad)}</div><div class="text-[11px] text-slate-500">Sınıf: ${escapeHtml(s.sinif || '-')} • No: ${escapeHtml(s.okulNo || '-')}</div></div>
+        <span class="text-xs text-accent-600 font-semibold shrink-0">Aç →</span>
+      </button>
+    `).join('') : '<p class="text-xs text-emerald-600 py-6 text-center font-medium">Bu kategoride eksik kayıt yok.</p>';
+    document.getElementById('dataAuditModal').classList.remove('hidden');
+  }
+
+  function openHomeVisitsModal() {
+    const planned = state.students.filter(s => s.homeVisitPlanned);
+    const byArea = {};
+    planned.forEach(s => {
+      const addr = (s.form2?.f2_adres || '').trim();
+      const key = addr ? addr.split(/[,/]/)[0].trim().slice(0, 32) : 'Adres Belirtilmemiş';
+      if (!byArea[key]) byArea[key] = [];
+      byArea[key].push(s);
+    });
+    document.getElementById('homeVisitsBody').innerHTML = planned.length ? Object.entries(byArea).map(([area, list]) => `
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">${escapeHtml(area)} (${list.length})</div>
+        ${list.map(s => `<button type="button" data-open-student="${s.id}" class="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 transition space-y-0.5">
+          <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold sensitive-name">${escapeHtml(s.adSoyad)} (${escapeHtml(s.sinif || '-')})</span><span class="text-[11px] text-emerald-600 font-semibold">${escapeHtml(s.homeVisitDate || 'Tarih yok')}</span></div>
+          ${s.homeVisitNote ? `<div class="text-[11px] text-slate-500">${escapeHtml(s.homeVisitNote)}</div>` : ''}
+        </button>`).join('')}
+      </div>
+    `).join('') : '<p class="text-xs text-slate-400 py-6 text-center">Planlanmış ev ziyareti yok. Öğrenci kartındaki Özet sekmesinden işaretleyebilirsiniz.</p>';
+    document.getElementById('homeVisitsModal').classList.remove('hidden');
+  }
+
+  function openArchivedModal() {
+    const list = state.settings.archivedStudents || [];
+    document.getElementById('archivedStudentsBody').innerHTML = list.length ? list.map(s => `
+      <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(s.adSoyad)}</div><div class="text-[11px] text-slate-500">Son Sınıf: ${escapeHtml(s.sinif || '-')} • Arşiv: ${escapeHtml(s.archivedAt || '-')}</div></div>
+        <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Mezun</span>
+      </div>
+    `).join('') : '<p class="text-xs text-slate-400 py-6 text-center">Henüz mezun arşivinde öğrenci yok.</p>';
+    document.getElementById('archivedStudentsModal').classList.remove('hidden');
+  }
+
+  // Promote classes one grade (5/A -> 6/A, archive 8 & 12)
+  function promoteAllClasses() {
+    let promoted = 0, archived = 0;
+    const keep = [];
+    const today = new Date().toISOString().slice(0, 10);
+    state.settings.archivedStudents = state.settings.archivedStudents || [];
+    state.students.forEach(s => {
+      const m = String(s.sinif || '').trim().match(/^(\d{1,2})\s*[\/\-]?\s*([A-Za-zÇĞİÖŞÜçğıöşü]*)$/);
+      if (!m) { keep.push(s); return; }
+      const g = parseInt(m[1], 10);
+      const sec = m[2] ? m[2].toLocaleUpperCase('tr-TR') : '';
+      if (g === 8 || g === 12) {
+        state.settings.archivedStudents.push({ ...s, archivedAt: today });
+        archived++;
+      } else {
+        s.sinif = sec ? `${g + 1}/${sec}` : String(g + 1);
+        keep.push(s); promoted++;
+      }
+    });
+    state.students = keep;
+    saveStudents(); saveSettings(); renderCustomTagsUI(); refreshCurrentView();
+    showToast(`${promoted} öğrenci bir üst sınıfa taşındı, ${archived} öğrenci mezun arşivine alındı.`, 'success');
+  }
+
+  // Encrypted backup (AES-GCM + PBKDF2 native Web Crypto API)
+  async function encryptJsonBackup(plainObj, password) {
+    const enc = new TextEncoder();
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, keyMat, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(plainObj)));
+    const b64 = u8 => btoa(String.fromCharCode(...new Uint8Array(u8)));
+    return { __pdr_encrypted: true, v: 1, salt: b64(salt), iv: b64(iv), data: b64(ct) };
+  }
+
+  // Idle Auto-Lock
+  let idleTimer = null;
+  function resetIdleTimer() {
+    if (idleTimer) clearTimeout(idleTimer);
+    const mins = Number(state.settings.autoLockMinutes || 0);
+    if (!mins || !state.settings.pin) return;
+    idleTimer = setTimeout(() => {
+      document.getElementById('pinOverlay')?.classList.remove('hidden');
+    }, mins * 60000);
+  }
+
+  // Wrap renderDashboard, renderStudents, openStudentModal, saveStudentFromModal cleanly
+  const _origRenderDashboard = renderDashboard;
+  renderDashboard = function() {
+    _origRenderDashboard();
+    renderV11DashboardExtras();
+  };
+
+  const _origRenderStudents = renderStudents;
+  renderStudents = function() {
+    renderCustomTagsUI();
+    _origRenderStudents();
+    // Phonebook now opens in its own dedicated modal (#phonebookModal)
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  };
+
+  const _origOpenStudentModal = openStudentModal;
+  openStudentModal = function(studentId = null, tab = 'basic') {
+    _origOpenStudentModal(studentId, tab);
+    const isNew = !studentId;
+    if (!isNew && studentId) {
+      state.settings.recentStudentIds = [studentId, ...(state.settings.recentStudentIds || []).filter(x => x !== studentId)].slice(0, 5);
+      saveSettings();
+    }
+    ['emergencyCardBtn', 'teacherSummaryBtn'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) { btn.classList.toggle('hidden', isNew); btn.classList.toggle('inline-flex', !isNew); }
+    });
+  };
+
+  const _origRenderStudentModalTab = renderStudentModalTab;
+  renderStudentModalTab = function() {
+    _origRenderStudentModalTab();
+    const { tab, draft } = state.modal;
+    if (tab !== 'basic' || !draft) return;
+    const body = document.getElementById('studentModalBody');
+    const sibs = findSiblings(draft);
+    const tags = state.settings.customTags || [];
+    const selTags = draft.customTags || [];
+    const hist = (draft.riskHistory || []).slice(-5).reverse();
+    let trendHtml = '';
+    if (draft.riskHistory && draft.riskHistory.length >= 2) {
+      const a = draft.riskHistory[draft.riskHistory.length - 2].score;
+      const b = draft.riskHistory[draft.riskHistory.length - 1].score;
+      if (b > a) trendHtml = `<span class="text-rose-600 font-semibold">↑ Yükseldi (${a} → ${b})</span>`;
+      else if (b < a) trendHtml = `<span class="text-emerald-600 font-semibold">↓ Düştü (${a} → ${b})</span>`;
+      else trendHtml = `<span class="text-slate-500 font-semibold">→ Sabit (${b})</span>`;
+    }
+    const lastLogs = (draft.callLogs || []).slice(-3).reverse();
+
+    const extraDiv = document.createElement('div');
+    extraDiv.className = 'space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800';
+    extraDiv.innerHTML = `
+      <!-- Avatar / Photo -->
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          ${getAvatarHtml(draft, 'h-12 w-12 text-sm')}
+          <div class="min-w-0">
+            <div class="text-xs font-bold">Profil Fotoğrafı</div>
+            <div class="text-[11px] text-slate-400">İsteğe bağlı, yalnızca bu cihazda saklanır.</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <label class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer">Seç<input id="studentPhotoInput" type="file" accept="image/*" class="hidden"></label>
+          ${draft.photo ? '<button type="button" id="removeStudentPhotoBtn" class="px-2 py-1.5 rounded-lg text-rose-600 text-xs font-medium">Kaldır</button>' : ''}
+        </div>
+      </div>
+
+      <!-- Siblings -->
+      ${sibs.length ? `<div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-1.5">
+        <div class="text-xs font-bold text-indigo-800 dark:text-indigo-200">Aynı Okulda Olası Kardeş</div>
+        <div class="flex flex-wrap gap-1.5">${sibs.map(x => `<button type="button" data-open-student="${x.id}" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-xs font-semibold text-indigo-700 dark:text-indigo-300">${escapeHtml(x.adSoyad)} (${escapeHtml(x.sinif || '-')}) →</button>`).join('')}</div>
+      </div>` : ''}
+
+      <!-- Follow-up Reminder -->
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+        <div class="text-xs font-bold flex items-center gap-1.5"><i data-lucide="calendar-clock" class="h-3.5 w-3.5 text-amber-500"></i> Tekrar Görüşme / Takip Hatırlatıcısı</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="date" id="draftFollowUpDate" value="${escapeHtml(draft.followUpDate || '')}" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs">
+          <input type="text" id="draftFollowUpNote" value="${escapeHtml(draft.followUpNote || '')}" placeholder="Kısa takip notu" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs">
+        </div>
+      </div>
+
+      <!-- Home Visit Plan -->
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+          <input type="checkbox" id="draftHomeVisitChk" ${draft.homeVisitPlanned ? 'checked' : ''} class="h-4 w-4 rounded border-slate-300">
+          <span>Ev Ziyareti Planlandı</span>
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="date" id="draftHomeVisitDate" value="${escapeHtml(draft.homeVisitDate || '')}" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs">
+          <input type="text" id="draftHomeVisitNote" value="${escapeHtml(draft.homeVisitNote || '')}" placeholder="Ziyaret sonucu / not" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs">
+        </div>
+      </div>
+
+      <!-- Custom Tags -->
+      ${tags.length ? `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+        <div class="text-xs font-bold">Özel Etiketler</div>
+        <div class="flex flex-wrap gap-1.5">${tags.map(t => {
+          const on = selTags.includes(t.id);
+          return `<button type="button" data-toggle-draft-tag="${t.id}" class="px-2.5 py-1 rounded-full text-xs font-semibold border transition ${on ? 'text-white border-transparent' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'}" style="${on ? `background:${escapeHtml(t.color)}` : ''}">${on ? '✓ ' : ''}${escapeHtml(t.name)}</button>`;
+        }).join('')}</div>
+      </div>` : ''}
+
+      <!-- Quick Call Log -->
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+        <div class="text-xs font-bold">Hızlı Veli Ulaşım Kaydı</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-log-call="Görüşüldü" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Görüşüldü</button>
+          <button type="button" data-log-call="Açmadı" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-semibold">Açmadı</button>
+          <button type="button" data-log-call="Meşgul" class="px-2.5 py-1 rounded-lg bg-slate-600 text-white text-[11px] font-semibold">Meşgul</button>
+        </div>
+        ${lastLogs.length ? `<div class="space-y-1 pt-1">${lastLogs.map(l => `<div class="text-[11px] text-slate-500 flex justify-between"><span>${escapeHtml(l.status)}</span><span>${escapeHtml(l.date)}</span></div>`).join('')}</div>` : ''}
+      </div>
+
+      <!-- Risk History -->
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1.5">
+        <div class="flex items-center justify-between text-xs"><span class="font-bold">Risk Değişim Geçmişi</span>${trendHtml}</div>
+        ${hist.length ? `<div class="flex flex-wrap gap-1.5">${hist.map(h => `<span class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]">${escapeHtml(h.date)}: <b>${h.score}</b></span>`).join('')}</div>` : '<div class="text-[11px] text-slate-400">Kaydettiğinizde puan geçmişi otomatik tutulur.</div>'}
+      </div>
+    `;
+    body.appendChild(extraDiv);
+
+    // Wire inline inputs inside extraDiv
+    document.getElementById('draftFollowUpDate')?.addEventListener('change', e => draft.followUpDate = e.target.value);
+    document.getElementById('draftFollowUpNote')?.addEventListener('input', e => draft.followUpNote = e.target.value);
+    document.getElementById('draftHomeVisitChk')?.addEventListener('change', e => draft.homeVisitPlanned = e.target.checked);
+    document.getElementById('draftHomeVisitDate')?.addEventListener('change', e => draft.homeVisitDate = e.target.value);
+    document.getElementById('draftHomeVisitNote')?.addEventListener('input', e => draft.homeVisitNote = e.target.value);
+    document.getElementById('removeStudentPhotoBtn')?.addEventListener('click', () => { delete draft.photo; renderStudentModalTab(); });
+    document.getElementById('studentPhotoInput')?.addEventListener('change', e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const im = new Image();
+        im.onload = () => {
+          const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+          const ctx = c.getContext('2d');
+          const minS = Math.min(im.width, im.height);
+          ctx.drawImage(im, (im.width - minS) / 2, (im.height - minS) / 2, minS, minS, 0, 0, 128, 128);
+          draft.photo = c.toDataURL('image/jpeg', 0.78);
+          renderStudentModalTab();
+        };
+        im.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    });
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  };
+
+  const _origSaveStudentFromModal = saveStudentFromModal;
+  saveStudentFromModal = function() {
+    if (state.modal.draft) recordRiskHistory(state.modal.draft);
+    _origSaveStudentFromModal();
+  };
+
+  // Wire all v1.1 DOM listeners on DOMContentLoaded (or immediately if ready)
+  function initV11Listeners() {
+    document.getElementById('bannerQuickBackupBtn')?.addEventListener('click', () => { document.getElementById('exportJsonBtn')?.click(); });
+    document.getElementById('bannerDismissBackupBtn')?.addEventListener('click', () => { state.backupBannerDismissed = true; document.getElementById('backupWarningBanner')?.classList.add('hidden'); });
+    document.getElementById('exportJsonBtn')?.addEventListener('click', () => { state.settings.lastBackupAt = new Date().toISOString(); saveSettings(); renderV11DashboardExtras(); });
+
+    document.getElementById('dashOpenTermReportBtn')?.addEventListener('click', openTermReportModal);
+    document.getElementById('closeTermReportBtn')?.addEventListener('click', () => document.getElementById('termReportModal').classList.add('hidden'));
+    document.getElementById('printTermReportBtn')?.addEventListener('click', () => {
+      document.body.classList.add('print-modal-mode');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-modal-mode'), 500);
+    });
+
+    document.getElementById('dashOpenDataAuditBtn')?.addEventListener('click', renderDataAuditModal);
+    document.getElementById('closeDataAuditBtn')?.addEventListener('click', () => document.getElementById('dataAuditModal').classList.add('hidden'));
+
+    document.getElementById('dashOpenHomeVisitsBtn')?.addEventListener('click', openHomeVisitsModal);
+    document.getElementById('closeHomeVisitsBtn')?.addEventListener('click', () => document.getElementById('homeVisitsModal').classList.add('hidden'));
+
+    document.getElementById('togglePhonebookBtn')?.addEventListener('click', openPhonebookModal);
+    document.getElementById('closePhonebookBtn')?.addEventListener('click', () => document.getElementById('phonebookModal').classList.add('hidden'));
+    document.getElementById('phonebookSearchInput')?.addEventListener('input', renderPhonebookModal);
+    document.getElementById('openContactListBtn')?.addEventListener('click', openContactListModal);
+    document.getElementById('closeContactListBtn')?.addEventListener('click', () => document.getElementById('contactListModal').classList.add('hidden'));
+    document.getElementById('waTemplateInput')?.addEventListener('input', () => { if (!document.getElementById('contactListModal').classList.contains('hidden')) openContactListModal(); });
+    document.getElementById('copyNamesBtn')?.addEventListener('click', () => copyTextToClipboard(getFilteredStudents().map(s => s.adSoyad).join('\n'), 'İsimler kopyalandı.'));
+    document.getElementById('copyPhonesBtn')?.addEventListener('click', () => {
+      const nums = getFilteredStudents().flatMap(s => [s.form2?.f2_anneTel, s.form2?.f2_babaTel].filter(Boolean));
+      copyTextToClipboard([...new Set(nums)].join('\n'), `${new Set(nums).size} numara kopyalandı.`);
+    });
+    document.getElementById('copyFullListBtn')?.addEventListener('click', () => {
+      const lines = getFilteredStudents().map(s => `${s.sinif || '-'} | ${s.adSoyad} | Anne: ${s.form2?.f2_anneTel || '-'} | Baba: ${s.form2?.f2_babaTel || '-'}`);
+      copyTextToClipboard(lines.join('\n'), 'Liste kopyalandı.');
+    });
+
+    document.getElementById('emergencyCardBtn')?.addEventListener('click', () => openEmergencyCard(state.modal.draft));
+    document.getElementById('closeEmergencyBtn')?.addEventListener('click', () => document.getElementById('emergencyCardModal').classList.add('hidden'));
+
+    document.getElementById('teacherSummaryBtn')?.addEventListener('click', () => openTeacherSummary(state.modal.draft));
+    document.getElementById('closeTeacherSummaryBtn')?.addEventListener('click', () => document.getElementById('teacherSummaryModal').classList.add('hidden'));
+    document.getElementById('copyTeacherSummaryBtn')?.addEventListener('click', () => copyTextToClipboard(document.getElementById('teacherSummaryPlainText')?.textContent || '', 'Özet kopyalandı.'));
+    document.getElementById('printTeacherSummaryBtn')?.addEventListener('click', () => {
+      document.body.classList.add('print-modal-mode');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-modal-mode'), 500);
+    });
+
+    // Todos
+    const addTodo = () => {
+      const inp = document.getElementById('newTodoInput');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return;
+      state.settings.todos = state.settings.todos || [];
+      state.settings.todos.unshift({ id: 'td-' + Date.now(), text: txt, done: false });
+      inp.value = ''; saveSettings(); renderTodos();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+    document.getElementById('addTodoBtn')?.addEventListener('click', addTodo);
+    document.getElementById('newTodoInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
+
+    // Custom tags filter & settings
+    document.getElementById('filterCustomTag')?.addEventListener('change', renderStudents);
+    document.getElementById('addCustomTagBtn')?.addEventListener('click', () => {
+      const name = (document.getElementById('newTagNameInput')?.value || '').trim();
+      const color = document.getElementById('newTagColorInput')?.value || '#6366f1';
+      if (!name) return;
+      state.settings.customTags = state.settings.customTags || [];
+      state.settings.customTags.push({ id: 'tag-' + Date.now(), name, color });
+      document.getElementById('newTagNameInput').value = '';
+      saveSettings(); renderCustomTagsUI(); showToast('Özel etiket eklendi.', 'success');
+    });
+
+    // Year-end promotion & archive
+    document.getElementById('promoteClassesBtn')?.addEventListener('click', () => {
+      openConfirm('Sınıfları Bir Üst Kademeye Taşı', 'Tüm öğrencilerin sınıfı bir artırılacak (ör. 5/A → 6/A) ve 8./12. sınıflar mezun arşivine taşınacak. Devam edilsin mi?', promoteAllClasses);
+    });
+    document.getElementById('openArchivedModalBtn')?.addEventListener('click', openArchivedModal);
+    document.getElementById('closeArchivedModalBtn')?.addEventListener('click', () => document.getElementById('archivedStudentsModal').classList.add('hidden'));
+
+    // Auto-lock selector
+    document.getElementById('autoLockSelect')?.addEventListener('change', e => {
+      state.settings.autoLockMinutes = Number(e.target.value || 0);
+      saveSettings(); resetIdleTimer(); showToast('Otomatik kilit süresi güncellendi.', 'success');
+    });
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, resetIdleTimer, { passive: true }));
+    resetIdleTimer();
+
+    // Encrypted JSON backup export
+    document.getElementById('exportEncryptedBtn')?.addEventListener('click', async () => {
+      const pw = (document.getElementById('backupPasswordInput')?.value || '').trim();
+      if (pw.length < 4) { showToast('En az 4 karakterli yedek şifresi girin.', 'warning'); return; }
+      try {
+        const encObj = await encryptJsonBackup({ students: state.students, settings: state.settings, templates: state.templates }, pw);
+        downloadBlob(JSON.stringify(encObj, null, 2), `pdr-izleme-sifreli-yedek-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+        state.settings.lastBackupAt = new Date().toISOString(); saveSettings(); renderV11DashboardExtras();
+        showToast('Şifreli yedek indirildi.', 'success');
+      } catch (err) {
+        showToast('Şifreleme başarısız: ' + (err.message || ''), 'error');
+      }
+    });
+
+    // Note templates & Voice dictation
+    const noteTpls = {
+      veli: ['Veli Görüşmesi', 'Görüşülen kişi:\nÖne çıkan konular:\nAlınan ortak kararlar:\nSonraki adım:'],
+      ogrenci: ['Bireysel Öğrenci Görüşmesi', 'Başvuru/görüşme nedeni:\nGözlem ve öğrenci ifadeleri:\nPlanlanan destek:'],
+      ogretmen: ['Öğretmen İş Birliği Görüşmesi', 'Paylaşılan gözlem:\nSınıf içi öneriler:\nTakip planı:'],
+      takip: ['Kısa Takip Notu', 'Mevcut durum:\nDeğişim / gelişme:\nSonraki kontrol:'],
+    };
+    document.querySelectorAll('[data-note-tpl]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = noteTpls[btn.dataset.noteTpl]; if (!t) return;
+        document.getElementById('noteTitleInput').value = t[0];
+        document.getElementById('noteContentInput').value = t[1];
+      });
+    });
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const vBtn = document.getElementById('voiceNoteBtn');
+    const vLbl = document.getElementById('voiceNoteLabel');
+    let rec = null, listening = false;
+    vBtn?.addEventListener('click', () => {
+      if (!SpeechRec) { showToast('Bu tarayıcı sesli yazmayı desteklemiyor.', 'warning'); return; }
+      if (listening && rec) { rec.stop(); return; }
+      rec = new SpeechRec(); rec.lang = 'tr-TR'; rec.continuous = false; rec.interimResults = false;
+      rec.onstart = () => { listening = true; vLbl.textContent = 'Dinleniyor...'; vBtn.classList.add('border-rose-500', 'text-rose-600'); };
+      rec.onresult = e => {
+        const txt = e.results?.[0]?.[0]?.transcript || '';
+        const area = document.getElementById('noteContentInput');
+        if (txt && area) area.value = (area.value ? area.value + ' ' : '') + txt;
+      };
+      rec.onerror = () => showToast('Ses algılanamadı.', 'warning');
+      rec.onend = () => { listening = false; vLbl.textContent = 'Sesle Yaz'; vBtn.classList.remove('border-rose-500', 'text-rose-600'); };
+      rec.start();
+    });
+
+    // Delegated clicks for v1.1 dynamic elements
+    document.body.addEventListener('click', e => {
+      const aTab = e.target.closest('[data-audit-tab]');
+      if (aTab) { state.auditFilterTab = aTab.dataset.auditTab; renderDataAuditModal(); return; }
+      const delTd = e.target.closest('[data-del-todo]');
+      if (delTd) { state.settings.todos = (state.settings.todos || []).filter(t => t.id !== delTd.dataset.delTodo); saveSettings(); renderTodos(); if (typeof lucide !== 'undefined') lucide.createIcons(); return; }
+      const delTag = e.target.closest('[data-del-custom-tag]');
+      if (delTag) {
+        const id = delTag.dataset.delCustomTag;
+        state.settings.customTags = (state.settings.customTags || []).filter(t => t.id !== id);
+        state.students.forEach(s => { if (Array.isArray(s.customTags)) s.customTags = s.customTags.filter(x => x !== id); });
+        saveSettings(); saveStudents(); renderCustomTagsUI(); renderStudents();
+        return;
+      }
+      const togDraftTag = e.target.closest('[data-toggle-draft-tag]');
+      if (togDraftTag && state.modal.draft) {
+        const id = togDraftTag.dataset.toggleDraftTag;
+        state.modal.draft.customTags = Array.isArray(state.modal.draft.customTags) ? state.modal.draft.customTags : [];
+        if (state.modal.draft.customTags.includes(id)) state.modal.draft.customTags = state.modal.draft.customTags.filter(x => x !== id);
+        else state.modal.draft.customTags.push(id);
+        renderStudentModalTab();
+        return;
+      }
+      const logCall = e.target.closest('[data-log-call]');
+      if (logCall && state.modal.draft) {
+        state.modal.draft.callLogs = Array.isArray(state.modal.draft.callLogs) ? state.modal.draft.callLogs : [];
+        const now = new Date();
+        state.modal.draft.callLogs.push({ status: logCall.dataset.logCall, date: `${now.toLocaleDateString('tr-TR')} ${now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` });
+        showToast(`Arama kaydı: ${logCall.dataset.logCall}`, 'success');
+        renderStudentModalTab();
+        return;
+      }
+    });
+    document.body.addEventListener('change', e => {
+      if (e.target.dataset.toggleTodo) {
+        const t = (state.settings.todos || []).find(x => x.id === e.target.dataset.toggleTodo);
+        if (t) { t.done = e.target.checked; saveSettings(); renderTodos(); if (typeof lucide !== 'undefined') lucide.createIcons(); }
+      }
+    });
+
+    // Global confirmation dialog before dialing any tel: link (prevents accidental calls)
+    document.body.addEventListener('click', e => {
+      const telLink = e.target.closest('a[href^="tel:"]');
+      if (!telLink) return;
+      const href = telLink.getAttribute('href') || '';
+      const rawNum = href.replace(/^tel:/i, '').trim();
+      if (!rawNum) return;
+      e.preventDefault();
+      const label = (telLink.textContent || '').replace(/\s+/g, ' ').trim();
+      const desc = label && label.includes(rawNum.slice(-4))
+        ? `${label} aransın mı?`
+        : `${rawNum} numarası aransın mı?`;
+      openConfirm('Veli Arama Onayı', desc, () => {
+        window.location.href = href;
+      });
+    });
+
+    renderCustomTagsUI();
+    renderV11DashboardExtras();
   }
 
   loadAll();
@@ -3128,7 +4204,11 @@
   if (state.settings.pin) document.getElementById('pinOverlay').classList.remove('hidden');
   switchView('dashboard');
   if (typeof lucide !== 'undefined') lucide.createIcons();
+  initV11Listeners();
 })();
+
+
+
 </script>
   <script>
     (function setupPwaManifest() {

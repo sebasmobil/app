@@ -1800,7 +1800,7 @@ label.row > span { min-width: 0; overflow-wrap: anywhere; }
   box-shadow: 0 0 0 2px var(--accent-soft);
 }
 .cls-pick-card .cls-pick-name { font-size: 1.3rem; font-weight: 900; line-height: 1.12; letter-spacing: -.01em; }
-.cls-pick-card .cls-pick-meta { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.cls-pick-card .cls-pick-meta { font-size: .78rem; color: var(--ink-3); font-weight: 600; }
 .cls-pick-badge {
   position: absolute;
   top: 5px;
@@ -1833,7 +1833,7 @@ label.row > span { min-width: 0; overflow-wrap: anywhere; }
   padding: max(4px, env(safe-area-inset-top)) 10px 4px;
   background: var(--surface-2);
   border-bottom: 1px solid var(--border);
-  color: var(--muted);
+  color: var(--ink-3);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.2;
@@ -1972,7 +1972,7 @@ body.tab-mgmt .multi-cls-strip { display: none !important; }
 
   <!-- Narrow Topbar (< 880px) -->
   <div class="top-sticky-wrap">
-    <div class="app-credit-bar">S-Seçim 3.7 | ©sebasmobil 2026 | AGPL v3.0</div>
+    <div class="app-credit-bar">S-Seçim 3.9 | ©sebasmobil 2026 | AGPL v3.0</div>
     <header class="topbar">
     <div class="brand">
       <div class="brand-mark" style="background:transparent;padding:0;overflow:hidden"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAABIFBMVEX////+///+/v/7/f72+/zz9vnx8/fs9Pfq8PTk7PLl6O78vUr7ukf5tkfe6u/Z5OrJ4eKo3dC1zdKuvbGQw7uPsbZo0aZlz6RlzaZmy6Vgy6Rew6H5kU37jEz6iUnwbV/yYlvzXVeUoo9smJ2ocF5Zf35BjotFeoA6bG8rn6Iqm6AokZUkam4aXmQSWF8WVFoPVVsPVFsOVFoNU1oNUlkMUlgNUlYHU1sVTlQMUVgMUVcMUFgMUFcMUFYMT1cMT1YMT1UMTlgMTlUMSU8LUFcLTlULTlQLTVQLTVMLTFMLTFILS1ILS1ELSlELSlALSVAIUFYETlUDTFIKSVAKSU8BSVEKSE8KSE4BSE8KR04KRk0CR04KRUwJREsJQkkAREzPCT5/AAAILElEQVR42m2XDVvazBKG1yYhRGuIkWAB60dDSJQkJEEa4Mgpr0ULIpWEolj1+P//xZnZ3QD27WivqhfPvTOzm8085H8Yry8vv38/PT48zO+n07vJ5HY8Ho9+bMQI/nA7mdxNp/fzXw+PT0+/X15eqZRk+qcnkM+pnIlvbq6vr68g4L+bGwa5ZYiHByD8fnl9ZYDXV1we9SiHxUEM0sHg2yoGA+DcIIMi5vM1AQEsfVw+k1+huN+/5NHvI2SF4EkwAmF6Wj0uP0I5E/d6XR69Xg8owEDEeAxJAOGREUi2/s/phhzF7YsoDAP6HV20gYKJIGI0nkymP7McCPbvEcuH5o1+YPKwdrfbCqJhulgs6Xc6i8JWGxGYBSSBZVDCywuh/Wfrw/IDXL3bDqNkmfi2ZRpG0TAt24NfowgRlzQJWgYjkE391QDl3aiVpq6pFyTCQyzoppumLYqAbkIZLAfYCwA8/Lrnerp8K0xntp5H4ZaYVxRZpJC8bs/SoNXtXmInKAH6AADQz7F+pu92w+HC1j+AQtVNy3Fd14FK9jWgiLq9GIZtJEAO2AfYiyeCDbxb6dtB6hvwYUm3vPnb8/N8jJ18e27aBuQkGn4aAAHKYATYTEI3YDzK9AtHgw/uO7MkDnwPEqjXHddrJ4vENXKEaM4i4DmMWCMRQPdvwPQWfAqqjUHcOIc4K0FUqnXXj2NHJ0S2OOEaz8P0/heBAqCBsH+XPdCb4pZoBLHvNs4gANCoHBwcIKTq+n5gSkQyGQEaSYsg97wA6D+sLwqwhO+h/JwCzhkAGZBF4hQEub4IcDexkZACYQl86/e6YerIQt55DlF/fkbj/OxTaRUVN0pdTVCcNOz2aBGQApniDkAB3dbM07Zk+/mbR4unDYBYAQ4qB6V6a+YWtjR/2OqynQAAbiEm0A7TIhGt5yu70Wis9RxwQKNSsjozJ79lQBuwCEjhjmQJhKktEiOZ2VLx3xkw/UH5y2EtnJuCZKcR9hFTIFkCrZZOND9w8pKwlxGgBeeVtf7gy9HRoeOHOtGHLUzhGgG3dAu64cLaEq0Y25DLCNDDRnWvytWVMuiPPgMBem0vwi5uxOiW4BnABBLg+rFJcpKEBHYKzhu6XK1UeP6o/3xY8wKD6EnU7tGzQGgF3ShxcqIdu4ooYZA9dgoadUUoAaFC6/9Mg6aQdxPciCsKYBWYmIBBpIxAq2iYgrBXRcJKDyk0L/eJSWsY/BiREe5BuzXTiZl6miDx+LAHm9lo6EQoIGCtxxQSa0tPWljDzYjAJvZ7FzNXlZ2lLea4PpeHPjQadVUQRQBs6o8OLSi14M0u6GkkdBMjOASanxqCjIQcRl7Uzlwb9MR0y18+b8Rhzfd1kR4FDmAt2B/Cn+UcDzkvy/bSJIJA9NiB9ekWcILXNrYstpEZYGkQI3ZVSc7BF0QunxfM2Cl8EAQhb/vW4dHRmnDozExiLjMA2wSDmLGNuizkguvvE1EUJdger3a0JsBpjC14Ht4DisSKbUHKrWJL9+FYYzFQy1cOYAFdtP8CsON6QVuHasR1CVNRtmXztna4GX8DGABwS+VKFuVS3bfhraCqakGx5rWdjztZfNxhgGCziQsT2uqWPq2jVPU8XSlAqJr3lQI+stjdseAkmcs/AIL55pU/bYYb2AUVAJr9j7fL1uYABz6+uY3sIBlLv/pphYDnpz7rO4auG84g5BVkKTSfTclZHSR2lD1Vnw3rpTIGA1RL5uT5e7M5GTZrTMsAux9rnUlxfZThYerTh0n1Eg4oo75S3ZP3neZdp+nUjo93s9Wxgtq8qfELAR6m1eMsWgl0kerhq1LV8qqs6Ps1kB+frAm70IKlI/PHeQVoJa5cjP1qVkOlrOW3le3tfO749ATjeBdyZwnsNheG6s7WFwq90qJEz7t4EvAooF5WaGxzwCkSdtkmws1ZpBXgrZpdqrAPgoEp0GME+SvvAKenjAAF7HqxyR9mfEWvr/WhrkAK9CzS/FGdAU4xTnYpwAo8TZ/BzMWvdfpi6dMUJCMZ2p+q1bKmqHx9Bjg9XRF2as22KTtJxF/QE3J3O8LDiK82Q7bTi/pBVcMnQN1Wtv8AAAHOQODIG6+2ycbLFW4kzRsGVW1b3UY5xmYJSDjs/BfOQNBuZW+26cbrPUpcVb+IXV1SsQN/A9Q6X78bBRcKYAkgYDVgwHiZ2nIRJqOimEct5AGF8G1EyEmtc/FoKHaKoxofMH6uRhw+Ism6B5OMKiqofgc4Pq51rr+j/v2I8+v+3ZBlK5oTx66hSvQuKGQAkDtB6ukFqu/xMQ2HrD/GvNTVFbMFE5mhKXCbsQyOUd6M/2MVdJcPirQAOubRQfOW7gQlJL6h6HacLpq2WdQ1rXZSq9UcL4hnjq4YURJuDpr3MGhujso4qEftBXyyaH97e3ubNz2v2el04iQJbEPVnUU7YvmzBuCwTHBYz9pAh2U6bBdhPre9MFksYc6982yY3Ys2YNbD9pjpn0hmN+BA8nG9zcd9TYP7DAN/Wo/7fcyfj/tge8hLZnjGzHBcUkQ0W6Swrol6E3JJF2vDcUVdDzccCFjlAHuBjokiWmFrlkIBGJnlwe4xyzPOLA84ln+ZrgFaNvAt1HSFUYT/mOnC7K9uNizTE5qud7aPukY0jWgZV64PfR+zfVeZ7ZuCAea2jxvXB8yB+9br64yxiv6m8bzL3C8znpzArSutg3rXDedLvS+To2ekVgfXf2HWFwncfN8zBDPfzHoz+31zw8335C/me0V4BP+1sv+j9/Yf/f8E5T+h+gdm/6n//z/j0hzNVqIhUAAAAABJRU5ErkJggg==" alt="S-Seçim" style="width:100%;height:100%;object-fit:cover;display:block"></div>
@@ -2056,7 +2056,7 @@ body.tab-mgmt .multi-cls-strip { display: none !important; }
 
 <script>
 /* ═══════════════════════════════════════════════════════════
-   S-Seçim v3.7 — Clean-Slate Single-File Architecture
+   S-Seçim v3.9 — Clean-Slate Single-File Architecture
    Zero external dependencies · Zero native alert/confirm/prompt
    ═══════════════════════════════════════════════════════════ */
 'use strict';
@@ -5792,7 +5792,7 @@ function viewMgmt() {
         </div>
         <div class="row" style="flex-wrap:wrap">
           <button class="btn btn-sm btn-warn" onclick="confirmSelectiveReset()">Seçilenleri Sıfırla</button>
-          <button class="btn btn-sm btn-err" onclick="requireCriticalPin(()=>confirmDelete('Fabrika ayarlarına dön','Tüm sınıflar, öğrenciler, yoklama, ödev ve puan kayıtları silinip uygulama sıfırdan başlayacak. Emin misin?',()=>{localStorage.removeItem(STORAGE_KEY);location.reload();}))">Tüm Uygulamayı Sıfırla</button>
+          <button class="btn btn-sm btn-err" onclick="openFactoryReset()">Tüm Uygulamayı Sıfırla</button>
         </div>
       </div>
 
@@ -6400,10 +6400,10 @@ function pinPress(d) {
       if (ok) {
         UI.decoyMode = false;
         document.body.classList.remove('decoy-mode');
-        closeModal();
-        unlockWithTeacher();
         const _pendingCb = pinCallback;
         pinCallback = null;
+        closeModal();
+        unlockWithTeacher();
         if (_pendingCb) _pendingCb();
       } else {
         UI.failedPins++;
@@ -6508,10 +6508,11 @@ function verifyRecoveryCode() {
   }
   pr.recoveryCodes.splice(idx, 1);
   logAudit('Kurtarma Kodu Kullanıldı', `${pr.name} tek kullanımlık kod ile giriş yaptı (kalan: ${pr.recoveryCodes.length})`, { forceReason:'Kurtarma kodu ile giriş' });
+  const _cb = pinCallback;
+  pinCallback = null;
   saveState();
   closeModal();
   unlockWithTeacher();
-  const _cb = pinCallback; pinCallback = null;
   if (_cb) _cb();
   toast('Kod kabul edildi, PIN değiştirmen önerilir', 'ok');
 }
@@ -7260,6 +7261,42 @@ function exportSelectiveBackupJSON() {
   toast('Seçmeli yedek indirildi', 'ok');
 }
 
+function openFactoryReset() {
+  requireCriticalPin(() => {
+    confirmDelete(
+      'Fabrika ayarlarına dön',
+      'Tüm sınıflar, öğrenciler, yoklama, ödev, puan kayıtları ve otomatik yedekler silinip uygulama sıfırdan başlayacak. Emin misin?',
+      () => factoryResetApp()
+    );
+  });
+}
+function factoryResetApp() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(SIG_KEY);
+    localStorage.removeItem(SNAP_KEY);
+  } catch (e) {}
+  STATE = defaultState();
+  UI.unlocked = false;
+  UI.unlockAt = 0;
+  UI.lockDeadline = 0;
+  UI.failedPins = 0;
+  UI.lockoutUntil = 0;
+  UI.decoyMode = false;
+  UI.tab = 'pick';
+  UI.mgmtClassFilter = 'all';
+  UI.mgmtSelected.clear();
+  UI.hwSelected.clear();
+  UI.winner = null;
+  UI.showSpotlight = false;
+  document.body.classList.remove('privacy-blur', 'decoy-mode');
+  applyTheme();
+  updateStatusBanner();
+  updateLockIcons();
+  updateBadges();
+  render();
+  toast('Uygulama fabrika ayarlarına sıfırlandı', 'ok');
+}
 function confirmSelectiveReset() {
   if (STATE.settings.rePinOnCritical) { requireCriticalPin(() => confirmSelectiveResetInner()); return; }
   confirmSelectiveResetInner();
@@ -7772,7 +7809,7 @@ function openNewTeacherModal() {
     <div class="modal">
       <div class="modal-title">Yeni Öğretmen Profili</div>
       <input id="ntName" class="input mt-2" placeholder="Öğretmen Adı">
-      <input id="ntPin" class="input mt-2 tnum" maxlength="4" inputmode="numeric" placeholder="4 haneli PIN">
+      <input id="ntPin" class="input mt-2 tnum" maxlength="6" inputmode="numeric" placeholder="4 veya 6 haneli PIN">
       <input id="ntQ" class="input mt-2" placeholder="Kurtarma sorusu (ör. Favori ders?)">
       <input id="ntA" class="input mt-2" placeholder="Kurtarma cevabı">
       <div class="modal-actions">
@@ -7782,20 +7819,21 @@ function openNewTeacherModal() {
     </div>
   `);
 }
-function createTeacher() {
+async function createTeacher() {
   const name = document.getElementById('ntName')?.value.trim();
   const pin = document.getElementById('ntPin')?.value.trim();
   const q = document.getElementById('ntQ')?.value.trim() || 'Uygulamanın adı nedir?';
   const a = document.getElementById('ntA')?.value.trim() || 's-seçim';
-  if (!name || !/^\d{4}$/.test(pin)) { toast('İsim ve 4 haneli PIN gerekli', 'err'); return; }
+  if (!name || !/^\d{4}$|^\d{6}$/.test(pin)) { toast('İsim ve 4 veya 6 haneli PIN gerekli', 'err'); return; }
   const cId = uid('cls');
   const pr = {
     id: uid('t'), name, pinHash: simpleHash(pin), secQ: q, secAHash: simpleHash(trNorm(a)), autoLockMin: 10,
     classes: [{ id: cId, name: 'Sınıf 1' }], activeClassId: cId, multiClassIds: [cId], students: [],
     categories: ['Derse Katılım','Soru Çözümü','Ödev','Davranış','Proje','Diğer'],
-    attendance: {}, scores: [], pickHistory: [], pickedRound: {}, homeworks: [], savedGroups: [],
-    timerProfiles: [{ id: uid('tp'), name:'Hızlı Soru', sec:60 }], auditLog: [], undoStack: []
+    attendance: {}, hwLogs: {}, scores: [], pickHistory: [], pickedRound: {}, homeworks: [], savedGroups: [],
+    timerProfiles: [{ id: uid('tp'), name:'Hızlı Soru', sec:60 }], auditLog: [], undoStack: [], usageSamples: []
   };
+  await setProfilePinSecure(pr, pin);
   STATE.profiles.push(pr);
   saveState(); closeModal(); render(); toast(`${name} profili oluşturuldu`, 'ok');
 }

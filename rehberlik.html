@@ -195,10 +195,16 @@
         </div>
         <button id="closePhonebookBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="h-4 w-4"></i></button>
       </div>
-      <div class="shrink-0 px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+      <div class="shrink-0 px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2">
         <div class="relative">
           <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"></i>
           <input id="phonebookSearchInput" type="search" placeholder="Rehberde ara (Ad, Sınıf, Telefon)..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-accent-500">
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-500">Listelenenleri telefon rehberine aktar:</span>
+          <button type="button" id="downloadBulkVcfInPbBtn" class="px-3 py-1.5 rounded-lg bg-accent-600 hover:bg-accent-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="user-plus" class="h-3.5 w-3.5"></i> Toplu Rehbere Kaydet (.vcf)
+          </button>
         </div>
       </div>
       <div id="phonebookModalBody" class="modal-scroll-area flex-1 min-h-0 overflow-y-auto p-4 space-y-2 scrollbar-thin"></div>
@@ -210,19 +216,24 @@
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
         <div>
-          <h3 class="text-sm font-bold">Veli İletişim &amp; WhatsApp Listesi</h3>
-          <p id="contactListSubtitle" class="text-[11px] text-slate-500">Filtrelenen öğrenciler</p>
+          <h3 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="phone-call" class="h-4 w-4 text-emerald-600"></i> İletişim Merkezi</h3>
+          <p id="contactListSubtitle" class="text-[11px] text-slate-500">Arama, SMS, WhatsApp ve Rehber (.vcf)</p>
         </div>
         <button id="closeContactListBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="h-4 w-4"></i></button>
       </div>
       <div class="shrink-0 px-4 py-3 border-b border-slate-100 dark:border-slate-800 space-y-2 bg-slate-50/70 dark:bg-slate-800/40">
-        <div class="flex flex-wrap gap-1.5">
+        <div class="relative">
+          <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"></i>
+          <input id="commSearchInput" type="search" placeholder="İletişimde ara (Ad, Sınıf, Telefon)..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-accent-500">
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="commBulkVcfBtn" class="px-2.5 py-1.5 rounded-lg bg-accent-600 hover:bg-accent-700 text-white text-xs font-semibold inline-flex items-center gap-1 shadow-sm"><i data-lucide="user-plus" class="h-3.5 w-3.5"></i> Rehbere Kaydet (.vcf)</button>
           <button type="button" id="copyNamesBtn" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium hover:border-accent-400">İsimleri Kopyala</button>
           <button type="button" id="copyPhonesBtn" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium hover:border-accent-400">Numaraları Kopyala</button>
-          <button type="button" id="copyFullListBtn" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium hover:border-accent-400">Sınıf + Ad + Tel Kopyala</button>
+          <button type="button" id="copyFullListBtn" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium hover:border-accent-400">Sınıf + Ad + Tel</button>
         </div>
         <div>
-          <label class="block text-[11px] text-slate-500 mb-1">WhatsApp Hazır Mesajı</label>
+          <label class="block text-[11px] text-slate-500 mb-1">Hazır Mesaj (SMS ve WhatsApp için ortak)</label>
           <input id="waTemplateInput" type="text" value="Merhaba, okul rehberlik servisinden öğrenci hakkında kısa bilgi paylaşmak/görüşmek için yazıyorum." class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs">
         </div>
       </div>
@@ -318,7 +329,7 @@
     <div id="topBarWrapper" class="fixed top-0 inset-x-0 z-30 shadow-sm">
       <div id="sebasInfoStrip" class="w-full bg-slate-100/95 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800/80 backdrop-blur no-print" style="padding-top: env(safe-area-inset-top, 0px);">
         <div class="max-w-[1400px] mx-auto px-2 h-[22px] flex items-center justify-center">
-          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.7 | ©sebasmobil 2026 | AGPL v3.0</span>
+          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.9 | ©sebasmobil 2026 | AGPL v3.0</span>
         </div>
       </div>
       <header class="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5">
@@ -573,14 +584,11 @@
               <button data-stutab="notes" class="stutab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Görüşme Günlüğü</button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button id="togglePhonebookBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1.5 transition">
-                <i data-lucide="contact" class="h-3.5 w-3.5"></i> Rehber
-              </button>
               <button id="openParentJobsBtn" type="button" class="px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 text-xs font-semibold flex items-center gap-1.5 transition">
                 <i data-lucide="briefcase" class="h-3.5 w-3.5"></i> Meslekler
               </button>
               <button id="openContactListBtn" type="button" class="px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition">
-                <i data-lucide="message-circle" class="h-3.5 w-3.5"></i> İletişim / WA
+                <i data-lucide="phone-call" class="h-3.5 w-3.5"></i> İletişim
               </button>
               <button id="exportFilteredCsvBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1.5">
                 <i data-lucide="download" class="h-3.5 w-3.5"></i> CSV İndir
@@ -862,6 +870,19 @@
                   <button id="exportEncryptedBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium">Şifreli İndir</button>
                 </div>
                 <p id="lastBackupStatusText" class="text-[11px] text-slate-400">Son yedek: henüz alınmadı.</p>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <label class="block text-xs font-semibold flex items-center gap-1.5"><i data-lucide="contact-2" class="h-3.5 w-3.5 text-emerald-600"></i> Telefon Rehberine Aktar (.vcf / vCard)</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="vcardPrefixInput" type="text" placeholder="Önek (ör. Veli - )" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs">
+                  <select id="vcardModeSelect" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs">
+                    <option value="combined">Tek kişide Anne + Baba</option>
+                    <option value="separate">Anne ve Baba ayrı kişiler</option>
+                  </select>
+                </div>
+                <button id="exportAllVcfBtn" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="download" class="h-3.5 w-3.5"></i> Tüm Velileri Rehbere İndir (.vcf)
+                </button>
               </div>
             </div>
 
@@ -3633,6 +3654,85 @@
     if (autoLock) autoLock.value = String(state.settings.autoLockMinutes || 0);
   }
 
+  function vcfEsc(v) {
+    return String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  }
+  function vcfTel(num) {
+    const d = String(num || '').replace(/[^0-9+]/g, '');
+    if (!d) return '';
+    if (d.startsWith('+')) return d;
+    if (d.length === 10) return '+90' + d;
+    if (d.length === 11 && d.startsWith('0')) return '+90' + d.slice(1);
+    return d;
+  }
+  function buildVcardForStudents(students) {
+    const prefix = state.settings.vcardPrefix !== undefined ? state.settings.vcardPrefix : 'Veli - ';
+    const mode = state.settings.vcardMode || 'combined';
+    const cards = [];
+    students.forEach(s => {
+      const f2 = s.form2 || {};
+      const aTel = vcfTel(f2.f2_anneTel);
+      const bTel = vcfTel(f2.f2_babaTel);
+      if (!aTel && !bTel) return;
+      const clsPart = s.sinif ? ` (${s.sinif})` : '';
+      const baseName = `${prefix}${s.adSoyad || 'Öğrenci'}${clsPart}`;
+      const noteParts = [
+        s.sinif ? `Sınıf: ${s.sinif}` : '',
+        s.okulNo ? `No: ${s.okulNo}` : '',
+        f2.f2_anneMeslek ? `Anne Meslek: ${f2.f2_anneMeslek}` : '',
+        f2.f2_babaMeslek ? `Baba Meslek: ${f2.f2_babaMeslek}` : ''
+      ].filter(Boolean).join(' | ');
+      if (mode === 'separate') {
+        if (aTel) {
+          cards.push([
+            'BEGIN:VCARD', 'VERSION:3.0',
+            `FN:${vcfEsc(baseName + ' - Anne')}`,
+            `N:${vcfEsc(baseName + ' - Anne')};;;;`,
+            'ORG:PDR İzleme',
+            `TEL;TYPE=CELL,VOICE:${aTel}`,
+            noteParts ? `NOTE:${vcfEsc('Anne • ' + noteParts)}` : '',
+            'END:VCARD'
+          ].filter(Boolean).join('\r\n'));
+        }
+        if (bTel) {
+          cards.push([
+            'BEGIN:VCARD', 'VERSION:3.0',
+            `FN:${vcfEsc(baseName + ' - Baba')}`,
+            `N:${vcfEsc(baseName + ' - Baba')};;;;`,
+            'ORG:PDR İzleme',
+            `TEL;TYPE=CELL,VOICE:${bTel}`,
+            noteParts ? `NOTE:${vcfEsc('Baba • ' + noteParts)}` : '',
+            'END:VCARD'
+          ].filter(Boolean).join('\r\n'));
+        }
+      } else {
+        const lines = [
+          'BEGIN:VCARD', 'VERSION:3.0',
+          `FN:${vcfEsc(baseName)}`,
+          `N:${vcfEsc(baseName)};;;;`,
+          'ORG:PDR İzleme',
+        ];
+        if (aTel) { lines.push(`item1.TEL;TYPE=CELL,VOICE:${aTel}`); lines.push('item1.X-ABLabel:Anne'); }
+        if (bTel) { lines.push(`item2.TEL;TYPE=CELL,VOICE:${bTel}`); lines.push('item2.X-ABLabel:Baba'); }
+        if (noteParts) lines.push(`NOTE:${vcfEsc(noteParts)}`);
+        lines.push('END:VCARD');
+        cards.push(lines.join('\r\n'));
+      }
+    });
+    return { content: cards.join('\r\n') + (cards.length ? '\r\n' : ''), count: cards.length };
+  }
+  function exportVcfForStudents(students, filenameBase) {
+    const res = buildVcardForStudents(students);
+    if (!res.count) { showToast('Aktarılacak telefon numarası bulunamadı.', 'warning'); return; }
+    downloadBlob(res.content, `${filenameBase}.vcf`, 'text/vcard;charset=utf-8;');
+    showToast(`${res.count} kişi rehber dosyası (.vcf) olarak indirildi.`, 'success');
+  }
+  function getCurrentPhonebookStudents() {
+    const q = trNorm(document.getElementById('phonebookSearchInput')?.value || '');
+    const base = state.students.slice().sort((a, b) => (a.adSoyad || '').localeCompare(b.adSoyad || '', 'tr-TR'));
+    return q ? base.filter(s => trNorm([s.adSoyad, s.sinif, s.okulNo, s.form2?.f2_anneTel, s.form2?.f2_babaTel].join(' ')).includes(q)) : base;
+  }
+
   function renderPhonebookModal() {
     const q = trNorm(document.getElementById('phonebookSearchInput')?.value || '');
     const base = state.students.slice().sort((a, b) => (a.adSoyad || '').localeCompare(b.adSoyad || '', 'tr-TR'));
@@ -3750,30 +3850,50 @@
     document.getElementById('phonebookModal').classList.remove('hidden');
   }
 
+  function getCommModalList() {
+    const q = trNorm(document.getElementById('commSearchInput')?.value || '');
+    const base = getFilteredStudents();
+    return q ? base.filter(s => trNorm([s.adSoyad, s.sinif, s.okulNo, s.form2?.f2_anneTel, s.form2?.f2_babaTel].join(' ')).includes(q)) : base;
+  }
+  function smsHref(tel, msg) {
+    const num = cleanTel(tel);
+    return `sms:${num}?body=${encodeURIComponent(msg || '')}`;
+  }
   function openContactListModal() {
-    const list = getFilteredStudents();
+    const list = getCommModalList();
     document.getElementById('contactListSubtitle').textContent = `${list.length} öğrenci listeleniyor`;
-    const msg = document.getElementById('waTemplateInput').value || '';
+    const msg = document.getElementById('waTemplateInput')?.value || '';
     const body = document.getElementById('contactListBody');
+    const rowHtml = (role, tel, colorCls) => `
+      <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70 space-y-1.5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-semibold ${colorCls}">${role}: ${escapeHtml(tel)}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <a href="tel:${cleanTel(tel)}" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 dark:bg-slate-100 dark:text-slate-900 text-white text-xs font-semibold inline-flex items-center justify-center gap-1 transition"><i data-lucide="phone" class="h-3.5 w-3.5"></i><span>Ara</span></a>
+          <a href="${smsHref(tel, msg)}" class="py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1 transition"><i data-lucide="message-square" class="h-3.5 w-3.5"></i><span>SMS</span></a>
+          <a href="${waHref(tel, msg)}" target="_blank" rel="noopener noreferrer" class="py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1 transition"><i data-lucide="message-circle" class="h-3.5 w-3.5"></i><span>WhatsApp</span></a>
+        </div>
+      </div>`;
     body.innerHTML = list.length ? list.map(s => {
       const aTel = s.form2?.f2_anneTel || '';
       const bTel = s.form2?.f2_babaTel || '';
-      return `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+      return `<div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 shadow-sm">
         <div class="flex items-center justify-between gap-2">
-          <button type="button" data-open-student="${s.id}" class="text-xs font-bold hover:text-accent-600 text-left sensitive-name">${escapeHtml(s.adSoyad)} <span class="text-slate-400 font-normal">• ${escapeHtml(s.sinif || '-')}</span></button>
+          <button type="button" data-open-student="${s.id}" class="flex items-center gap-2.5 min-w-0 text-left">
+            ${getAvatarHtml(s, 'h-9 w-9 text-xs')}
+            <div class="min-w-0">
+              <div class="text-xs font-bold hover:text-accent-600 truncate sensitive-name">${escapeHtml(s.adSoyad)}</div>
+              <div class="text-[11px] text-slate-400">Sınıf: ${escapeHtml(s.sinif || '-')} • No: ${escapeHtml(s.okulNo || '-')}</div>
+            </div>
+          </button>
         </div>
         ${(aTel || bTel) ? `<div class="space-y-1.5">
-          ${aTel ? `<div class="flex flex-wrap items-center gap-1.5">
-            <a href="${waHref(aTel, msg)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[175px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition"><i data-lucide="message-circle" class="h-3.5 w-3.5 shrink-0"></i><span>Anne (WhatsApp): ${escapeHtml(aTel)}</span></a>
-            <a href="tel:${cleanTel(aTel)}" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition"><i data-lucide="phone" class="h-3.5 w-3.5"></i><span>Ara</span></a>
-          </div>` : ''}
-          ${bTel ? `<div class="flex flex-wrap items-center gap-1.5">
-            <a href="${waHref(bTel, msg)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[175px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition"><i data-lucide="message-circle" class="h-3.5 w-3.5 shrink-0"></i><span>Baba (WhatsApp): ${escapeHtml(bTel)}</span></a>
-            <a href="tel:${cleanTel(bTel)}" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition"><i data-lucide="phone" class="h-3.5 w-3.5"></i><span>Ara</span></a>
-          </div>` : ''}
+          ${aTel ? rowHtml('Anne', aTel, 'text-emerald-700 dark:text-emerald-300') : ''}
+          ${bTel ? rowHtml('Baba', bTel, 'text-sky-700 dark:text-sky-300') : ''}
         </div>` : '<div class="text-[11px] text-slate-400">Telefon kaydı yok.</div>'}
       </div>`;
-    }).join('') : '<p class="text-xs text-slate-400 py-4 text-center">Listede öğrenci yok.</p>';
+    }).join('') : '<p class="text-xs text-slate-400 py-6 text-center">Eşleşen öğrenci yok.</p>';
     document.getElementById('contactListModal').classList.remove('hidden');
     if (typeof lucide !== 'undefined') lucide.createIcons();
   }
@@ -4072,7 +4192,18 @@
         }).join('')}</div>
       </div>` : ''}
 
-      <!-- Quick Call Log -->
+      <!-- Save Individual Student Parents to Phonebook (.vcf) -->
+      ${(draft.form2?.f2_anneTel || draft.form2?.f2_babaTel) ? `<div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-emerald-800 dark:text-emerald-200">Telefon Rehberine Kaydet</div>
+          <div class="text-[11px] text-emerald-700/80 dark:text-emerald-300/80">Anne ve baba numarasını .vcf olarak indirir.</div>
+        </div>
+        <button type="button" id="saveSingleVcfBtn" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1">
+          <i data-lucide="user-plus" class="h-3.5 w-3.5"></i> Kaydet (.vcf)
+        </button>
+      </div>` : ''}
+
+            <!-- Quick Call Log -->
       <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
         <div class="text-xs font-bold">Hızlı Veli Ulaşım Kaydı</div>
         <div class="flex flex-wrap gap-1.5">
@@ -4098,6 +4229,10 @@
     document.getElementById('draftHomeVisitDate')?.addEventListener('change', e => draft.homeVisitDate = e.target.value);
     document.getElementById('draftHomeVisitNote')?.addEventListener('input', e => draft.homeVisitNote = e.target.value);
     document.getElementById('removeStudentPhotoBtn')?.addEventListener('click', () => { delete draft.photo; renderStudentModalTab(); });
+    document.getElementById('saveSingleVcfBtn')?.addEventListener('click', () => {
+      const safeName = trNorm(draft.adSoyad || 'ogrenci').replace(/\s+/g, '-') || 'ogrenci';
+      exportVcfForStudents([draft], `veli-${safeName}`);
+    });
     document.getElementById('studentPhotoInput')?.addEventListener('change', e => {
       const f = e.target.files?.[0]; if (!f) return;
       const reader = new FileReader();
@@ -4161,19 +4296,38 @@
       parentJobsFilterJob = (val && trNorm(parentJobsFilterJob) === trNorm(val)) ? '' : val;
       renderParentJobsModal();
     });
-    document.getElementById('togglePhonebookBtn')?.addEventListener('click', openPhonebookModal);
     document.getElementById('closePhonebookBtn')?.addEventListener('click', () => document.getElementById('phonebookModal').classList.add('hidden'));
     document.getElementById('phonebookSearchInput')?.addEventListener('input', renderPhonebookModal);
+    document.getElementById('downloadBulkVcfInPbBtn')?.addEventListener('click', () => {
+      exportVcfForStudents(getCurrentPhonebookStudents(), `pdr-veliler-rehber-${new Date().toISOString().slice(0, 10)}`);
+    });
+    document.getElementById('exportAllVcfBtn')?.addEventListener('click', () => {
+      exportVcfForStudents(state.students, `pdr-tum-veliler-${new Date().toISOString().slice(0, 10)}`);
+    });
+    const vpInp = document.getElementById('vcardPrefixInput');
+    const vmSel = document.getElementById('vcardModeSelect');
+    if (vpInp) {
+      vpInp.value = state.settings.vcardPrefix !== undefined ? state.settings.vcardPrefix : 'Veli - ';
+      vpInp.addEventListener('input', e => { state.settings.vcardPrefix = e.target.value; saveSettings(); });
+    }
+    if (vmSel) {
+      vmSel.value = state.settings.vcardMode || 'combined';
+      vmSel.addEventListener('change', e => { state.settings.vcardMode = e.target.value; saveSettings(); });
+    }
     document.getElementById('openContactListBtn')?.addEventListener('click', openContactListModal);
     document.getElementById('closeContactListBtn')?.addEventListener('click', () => document.getElementById('contactListModal').classList.add('hidden'));
     document.getElementById('waTemplateInput')?.addEventListener('input', () => { if (!document.getElementById('contactListModal').classList.contains('hidden')) openContactListModal(); });
-    document.getElementById('copyNamesBtn')?.addEventListener('click', () => copyTextToClipboard(getFilteredStudents().map(s => s.adSoyad).join('\n'), 'İsimler kopyalandı.'));
+    document.getElementById('commSearchInput')?.addEventListener('input', openContactListModal);
+    document.getElementById('commBulkVcfBtn')?.addEventListener('click', () => {
+      exportVcfForStudents(getCommModalList(), `pdr-iletisim-rehber-${new Date().toISOString().slice(0, 10)}`);
+    });
+    document.getElementById('copyNamesBtn')?.addEventListener('click', () => copyTextToClipboard(getCommModalList().map(s => s.adSoyad).join('\n'), 'İsimler kopyalandı.'));
     document.getElementById('copyPhonesBtn')?.addEventListener('click', () => {
-      const nums = getFilteredStudents().flatMap(s => [s.form2?.f2_anneTel, s.form2?.f2_babaTel].filter(Boolean));
+      const nums = getCommModalList().flatMap(s => [s.form2?.f2_anneTel, s.form2?.f2_babaTel].filter(Boolean));
       copyTextToClipboard([...new Set(nums)].join('\n'), `${new Set(nums).size} numara kopyalandı.`);
     });
     document.getElementById('copyFullListBtn')?.addEventListener('click', () => {
-      const lines = getFilteredStudents().map(s => `${s.sinif || '-'} | ${s.adSoyad} | Anne: ${s.form2?.f2_anneTel || '-'} | Baba: ${s.form2?.f2_babaTel || '-'}`);
+      const lines = getCommModalList().map(s => `${s.sinif || '-'} | ${s.adSoyad} | Anne: ${s.form2?.f2_anneTel || '-'} | Baba: ${s.form2?.f2_babaTel || '-'}`);
       copyTextToClipboard(lines.join('\n'), 'Liste kopyalandı.');
     });
 

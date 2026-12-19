@@ -152,6 +152,39 @@
 
   <!-- Toast Container -->
 
+  <!-- MODAL: Parent Occupations (Anne & Baba Meslekleri) -->
+  <div id="parentJobsModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="shrink-0 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold flex items-center gap-1.5"><i data-lucide="briefcase" class="h-4 w-4 text-indigo-600"></i> Anne ve Baba Meslekleri Listesi</h3>
+          <p id="parentJobsSubtitle" class="text-[11px] text-slate-500">Toplu liste ve meslek dağılımı</p>
+        </div>
+        <button id="closeParentJobsBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="shrink-0 px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-xl bg-slate-200/70 dark:bg-slate-800 p-0.5 gap-0.5">
+            <button type="button" data-job-tab="both" class="jobtab-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Tümü</button>
+            <button type="button" data-job-tab="anne" class="jobtab-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Anne</button>
+            <button type="button" data-job-tab="baba" class="jobtab-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Baba</button>
+          </div>
+          <button type="button" id="copyParentJobsBtn" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-xs font-medium inline-flex items-center gap-1">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i> Listeyi Kopyala
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="parentJobsClassSelect" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium">
+            <option value="">Tüm Sınıflar</option>
+          </select>
+          <input id="parentJobsSearchInput" type="search" placeholder="Meslek veya öğrenci ara..." class="flex-1 min-w-[160px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs">
+        </div>
+        <div id="parentJobsSummaryPills" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto scrollbar-thin"></div>
+      </div>
+      <div id="parentJobsBody" class="modal-scroll-area flex-1 min-h-0 overflow-y-auto p-4 space-y-2 scrollbar-thin"></div>
+    </div>
+  </div>
+
   <!-- MODAL: Phonebook (Rehber) -->
   <div id="phonebookModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
@@ -285,7 +318,7 @@
     <div id="topBarWrapper" class="fixed top-0 inset-x-0 z-30 shadow-sm">
       <div id="sebasInfoStrip" class="w-full bg-slate-100/95 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800/80 backdrop-blur no-print" style="padding-top: env(safe-area-inset-top, 0px);">
         <div class="max-w-[1400px] mx-auto px-2 h-[22px] flex items-center justify-center">
-          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.5 | ©sebasmobil 2026 | AGPL v3.0</span>
+          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.7 | ©sebasmobil 2026 | AGPL v3.0</span>
         </div>
       </div>
       <header class="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5">
@@ -435,6 +468,9 @@
             <button type="button" id="dashOpenHomeVisitsBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-xs font-semibold shadow-sm transition">
               <i data-lucide="home" class="h-3.5 w-3.5 text-emerald-600"></i> Ev Ziyaretleri
             </button>
+            <button type="button" id="dashOpenParentJobsBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-xs font-semibold shadow-sm transition">
+              <i data-lucide="briefcase" class="h-3.5 w-3.5 text-indigo-600"></i> Veli Meslekleri
+            </button>
           </div>
 
           <!-- Recent Students Strip -->
@@ -539,6 +575,9 @@
             <div class="flex flex-wrap items-center gap-2">
               <button id="togglePhonebookBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium flex items-center gap-1.5 transition">
                 <i data-lucide="contact" class="h-3.5 w-3.5"></i> Rehber
+              </button>
+              <button id="openParentJobsBtn" type="button" class="px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="briefcase" class="h-3.5 w-3.5"></i> Meslekler
               </button>
               <button id="openContactListBtn" type="button" class="px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition">
                 <i data-lucide="message-circle" class="h-3.5 w-3.5"></i> İletişim / WA
@@ -3388,7 +3427,7 @@
   }
 
   function syncModalScrollLock() {
-    const ids = ['studentModal', 'confirmModal', 'noteModal', 'pinOverlay', 'kpiListModal', 'quickFilterModal', 'phonebookModal', 'contactListModal', 'emergencyCardModal', 'teacherSummaryModal', 'termReportModal', 'dataAuditModal', 'homeVisitsModal', 'archivedStudentsModal'];
+    const ids = ['studentModal', 'confirmModal', 'noteModal', 'pinOverlay', 'kpiListModal', 'quickFilterModal', 'parentJobsModal', 'phonebookModal', 'contactListModal', 'emergencyCardModal', 'teacherSummaryModal', 'termReportModal', 'dataAuditModal', 'homeVisitsModal', 'archivedStudentsModal'];
     const anyOpen = ids.some(id => {
       const el = document.getElementById(id);
       return el && !el.classList.contains('hidden');
@@ -3398,7 +3437,7 @@
   }
   function initModalObserver() {
     const observer = new MutationObserver(syncModalScrollLock);
-    ['studentModal', 'confirmModal', 'noteModal', 'pinOverlay', 'kpiListModal', 'quickFilterModal', 'phonebookModal', 'contactListModal', 'emergencyCardModal', 'teacherSummaryModal', 'termReportModal', 'dataAuditModal', 'homeVisitsModal', 'archivedStudentsModal'].forEach(id => {
+    ['studentModal', 'confirmModal', 'noteModal', 'pinOverlay', 'kpiListModal', 'quickFilterModal', 'parentJobsModal', 'phonebookModal', 'contactListModal', 'emergencyCardModal', 'teacherSummaryModal', 'termReportModal', 'dataAuditModal', 'homeVisitsModal', 'archivedStudentsModal'].forEach(id => {
       const el = document.getElementById(id);
       if (el) observer.observe(el, { attributes: true, attributeFilter: ['class'] });
     });
@@ -3621,6 +3660,91 @@
     }).join('') : '<p class="text-xs text-slate-400 py-6 text-center">Aramayla eşleşen kayıt yok.</p>';
     if (typeof lucide !== 'undefined') lucide.createIcons();
   }
+  let parentJobsTab = 'both';
+  let parentJobsFilterJob = '';
+  function getFilteredParentJobsList() {
+    const cls = document.getElementById('parentJobsClassSelect')?.value || '';
+    const q = trNorm(document.getElementById('parentJobsSearchInput')?.value || '');
+    return state.students
+      .filter(s => {
+        if (cls && (s.sinif || '') !== cls) return false;
+        const aJob = (s.form2?.f2_anneMeslek || '').trim();
+        const bJob = (s.form2?.f2_babaMeslek || '').trim();
+        if (parentJobsFilterJob) {
+          const jNorm = trNorm(parentJobsFilterJob);
+          const matchA = (parentJobsTab === 'both' || parentJobsTab === 'anne') && trNorm(aJob) === jNorm;
+          const matchB = (parentJobsTab === 'both' || parentJobsTab === 'baba') && trNorm(bJob) === jNorm;
+          if (!matchA && !matchB) return false;
+        }
+        if (q) {
+          const hay = trNorm([s.adSoyad, s.sinif, aJob, bJob].join(' '));
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => (a.sinif || 'ZZZ').localeCompare(b.sinif || 'ZZZ', 'tr-TR') || (a.adSoyad || '').localeCompare(b.adSoyad || '', 'tr-TR'));
+  }
+  function renderParentJobsModal() {
+    const clsSel = document.getElementById('parentJobsClassSelect');
+    const curCls = clsSel.value;
+    const classes = [...new Set(state.students.map(s => s.sinif).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr-TR'));
+    clsSel.innerHTML = '<option value="">Tüm Sınıflar</option>' + classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    clsSel.value = classes.includes(curCls) ? curCls : '';
+
+    document.querySelectorAll('.jobtab-btn').forEach(btn => {
+      const act = btn.dataset.jobTab === parentJobsTab;
+      btn.classList.toggle('bg-white', act);
+      btn.classList.toggle('dark:bg-slate-900', act);
+      btn.classList.toggle('text-indigo-700', act);
+      btn.classList.toggle('dark:text-indigo-300', act);
+      btn.classList.toggle('shadow-sm', act);
+      btn.classList.toggle('text-slate-600', !act);
+      btn.classList.toggle('dark:text-slate-400', !act);
+    });
+
+    // Build occupation counts for selected class & tab
+    const clsBase = clsSel.value ? state.students.filter(s => (s.sinif || '') === clsSel.value) : state.students;
+    const counts = {};
+    clsBase.forEach(s => {
+      const aJob = (s.form2?.f2_anneMeslek || '').trim();
+      const bJob = (s.form2?.f2_babaMeslek || '').trim();
+      if ((parentJobsTab === 'both' || parentJobsTab === 'anne') && aJob) counts[aJob] = (counts[aJob] || 0) + 1;
+      if ((parentJobsTab === 'both' || parentJobsTab === 'baba') && bJob) counts[bJob] = (counts[bJob] || 0) + 1;
+    });
+    const sortedJobs = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'tr-TR'));
+    const pillsEl = document.getElementById('parentJobsSummaryPills');
+    pillsEl.innerHTML = sortedJobs.length
+      ? (parentJobsFilterJob ? `<button type="button" data-pick-job="" class="px-2 py-0.5 rounded-full bg-slate-800 text-white text-[11px] font-semibold">Filtreyi Temizle ×</button>` : '') +
+        sortedJobs.map(([job, cnt]) => {
+          const act = parentJobsFilterJob && trNorm(parentJobsFilterJob) === trNorm(job);
+          return `<button type="button" data-pick-job="${escapeHtml(job)}" class="px-2 py-0.5 rounded-full border text-[11px] font-medium transition ${act ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400'}">${escapeHtml(job)} <span class="opacity-70">(${cnt})</span></button>`;
+        }).join('')
+      : '<span class="text-[11px] text-slate-400">Bu seçimde meslek kaydı yok.</span>';
+
+    const list = getFilteredParentJobsList();
+    document.getElementById('parentJobsSubtitle').textContent = `${list.length} öğrenci • ${sortedJobs.length} farklı meslek`;
+    const body = document.getElementById('parentJobsBody');
+    body.innerHTML = list.length ? list.map(s => {
+      const aJob = (s.form2?.f2_anneMeslek || '').trim() || 'Belirtilmemiş';
+      const bJob = (s.form2?.f2_babaMeslek || '').trim() || 'Belirtilmemiş';
+      return `<button type="button" data-open-student="${s.id}" class="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 transition flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-bold sensitive-name">${escapeHtml(s.adSoyad)} <span class="text-slate-400 font-normal">• ${escapeHtml(s.sinif || '-')}</span></div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[11px]">
+          ${(parentJobsTab === 'both' || parentJobsTab === 'anne') ? `<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 font-medium">Anne: ${escapeHtml(aJob)}</span>` : ''}
+          ${(parentJobsTab === 'both' || parentJobsTab === 'baba') ? `<span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 font-medium">Baba: ${escapeHtml(bJob)}</span>` : ''}
+        </div>
+      </button>`;
+    }).join('') : '<p class="text-xs text-slate-400 py-6 text-center">Eşleşen öğrenci yok.</p>';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+  function openParentJobsModal() {
+    parentJobsFilterJob = '';
+    renderParentJobsModal();
+    document.getElementById('parentJobsModal').classList.remove('hidden');
+  }
+
   function openPhonebookModal() {
     renderPhonebookModal();
     document.getElementById('phonebookModal').classList.remove('hidden');
@@ -4020,6 +4144,23 @@
     document.getElementById('dashOpenHomeVisitsBtn')?.addEventListener('click', openHomeVisitsModal);
     document.getElementById('closeHomeVisitsBtn')?.addEventListener('click', () => document.getElementById('homeVisitsModal').classList.add('hidden'));
 
+    document.getElementById('dashOpenParentJobsBtn')?.addEventListener('click', openParentJobsModal);
+    document.getElementById('openParentJobsBtn')?.addEventListener('click', openParentJobsModal);
+    document.getElementById('closeParentJobsBtn')?.addEventListener('click', () => document.getElementById('parentJobsModal').classList.add('hidden'));
+    document.getElementById('parentJobsClassSelect')?.addEventListener('change', () => { parentJobsFilterJob = ''; renderParentJobsModal(); });
+    document.getElementById('parentJobsSearchInput')?.addEventListener('input', renderParentJobsModal);
+    document.getElementById('copyParentJobsBtn')?.addEventListener('click', () => {
+      const lines = getFilteredParentJobsList().map(s => `${s.sinif || '-'} | ${s.adSoyad} | Anne: ${s.form2?.f2_anneMeslek || '-'} | Baba: ${s.form2?.f2_babaMeslek || '-'}`);
+      copyTextToClipboard(lines.join('\n'), `${lines.length} öğrencinin veli mesleği kopyalandı.`);
+    });
+    document.querySelectorAll('.jobtab-btn').forEach(btn => btn.addEventListener('click', () => { parentJobsTab = btn.dataset.jobTab; parentJobsFilterJob = ''; renderParentJobsModal(); }));
+    document.getElementById('parentJobsSummaryPills')?.addEventListener('click', e => {
+      const p = e.target.closest('[data-pick-job]');
+      if (!p) return;
+      const val = p.dataset.pickJob;
+      parentJobsFilterJob = (val && trNorm(parentJobsFilterJob) === trNorm(val)) ? '' : val;
+      renderParentJobsModal();
+    });
     document.getElementById('togglePhonebookBtn')?.addEventListener('click', openPhonebookModal);
     document.getElementById('closePhonebookBtn')?.addEventListener('click', () => document.getElementById('phonebookModal').classList.add('hidden'));
     document.getElementById('phonebookSearchInput')?.addEventListener('input', renderPhonebookModal);
@@ -4184,11 +4325,34 @@
       const rawNum = href.replace(/^tel:/i, '').trim();
       if (!rawNum) return;
       e.preventDefault();
-      const label = (telLink.textContent || '').replace(/\s+/g, ' ').trim();
-      const desc = label && label.includes(rawNum.slice(-4))
-        ? `${label} aransın mı?`
-        : `${rawNum} numarası aransın mı?`;
-      openConfirm('Veli Arama Onayı', desc, () => {
+      const targetDigits = normDigits(rawNum);
+      let role = '';
+      let meslek = '';
+      let stu = null;
+      if (targetDigits.length >= 7) {
+        for (const s of state.students) {
+          const f2 = s.form2 || {};
+          if (normDigits(f2.f2_anneTel) === targetDigits) {
+            stu = s; role = 'Anne'; meslek = (f2.f2_anneMeslek || '').trim(); break;
+          }
+          if (normDigits(f2.f2_babaTel) === targetDigits) {
+            stu = s; role = 'Baba'; meslek = (f2.f2_babaMeslek || '').trim(); break;
+          }
+        }
+      }
+      let desc;
+      if (stu) {
+        const who = role === 'Anne' ? 'annesi' : 'babası';
+        const jobTxt = meslek ? ` • Meslek: ${meslek}` : ' • Meslek: Belirtilmemiş';
+        const clsTxt = stu.sinif ? ` (${stu.sinif})` : '';
+        desc = `${stu.adSoyad}${clsTxt} öğrencisinin ${who}${jobTxt}. ${rawNum} numarası aransın mı?`;
+      } else {
+        const label = (telLink.textContent || '').replace(/\s+/g, ' ').trim();
+        desc = label && label.includes(rawNum.slice(-4))
+          ? `${label} aransın mı?`
+          : `${rawNum} numarası aransın mı?`;
+      }
+      openConfirm(role ? `${role} Arama Onayı` : 'Veli Arama Onayı', desc, () => {
         window.location.href = href;
       });
     });

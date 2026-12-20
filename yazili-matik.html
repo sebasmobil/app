@@ -1,6 +1,43 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<!-- SBM-UNIFIED-BOOT:BEGIN -->
+<script>
+(function(){
+  try{
+    var m=localStorage.getItem('sbm_theme');
+    var dark=(m==='dark')||(!m&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var t=dark?'dark':'light';
+    var r=document.documentElement;
+    r.setAttribute('data-theme',t);
+    r.setAttribute('data-sbm-theme',t);
+    if(dark)r.classList.add('dark');else r.classList.remove('dark');
+    var c=localStorage.getItem('sbm_color')||'blue';
+    r.setAttribute('data-color',c);
+    var fm={xs:0.85,sm:0.925,md:1,lg:1.1,xl:1.2,xxl:1.32};
+    var fid=localStorage.getItem('sbm_font')||'md';
+    if(!fm[fid])fid='md';
+    r.setAttribute('data-sbm-font',fid);
+    r.style.setProperty('--sbm-font-scale',String(fm[fid]));
+    r.style.setProperty('--font-scale',String(fm[fid]));
+    r.style.setProperty('--fs-scale',String(fm[fid]));
+    r.style.setProperty('--ui-scale',String(fm[fid]));
+    var bg=dark?'#0b1120':'#f4f6fa';
+    var tx=dark?'#f1f5f9':'#0f172a';
+    r.style.setProperty('--sbm-bg',bg);
+    r.style.setProperty('--sbm-surface',dark?'#111827':'#ffffff');
+    r.style.setProperty('--sbm-surface2',dark?'#162033':'#f8fafc');
+    r.style.setProperty('--sbm-cell',dark?'#1e293b':'#f1f5f9');
+    r.style.setProperty('--sbm-text',tx);
+    r.style.setProperty('--sbm-text2',dark?'#cbd5e1':'#334155');
+    r.style.setProperty('--sbm-muted',dark?'#94a3b8':'#64748b');
+    r.style.setProperty('--sbm-border',dark?'#1e293b':'#e2e8f0');
+    r.style.setProperty('--sbm-border2',dark?'#334155':'#cbd5e1');
+  }catch(e){}
+})();
+</script>
+<!-- SBM-UNIFIED-BOOT:END -->
+
   <!-- S-Sınav — sebasmobil — AGPL v3.0 (https://www.gnu.org/licenses/agpl-3.0.html) -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
@@ -480,13 +517,40 @@
         linear-gradient(-45deg, transparent 75%, #1e293b 75%);
     }
   </style>
+
+<!-- SBM-THEME:BEGIN v2 (sebasmobil ortak tema köprüsü) -->
+<script>
+(function(){
+  var K_T='sbm_theme', K_C='sbm_color', K_H='sbm_color_custom';
+  var ACC={blue:['#5b8eff','#3a6ef5'],rose:['#ff6b9d','#e11d78'],amber:['#f59e0b','#d97706'],green:['#10b981','#059669'],purple:['#a855f7','#9333ea'],cyan:['#22d3ee','#0891b2'],orange:['#fb923c','#ea580c'],mono:['#e2e8f0','#334155']};
+  var root=document.documentElement;
+  var mq=null; try{ mq=window.matchMedia('(prefers-color-scheme: dark)'); }catch(e){}
+  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function applySbm(){
+    var m=get(K_T); var mode=(m==='light'||m==='dark')?m:'auto';
+    var t=mode==='auto'?((mq&&mq.matches)?'dark':'light'):mode;
+    var c=get(K_C)||'blue'; if(c!=='custom'&&!ACC[c])c='blue';
+    root.setAttribute('data-sbm',t);
+    root.setAttribute('data-sbm-color',c);
+    var hx=(c==='custom')?get(K_H):(ACC[c]?(t==='light'?ACC[c][1]:ACC[c][0]):'#5b8eff');
+    if(/^#[0-9a-f]{6}$/i.test(hx||'')){ root.style.setProperty('--sbm-accent',hx); }
+    if(root.hasAttribute('data-theme')){ root.setAttribute('data-theme',t); }
+  }
+  window.addEventListener('storage',function(e){ if(!e.key||e.key===K_T||e.key===K_C||e.key===K_H) applySbm(); });
+  window.addEventListener('message',function(e){ if(e&&e.data&&e.data.type==='sbm-theme-changed') applySbm(); });
+  if(mq){ var ch=function(){ applySbm(); }; if(mq.addEventListener) mq.addEventListener('change',ch); else if(mq.addListener) mq.addListener(ch); }
+  applySbm();
+})();
+</script>
+<!-- SBM-THEME:END -->
+
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 h-screen flex flex-col overflow-hidden transition-colors">
 
   <!-- Sticky Top Info Strip -->
   <div id="top-info-strip" class="no-print sticky top-0 z-30 shrink-0 w-full bg-slate-900 dark:bg-slate-950 text-slate-200 border-b border-slate-800/80 text-[10px] sm:text-[11px] leading-tight select-none" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="px-3 py-1 text-center font-medium tracking-tight whitespace-nowrap truncate">
-      S-Sınav v2.77 | ©sebasmobil 2026 | AGPL v3.0
+      S-Sınav v2.78 | ©sebasmobil 2026 | AGPL v3.0
     </div>
   </div>
 
@@ -497,7 +561,7 @@
       <div class="min-w-0 flex-1 sm:flex-initial">
         <div class="flex items-center gap-1.5 w-full sm:w-auto">
           <h1 class="text-base font-bold text-slate-900 dark:text-white leading-tight">S-Sınav</h1>
-          <span id="app-version-badge" class="accent-badge px-1.5 py-0.5 rounded-md text-[10px] font-bold border shrink-0">v2.77</span>
+          <span id="app-version-badge" class="accent-badge px-1.5 py-0.5 rounded-md text-[10px] font-bold border shrink-0">v2.78</span>
           <div class="ml-auto sm:ml-1.5 flex items-center gap-1.5 shrink-0">
             <button id="btn-open-projects" class="p-1.5 md:px-2.5 md:py-1 rounded-lg text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center gap-1.5 transition shrink-0" title="Sınav Projeleri (Çoklu Proje Geçişi)" aria-label="Sınav Projeleri">
               <i data-lucide="folder-kanban" class="w-4 h-4"></i>
@@ -2271,7 +2335,7 @@
     // =========================================================================
     // VERSION & STATE MANAGEMENT
     // =========================================================================
-    const APP_VERSION = 'v2.77';
+    const APP_VERSION = 'v2.78';
     const STORAGE_KEY = 'sinav_kagidi_pro_archive_v1';
     const THEME_KEY = 'sinav_kagidi_theme_pref';
     const APPEARANCE_KEY = 'sinav_kagidi_appearance_v1';
@@ -8936,4 +9000,6 @@
     });
   </script>
 </body>
-</html>
+</html><!-- SBM-UNIFIED-BRIDGE:BEGIN -->
+<script src="./sbm-bridge.js"></script>
+<!-- SBM-UNIFIED-BRIDGE:END -->

@@ -504,12 +504,15 @@ label{font-size:0.8rem;color:var(--mu);font-weight:500}
 .mp label{display:grid;gap:0.22rem}.mp select{width:100%}
 .pv{overflow-x:auto;font-size:0.76rem;margin-bottom:0.65rem}
 .pv table{border-collapse:collapse;width:100%}.pv td,.pv th{border:1px solid var(--bd);padding:0.28rem 0.5rem;white-space:nowrap}.pv th{background:var(--desk);text-align:left}
-.lst{max-height:420px;overflow:auto;border:1px solid var(--bd);border-radius:var(--r-md);margin-top:0.75rem}
-.lst table{width:100%;border-collapse:collapse;font-size:0.82rem}
-.lst td,.lst th{padding:0.48rem 0.6rem;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
+.lst{overflow-x:hidden;overflow-y:visible;border:1px solid var(--bd);border-radius:var(--r-md);margin-top:0.65rem;width:100%;max-width:100%}
+.lst table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:0.84rem}
+.lst td,.lst th{padding:0.5rem 0.58rem;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle;word-wrap:break-word;overflow-wrap:anywhere}
 .lst tr:last-child td{border-bottom:0}
 .lst th{position:sticky;top:0;background:var(--card-2);color:var(--mu);font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;z-index:1}
 .lst tr:hover td{background:var(--card-2)}
+.stu-main{display:grid;gap:0.16rem;min-width:0}
+.stu-name{font-weight:700;color:var(--tx);line-height:1.25}
+.stu-meta{display:flex;flex-wrap:wrap;align-items:center;gap:0.28rem;font-size:0.74rem;color:var(--mu)}
 .tag-mini{display:inline-block;font-size:0.68rem;font-weight:700;padding:0.1rem 0.42rem;border-radius:999px;background:var(--ac-soft);color:var(--ac);margin-right:0.2rem}
 .tag-mini.K{background:var(--pink-soft);color:var(--pink)}
 .tag-mini.E{background:var(--sky-soft);color:var(--sky)}
@@ -527,16 +530,36 @@ label{font-size:0.8rem;color:var(--mu);font-weight:500}
 .pg .pk input{width:0.95rem;height:0.95rem;accent-color:var(--ac);margin:0}
 
 /* ---------- Tab 5: Appearance & Settings ---------- */
-.theme-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:0.55rem}
-@media (max-width:460px){.theme-cards{grid-template-columns:1fr}}
-.tcard{
-  display:flex;flex-direction:column;align-items:center;gap:0.3rem;padding:0.8rem 0.55rem;
-  border-radius:var(--r-md);border:2px solid var(--bd);background:var(--card-2);color:var(--tx);cursor:pointer;text-align:center;
+.theme-cards{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0.25rem;
+  background:var(--card-2);
+  border:1px solid var(--bd);
+  border-radius:var(--r-md);
+  padding:0.22rem;
 }
-.tcard .tc-ic{font-size:1.3rem;line-height:1}.tcard .tc-t{font-size:0.84rem;font-weight:700}.tcard .tc-s{font-size:0.7rem;color:var(--mu);font-weight:500}
-.tcard:hover{border-color:var(--ac)}.tcard.on{border-color:var(--ac);background:var(--ac-soft);box-shadow:0 0 0 1px var(--ac)}
-.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:0.5rem}
-.sw-btn{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.6rem;border-radius:var(--r-md);border:2px solid var(--bd);background:var(--card-2);color:var(--tx);font-size:0.8rem;font-weight:600;cursor:pointer;justify-content:flex-start}
+.tcard{
+  display:inline-flex;align-items:center;justify-content:center;gap:0.32rem;
+  padding:0.46rem 0.35rem;border-radius:calc(var(--r-md) - 0.14rem);
+  border:0;background:transparent;color:var(--mu);
+  cursor:pointer;text-align:center;white-space:nowrap;min-width:0;
+}
+.tcard .tc-ic{font-size:0.92rem;line-height:1;flex-shrink:0}
+.tcard .tc-t{font-size:0.8rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcard .tc-s{display:none}
+.tcard:hover{background:var(--bg-2);color:var(--tx)}
+.tcard.on{background:var(--ac);color:var(--ac-on);box-shadow:var(--sh-sm)}
+.sel-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.4rem;
+  margin-top:0.7rem;padding:0.45rem 0.6rem;
+  background:var(--card-2);border:1px solid var(--bd);border-radius:var(--r-md);
+}
+.sel-bar.on{border-color:var(--ac);background:var(--ac-soft)}
+.sel-chk{width:1.1rem;height:1.1rem;accent-color:var(--ac);cursor:pointer;margin:0;vertical-align:middle}
+.lst tr.sel-row td{background:var(--ac-soft)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:0.38rem}
+.sw-btn{display:flex;align-items:center;gap:0.42rem;padding:0.38rem 0.5rem;border-radius:var(--r-sm);border:1.5px solid var(--bd);background:var(--card-2);color:var(--tx);font-size:0.76rem;font-weight:600;cursor:pointer;justify-content:flex-start}
 .sw-btn:hover{border-color:var(--ac)}.sw-btn.on{border-color:var(--ac);background:var(--ac-soft)}
 .sw-dot{width:1.25rem;height:1.25rem;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);position:relative}
 .sw-btn.on .sw-dot::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:0.68rem;color:#fff;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.45)}
@@ -571,6 +594,30 @@ label{font-size:0.8rem;color:var(--mu);font-weight:500}
   box-shadow:var(--sh-lg);z-index:120;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.scroll-top{
+  position:fixed;
+  right:0.95rem;
+  bottom:calc(4.75rem + env(safe-area-inset-bottom,0px));
+  z-index:42;
+  width:2.6rem;
+  height:2.6rem;
+  padding:0;
+  border-radius:50%;
+  background:var(--ac);
+  color:var(--ac-on);
+  border:0;
+  box-shadow:var(--sh-lg);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(10px) scale(.92);
+  transition:opacity .18s ease,transform .18s ease,background .15s;
+}
+.scroll-top.show{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
+.scroll-top:hover{background:var(--ac-h);color:var(--ac-on)}
+.scroll-top svg{width:1.25rem;height:1.25rem;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
 @media (max-width:640px){
   .brand-txt .ver{display:none}
@@ -760,12 +807,11 @@ label{font-size:0.8rem;color:var(--mu);font-weight:500}
       </div>
       <div class="stu-tools">
         <button class="p" id="m2">＋ Tek tek ekle</button>
-        <button id="m1">📄 Excel'den yükle</button>
+        <button id="m1">📄 Excel / CSV yükle</button>
         <span id="poolSlot"></span>
         <button class="sm" id="tplBtn" title="Örnek Excel/CSV şablonu indir">⬇ Şablon</button>
         <button class="sm" id="stuCsvBtn" title="Mevcut oturma planını CSV indir">⬇ Plan CSV</button>
         <div class="search-box"><input type="search" id="stuQ" placeholder="Listede ara…"></div>
-        <button class="dg-out" id="dall">Tümünü sil</button>
       </div>
 
       <input type="file" id="xf" accept=".xlsx,.xls,.csv" hidden>
@@ -803,6 +849,7 @@ label{font-size:0.8rem;color:var(--mu);font-weight:500}
         </div>
       </div>
 
+      <div class="sel-bar" id="selBar"></div>
       <div class="lst" id="lst"></div>
     </div>
   </section>
@@ -845,9 +892,9 @@ label{font-size:0.8rem;color:var(--mu);font-weight:500}
     <div class="card">
       <div class="card-h"><h2>Tema Modu</h2><span class="sub" id="sysModeInfo">Sistem algılanıyor…</span></div>
       <div class="theme-cards" id="themeCards">
-        <button class="tcard" data-th="auto"><span class="tc-ic">📱</span><span class="tc-t">Otomatik (Sistem)</span><span class="tc-s">Cihaz temasını takip eder</span></button>
-        <button class="tcard" data-th="light"><span class="tc-ic">☀️</span><span class="tc-t">Aydınlık</span><span class="tc-s">Her zaman açık</span></button>
-        <button class="tcard" data-th="dark"><span class="tc-ic">🌙</span><span class="tc-t">Karanlık</span><span class="tc-s">Her zaman koyu</span></button>
+        <button class="tcard" data-th="auto"><span class="tc-ic">📱</span><span class="tc-t">Otomatik</span></button>
+        <button class="tcard" data-th="light"><span class="tc-ic">☀️</span><span class="tc-t">Aydınlık</span></button>
+        <button class="tcard" data-th="dark"><span class="tc-ic">🌙</span><span class="tc-t">Karanlık</span></button>
       </div>
     </div>
 
@@ -942,6 +989,9 @@ label{font-size:0.8rem;color:var(--mu);font-weight:500}
 
 <div class="md" id="md" hidden><div class="mb" id="mb"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button type="button" class="scroll-top" id="scrollTopBtn" aria-label="En üste çık" title="En üste çık">
+  <svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -1742,23 +1792,68 @@ function guess(h){
   if(/^(ad|adi|isim)$/.test(n))return['ad'];
   return[];
 }
+let STU_SEL_MODE=false;
+const STU_SEL=new Set();
+function renderSelBar(filt){
+  const bar=$('selBar');if(!bar)return;
+  if(!STU.length){bar.hidden=true;STU_SEL_MODE=false;STU_SEL.clear();return;}
+  bar.hidden=false;
+  bar.classList.toggle('on',STU_SEL_MODE);
+  if(!STU_SEL_MODE){
+    bar.innerHTML=`<button type="button" class="sm" id="btnEnterSel">☑ Seç</button><span class="muted">${filt.length} öğrenci listeleniyor</span>`;
+    $('btnEnterSel').onclick=()=>{STU_SEL_MODE=true;STU_SEL.clear();renderList();};
+    return;
+  }
+  const n=STU_SEL.size;
+  const allFiltSel=filt.length>0&&filt.every(({i})=>STU_SEL.has(i));
+  bar.innerHTML=`<div class="row" style="gap:0.35rem">
+      <button type="button" class="sm ${allFiltSel?'on-soft':''}" id="btnSelAll">${allFiltSel?'Seçimi kaldır':'Tümünü seç'}</button>
+      <span class="muted"><b>${n}</b> seçili</span>
+    </div>
+    <div class="row" style="gap:0.35rem">
+      <button type="button" class="sm dg" id="btnDelSel" ${n===0?'disabled':''}>🗑 Seçilenleri sil (${n})</button>
+      <button type="button" class="sm ghost" id="btnExitSel">Bitti</button>
+    </div>`;
+  $('btnSelAll').onclick=()=>{
+    if(allFiltSel)filt.forEach(({i})=>STU_SEL.delete(i));
+    else filt.forEach(({i})=>STU_SEL.add(i));
+    renderList();
+  };
+  $('btnDelSel').onclick=()=>{
+    if(!STU_SEL.size)return;
+    const cnt=STU_SEL.size;
+    confirmDlg('Seçilen öğrencileri sil',`Seçili <b>${cnt}</b> öğrenci listeden silinecek. Emin misin?`,'Sil',()=>{
+      STU=STU.filter((_,i)=>!STU_SEL.has(i));
+      STU_SEL.clear();STU_SEL_MODE=false;after();showToast(`${cnt} öğrenci silindi.`);
+    });
+  };
+  $('btnExitSel').onclick=()=>{STU_SEL_MODE=false;STU_SEL.clear();renderList();};
+}
 function renderList(){
   const q=norm($('stuQ').value||'');
   const filt=STU.map((x,i)=>({x,i})).filter(({x})=>!q||norm(`${x.no} ${x.sinif} ${x.sube} ${x.ad} ${x.soyad} ${x.etiket||''} ${x.not||''}`).includes(q));
   $('stuBdg').textContent=String(STU.length);
   $('fc').textContent=`(${filt.length}${filt.length!==STU.length?' / '+STU.length:''} öğrenci)`;
+  renderSelBar(filt);
   $('lst').innerHTML=!STU.length
     ?'<div class="em">Henüz öğrenci yok. “Tek tek ekle”, “Excel\'den yükle” veya “Havuz” ile başlayın.</div>'
     :!filt.length?'<div class="em">Aramanıza uyan öğrenci bulunamadı.</div>'
-    :'<table><tr><th>No</th><th>Sınıf</th><th>Ad Soyad</th><th>Bilgi</th><th style="width:1%"></th></tr>'+
+    :`<table><tr>${STU_SEL_MODE?'<th style="width:2.3rem"></th>':''}<th>Öğrenci</th>${STU_SEL_MODE?'':'<th style="width:3rem"></th>'}</tr>`+
      filt.map(({x,i})=>{
+       const checked=STU_SEL.has(i);
+       const clsStr=[x.sinif,x.sube].filter(Boolean).join('/');
+       const sub=[x.no?`#${esc(x.no)}`:'',clsStr?esc(clsStr):''].filter(Boolean).join(' · ');
        const badges=[
          x.cinsiyet?`<span class="tag-mini ${x.cinsiyet}">${x.cinsiyet==='K'?'K':'E'}</span>`:'',
          x.oncelik==='front'?'<span class="tag-mini">Ön</span>':x.oncelik==='back'?'<span class="tag-mini">Arka</span>':'',
          x.etiket?`<span class="tag-mini">${esc(x.etiket)}</span>`:'',
          x.not?`<span title="${q_(x.not)}">📝</span>`:''
        ].join('');
-       return `<tr><td>${esc(x.no)}</td><td>${esc([x.sinif,x.sube].filter(Boolean).join('/'))}</td><td><b>${esc(nm(x))}</b></td><td>${badges}</td><td style="white-space:nowrap"><button class="sm ghost" data-edit="${i}" title="Düzenle">✏️</button> <button class="sm ghost" data-del="${i}" title="Sil">✕</button></td></tr>`;
+       return `<tr class="${STU_SEL_MODE&&checked?'sel-row':''}" data-row="${i}" ${STU_SEL_MODE?'style="cursor:pointer"':''}>`+
+         (STU_SEL_MODE?`<td style="text-align:center"><input type="checkbox" class="sel-chk" data-chk="${i}" ${checked?'checked':''}></td>`:'')+
+         `<td><div class="stu-main"><div class="stu-name">${esc(nm(x))}</div>${(sub||badges)?`<div class="stu-meta">${sub?`<span>${sub}</span>`:''}${badges}</div>`:''}</div></td>`+
+         (STU_SEL_MODE?'':`<td style="text-align:right;white-space:nowrap"><button class="sm ghost" data-edit="${i}" title="Düzenle">✏️</button></td>`)+
+         `</tr>`;
      }).join('')+'</table>';
   saveS();
 }
@@ -1779,9 +1874,41 @@ const panel=w=>{$('pxl').hidden=w!=='x';$('pone').hidden=w!=='o';$('mpw').hidden
 $('m1').onclick=()=>{panel('');$('xf').click()};
 $('m2').onclick=()=>{panel('o');$('o_ad').focus()};
 $('oneClose').onclick=()=>panel('');$('xlClose').onclick=()=>panel('');$('hd').onchange=buildMap;
+function parseCsvText(txt){
+  txt=String(txt||'').replace(/^\uFEFF/,'');
+  const first=txt.split(/\r?\n/).find(l=>l.trim())||'';
+  const sep=(first.split(';').length>=first.split(',').length)?';':',';
+  const rows=[];let cur=[],val='',inQ=false;
+  for(let i=0;i<txt.length;i++){
+    const ch=txt[i],nx=txt[i+1];
+    if(inQ){
+      if(ch==='"'&&nx==='"'){val+='"';i++;}
+      else if(ch==='"')inQ=false;
+      else val+=ch;
+    }else{
+      if(ch==='"')inQ=true;
+      else if(ch===sep){cur.push(val.trim());val='';}
+      else if(ch==='\n'||ch==='\r'){
+        if(ch==='\r'&&nx==='\n')i++;
+        cur.push(val.trim());val='';
+        if(cur.some(c=>c))rows.push(cur);
+        cur=[];
+      }else val+=ch;
+    }
+  }
+  if(val||cur.length){cur.push(val.trim());if(cur.some(c=>c))rows.push(cur);}
+  return rows;
+}
 $('xf').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
-  if(!window.XLSX){$('sts').textContent='Excel kütüphanesi yüklenemedi.';showToast('İnternet bağlantısı gerekiyor.');return}
+  const isCsv=/\.csv$/i.test(f.name)||f.type==='text/csv';
+  if(isCsv){
+    const r=new FileReader();
+    r.onload=ev=>{try{ROWS=parseCsvText(ev.target.result);if(!ROWS.length){$('sts').textContent='CSV dosyası boş.';return}buildMap();}catch(err){$('sts').textContent='CSV okunamadı.'}};
+    r.readAsText(f,'UTF-8');
+    return;
+  }
+  if(!window.XLSX){$('sts').textContent='Excel kütüphanesi yüklenemedi (CSV dosyalarını çevrimdışı yükleyebilirsin).';showToast('Excel için internet gerekiyor; CSV çevrimdışı çalışır.');return}
   const r=new FileReader();
   r.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:'array'});ROWS=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false}).filter(x=>x.some(c=>String(c).trim()));buildMap();}catch(err){$('sts').textContent='Dosya okunamadı.'}};
   r.readAsArrayBuffer(f);
@@ -1884,11 +2011,20 @@ function editDlg(i){
   setTimeout(()=>{const el=$('e_ad');if(el)el.focus()},30);
 }
 $('lst').addEventListener('click',e=>{
+  if(STU_SEL_MODE){
+    const chk=e.target.closest('[data-chk]');
+    const tr=e.target.closest('tr[data-row]');
+    if(chk||tr){
+      const idx=+(chk?chk.dataset.chk:tr.dataset.row);
+      if(chk){if(chk.checked)STU_SEL.add(idx);else STU_SEL.delete(idx);}
+      else{if(STU_SEL.has(idx))STU_SEL.delete(idx);else STU_SEL.add(idx);}
+      renderList();
+    }
+    return;
+  }
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.edit!==undefined)editDlg(+t.dataset.edit);
-  else if(t.dataset.del!==undefined){const i=+t.dataset.del,x=STU[i];confirmDlg('Öğrenciyi sil',`<b>${esc(nm(x))}</b> listeden silinecek. Emin misin?`,'Sil',()=>{STU.splice(i,1);after();showToast('Öğrenci silindi.')});}
 });
-$('dall').onclick=()=>{if(!STU.length)return;confirmDlg('Öğrencileri sil',`Listedeki <b>${STU.length}</b> öğrencinin tamamı silinecek. Emin misin?`,'Hepsini sil',()=>{STU=[];after();showToast('Tüm öğrenciler silindi.')});};
 
 /* ---------- PDF & PNG Engine (#13, #16, #17) ---------- */
 const POPT=[
@@ -2112,6 +2248,16 @@ $('rsPts').onclick=()=>confirmDlg('Katılım puanlarını sıfırla','Bu profild
 $('rs1').onclick=()=>confirmDlg('Profili sıfırla',`<b>${esc(curP().name)}</b> profilindeki öğrenciler, düzen, yerleşim ve PDF ayarları silinecek. Emin misin?`,'Sıfırla',()=>{hydrateS(null);STU=[];PO=Object.assign({},PO0,{sub:curP().name});persist();all();after();pwrite();gst('Profil sıfırlandı.');});
 $('rs2').onclick=()=>confirmDlg('Görünüm ayarlarını sıfırla','Tema (Otomatik), renk teması ve yazı boyutu varsayılana dönecek. Emin misin?','Sıfırla',()=>{APPEAR.resetAppearance();gst('Görünüm ayarları varsayılana döndü.');});
 $('rs3').onclick=()=>confirmDlg('Tüm verileri sil','Tüm profiller, öğrenciler, düzenler ve ayarlar <b>kalıcı olarak</b> silinecek. Emin misin?','Hepsini sil',()=>{try{sodKeys().forEach(k=>localStorage.removeItem(k))}catch(e){}APPEAR.resetAppearance();rehydrateFromStorage();gst('Tüm veriler silindi.');switchTab('plan');});
+
+/* ---------- Floating Scroll-to-Top Button ---------- */
+const _stBtn=$('scrollTopBtn');
+function syncScrollTop(){
+  if(!_stBtn)return;
+  const y=window.scrollY||document.documentElement.scrollTop||0;
+  _stBtn.classList.toggle('show',y>260);
+}
+window.addEventListener('scroll',syncScrollTop,{passive:true});
+_stBtn.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 
 /* ---------- Init ---------- */
 renderPR();all();after();pwrite();updateBackupRemind();

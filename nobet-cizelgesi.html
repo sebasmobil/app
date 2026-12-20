@@ -1,6 +1,43 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<!-- SBM-UNIFIED-BOOT:BEGIN -->
+<script>
+(function(){
+  try{
+    var m=localStorage.getItem('sbm_theme');
+    var dark=(m==='dark')||(!m&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var t=dark?'dark':'light';
+    var r=document.documentElement;
+    r.setAttribute('data-theme',t);
+    r.setAttribute('data-sbm-theme',t);
+    if(dark)r.classList.add('dark');else r.classList.remove('dark');
+    var c=localStorage.getItem('sbm_color')||'blue';
+    r.setAttribute('data-color',c);
+    var fm={xs:0.85,sm:0.925,md:1,lg:1.1,xl:1.2,xxl:1.32};
+    var fid=localStorage.getItem('sbm_font')||'md';
+    if(!fm[fid])fid='md';
+    r.setAttribute('data-sbm-font',fid);
+    r.style.setProperty('--sbm-font-scale',String(fm[fid]));
+    r.style.setProperty('--font-scale',String(fm[fid]));
+    r.style.setProperty('--fs-scale',String(fm[fid]));
+    r.style.setProperty('--ui-scale',String(fm[fid]));
+    var bg=dark?'#0b1120':'#f4f6fa';
+    var tx=dark?'#f1f5f9':'#0f172a';
+    r.style.setProperty('--sbm-bg',bg);
+    r.style.setProperty('--sbm-surface',dark?'#111827':'#ffffff');
+    r.style.setProperty('--sbm-surface2',dark?'#162033':'#f8fafc');
+    r.style.setProperty('--sbm-cell',dark?'#1e293b':'#f1f5f9');
+    r.style.setProperty('--sbm-text',tx);
+    r.style.setProperty('--sbm-text2',dark?'#cbd5e1':'#334155');
+    r.style.setProperty('--sbm-muted',dark?'#94a3b8':'#64748b');
+    r.style.setProperty('--sbm-border',dark?'#1e293b':'#e2e8f0');
+    r.style.setProperty('--sbm-border2',dark?'#334155':'#cbd5e1');
+  }catch(e){}
+})();
+</script>
+<!-- SBM-UNIFIED-BOOT:END -->
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!--
@@ -658,9 +695,36 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .range-pills button.on{background:var(--pri);color:var(--pri-tx);border-color:var(--pri-bd);box-shadow:0 2px 8px color-mix(in srgb,var(--pri) 28%,transparent)}
 </style>
 <script>(function(){var t=null;try{t=localStorage.getItem('nbt_tema')}catch(e){}var m=(t==='light'||t==='dark')?t:'auto';if(m==='auto')t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';var r=document.documentElement;r.setAttribute('data-theme',t);r.setAttribute('data-tmode',m);var fs='md';try{var f0=localStorage.getItem('nbt_yazi');if(f0==='sm'||f0==='md'||f0==='lg')fs=f0}catch(e){}r.setAttribute('data-fsize',fs);try{var c0=localStorage.getItem('nbt_renk');if(c0&&/^#[0-9a-f]{6}$/i.test(c0))r.style.setProperty('--pri',c0)}catch(e){}})()</script>
-</head>
+<
+<!-- SBM-THEME:BEGIN v2 (sebasmobil ortak tema köprüsü) -->
+<script>
+(function(){
+  var K_T='sbm_theme', K_C='sbm_color', K_H='sbm_color_custom';
+  var ACC={blue:['#5b8eff','#3a6ef5'],rose:['#ff6b9d','#e11d78'],amber:['#f59e0b','#d97706'],green:['#10b981','#059669'],purple:['#a855f7','#9333ea'],cyan:['#22d3ee','#0891b2'],orange:['#fb923c','#ea580c'],mono:['#e2e8f0','#334155']};
+  var root=document.documentElement;
+  var mq=null; try{ mq=window.matchMedia('(prefers-color-scheme: dark)'); }catch(e){}
+  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function applySbm(){
+    var m=get(K_T); var mode=(m==='light'||m==='dark')?m:'auto';
+    var t=mode==='auto'?((mq&&mq.matches)?'dark':'light'):mode;
+    var c=get(K_C)||'blue'; if(c!=='custom'&&!ACC[c])c='blue';
+    root.setAttribute('data-sbm',t);
+    root.setAttribute('data-sbm-color',c);
+    var hx=(c==='custom')?get(K_H):(ACC[c]?(t==='light'?ACC[c][1]:ACC[c][0]):'#5b8eff');
+    if(/^#[0-9a-f]{6}$/i.test(hx||'')){ root.style.setProperty('--sbm-accent',hx); }
+    if(root.hasAttribute('data-theme')){ root.setAttribute('data-theme',t); }
+  }
+  window.addEventListener('storage',function(e){ if(!e.key||e.key===K_T||e.key===K_C||e.key===K_H) applySbm(); });
+  window.addEventListener('message',function(e){ if(e&&e.data&&e.data.type==='sbm-theme-changed') applySbm(); });
+  if(mq){ var ch=function(){ applySbm(); }; if(mq.addEventListener) mq.addEventListener('change',ch); else if(mq.addListener) mq.addListener(ch); }
+  applySbm();
+})();
+</script>
+<!-- SBM-THEME:END -->
+
+/head>
 <body>
-<div id="vbar" class="np">Pro 2.4 | ©sebasmobil | <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL v3.0</a></div>
+<div id="vbar" class="np">Pro 2.5 | ©sebasmobil | <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL v3.0</a></div>
 <header class="np">
   <div class="hdr-in">
     <div class="brand">
@@ -2455,7 +2519,7 @@ var AD={
  done:function(n){if(n)changed();}
 };
 var a=document.getElementById('addb'),row=a&&a.parentNode;
-if(row){var b=SBMPool.fab();b.className='s';b.style.cssText='width:100%;margin-top:6px';b.onclick=function(){SBMPool.dialog(AD);};row.parentNode.insertBefore(b,row.nextSibling);}
+if(row){var b=SBMPool.fab('👥 Havuzdan');b.className='s';b.style.cssText='width:100%;margin-top:6px';b.onclick=function(){SBMPool.dialog(AD);};row.parentNode.insertBefore(b,row.nextSibling);}
 
 }catch(e){console.warn("SBMPool",e);}})();
 </script>
@@ -2539,4 +2603,6 @@ try{SBMB.hook({get:function(){return TM==='auto'?null:document.documentElement.g
 <!-- SBM-BRIDGE:END -->
 
 </body>
-</html>
+</html><!-- SBM-UNIFIED-BRIDGE:BEGIN -->
+<script src="./sbm-bridge.js"></script>
+<!-- SBM-UNIFIED-BRIDGE:END -->

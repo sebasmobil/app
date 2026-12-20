@@ -1,5 +1,42 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8">
+<html lang="tr"><head>
+<!-- SBM-UNIFIED-BOOT:BEGIN -->
+<script>
+(function(){
+  try{
+    var m=localStorage.getItem('sbm_theme');
+    var dark=(m==='dark')||(!m&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var t=dark?'dark':'light';
+    var r=document.documentElement;
+    r.setAttribute('data-theme',t);
+    r.setAttribute('data-sbm-theme',t);
+    if(dark)r.classList.add('dark');else r.classList.remove('dark');
+    var c=localStorage.getItem('sbm_color')||'blue';
+    r.setAttribute('data-color',c);
+    var fm={xs:0.85,sm:0.925,md:1,lg:1.1,xl:1.2,xxl:1.32};
+    var fid=localStorage.getItem('sbm_font')||'md';
+    if(!fm[fid])fid='md';
+    r.setAttribute('data-sbm-font',fid);
+    r.style.setProperty('--sbm-font-scale',String(fm[fid]));
+    r.style.setProperty('--font-scale',String(fm[fid]));
+    r.style.setProperty('--fs-scale',String(fm[fid]));
+    r.style.setProperty('--ui-scale',String(fm[fid]));
+    var bg=dark?'#0b1120':'#f4f6fa';
+    var tx=dark?'#f1f5f9':'#0f172a';
+    r.style.setProperty('--sbm-bg',bg);
+    r.style.setProperty('--sbm-surface',dark?'#111827':'#ffffff');
+    r.style.setProperty('--sbm-surface2',dark?'#162033':'#f8fafc');
+    r.style.setProperty('--sbm-cell',dark?'#1e293b':'#f1f5f9');
+    r.style.setProperty('--sbm-text',tx);
+    r.style.setProperty('--sbm-text2',dark?'#cbd5e1':'#334155');
+    r.style.setProperty('--sbm-muted',dark?'#94a3b8':'#64748b');
+    r.style.setProperty('--sbm-border',dark?'#1e293b':'#e2e8f0');
+    r.style.setProperty('--sbm-border2',dark?'#334155':'#cbd5e1');
+  }catch(e){}
+})();
+</script>
+<!-- SBM-UNIFIED-BOOT:END -->
+<meta charset="utf-8">
 <!-- SBM-THEME:BEGIN v1 (sebasmobil ortak tema - ana uygulama ile birebir) -->
 <script>
 (function(){
@@ -193,13 +230,14 @@ nav .ad.lp span{transform:scale(1.18);box-shadow:0 0 0 7px rgba(var(--sbm-accent
 #app2{position:absolute;left:0;right:0;top:0;margin:0 auto}
 #vw>main{will-change:transform}
 .rb small.dt{overflow-wrap:anywhere}
-</style></head><body>
+</style><script>window.addEventListener('message',function(e){if(e&&e.data&&e.data.type==='sbm-theme-changed'&&window.SBM){window.SBM.setMode(window.SBM.mode());}});</script>
+</head><body>
 <div id="top"><div id="ib" role="note"></div><header><h1>🚗 Araç Takip</h1><button class="bellb" id="bell" onclick="openAlerts()" aria-label="Uyarılar">🔔<i id="bn" hidden></i></button><button class="bellb" id="gear" onclick="go('set')" aria-label="Ayarlar">⚙️</button><div class="hr2"><span id="pl"></span><button class="hb" id="vbtn" onclick="openVeh()" aria-label="Araçlarım" title="Araçlarım">🚗</button><select id="vs" onchange="db.cur=this.value;save();render()"></select></div></header></div>
 <div id="vw"><main id="app"></main></div>
 <nav id="nv"></nav>
 <script>
 // ---- Veri ----
-const APP_VER='1.2',KEY='sm_arac_v1',$=s=>document.querySelector(s);
+const APP_VER='1.3',KEY='sm_arac_v1',$=s=>document.querySelector(s);
 const DEFC=[['Yakıt','⛽','fuel'],['Trafik Sigortası','🛡️','ins'],['Kasko','🚘','kasko'],['MTV','🏛️','mtv'],['Bakım/Servis','🔧','bakim'],['Lastik','🛞','lastik'],['Muayene','📋','muayene'],['Otopark','🅿️'],['Otoyol/HGS','🛣️'],['Yıkama','🧼'],['Ceza','⚠️'],['Onarım/Parça','🔩'],['Diğer','📦','other']].map(a=>({n:a[0],i:a[1],k:a[2]||''}));
 const DEF_ST=['Opet','Shell','BP','Petrol Ofisi','Total','Aytemiz','Alpet','Lukoil','Moil'];
 const REM=['Trafik Sigortası','Kasko','MTV','Muayene'];
@@ -527,4 +565,6 @@ $('#ib').textContent='Araç Takip '+APP_VER+' | ©sebasmobil 2026 | AGPL v3.0';
 render();
 SBM.onChange(()=>{if(view=='rep'||view=='set')render()});
 setTimeout(()=>{if(unread().length)openAlerts(true)},500);
-</script></body></html>
+</script></body></html><!-- SBM-UNIFIED-BRIDGE:BEGIN -->
+<script src="./sbm-bridge.js"></script>
+<!-- SBM-UNIFIED-BRIDGE:END -->

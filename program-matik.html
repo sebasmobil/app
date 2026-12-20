@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Akıllı Ders Programı — sebasmobil — AGPL v3.0 (https://www.gnu.org/licenses/agpl-3.0.html) -->
+  <title>Akıllı Okul Ders Programı &amp; Optimizasyon Motoru</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .no-select { user-select: none; -webkit-user-select: none; }
+    .slot-cell { transition: background-color 0.12s ease, transform 0.12s ease, border-color 0.12s ease; }
+    .drop-valid { background-color: #dcfce7 !important; border: 2px dashed #16a34a !important; }
+    .drop-swap { background-color: #dbeafe !important; border: 2px dashed #2563eb !important; }
+    .drop-invalid { background-color: #fee2e2 !important; border: 2px dashed #dc2626 !important; opacity: 0.75; }
+    .dragging-card { opacity: 0.45; transform: scale(0.97); }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-break { page-break-after: always; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Modal Container -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden"></div>
+  </div>
+
+  <!-- Top Sticky Bar & Navigation -->
+  <div class="no-print sticky top-0 z-30">
+    <div style="padding-top: env(safe-area-inset-top);" class="bg-slate-900 text-slate-200 text-[11px] leading-tight border-b border-slate-800">
+      <div class="max-w-[1600px] mx-auto px-4 py-1 text-center whitespace-nowrap overflow-hidden text-ellipsis">
+        Akıllı Ders Programı 1.0 | &copy;sebasmobil 2026 | AGPL v3.0
+      </div>
+    </div>
+    <header class="bg-white border-b border-slate-200">
+    <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-tight">Akıllı Ders Programı</h1>
+          <p id="header-stats" class="text-xs text-slate-500">Yükleniyor...</p>
+        </div>
+      </div>
+
+      <!-- 4 Main Tabs -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl gap-1 overflow-x-auto max-w-full">
+        <button data-tab="setup" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">1. Kurulum</button>
+        <button data-tab="teachers" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">2. Öğretmenler</button>
+        <button data-tab="matrix" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">3. Atama Matrisi</button>
+        <button data-tab="schedule" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">4. Program &amp; Dağıtım</button>
+      </nav>
+
+      <!-- Global Actions -->
+      <div class="flex items-center gap-2">
+        <span id="save-indicator" class="text-xs text-emerald-600 font-medium hidden sm:inline-flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Kayıtlı
+        </span>
+        <button id="btn-export-json" class="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 hover:bg-slate-50 rounded-lg text-slate-700 transition">JSON Yedek</button>
+        <label class="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 hover:bg-slate-50 rounded-lg text-slate-700 transition cursor-pointer">
+          Yükle <input id="input-import-json" type="file" accept=".json" class="hidden" />
+        </label>
+      </div>
+    </div>
+    </header>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 py-4">
+    <section id="tab-setup" class="tab-panel space-y-5"></section>
+    <section id="tab-teachers" class="tab-panel hidden"></section>
+    <section id="tab-matrix" class="tab-panel hidden space-y-4"></section>
+    <section id="tab-schedule" class="tab-panel hidden space-y-4"></section>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. STATE & INDEXEDDB PERSISTENCE
+    // =========================================================================
+    const DB_NAME = 'AkilliDersProgramiDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'appState';
+
+    let state = {
+      activeTab: 'schedule',
+      config: {
+        schoolName: 'Örnek Merkez Ortaokulu',
+        mode: 'dual',
+        days: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'],
+        sabahStart: 1,
+        sabahCount: 7,
+        oglenStart: 8,
+        oglenCount: 7,
+        normalCount: 7,
+      },
+      rooms: [
+        { id: 'fen_lab', name: 'Fen Laboratuvarı', capacity: 3 },
+        { id: 'bilisim_lab', name: 'Bilişim / Tek. Tasarım Atölyesi', capacity: 3 },
+        { id: 'spor_salonu', name: 'Spor Salonu', capacity: 3 },
+        { id: 'muzik_resim', name: 'Müzik / Görsel Sanatlar Atölyesi', capacity: 3 },
+      ],
+      subjects: [],
+      teachers: [],
+      classes: [],
+      assignments: [],
+      blocks: [],
+      ui: {
+        selectedTeacherId: null,
+        paintBrush: -2,
+        matrixGradeFilter: 'all',
+        matrixView: 'byClass',
+        matrixTeacherId: null,
+        matrixTeacherSearch: '',
+        scheduleView: 'class',
+        selectedViewClassId: null,
+        selectedViewTeacherId: null,
+        solverDurationSec: 5,
+        lastReport: null,
+      }
+    };
+
+    let worker = null;
+    let isSolving = false;
+    let dragContext = null;
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function getPeriodsTotal() {
+      return state.config.mode === 'dual'
+        ? state.config.sabahCount + state.config.oglenCount
+        : state.config.normalCount;
+    }
+
+    function getShiftRange(shift) {
+      if (state.config.mode === 'normal') {
+        return { start: 0, end: state.config.normalCount - 1 };
+      }
+      if (shift === 'sabah') {
+        return { start: 0, end: state.config.sabahCount - 1 };
+      }
+      if (shift === 'oglen') {
+        return { start: state.config.sabahCount, end: state.config.sabahCount + state.config.oglenCount - 1 };
+      }
+      return { start: 0, end: getPeriodsTotal() - 1 };
+    }
+
+    function getPeriodLabel(pIdx) {
+      if (state.config.mode === 'dual') {
+        if (pIdx < state.config.sabahCount) {
+          return `${pIdx + 1}. Ders (Sabah)`;
+        }
+        return `${pIdx + 1}. Ders (Öğle ${pIdx - state.config.sabahCount + 1})`;
+      }
+      return `${pIdx + 1}. Ders`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-500 text-white border-amber-400',
+        error: 'bg-rose-600 text-white border-rose-500',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = html;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    let saveTimeout = null;
+    function scheduleSave() {
+      const ind = document.getElementById('save-indicator');
+      if (ind) ind.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Kaydediliyor...';
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(saveToIDB, 350);
+    }
+
+    function saveToIDB() {
+      try {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(JSON.stringify(state), 'current');
+          tx.oncomplete = () => {
+            const ind = document.getElementById('save-indicator');
+            if (ind) ind.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Kayıtlı';
+          };
+        };
+      } catch (_) {
+        try { localStorage.setItem('akilli_ders_prog_backup', JSON.stringify(state)); } catch (__) {}
+      }
+    }
+
+    function loadFromIDB() {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = (e) => {
+            const db = e.target.result;
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const getReq = tx.objectStore(STORE_NAME).get('current');
+            getReq.onsuccess = () => {
+              if (getReq.result) {
+                try { resolve(JSON.parse(getReq.result)); return; } catch (_) {}
+              }
+              resolve(null);
+            };
+            getReq.onerror = () => resolve(null);
+          };
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 2. DEMO DATA GENERATOR (150 ÖĞRETMEN, 66 ŞUBE - İKİLİ & NORMAL)
+    // =========================================================================
+    const FIRST_NAMES = [
+      'Ahmet', 'Mehmet', 'Ayşe', 'Fatma', 'Mustafa', 'Emine', 'Ali', 'Hatice', 'Hüseyin', 'Zeynep',
+      'Hasan', 'Elif', 'İbrahim', 'Merve', 'Ömer', 'Büşra', 'Murat', 'Esra', 'Yusuf', 'Kübra',
+      'Can', 'Selin', 'Burak', 'Deniz', 'Emre', 'Gizem', 'Serkan', 'Ebru', 'Tolga', 'Tuğba',
+      'Kadir', 'Derya', 'Uğur', 'Seda', 'Onur', 'Aslı', 'Hakan', 'Pınar', 'Volkan', 'Ceren',
+      'Gökhan', 'İrem', 'Tarık', 'Meltem', 'Kemal', 'Nihan', 'Sinan', 'Özge', 'Barış', 'Gamze'
+    ];
+    const LAST_NAMES = [
+      'Yılmaz', 'Kaya', 'Demir', 'Çelik', 'Şahin', 'Yıldız', 'Yıldırım', 'Öztürk', 'Aydın', 'Özdemir',
+      'Arslan', 'Doğan', 'Kılıç', 'Aslan', 'Çetin', 'Kara', 'Koç', 'Kurt', 'Özkan', 'Şimşek',
+      'Polat', 'Korkmaz', 'Çakır', 'Erdoğan', 'Yavuz', 'Can', 'Acar', 'Şen', 'Aktaş', 'Güler'
+    ];
+
+    function makeEmptyGrid(daysLen, periodsLen) {
+      return Array.from({ length: daysLen }, () => Array(periodsLen).fill(0));
+    }
+
+    function loadOrtaokul150Demo(mode = 'dual') {
+      const isDual = mode === 'dual';
+      state.config = {
+        schoolName: isDual ? 'Atatürk Ortaokulu (İkili Eğitim - 66 Şube)' : 'Cumhuriyet Ortaokulu (Normal Eğitim - 32 Şube)',
+        mode: isDual ? 'dual' : 'normal',
+        days: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'],
+        sabahStart: 1,
+        sabahCount: 7,
+        oglenStart: 8,
+        oglenCount: 7,
+        normalCount: 7,
+      };
+      const daysLen = 5;
+      const periodsLen = isDual ? 14 : 7;
+
+      state.rooms = [
+        { id: 'fen_lab', name: 'Fen Laboratuvarı', capacity: 4 },
+        { id: 'bilisim_lab', name: 'Bilişim / Tek. Tasarım Atölyesi', capacity: 4 },
+        { id: 'spor_salonu', name: 'Spor Salonu', capacity: 4 },
+        { id: 'muzik_resim', name: 'Müzik / Görsel Atölye', capacity: 4 },
+      ];
+
+      const subjDefs = [
+        { id: 'tur', name: 'Türkçe', shortName: 'TÜR', color: '#3b82f6', hours: 5, split: [2, 2, 1], roomType: null, teacherShare: 24 },
+        { id: 'mat', name: 'Matematik', shortName: 'MAT', color: '#6366f1', hours: 5, split: [2, 2, 1], roomType: null, teacherShare: 24 },
+        { id: 'fen', name: 'Fen Bilimleri', shortName: 'FEN', color: '#10b981', hours: 4, split: [2, 2], roomType: 'fen_lab', teacherShare: 18 },
+        { id: 'sos', name: 'Sosyal Bilgiler', shortName: 'SOS', color: '#f59e0b', hours: 3, split: [2, 1], roomType: null, teacherShare: 14 },
+        { id: 'ing', name: 'İngilizce', shortName: 'İNG', color: '#ec4899', hours: 4, split: [2, 2], roomType: null, teacherShare: 18 },
+        { id: 'din', name: 'Din Kültürü', shortName: 'DİN', color: '#14b8a6', hours: 2, split: [2], roomType: null, teacherShare: 10 },
+        { id: 'bed', name: 'Beden Eğitimi', shortName: 'BED', color: '#f97316', hours: 2, split: [2], roomType: 'spor_salonu', teacherShare: 10 },
+        { id: 'gor', name: 'Görsel Sanatlar', shortName: 'GÖR', color: '#8b5cf6', hours: 1, split: [1], roomType: 'muzik_resim', teacherShare: 6 },
+        { id: 'muz', name: 'Müzik', shortName: 'MÜZ', color: '#d946ef', hours: 1, split: [1], roomType: 'muzik_resim', teacherShare: 6 },
+        { id: 'bil', name: 'Bilişim / Tek. Tasarım', shortName: 'BİL', color: '#06b6d4', hours: 2, split: [2], roomType: 'bilisim_lab', teacherShare: 10 },
+        { id: 'sec', name: 'Seçmeli Ders', shortName: 'SEÇ', color: '#64748b', hours: 3, split: [2, 1], roomType: null, teacherShare: 10 },
+      ];
+
+      state.subjects = subjDefs.map(s => ({
+        id: s.id, name: s.name, shortName: s.shortName, color: s.color, defaultRoomType: s.roomType
+      }));
+
+      const gradeCounts = isDual ? { 5: 17, 6: 17, 7: 16, 8: 16 } : { 5: 8, 6: 8, 7: 8, 8: 8 };
+      const letters = 'ABCDEFGHIJKLMNOPQRST'.split('');
+      state.classes = [];
+      for (const grade of [5, 6, 7, 8]) {
+        const cnt = gradeCounts[grade];
+        const shift = isDual ? (grade <= 6 ? 'oglen' : 'sabah') : 'normal';
+        for (let i = 0; i < cnt; i++) {
+          state.classes.push({
+            id: `c_${grade}_${letters[i]}`,
+            name: `${grade}-${letters[i]}`,
+            grade,
+            shift
+          });
+        }
+      }
+
+      const targetTeachers = isDual ? 150 : 80;
+      state.teachers = [];
+      const teachersByBranch = {};
+      let tIdx = 0;
+
+      const totalShare = subjDefs.reduce((a, b) => a + b.teacherShare, 0);
+      subjDefs.forEach((s, idx) => {
+        let count = idx === subjDefs.length - 1
+          ? targetTeachers - tIdx
+          : Math.max(2, Math.round((s.teacherShare / totalShare) * targetTeachers));
+        if (tIdx + count > targetTeachers) count = targetTeachers - tIdx;
+        teachersByBranch[s.id] = [];
+
+        for (let i = 0; i < count; i++) {
+          const fn = FIRST_NAMES[(tIdx * 7 + i * 3) % FIRST_NAMES.length];
+          const ln = LAST_NAMES[(tIdx * 11 + i * 5) % LAST_NAMES.length];
+          const grid = makeEmptyGrid(daysLen, periodsLen);
+
+          let shiftPref = 'any';
+          if (isDual) {
+            if (i % 3 === 0) shiftPref = 'sabah';
+            else if (i % 3 === 1) shiftPref = 'oglen';
+          }
+          if (isDual && shiftPref === 'sabah') {
+            for (let d = 0; d < daysLen; d++) {
+              for (let p = 0; p < 7; p++) grid[d][p] = 1;
+              for (let p = 7; p < 14; p++) grid[d][p] = -1;
+            }
+          } else if (isDual && shiftPref === 'oglen') {
+            for (let d = 0; d < daysLen; d++) {
+              for (let p = 7; p < 14; p++) grid[d][p] = 1;
+              for (let p = 0; p < 7; p++) grid[d][p] = -1;
+            }
+          }
+
+          if (tIdx % 4 === 0) {
+            for (let d = 0; d < daysLen; d++) {
+              grid[d][0] = -1;
+              if (isDual) grid[d][7] = -1;
+            }
+          }
+          if (tIdx % 5 === 0) {
+            const freeDay = tIdx % 5;
+            for (let p = 0; p < periodsLen; p++) {
+              grid[freeDay][p] = -1;
+            }
+          }
+
+          const teacher = {
+            id: `t_${tIdx + 1}`,
+            name: `${fn} ${ln}`,
+            branch: s.name,
+            branchId: s.id,
+            locked: false,
+            prefs: {
+              slotGrid: grid,
+              shiftPref,
+              maxDaily: 6,
+              avoidGaps: true,
+              weight: (tIdx % 5) + 4,
+            }
+          };
+          state.teachers.push(teacher);
+          teachersByBranch[s.id].push(teacher);
+          tIdx++;
+        }
+      });
+
+      state.assignments = [];
+      const teacherLoad = {};
+      state.teachers.forEach(t => { teacherLoad[t.id] = 0; });
+
+      for (const cls of state.classes) {
+        for (const s of subjDefs) {
+          const pool = teachersByBranch[s.id];
+          pool.sort((a, b) => {
+            const aMatch = (a.prefs.shiftPref === cls.shift || a.prefs.shiftPref === 'any') ? 0 : 100;
+            const bMatch = (b.prefs.shiftPref === cls.shift || b.prefs.shiftPref === 'any') ? 0 : 100;
+            return (teacherLoad[a.id] + aMatch) - (teacherLoad[b.id] + bMatch);
+          });
+          const chosen = pool[0];
+          teacherLoad[chosen.id] += s.hours;
+          state.assignments.push({
+            id: uid('asg'),
+            classId: cls.id,
+            subjectId: s.id,
+            teacherId: chosen.id,
+            hours: s.hours,
+            split: [...s.split],
+            roomType: s.roomType
+          });
+        }
+      }
+
+      rebuildBlocksFromAssignments(false);
+      state.ui.selectedTeacherId = state.teachers[0]?.id || null;
+      state.ui.selectedViewClassId = state.classes[0]?.id || null;
+      state.ui.selectedViewTeacherId = state.teachers[0]?.id || null;
+      state.ui.lastReport = null;
+
+      scheduleSave();
+      renderAll();
+      showToast(`${state.teachers.length} öğretmen ve ${state.classes.length} şubelik örnek veri yüklendi!`, 'success');
+    }
+
+    function rebuildBlocksFromAssignments(preservePlaced = true) {
+      const existingByAsg = new Map();
+      if (preservePlaced) {
+        for (const b of state.blocks) {
+          if (!existingByAsg.has(b.assignmentId)) existingByAsg.set(b.assignmentId, []);
+          existingByAsg.get(b.assignmentId).push(b);
+        }
+      }
+
+      const newBlocks = [];
+      for (const asg of state.assignments) {
+        if (!asg.teacherId || !asg.hours) continue;
+        const splits = (asg.split && asg.split.length) ? asg.split : [asg.hours];
+        const prev = existingByAsg.get(asg.id) || [];
+
+        const matches = prev.length === splits.length && prev.every((b, idx) => b.duration === splits[idx]);
+        if (matches) {
+          prev.forEach(b => {
+            newBlocks.push({
+              ...b,
+              teacherId: asg.teacherId,
+              subjectId: asg.subjectId,
+              classId: asg.classId,
+              roomType: asg.roomType
+            });
+          });
+        } else {
+          splits.forEach((dur) => {
+            newBlocks.push({
+              id: uid('blk'),
+              assignmentId: asg.id,
+              classId: asg.classId,
+              subjectId: asg.subjectId,
+              teacherId: asg.teacherId,
+              roomType: asg.roomType,
+              duration: dur,
+              day: -1,
+              startPeriod: -1,
+              pinned: false
+            });
+          });
+        }
+      }
+      state.blocks = newBlocks;
+    }
+
+    // =========================================================================
+    // 3. WEB WORKER OPTIMIZATION ENGINE
+    // =========================================================================
+    function createSolverWorker() {
+      const workerCode = `
+        self.onmessage = function(e) {
+          const payload = e.data;
+          const result = solveSchedule(payload);
+          self.postMessage({ type: 'done', ...result });
+        };
+
+        function solveSchedule(data) {
+          const {
+            daysCount, periodsCount, durationSec,
+            teachers, classes, blocks, rooms
+          } = data;
+
+          const startTime = Date.now();
+          const timeLimitMs = Math.max(1500, durationSec * 1000);
+
+          const tMap = new Map();
+          teachers.forEach((t, i) => tMap.set(t.id, i));
+          const cMap = new Map();
+          classes.forEach((c, i) => cMap.set(c.id, i));
+          const sMap = new Map();
+          let sCounter = 0;
+          blocks.forEach(b => { if (!sMap.has(b.subjectId)) sMap.set(b.subjectId, sCounter++); });
+          const rMap = new Map();
+          const roomCap = [];
+          rooms.forEach((r, i) => { rMap.set(r.id, i); roomCap.push(r.capacity); });
+
+          const numT = teachers.length;
+          const numC = classes.length;
+          const numR = rooms.length;
+
+          const cStart = new Int16Array(numC);
+          const cEnd = new Int16Array(numC);
+          classes.forEach((c, i) => {
+            cStart[i] = c.shiftStart;
+            cEnd[i] = c.shiftEnd;
+          });
+
+          const tLocked = new Uint8Array(numT);
+          const tWeight = new Float32Array(numT);
+          const tMaxDaily = new Int16Array(numT);
+          const tAvoidGaps = new Uint8Array(numT);
+          const dpSize = daysCount * periodsCount;
+          const tSlotPref = new Int8Array(numT * dpSize);
+
+          teachers.forEach((t, i) => {
+            tLocked[i] = t.locked ? 1 : 0;
+            tWeight[i] = t.prefs.weight || 5;
+            tMaxDaily[i] = t.prefs.maxDaily || 6;
+            tAvoidGaps[i] = t.prefs.avoidGaps ? 1 : 0;
+            for (let d = 0; d < daysCount; d++) {
+              for (let p = 0; p < periodsCount; p++) {
+                tSlotPref[i * dpSize + d * periodsCount + p] = (t.prefs.slotGrid[d] && t.prefs.slotGrid[d][p]) || 0;
+              }
+            }
+          });
+
+          const tBusy = new Int32Array(numT * dpSize).fill(-1);
+          const cBusy = new Int32Array(numC * dpSize).fill(-1);
+          const rCount = new Int16Array(numR * dpSize);
+
+          const B = blocks.map((b, idx) => ({
+            idx,
+            id: b.id,
+            t: tMap.get(b.teacherId),
+            c: cMap.get(b.classId),
+            s: sMap.get(b.subjectId),
+            r: b.roomType && rMap.has(b.roomType) ? rMap.get(b.roomType) : -1,
+            dur: b.duration,
+            fixed: (b.pinned || tLocked[tMap.get(b.teacherId)] === 1) && b.day >= 0 && b.startPeriod >= 0,
+            day: b.day,
+            start: b.startPeriod
+          }));
+
+          const bDay = new Int16Array(B.length).fill(-1);
+          const bStart = new Int16Array(B.length).fill(-1);
+
+          function occupy(bIdx, d, p) {
+            const blk = B[bIdx];
+            bDay[bIdx] = d;
+            bStart[bIdx] = p;
+            for (let k = 0; k < blk.dur; k++) {
+              const offset = d * periodsCount + (p + k);
+              tBusy[blk.t * dpSize + offset] = bIdx;
+              cBusy[blk.c * dpSize + offset] = bIdx;
+              if (blk.r >= 0) rCount[blk.r * dpSize + offset]++;
+            }
+          }
+
+          function vacate(bIdx) {
+            const d = bDay[bIdx];
+            const p = bStart[bIdx];
+            if (d < 0 || p < 0) return;
+            const blk = B[bIdx];
+            for (let k = 0; k < blk.dur; k++) {
+              const offset = d * periodsCount + (p + k);
+              tBusy[blk.t * dpSize + offset] = -1;
+              cBusy[blk.c * dpSize + offset] = -1;
+              if (blk.r >= 0) rCount[blk.r * dpSize + offset]--;
+            }
+            bDay[bIdx] = -1;
+            bStart[bIdx] = -1;
+          }
+
+          function canPlace(bIdx, d, p) {
+            const blk = B[bIdx];
+            if (p < cStart[blk.c] || p + blk.dur - 1 > cEnd[blk.c]) return false;
+            for (let k = 0; k < blk.dur; k++) {
+              const offset = d * periodsCount + (p + k);
+              if (tBusy[blk.t * dpSize + offset] !== -1) return false;
+              if (cBusy[blk.c * dpSize + offset] !== -1) return false;
+              if (tSlotPref[blk.t * dpSize + offset] === -2) return false;
+              if (blk.r >= 0 && rCount[blk.r * dpSize + offset] >= roomCap[blk.r]) return false;
+            }
+            return true;
+          }
+
+          const unlockedIndices = [];
+          for (let i = 0; i < B.length; i++) {
+            if (B[i].fixed) {
+              occupy(i, B[i].day, B[i].start);
+            } else {
+              unlockedIndices.push(i);
+            }
+          }
+
+          function countValidSlots(bIdx) {
+            const blk = B[bIdx];
+            let cnt = 0;
+            for (let d = 0; d < daysCount; d++) {
+              for (let p = cStart[blk.c]; p <= cEnd[blk.c] - blk.dur + 1; p++) {
+                if (canPlace(bIdx, d, p)) cnt++;
+              }
+            }
+            return cnt;
+          }
+
+          function quickSlotScore(bIdx, d, p) {
+            const blk = B[bIdx];
+            let score = 0;
+            const w = tWeight[blk.t];
+            for (let k = 0; k < blk.dur; k++) {
+              const pref = tSlotPref[blk.t * dpSize + d * periodsCount + (p + k)];
+              if (pref === 1) score += 25 * w;
+              else if (pref === -1) score -= 35 * w;
+            }
+            for (let pp = cStart[blk.c]; pp <= cEnd[blk.c]; pp++) {
+              const occ = cBusy[blk.c * dpSize + d * periodsCount + pp];
+              if (occ >= 0 && B[occ].s === blk.s) {
+                score -= 50;
+                break;
+              }
+            }
+            let tDayHrs = 0;
+            let adj = 0;
+            for (let pp = 0; pp < periodsCount; pp++) {
+              if (tBusy[blk.t * dpSize + d * periodsCount + pp] >= 0) {
+                tDayHrs++;
+                if (pp === p - 1 || pp === p + blk.dur) adj++;
+              }
+            }
+            if (tDayHrs + blk.dur > tMaxDaily[blk.t]) score -= 40 * w;
+            if (tAvoidGaps[blk.t] && adj > 0) score += 15 * w;
+            return score + Math.random() * 4;
+          }
+
+          unlockedIndices.sort((a, b) => {
+            if (B[b].dur !== B[a].dur) return B[b].dur - B[a].dur;
+            if ((B[b].r >= 0 ? 1 : 0) !== (B[a].r >= 0 ? 1 : 0)) return (B[b].r >= 0 ? 1 : 0) - (B[a].r >= 0 ? 1 : 0);
+            return countValidSlots(a) - countValidSlots(b);
+          });
+
+          const unplaced = [];
+          for (const bIdx of unlockedIndices) {
+            const blk = B[bIdx];
+            let bestD = -1, bestP = -1, bestS = -Infinity;
+            for (let d = 0; d < daysCount; d++) {
+              for (let p = cStart[blk.c]; p <= cEnd[blk.c] - blk.dur + 1; p++) {
+                if (canPlace(bIdx, d, p)) {
+                  const sc = quickSlotScore(bIdx, d, p);
+                  if (sc > bestS) { bestS = sc; bestD = d; bestP = p; }
+                }
+              }
+            }
+            if (bestD >= 0) {
+              occupy(bIdx, bestD, bestP);
+            } else {
+              unplaced.push(bIdx);
+            }
+          }
+
+          for (let ui = unplaced.length - 1; ui >= 0; ui--) {
+            const bIdx = unplaced[ui];
+            const blk = B[bIdx];
+            let repaired = false;
+            for (let d = 0; d < daysCount && !repaired; d++) {
+              for (let p = cStart[blk.c]; p <= cEnd[blk.c] - blk.dur + 1 && !repaired; p++) {
+                let hardBlocked = false;
+                const blockers = new Set();
+                for (let k = 0; k < blk.dur; k++) {
+                  const off = d * periodsCount + (p + k);
+                  if (tSlotPref[blk.t * dpSize + off] === -2) { hardBlocked = true; break; }
+                  if (blk.r >= 0 && rCount[blk.r * dpSize + off] >= roomCap[blk.r]) { hardBlocked = true; break; }
+                  const tb = tBusy[blk.t * dpSize + off];
+                  const cb = cBusy[blk.c * dpSize + off];
+                  if (tb >= 0) {
+                    if (B[tb].fixed) { hardBlocked = true; break; }
+                    blockers.add(tb);
+                  }
+                  if (cb >= 0) {
+                    if (B[cb].fixed) { hardBlocked = true; break; }
+                    blockers.add(cb);
+                  }
+                }
+                if (hardBlocked || blockers.size !== 1) continue;
+                const blockerIdx = Array.from(blockers)[0];
+                const oldD = bDay[blockerIdx], oldP = bStart[blockerIdx];
+                vacate(blockerIdx);
+                if (canPlace(bIdx, d, p)) {
+                  let newBD = -1, newBP = -1;
+                  for (let dd = 0; dd < daysCount && newBD < 0; dd++) {
+                    for (let pp = cStart[B[blockerIdx].c]; pp <= cEnd[B[blockerIdx].c] - B[blockerIdx].dur + 1; pp++) {
+                      if (canPlace(blockerIdx, dd, pp)) { newBD = dd; newBP = pp; break; }
+                    }
+                  }
+                  if (newBD >= 0) {
+                    occupy(bIdx, d, p);
+                    occupy(blockerIdx, newBD, newBP);
+                    repaired = true;
+                  } else {
+                    occupy(blockerIdx, oldD, oldP);
+                  }
+                } else {
+                  occupy(blockerIdx, oldD, oldP);
+                }
+              }
+            }
+            if (repaired) unplaced.splice(ui, 1);
+          }
+
+          function evaluateGlobal() {
+            let penalty = 0;
+            let totalGaps = 0;
+            let prefPossible = 0;
+            let prefMet = 0;
+            let unplacedCount = 0;
+
+            for (let i = 0; i < B.length; i++) {
+              if (bDay[i] < 0) unplacedCount++;
+            }
+            penalty += unplacedCount * 20000;
+
+            for (let c = 0; c < numC; c++) {
+              for (let d = 0; d < daysCount; d++) {
+                const seenSubj = new Set();
+                let lastBlk = -1;
+                for (let p = cStart[c]; p <= cEnd[c]; p++) {
+                  const bIdx = cBusy[c * dpSize + d * periodsCount + p];
+                  if (bIdx >= 0 && bIdx !== lastBlk) {
+                    if (seenSubj.has(B[bIdx].s)) penalty += 35;
+                    seenSubj.add(B[bIdx].s);
+                    lastBlk = bIdx;
+                  }
+                }
+              }
+            }
+
+            for (let t = 0; t < numT; t++) {
+              const w = tWeight[t];
+              for (let d = 0; d < daysCount; d++) {
+                let firstP = -1, lastP = -1, hrs = 0;
+                for (let p = 0; p < periodsCount; p++) {
+                  const off = d * periodsCount + p;
+                  const pref = tSlotPref[t * dpSize + off];
+                  const occ = tBusy[t * dpSize + off];
+                  if (occ >= 0) {
+                    hrs++;
+                    if (firstP < 0) firstP = p;
+                    lastP = p;
+                    if (pref === 1) { prefPossible++; prefMet++; }
+                    else if (pref === -1) { prefPossible++; penalty += 30 * w; }
+                  } else {
+                    if (pref === -1) { prefPossible++; prefMet++; }
+                  }
+                }
+                if (hrs > tMaxDaily[t]) {
+                  penalty += (hrs - tMaxDaily[t]) * 35 * w;
+                }
+                if (tAvoidGaps[t] && hrs > 1 && firstP >= 0) {
+                  const span = lastP - firstP + 1;
+                  const gaps = span - hrs;
+                  if (gaps > 0) {
+                    totalGaps += gaps;
+                    penalty += gaps * 20 * w;
+                  }
+                }
+              }
+            }
+
+            const satPct = prefPossible > 0 ? Math.round((prefMet / prefPossible) * 100) : 100;
+            return { penalty, totalGaps, satPct, unplacedCount };
+          }
+
+          function teacherDayPenalty(t, d) {
+            const w = tWeight[t];
+            let pen = 0, firstP = -1, lastP = -1, hrs = 0;
+            for (let p = 0; p < periodsCount; p++) {
+              const off = d * periodsCount + p;
+              const occ = tBusy[t * dpSize + off];
+              if (occ >= 0) {
+                hrs++;
+                if (firstP < 0) firstP = p;
+                lastP = p;
+                const pref = tSlotPref[t * dpSize + off];
+                if (pref === -1) pen += 30 * w;
+                else if (pref === 1) pen -= 18 * w;
+              }
+            }
+            if (hrs > tMaxDaily[t]) pen += (hrs - tMaxDaily[t]) * 35 * w;
+            if (tAvoidGaps[t] && hrs > 1 && firstP >= 0) {
+              pen += (lastP - firstP + 1 - hrs) * 20 * w;
+            }
+            return pen;
+          }
+
+          function classSameSubjPenalty(c, d) {
+            let pen = 0;
+            const seen = new Set();
+            let last = -1;
+            for (let p = cStart[c]; p <= cEnd[c]; p++) {
+              const bIdx = cBusy[c * dpSize + d * periodsCount + p];
+              if (bIdx >= 0 && bIdx !== last) {
+                if (seen.has(B[bIdx].s)) pen += 35;
+                seen.add(B[bIdx].s);
+                last = bIdx;
+              }
+            }
+            return pen;
+          }
+
+          let bestDay = new Int16Array(bDay);
+          let bestStart = new Int16Array(bStart);
+          let bestEval = evaluateGlobal();
+          let currentPenalty = bestEval.penalty;
+
+          const numUnlocked = unlockedIndices.length;
+          let iter = 0;
+          let lastProgressTime = startTime;
+          let temp = 120.0;
+
+          if (numUnlocked > 0) {
+            while (true) {
+              iter++;
+              if ((iter & 255) === 0) {
+                const now = Date.now();
+                const elapsed = now - startTime;
+                if (elapsed >= timeLimitMs) break;
+                temp = Math.max(0.5, 120.0 * (1 - elapsed / timeLimitMs));
+                if (now - lastProgressTime >= 160) {
+                  lastProgressTime = now;
+                  self.postMessage({
+                    type: 'progress',
+                    pct: Math.min(99, Math.round((elapsed / timeLimitMs) * 100)),
+                    iter,
+                    bestPenalty: Math.round(bestEval.penalty),
+                    satPct: bestEval.satPct,
+                    gaps: bestEval.totalGaps,
+                    unplaced: bestEval.unplacedCount
+                  });
+                }
+              }
+
+              const bIdx = unlockedIndices[Math.floor(Math.random() * numUnlocked)];
+              const blk = B[bIdx];
+              const oldD = bDay[bIdx], oldP = bStart[bIdx];
+
+              if (oldD < 0 || Math.random() < 0.65) {
+                const d = Math.floor(Math.random() * daysCount);
+                const span = cEnd[blk.c] - blk.dur + 1 - cStart[blk.c] + 1;
+                if (span <= 0) continue;
+                const p = cStart[blk.c] + Math.floor(Math.random() * span);
+                if (d === oldD && p === oldP) continue;
+
+                const before = (oldD >= 0 ? (teacherDayPenalty(blk.t, oldD) + classSameSubjPenalty(blk.c, oldD)) : 20000)
+                             + teacherDayPenalty(blk.t, d) + classSameSubjPenalty(blk.c, d);
+
+                if (oldD >= 0) vacate(bIdx);
+                if (!canPlace(bIdx, d, p)) {
+                  if (oldD >= 0) occupy(bIdx, oldD, oldP);
+                  continue;
+                }
+                occupy(bIdx, d, p);
+                const after = (oldD >= 0 ? (teacherDayPenalty(blk.t, oldD) + classSameSubjPenalty(blk.c, oldD)) : 0)
+                            + teacherDayPenalty(blk.t, d) + classSameSubjPenalty(blk.c, d);
+                const delta = after - before;
+
+                if (delta <= 0 || Math.random() < Math.exp(-delta / temp)) {
+                  currentPenalty += delta;
+                  if (delta < 0) {
+                    const ev = evaluateGlobal();
+                    if (ev.penalty < bestEval.penalty) {
+                      bestEval = ev;
+                      bestDay.set(bDay);
+                      bestStart.set(bStart);
+                    }
+                  }
+                } else {
+                  vacate(bIdx);
+                  if (oldD >= 0) occupy(bIdx, oldD, oldP);
+                }
+              } else {
+                const d2 = Math.floor(Math.random() * daysCount);
+                const span = cEnd[blk.c] - cStart[blk.c] + 1;
+                const p2 = cStart[blk.c] + Math.floor(Math.random() * span);
+                const bIdx2 = cBusy[blk.c * dpSize + d2 * periodsCount + p2];
+                if (bIdx2 < 0 || bIdx2 === bIdx || B[bIdx2].fixed || B[bIdx2].dur !== blk.dur) continue;
+                const oldD2 = bDay[bIdx2], oldP2 = bStart[bIdx2];
+                if (oldD === oldD2 && oldP === oldP2) continue;
+
+                const blk2 = B[bIdx2];
+                const before = teacherDayPenalty(blk.t, oldD) + teacherDayPenalty(blk.t, oldD2)
+                             + teacherDayPenalty(blk2.t, oldD2) + teacherDayPenalty(blk2.t, oldD);
+
+                vacate(bIdx);
+                vacate(bIdx2);
+                if (canPlace(bIdx, oldD2, oldP2) && canPlace(bIdx2, oldD, oldP)) {
+                  occupy(bIdx, oldD2, oldP2);
+                  occupy(bIdx2, oldD, oldP);
+                  const after = teacherDayPenalty(blk.t, oldD) + teacherDayPenalty(blk.t, oldD2)
+                              + teacherDayPenalty(blk2.t, oldD2) + teacherDayPenalty(blk2.t, oldD);
+                  const delta = after - before;
+                  if (delta <= 0 || Math.random() < Math.exp(-delta / temp)) {
+                    currentPenalty += delta;
+                    if (delta < 0) {
+                      const ev = evaluateGlobal();
+                      if (ev.penalty < bestEval.penalty) {
+                        bestEval = ev;
+                        bestDay.set(bDay);
+                        bestStart.set(bStart);
+                      }
+                    }
+                  } else {
+                    vacate(bIdx); vacate(bIdx2);
+                    occupy(bIdx, oldD, oldP); occupy(bIdx2, oldD2, oldP2);
+                  }
+                } else {
+                  occupy(bIdx, oldD, oldP); occupy(bIdx2, oldD2, oldP2);
+                }
+              }
+            }
+          }
+
+          bDay.set(bestDay);
+          bStart.set(bestStart);
+          const finalEval = evaluateGlobal();
+
+          const placements = B.map((blk, i) => ({
+            id: blk.id,
+            day: bDay[i],
+            startPeriod: bStart[i]
+          }));
+
+          return {
+            placements,
+            stats: {
+              iter,
+              satPct: finalEval.satPct,
+              gaps: finalEval.totalGaps,
+              unplaced: finalEval.unplacedCount,
+              elapsedMs: Date.now() - startTime
+            }
+          };
+        }
+      `;
+      const blob = new Blob([workerCode], { type: 'application/javascript' });
+      return new Worker(URL.createObjectURL(blob));
+    }
+
+    function startOptimization() {
+      if (isSolving) return;
+      if (!state.assignments.length) {
+        showToast('Önce Atama Matrisi sekmesinden sınıflara ders atayın.', 'warning');
+        return;
+      }
+      rebuildBlocksFromAssignments(true);
+      isSolving = true;
+      renderScheduleTab();
+
+      const workerData = {
+        daysCount: state.config.days.length,
+        periodsCount: getPeriodsTotal(),
+        durationSec: state.ui.solverDurationSec || 5,
+        rooms: state.rooms,
+        teachers: state.teachers.map(t => ({
+          id: t.id, locked: t.locked, prefs: t.prefs
+        })),
+        classes: state.classes.map(c => {
+          const r = getShiftRange(c.shift);
+          return { id: c.id, shiftStart: r.start, shiftEnd: r.end };
+        }),
+        blocks: state.blocks
+      };
+
+      worker = createSolverWorker();
+      worker.onmessage = (e) => {
+        const msg = e.data;
+        if (msg.type === 'progress') {
+          const bar = document.getElementById('solver-progress-bar');
+          const lbl = document.getElementById('solver-progress-text');
+          if (bar) bar.style.width = msg.pct + '%';
+          if (lbl) lbl.textContent = `%${msg.pct} · ${msg.iter.toLocaleString('tr-TR')} deneme · Memnuniyet: %${msg.satPct} · Boşluk: ${msg.gaps} · Yerleşmeyen: ${msg.unplaced}`;
+        } else if (msg.type === 'done') {
+          const map = new Map();
+          msg.placements.forEach(p => map.set(p.id, p));
+          state.blocks.forEach(b => {
+            const p = map.get(b.id);
+            if (p) { b.day = p.day; b.startPeriod = p.startPeriod; }
+          });
+          state.ui.lastReport = msg.stats;
+          isSolving = false;
+          worker.terminate();
+          worker = null;
+          scheduleSave();
+          renderScheduleTab();
+          showToast(`Dağıtım tamamlandı! Memnuniyet: %${msg.stats.satPct}, Yerleşmeyen: ${msg.stats.unplaced}`, 'success');
+        }
+      };
+      worker.postMessage(workerData);
+    }
+
+    function stopOptimization() {
+      if (worker) {
+        worker.terminate();
+        worker = null;
+      }
+      isSolving = false;
+      renderScheduleTab();
+      showToast('Optimizasyon durduruldu.', 'info');
+    }
+
+    // =========================================================================
+    // 4. COLLISION & DRAG-DROP VALIDATION HELPERS
+    // =========================================================================
+    function getTeacherName(id) { return state.teachers.find(t => t.id === id)?.name || '—'; }
+    function getSubject(id) { return state.subjects.find(s => s.id === id) || { name: '?', shortName: '?', color: '#64748b' }; }
+    function getClass(id) { return state.classes.find(c => c.id === id); }
+
+    function checkBlockPlacement(block, targetDay, targetStart, ignoreBlockIds = []) {
+      const cls = getClass(block.classId);
+      if (!cls) return { ok: false, reason: 'Sınıf bulunamadı' };
+      const range = getShiftRange(cls.shift);
+      if (targetStart < range.start || targetStart + block.duration - 1 > range.end) {
+        return { ok: false, reason: 'Sınıfın eğitim saati (sabah/öğle) dışında' };
+      }
+
+      const teacher = state.teachers.find(t => t.id === block.teacherId);
+      for (let k = 0; k < block.duration; k++) {
+        const p = targetStart + k;
+        if (teacher?.prefs?.slotGrid?.[targetDay]?.[p] === -2) {
+          return { ok: false, reason: 'Öğretmenin kesin kapalı (kırmızı) saati' };
+        }
+      }
+
+      const ignoreSet = new Set(ignoreBlockIds);
+      let roomUsed = 0;
+      const roomCap = block.roomType ? (state.rooms.find(r => r.id === block.roomType)?.capacity || 99) : 99;
+
+      for (const other of state.blocks) {
+        if (ignoreSet.has(other.id) || other.day !== targetDay || other.startPeriod < 0) continue;
+        const overlap = !(other.startPeriod + other.duration <= targetStart || targetStart + block.duration <= other.startPeriod);
+        if (!overlap) continue;
+        if (other.teacherId === block.teacherId) {
+          return { ok: false, reason: `Öğretmen ${getClass(other.classId)?.name} sınıfında derste` };
+        }
+        if (other.classId === block.classId) {
+          return { ok: false, reason: 'Sınıfın bu saatte başka dersi var', blocker: other };
+        }
+        if (block.roomType && other.roomType === block.roomType) {
+          roomUsed++;
+        }
+      }
+
+      if (block.roomType && roomUsed >= roomCap) {
+        return { ok: false, reason: 'Özel derslik kapasitesi dolu' };
+      }
+      return { ok: true };
+    }
+
+    // =========================================================================
+    // 5. RENDERING: HEADER & TABS
+    // =========================================================================
+    function updateHeader() {
+      const totalHours = state.assignments.reduce((a, b) => a + (b.hours || 0), 0);
+      const lockedCount = state.teachers.filter(t => t.locked).length;
+      document.getElementById('header-stats').textContent =
+        `${state.teachers.length} Öğretmen (${lockedCount} 🔒) · ${state.classes.length} Şube · ${totalHours} Ders Saati`;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs transition whitespace-nowrap'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition whitespace-nowrap';
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${state.activeTab}`).classList.remove('hidden');
+    }
+
+    function renderAll() {
+      updateHeader();
+      if (state.activeTab === 'setup') renderSetupTab();
+      if (state.activeTab === 'teachers') renderTeachersTab();
+      if (state.activeTab === 'matrix') renderMatrixTab();
+      if (state.activeTab === 'schedule') renderScheduleTab();
+    }
+
+    // =========================================================================
+    // TAB 1: KURULUM
+    // =========================================================================
+    function renderSetupTab() {
+      const el = document.getElementById('tab-setup');
+      el.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-3 bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold">Hızlı Test &amp; Hazır Okul Şablonları</h2>
+              <p class="text-indigo-100 text-xs sm:text-sm mt-0.5">Tek tıkla 150 öğretmenli ve 66 şubeli gerçekçi ortaokul verisi yükleyip motoru hemen test edin.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-demo-dual" class="px-4 py-2 bg-white text-indigo-700 hover:bg-indigo-50 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition">
+                🏫 Ortaokul İkili (150 Öğrt · 66 Şube)
+              </button>
+              <button id="btn-demo-normal" class="px-4 py-2 bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/30 text-white rounded-xl text-xs sm:text-sm font-semibold transition">
+                📚 Normal Eğitim (80 Öğrt · 32 Şube)
+              </button>
+              <button id="btn-clear-all" class="px-3 py-2 bg-rose-500/80 hover:bg-rose-600 text-white rounded-xl text-xs sm:text-sm font-semibold transition">
+                Sıfırla
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-slate-900">Okul ve Zaman Çizelgesi</h3>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Okul Adı</label>
+              <input id="inp-school-name" type="text" value="${state.config.schoolName}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Eğitim Düzeni</label>
+              <select id="sel-edu-mode" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                <option value="dual" ${state.config.mode === 'dual' ? 'selected' : ''}>İkili Öğretim (Sabahçı + Öğlenci)</option>
+                <option value="normal" ${state.config.mode === 'normal' ? 'selected' : ''}>Normal Eğitim (Tam Gün)</option>
+              </select>
+            </div>
+            ${state.config.mode === 'dual' ? `
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Sabahçı Ders Sayısı</label>
+                  <input id="inp-sabah-cnt" type="number" min="4" max="9" value="${state.config.sabahCount}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Öğlenci Ders Sayısı</label>
+                  <input id="inp-oglen-cnt" type="number" min="4" max="9" value="${state.config.oglenCount}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+                </div>
+              </div>
+            ` : `
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Günlük Ders Saati</label>
+                <input id="inp-normal-cnt" type="number" min="4" max="12" value="${state.config.normalCount}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+            `}
+            <button id="btn-save-config" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition">Ayarları Uygula</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Dersler (${state.subjects.length})</h3>
+              <button id="btn-add-subject" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-semibold">+ Ders Ekle</button>
+            </div>
+            <div class="max-h-72 overflow-y-auto divide-y divide-slate-100">
+              ${state.subjects.map(s => `
+                <div class="py-2 flex items-center justify-between gap-2 text-sm">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${s.color}"></span>
+                    <span class="font-medium text-slate-800">${s.name}</span>
+                    <span class="text-xs text-slate-400">(${s.shortName})</span>
+                  </div>
+                  <button data-del-subj="${s.id}" class="text-xs text-rose-500 hover:text-rose-700 px-2">Sil</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Özel Derslik Kapasiteleri</h3>
+              <button id="btn-add-room" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-semibold">+ Derslik</button>
+            </div>
+            <p class="text-xs text-slate-500">Aynı anda en fazla kaç sınıfın bu özel alanı kullanabileceğini belirler.</p>
+            <div class="space-y-2">
+              ${state.rooms.map(r => `
+                <div class="flex items-center justify-between gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                  <span class="text-xs sm:text-sm font-medium text-slate-700">${r.name}</span>
+                  <div class="flex items-center gap-2">
+                    <label class="text-xs text-slate-500">Kapasite:</label>
+                    <input type="number" min="1" max="20" value="${r.capacity}" data-room-cap="${r.id}" class="w-14 px-2 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white" />
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      el.querySelector('#btn-demo-dual').onclick = () => loadOrtaokul150Demo('dual');
+      el.querySelector('#btn-demo-normal').onclick = () => loadOrtaokul150Demo('normal');
+      el.querySelector('#btn-clear-all').onclick = () => {
+        state.teachers = []; state.classes = []; state.assignments = []; state.blocks = [];
+        state.ui.lastReport = null;
+        scheduleSave(); renderAll();
+        showToast('Tüm okul verileri temizlendi.', 'info');
+      };
+      el.querySelector('#btn-save-config').onclick = () => {
+        state.config.schoolName = el.querySelector('#inp-school-name').value.trim() || 'Okulum';
+        state.config.mode = el.querySelector('#sel-edu-mode').value;
+        if (state.config.mode === 'dual') {
+          state.config.sabahCount = parseInt(el.querySelector('#inp-sabah-cnt').value) || 7;
+          state.config.oglenCount = parseInt(el.querySelector('#inp-oglen-cnt').value) || 7;
+        } else {
+          state.config.normalCount = parseInt(el.querySelector('#inp-normal-cnt').value) || 7;
+        }
+        scheduleSave(); renderAll();
+        showToast('Okul ayarları güncellendi.', 'success');
+      };
+      el.querySelectorAll('[data-room-cap]').forEach(inp => {
+        inp.onchange = () => {
+          const r = state.rooms.find(x => x.id === inp.dataset.roomCap);
+          if (r) { r.capacity = Math.max(1, parseInt(inp.value) || 1); scheduleSave(); }
+        };
+      });
+      el.querySelectorAll('[data-del-subj]').forEach(btn => {
+        btn.onclick = () => {
+          state.subjects = state.subjects.filter(s => s.id !== btn.dataset.delSubj);
+          state.assignments = state.assignments.filter(a => a.subjectId !== btn.dataset.delSubj);
+          rebuildBlocksFromAssignments(true);
+          scheduleSave(); renderSetupTab(); updateHeader();
+        };
+      });
+      el.querySelector('#btn-add-subject').onclick = () => {
+        openModal(`
+          <div class="p-5 space-y-4">
+            <h3 class="font-bold text-base">Yeni Ders Ekle</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <input id="m-subj-name" placeholder="Ders Adı (ör. Almanca)" class="col-span-2 px-3 py-2 text-sm border rounded-xl" />
+              <input id="m-subj-short" placeholder="Kısa Kod (ör. ALM)" maxlength="4" class="px-3 py-2 text-sm border rounded-xl uppercase" />
+              <input id="m-subj-color" type="color" value="#0ea5e9" class="w-full h-10 p-1 border rounded-xl" />
+            </div>
+            <div class="flex justify-end gap-2">
+              <button onclick="document.getElementById('modal-backdrop').classList.add('hidden')" class="px-4 py-2 text-sm bg-slate-100 rounded-xl">İptal</button>
+              <button id="m-subj-save" class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-xl font-semibold">Ekle</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('m-subj-save').onclick = () => {
+          const name = document.getElementById('m-subj-name').value.trim();
+          const shortName = (document.getElementById('m-subj-short').value.trim() || name.slice(0, 3)).toUpperCase();
+          const color = document.getElementById('m-subj-color').value;
+          if (!name) return;
+          state.subjects.push({ id: uid('sub'), name, shortName, color, defaultRoomType: null });
+          closeModal(); scheduleSave(); renderSetupTab();
+        };
+      };
+      el.querySelector('#btn-add-room').onclick = () => {
+        openModal(`
+          <div class="p-5 space-y-4">
+            <h3 class="font-bold text-base">Yeni Özel Derslik Ekle</h3>
+            <input id="m-room-name" placeholder="Derslik Adı (ör. Robotik Atölyesi)" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <input id="m-room-cap" type="number" min="1" value="2" placeholder="Aynı anda kapasite" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <div class="flex justify-end gap-2">
+              <button onclick="document.getElementById('modal-backdrop').classList.add('hidden')" class="px-4 py-2 text-sm bg-slate-100 rounded-xl">İptal</button>
+              <button id="m-room-save" class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-xl font-semibold">Ekle</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('m-room-save').onclick = () => {
+          const name = document.getElementById('m-room-name').value.trim();
+          const capacity = Math.max(1, parseInt(document.getElementById('m-room-cap').value) || 1);
+          if (!name) return;
+          state.rooms.push({ id: uid('rm'), name, capacity });
+          closeModal(); scheduleSave(); renderSetupTab();
+        };
+      };
+    }
+
+    // =========================================================================
+    // TAB 2: ÖĞRETMENLER & BOYAMALI İSTEKLER
+    // =========================================================================
+    let teacherSearch = '';
+    let teacherFilterBranch = 'all';
+    let isPainting = false;
+    window.addEventListener('mouseup', () => { isPainting = false; });
+
+    function getTeacherHours(tId) {
+      return state.assignments.filter(a => a.teacherId === tId).reduce((s, a) => s + (a.hours || 0), 0);
+    }
+
+    function renderTeachersTab() {
+      const el = document.getElementById('tab-teachers');
+      const branches = [...new Set(state.teachers.map(t => t.branch))].sort();
+      const filtered = state.teachers.filter(t => {
+        const matchQ = !teacherSearch || t.name.toLowerCase().includes(teacherSearch.toLowerCase()) || t.branch.toLowerCase().includes(teacherSearch.toLowerCase());
+        const matchB = teacherFilterBranch === 'all' || t.branch === teacherFilterBranch;
+        return matchQ && matchB;
+      });
+
+      if (!state.ui.selectedTeacherId && state.teachers.length) {
+        state.ui.selectedTeacherId = state.teachers[0].id;
+      }
+      const sel = state.teachers.find(t => t.id === state.ui.selectedTeacherId);
+      const daysLen = state.config.days.length;
+      const periodsLen = getPeriodsTotal();
+
+      el.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 flex flex-col h-64 lg:h-[calc(100vh-120px)]">
+            <div class="p-3 border-b border-slate-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-sm text-slate-900">Öğretmenler (${filtered.length}/${state.teachers.length})</h3>
+                <div class="flex gap-1">
+                  <button id="btn-bulk-teachers" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-medium text-slate-700">Toplu Yapıştır</button>
+                  <button id="btn-add-teacher" class="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold">+ Ekle</button>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <input id="inp-t-search" type="text" value="${teacherSearch}" placeholder="İsim veya branş ara..." class="flex-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+                <select id="sel-t-branch" class="w-32 px-2 py-1.5 text-xs border border-slate-300 rounded-lg">
+                  <option value="all">Tüm Branşlar</option>
+                  ${branches.map(b => `<option value="${b}" ${teacherFilterBranch === b ? 'selected' : ''}>${b}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                <span>Kilitle: motor o öğretmene dokunmaz</span>
+                <div class="flex gap-2">
+                  <button id="btn-lock-all-t" class="text-indigo-600 hover:underline font-medium">Tümünü Kilitle</button>
+                  <button id="btn-unlock-all-t" class="text-slate-600 hover:underline">Kilidi Aç</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="teacher-list-scroll" class="flex-1 overflow-y-auto divide-y divide-slate-100">
+              ${filtered.map(t => {
+                const isSel = sel && sel.id === t.id;
+                const hrs = getTeacherHours(t.id);
+                return `
+                  <div data-select-t="${t.id}" class="px-3 py-2.5 flex items-center justify-between gap-2 cursor-pointer transition ${isSel ? 'bg-indigo-50 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}">
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-semibold text-slate-800 truncate">${t.name}</div>
+                      <div class="text-[11px] text-slate-500 truncate">${t.branch} · ${hrs} saat</div>
+                    </div>
+                    <button data-toggle-lock="${t.id}" title="${t.locked ? 'Kilidi Aç' : 'Öğretmeni Kilitle'}" class="px-2 py-1 rounded-lg text-xs border transition ${t.locked ? 'bg-amber-100 border-amber-300 text-amber-800 font-bold' : 'bg-white border-slate-200 text-slate-400 hover:text-slate-700'}">
+                      ${t.locked ? '🔒 Kilitli' : '🔓'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div id="teacher-detail-panel" class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 overflow-y-auto">
+            ${sel ? `
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-lg font-bold text-slate-900">${sel.name}</h2>
+                    <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md text-xs font-semibold">${sel.branch}</span>
+                    <span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md text-xs font-medium">${getTeacherHours(sel.id)} saat yük</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Aşağıdaki tabloda fareyi sürükleyerek öğretmen tercihlerini saniyeler içinde boyayın.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="btn-detail-lock" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${sel.locked ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'}">
+                    ${sel.locked ? '🔒 Öğretmen Kilitli (Motor Dokunmaz)' : '🔓 Öğretmeni Kilitle'}
+                  </button>
+                  <button id="btn-del-teacher" class="px-2.5 py-1.5 rounded-xl text-xs text-rose-600 hover:bg-rose-50 font-medium">Sil</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">İstek Öncelik Puanı (1-10): <b id="lbl-t-weight">${sel.prefs.weight}</b></label>
+                  <input id="rng-t-weight" type="range" min="1" max="10" value="${sel.prefs.weight}" class="w-full accent-indigo-600" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Günlük Maks. Ders</label>
+                  <input id="inp-t-maxd" type="number" min="1" max="${periodsLen}" value="${sel.prefs.maxDaily}" class="w-full px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+                </div>
+                <div class="flex items-center gap-2 pt-3">
+                  <input id="chk-t-gaps" type="checkbox" ${sel.prefs.avoidGaps ? 'checked' : ''} class="w-4 h-4 accent-indigo-600 rounded" />
+                  <label for="chk-t-gaps" class="text-xs font-medium text-slate-700 cursor-pointer">Ara boşluk (pencere) olmasın</label>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-semibold text-slate-600 mr-1">Fırça:</span>
+                  ${[
+                    { val: 1, label: 'Tercih Eder', cls: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+                    { val: -1, label: 'İstemiyor', cls: 'bg-amber-100 text-amber-800 border-amber-300' },
+                    { val: -2, label: 'Kesin Kapalı', cls: 'bg-rose-100 text-rose-800 border-rose-300' },
+                    { val: 0, label: 'Nötr (Sil)', cls: 'bg-slate-100 text-slate-700 border-slate-300' },
+                  ].map(b => `
+                    <button data-brush="${b.val}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${b.cls} ${state.ui.paintBrush === b.val ? 'ring-2 ring-indigo-600 ring-offset-1' : 'opacity-75 hover:opacity-100'}">${b.label}</button>
+                  `).join('')}
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${state.config.mode === 'dual' ? `
+                    <button data-preset="sabahci" class="px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-medium">Sabahçı Yap</button>
+                    <button data-preset="oglenci" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-medium">Öğlenci Yap</button>
+                  ` : ''}
+                  <button data-preset="no_first" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium">İlk Saat İstemez</button>
+                  <button data-preset="free_fri" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium">Cuma Boş</button>
+                  <button data-preset="clear" class="px-2 py-1 bg-white border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-lg text-xs">Temizle</button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto no-select">
+                <table class="w-full border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100">
+                      <th class="p-2 border border-slate-200 text-left text-slate-600 w-32">Saat</th>
+                      ${state.config.days.map(d => `<th class="p-2 border border-slate-200 text-center font-semibold text-slate-700">${d}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${Array.from({ length: periodsLen }, (_, p) => `
+                      <tr>
+                        <td class="p-1.5 border border-slate-200 font-medium text-slate-600 bg-slate-50 whitespace-nowrap">${getPeriodLabel(p)}</td>
+                        ${Array.from({ length: daysLen }, (__, d) => {
+                          const val = sel.prefs.slotGrid?.[d]?.[p] || 0;
+                          const cellStyle = val === 1 ? 'bg-emerald-200 text-emerald-900 font-semibold'
+                            : val === -1 ? 'bg-amber-200 text-amber-900 font-semibold'
+                            : val === -2 ? 'bg-rose-200 text-rose-900 font-bold'
+                            : 'bg-white hover:bg-slate-50 text-slate-400';
+                          const text = val === 1 ? 'Tercih' : val === -1 ? 'İstemez' : val === -2 ? 'KAPALI' : '—';
+                          return `<td data-paint-d="${d}" data-paint-p="${p}" class="p-1.5 border border-slate-200 text-center cursor-pointer transition ${cellStyle}">${text}</td>`;
+                        }).join('')}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<p class="text-sm text-slate-500 py-10 text-center">Soldan bir öğretmen seçin veya yeni öğretmen ekleyin.</p>`}
+          </div>
+        </div>
+      `;
+
+      const searchEl = el.querySelector('#inp-t-search');
+      searchEl.oninput = (e) => {
+        teacherSearch = e.target.value;
+        const pos = searchEl.selectionStart;
+        renderTeachersTab();
+        const newSearch = el.querySelector('#inp-t-search');
+        newSearch.focus();
+        newSearch.setSelectionRange(pos, pos);
+      };
+      el.querySelector('#sel-t-branch').onchange = (e) => { teacherFilterBranch = e.target.value; renderTeachersTab(); };
+
+      const listScroll = el.querySelector('#teacher-list-scroll');
+      if (listScroll && window._tListScrollTop) {
+        listScroll.scrollTop = window._tListScrollTop;
+      }
+      el.querySelectorAll('[data-select-t]').forEach(row => {
+        row.onclick = (e) => {
+          if (e.target.closest('[data-toggle-lock]')) return;
+          window._tListScrollTop = listScroll ? listScroll.scrollTop : 0;
+          state.ui.selectedTeacherId = row.dataset.selectT;
+          renderTeachersTab();
+          if (window.innerWidth < 1024) {
+            const detail = el.querySelector('#teacher-detail-panel');
+            if (detail) detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        };
+      });
+      el.querySelectorAll('[data-toggle-lock]').forEach(btn => {
+        btn.onclick = () => {
+          const t = state.teachers.find(x => x.id === btn.dataset.toggleLock);
+          if (t) { t.locked = !t.locked; scheduleSave(); updateHeader(); renderTeachersTab(); }
+        };
+      });
+      el.querySelector('#btn-lock-all-t').onclick = () => {
+        state.teachers.forEach(t => { t.locked = true; });
+        scheduleSave(); updateHeader(); renderTeachersTab();
+      };
+      el.querySelector('#btn-unlock-all-t').onclick = () => {
+        state.teachers.forEach(t => { t.locked = false; });
+        scheduleSave(); updateHeader(); renderTeachersTab();
+      };
+
+      if (sel) {
+        el.querySelector('#btn-detail-lock').onclick = () => {
+          sel.locked = !sel.locked; scheduleSave(); updateHeader(); renderTeachersTab();
+        };
+        el.querySelector('#btn-del-teacher').onclick = () => {
+          state.teachers = state.teachers.filter(t => t.id !== sel.id);
+          state.assignments.forEach(a => { if (a.teacherId === sel.id) a.teacherId = ''; });
+          state.ui.selectedTeacherId = state.teachers[0]?.id || null;
+          rebuildBlocksFromAssignments(true);
+          scheduleSave(); renderAll();
+        };
+        el.querySelector('#rng-t-weight').oninput = (e) => {
+          sel.prefs.weight = parseInt(e.target.value);
+          el.querySelector('#lbl-t-weight').textContent = sel.prefs.weight;
+          scheduleSave();
+        };
+        el.querySelector('#inp-t-maxd').onchange = (e) => {
+          sel.prefs.maxDaily = Math.max(1, parseInt(e.target.value) || 6);
+          scheduleSave();
+        };
+        el.querySelector('#chk-t-gaps').onchange = (e) => {
+          sel.prefs.avoidGaps = e.target.checked;
+          scheduleSave();
+        };
+        el.querySelectorAll('[data-brush]').forEach(b => {
+          b.onclick = () => { state.ui.paintBrush = parseInt(b.dataset.brush); renderTeachersTab(); };
+        });
+
+        const applyPaint = (cell) => {
+          const d = parseInt(cell.dataset.paintD);
+          const p = parseInt(cell.dataset.paintP);
+          if (!sel.prefs.slotGrid[d]) sel.prefs.slotGrid[d] = Array(periodsLen).fill(0);
+          sel.prefs.slotGrid[d][p] = state.ui.paintBrush;
+          const val = state.ui.paintBrush;
+          cell.className = 'p-1.5 border border-slate-200 text-center cursor-pointer transition ' + (
+            val === 1 ? 'bg-emerald-200 text-emerald-900 font-semibold'
+            : val === -1 ? 'bg-amber-200 text-amber-900 font-semibold'
+            : val === -2 ? 'bg-rose-200 text-rose-900 font-bold'
+            : 'bg-white hover:bg-slate-50 text-slate-400'
+          );
+          cell.textContent = val === 1 ? 'Tercih' : val === -1 ? 'İstemez' : val === -2 ? 'KAPALI' : '—';
+          scheduleSave();
+        };
+        el.querySelectorAll('[data-paint-d]').forEach(cell => {
+          cell.onmousedown = () => { isPainting = true; applyPaint(cell); };
+          cell.onmouseenter = () => { if (isPainting) applyPaint(cell); };
+        });
+
+        el.querySelectorAll('[data-preset]').forEach(btn => {
+          btn.onclick = () => {
+            const pr = btn.dataset.preset;
+            const g = makeEmptyGrid(daysLen, periodsLen);
+            if (pr === 'sabahci' && state.config.mode === 'dual') {
+              for (let d = 0; d < daysLen; d++) {
+                for (let p = 0; p < state.config.sabahCount; p++) g[d][p] = 1;
+                for (let p = state.config.sabahCount; p < periodsLen; p++) g[d][p] = -1;
+              }
+            } else if (pr === 'oglenci' && state.config.mode === 'dual') {
+              for (let d = 0; d < daysLen; d++) {
+                for (let p = 0; p < state.config.sabahCount; p++) g[d][p] = -1;
+                for (let p = state.config.sabahCount; p < periodsLen; p++) g[d][p] = 1;
+              }
+            } else if (pr === 'no_first') {
+              for (let d = 0; d < daysLen; d++) {
+                sel.prefs.slotGrid[d][0] = -1;
+                if (state.config.mode === 'dual') sel.prefs.slotGrid[d][state.config.sabahCount] = -1;
+              }
+              scheduleSave(); renderTeachersTab(); return;
+            } else if (pr === 'free_fri') {
+              for (let p = 0; p < periodsLen; p++) sel.prefs.slotGrid[daysLen - 1][p] = -1;
+              scheduleSave(); renderTeachersTab(); return;
+            }
+            sel.prefs.slotGrid = g;
+            scheduleSave(); renderTeachersTab();
+          };
+        });
+      }
+
+      el.querySelector('#btn-add-teacher').onclick = () => {
+        openModal(`
+          <div class="p-5 space-y-4">
+            <h3 class="font-bold text-base">Yeni Öğretmen Ekle</h3>
+            <input id="m-t-name" placeholder="Adı Soyadı" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <input id="m-t-branch" placeholder="Branşı (ör. Matematik)" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <div class="flex justify-end gap-2">
+              <button onclick="document.getElementById('modal-backdrop').classList.add('hidden')" class="px-4 py-2 text-sm bg-slate-100 rounded-xl">İptal</button>
+              <button id="m-t-save" class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-xl font-semibold">Ekle</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('m-t-save').onclick = () => {
+          const name = document.getElementById('m-t-name').value.trim();
+          const branch = document.getElementById('m-t-branch').value.trim() || 'Genel';
+          if (!name) return;
+          const nt = {
+            id: uid('t'), name, branch, locked: false,
+            prefs: { slotGrid: makeEmptyGrid(daysLen, periodsLen), shiftPref: 'any', maxDaily: 6, avoidGaps: true, weight: 6 }
+          };
+          state.teachers.unshift(nt);
+          state.ui.selectedTeacherId = nt.id;
+          closeModal(); scheduleSave(); renderAll();
+        };
+      };
+
+      el.querySelector('#btn-bulk-teachers').onclick = () => {
+        openModal(`
+          <div class="p-5 space-y-3">
+            <h3 class="font-bold text-base">Excel / Liste Toplu Öğretmen Ekleme</h3>
+            <p class="text-xs text-slate-500">Her satıra <b>Ad Soyad, Branş</b> şeklinde yapıştırın (virgül veya tab ile ayrılmış):</p>
+            <textarea id="m-bulk-txt" rows="7" placeholder="Ahmet Yılmaz, Matematik\nAyşe Demir, Türkçe" class="w-full p-3 text-xs border rounded-xl font-mono"></textarea>
+            <div class="flex justify-end gap-2">
+              <button onclick="document.getElementById('modal-backdrop').classList.add('hidden')" class="px-4 py-2 text-sm bg-slate-100 rounded-xl">İptal</button>
+              <button id="m-bulk-save" class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-xl font-semibold">İçe Aktar</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('m-bulk-save').onclick = () => {
+          const lines = document.getElementById('m-bulk-txt').value.split('\n').map(l => l.trim()).filter(Boolean);
+          let added = 0;
+          lines.forEach(line => {
+            const parts = line.split(/[,;\t]/).map(s => s.trim());
+            if (parts[0]) {
+              state.teachers.push({
+                id: uid('t'), name: parts[0], branch: parts[1] || 'Genel', locked: false,
+                prefs: { slotGrid: makeEmptyGrid(daysLen, periodsLen), shiftPref: 'any', maxDaily: 6, avoidGaps: true, weight: 6 }
+              });
+              added++;
+            }
+          });
+          closeModal(); scheduleSave(); renderAll();
+          showToast(`${added} öğretmen eklendi.`, 'success');
+        };
+      };
+    }
+
+    // =========================================================================
+    // TAB 3: SINIF - DERS - ÖĞRETMEN ATAMA MATRİSİ (İKİ YÖNLÜ PRATİK)
+    // =========================================================================
+    function renderMatrixTab() {
+      const el = document.getElementById('tab-matrix');
+      if (!state.ui.matrixView) state.ui.matrixView = 'byClass';
+      const grades = [...new Set(state.classes.map(c => c.grade))].sort((a, b) => a - b);
+      if (state.ui.matrixGradeFilter === 'all' && grades.length && state.classes.length > 35) {
+        state.ui.matrixGradeFilter = String(grades[0]);
+      }
+
+      const viewSwitcherHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl gap-1">
+            <button data-mview="byClass" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.ui.matrixView === 'byClass' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">🏫 Sınıf × Ders Matrisi</button>
+            <button data-mview="byTeacher" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.ui.matrixView === 'byTeacher' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">👩‍🏫 Öğretmene Sınıf Ata</button>
+          </div>
+          <div id="matrix-toolbar-right" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+      `;
+
+      if (state.ui.matrixView === 'byTeacher') {
+        renderMatrixByTeacher(el, viewSwitcherHTML, grades);
+      } else {
+        renderMatrixByClass(el, viewSwitcherHTML, grades);
+      }
+
+      el.querySelectorAll('[data-mview]').forEach(btn => {
+        btn.onclick = () => {
+          state.ui.matrixView = btn.dataset.mview;
+          renderMatrixTab();
+        };
+      });
+    }
+
+    function renderMatrixByTeacher(el, viewSwitcherHTML, grades) {
+      if (!state.ui.matrixTeacherId && state.teachers.length) {
+        state.ui.matrixTeacherId = state.teachers[0].id;
+      }
+      const q = (state.ui.matrixTeacherSearch || '').toLowerCase();
+      const filteredTeachers = state.teachers.filter(t =>
+        !q || t.name.toLowerCase().includes(q) || t.branch.toLowerCase().includes(q)
+      );
+      const selT = state.teachers.find(t => t.id === state.ui.matrixTeacherId) || state.teachers[0];
+
+      // Determine active subject for assignment (default to teacher's branch)
+      if (selT && (!state.ui.matrixAssignSubjId || state.ui._lastMatT !== selT.id)) {
+        const matchSubj = state.subjects.find(s => s.id === selT.branchId || s.name.toLowerCase() === selT.branch.toLowerCase());
+        state.ui.matrixAssignSubjId = matchSubj ? matchSubj.id : (state.subjects[0]?.id || '');
+        state.ui._lastMatT = selT.id;
+      }
+      const activeSubjId = state.ui.matrixAssignSubjId;
+      const activeSubj = getSubject(activeSubjId);
+
+      // Default hours/split from existing assignments of this subject or fallback
+      const sampleAsg = state.assignments.find(a => a.subjectId === activeSubjId);
+      const defHours = state.ui.matrixDefHours || sampleAsg?.hours || 2;
+      const defSplitStr = state.ui.matrixDefSplit || (sampleAsg?.split ? sampleAsg.split.join('+') : String(defHours));
+
+      const asgMap = new Map();
+      state.assignments.forEach(a => asgMap.set(`${a.classId}__${a.subjectId}`, a));
+
+      el.innerHTML = `
+        ${viewSwitcherHTML}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Teacher List -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 flex flex-col h-64 lg:h-[calc(100vh-200px)]">
+            <div class="p-3 border-b border-slate-200 space-y-2">
+              <div class="text-xs font-bold text-slate-700">Öğretmen Seçin (${filteredTeachers.length})</div>
+              <input id="inp-mt-search" type="text" value="${state.ui.matrixTeacherSearch || ''}" placeholder="Öğretmen veya branş ara..." class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <div id="mt-list-scroll" class="flex-1 overflow-y-auto divide-y divide-slate-100">
+              ${filteredTeachers.map(t => {
+                const isSel = selT && selT.id === t.id;
+                const hrs = getTeacherHours(t.id);
+                return `
+                  <div data-mt-select="${t.id}" class="px-3 py-2 flex items-center justify-between gap-2 cursor-pointer transition ${isSel ? 'bg-indigo-50 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}">
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold text-slate-800 truncate">${t.name}</div>
+                      <div class="text-[11px] text-slate-500 truncate">${t.branch}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${hrs > 0 ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500'}">${hrs} sa</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Class Assignment Grid for Selected Teacher -->
+          <div id="mt-detail-panel" class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-4 space-y-4 overflow-y-auto">
+            ${selT ? `
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">${selT.name} <span class="text-xs font-semibold text-indigo-600">(${selT.branch})</span></h3>
+                  <p class="text-xs text-slate-500">Aşağıdaki şubelere tıklayarak bu öğretmeni doğrudan atayın veya kaldırın. Toplam Yük: <b class="text-indigo-700">${getTeacherHours(selT.id)} saat</b></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                  <div>
+                    <label class="block text-[10px] text-slate-500 font-medium">Atanacak Ders</label>
+                    <select id="sel-mt-subj" class="px-2 py-1 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+                      ${state.subjects.map(s => `<option value="${s.id}" ${s.id === activeSubjId ? 'selected' : ''}>${s.name}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-500 font-medium">Saat</label>
+                    <input id="inp-mt-hrs" type="number" min="1" max="15" value="${defHours}" class="w-14 px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white text-center" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-500 font-medium">Blok (ör. 2+2+1)</label>
+                    <input id="inp-mt-split" type="text" value="${defSplitStr}" class="w-20 px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white text-center" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                ${grades.map(g => {
+                  const gClasses = state.classes.filter(c => c.grade === g);
+                  return `
+                    <div>
+                      <div class="text-xs font-bold text-slate-700 mb-2 flex items-center justify-between">
+                        <span>${g}. Sınıflar (${gClasses[0]?.shift === 'sabah' ? 'Sabahçı' : gClasses[0]?.shift === 'oglen' ? 'Öğlenci' : 'Normal'})</span>
+                      </div>
+                      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                        ${gClasses.map(cls => {
+                          const asg = asgMap.get(`${cls.id}__${activeSubjId}`);
+                          const isMine = asg && asg.teacherId === selT.id;
+                          const isOther = asg && asg.teacherId && asg.teacherId !== selT.id;
+                          const cardCls = isMine
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-900 ring-1 ring-emerald-400'
+                            : isOther
+                              ? 'bg-slate-50 border-slate-200 text-slate-600 hover:border-indigo-300'
+                              : 'bg-white border-dashed border-slate-300 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/40';
+                          return `
+                            <button data-toggle-cls-asg="${cls.id}" class="p-2.5 rounded-xl border text-left transition ${cardCls}">
+                              <div class="flex items-center justify-between">
+                                <span class="font-bold text-xs">${cls.name}</span>
+                                <span class="text-xs">${isMine ? '✅' : isOther ? '🔄' : '＋'}</span>
+                              </div>
+                              <div class="text-[10px] mt-1 truncate">
+                                ${isMine ? `${asg.hours} sa (${(asg.split || [asg.hours]).join('+')})` : isOther ? `Şu an: ${getTeacherName(asg.teacherId)}` : 'Boş (Tıkla Ata)'}
+                              </div>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : '<p class="text-sm text-slate-500 text-center py-8">Öğretmen bulunamadı.</p>'}
+          </div>
+        </div>
+      `;
+
+      const searchEl = el.querySelector('#inp-mt-search');
+      searchEl.oninput = (e) => {
+        state.ui.matrixTeacherSearch = e.target.value;
+        const pos = searchEl.selectionStart;
+        renderMatrixTab();
+        const ns = el.querySelector('#inp-mt-search');
+        ns.focus();
+        ns.setSelectionRange(pos, pos);
+      };
+
+      const mtScroll = el.querySelector('#mt-list-scroll');
+      if (mtScroll && window._mtListScrollTop) mtScroll.scrollTop = window._mtListScrollTop;
+
+      el.querySelectorAll('[data-mt-select]').forEach(row => {
+        row.onclick = () => {
+          window._mtListScrollTop = mtScroll ? mtScroll.scrollTop : 0;
+          state.ui.matrixTeacherId = row.dataset.mtSelect;
+          renderMatrixTab();
+          if (window.innerWidth < 1024) {
+            el.querySelector('#mt-detail-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        };
+      });
+
+      if (selT) {
+        el.querySelector('#sel-mt-subj').onchange = (e) => {
+          state.ui.matrixAssignSubjId = e.target.value;
+          delete state.ui.matrixDefHours;
+          delete state.ui.matrixDefSplit;
+          renderMatrixTab();
+        };
+        el.querySelector('#inp-mt-hrs').onchange = (e) => {
+          state.ui.matrixDefHours = Math.max(1, parseInt(e.target.value) || 1);
+        };
+        el.querySelector('#inp-mt-split').onchange = (e) => {
+          state.ui.matrixDefSplit = e.target.value;
+        };
+
+        el.querySelectorAll('[data-toggle-cls-asg]').forEach(btn => {
+          btn.onclick = () => {
+            const classId = btn.dataset.toggleClsAsg;
+            const hrs = Math.max(1, parseInt(el.querySelector('#inp-mt-hrs').value) || 2);
+            const rawSplit = el.querySelector('#inp-mt-split').value.split('+').map(x => parseInt(x.trim())).filter(n => n > 0);
+            const split = (rawSplit.length && rawSplit.reduce((a, b) => a + b, 0) === hrs) ? rawSplit : [hrs];
+
+            const existing = state.assignments.find(a => a.classId === classId && a.subjectId === activeSubjId);
+            if (existing && existing.teacherId === selT.id) {
+              // Unassign this teacher
+              existing.teacherId = '';
+            } else if (existing) {
+              existing.teacherId = selT.id;
+              existing.hours = hrs;
+              existing.split = split;
+            } else {
+              state.assignments.push({
+                id: uid('asg'), classId, subjectId: activeSubjId, teacherId: selT.id,
+                hours: hrs, split, roomType: activeSubj.defaultRoomType || null
+              });
+            }
+            window._mtListScrollTop = mtScroll ? mtScroll.scrollTop : 0;
+            rebuildBlocksFromAssignments(true);
+            scheduleSave(); renderMatrixTab(); updateHeader();
+          };
+        });
+      }
+    }
+
+    function renderMatrixByClass(el, viewSwitcherHTML, grades) {
+      const filteredClasses = state.classes.filter(c => state.ui.matrixGradeFilter === 'all' || String(c.grade) === String(state.ui.matrixGradeFilter));
+
+      const asgMap = new Map();
+      state.assignments.forEach(a => asgMap.set(`${a.classId}__${a.subjectId}`, a));
+
+      const teacherLoadMap = new Map();
+      state.teachers.forEach(t => teacherLoadMap.set(t.id, 0));
+      state.assignments.forEach(a => {
+        if (a.teacherId) teacherLoadMap.set(a.teacherId, (teacherLoadMap.get(a.teacherId) || 0) + (a.hours || 0));
+      });
+
+      const teachersBySubj = new Map();
+      state.subjects.forEach(subj => {
+        const matched = state.teachers.filter(t => t.branchId === subj.id || t.branch.toLowerCase() === subj.name.toLowerCase());
+        teachersBySubj.set(subj.id, matched.length ? matched : state.teachers);
+      });
+
+      el.innerHTML = `
+        ${viewSwitcherHTML}
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-700">Sınıf Seviyesi:</span>
+            ${grades.map(g => `
+              <button data-mgrade="${g}" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${String(state.ui.matrixGradeFilter) === String(g) ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${g}. Sınıflar</button>
+            `).join('')}
+            <button data-mgrade="all" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.ui.matrixGradeFilter === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">Tümü (${state.classes.length})</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-auto-fill-matrix" class="px-3 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 rounded-xl text-xs font-semibold">
+              ⚡ Eksikleri Otomatik Ata
+            </button>
+            <button id="btn-copy-template" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-xl text-xs font-semibold">
+              📋 Şube Şablonu Kopyala
+            </button>
+            <button id="btn-add-class" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold">+ Şube</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto max-h-[calc(100vh-270px)]">
+            <table class="w-full border-collapse text-xs">
+              <thead class="bg-slate-100 sticky top-0 z-10">
+                <tr>
+                  <th class="p-2.5 border border-slate-200 text-left font-bold text-slate-700 sticky left-0 bg-slate-100 z-20 min-w-[105px]">Şube</th>
+                  ${state.subjects.map(s => `
+                    <th class="p-2 border border-slate-200 text-center font-semibold text-slate-700 min-w-[165px]">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="truncate"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:${s.color}"></span>${s.name}</span>
+                        <button data-auto-col="${s.id}" title="${s.name} dersini görünen şubelere dengeli dağıt" class="px-1.5 py-0.5 bg-white hover:bg-indigo-50 border border-slate-200 rounded text-[10px] text-indigo-700 font-bold shrink-0">⚡</button>
+                      </div>
+                    </th>
+                  `).join('')}
+                  <th class="p-2.5 border border-slate-200 text-center font-bold text-slate-700 min-w-[65px]">Toplam</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredClasses.map(cls => {
+                  let clsTotal = 0;
+                  const cells = state.subjects.map(s => {
+                    const asg = asgMap.get(`${cls.id}__${s.id}`);
+                    if (asg) clsTotal += asg.hours || 0;
+                    const pool = teachersBySubj.get(s.id) || state.teachers;
+                    const curTeacherInPool = asg?.teacherId && pool.some(t => t.id === asg.teacherId);
+                    const curTeacherObj = asg?.teacherId && !curTeacherInPool ? state.teachers.find(t => t.id === asg.teacherId) : null;
+
+                    return `
+                      <td class="p-1.5 border border-slate-200 align-top bg-white hover:bg-slate-50/70 transition">
+                        <select data-inline-t="${cls.id}__${s.id}" class="w-full px-1.5 py-1 text-[11px] font-medium border rounded-lg bg-white ${asg?.teacherId ? 'border-slate-300 text-slate-800' : 'border-dashed border-slate-300 text-slate-400'}">
+                          <option value="">-- Seç --</option>
+                          ${curTeacherObj ? `<option value="${curTeacherObj.id}" selected>${curTeacherObj.name} (${teacherLoadMap.get(curTeacherObj.id) || 0}s)</option>` : ''}
+                          ${pool.map(t => `<option value="${t.id}" ${asg?.teacherId === t.id ? 'selected' : ''}>${t.name} (${teacherLoadMap.get(t.id) || 0}s)</option>`).join('')}
+                        </select>
+                        <div class="mt-1 flex items-center justify-between gap-1">
+                          <button data-edit-asg="${cls.id}__${s.id}" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">
+                            ${asg ? `${asg.hours}s (${(asg.split || [asg.hours]).join('+')})` : '+ Saat/Detay'}
+                          </button>
+                          ${asg ? `<button data-clear-asg="${asg.id}" title="Kaldır" class="text-[11px] text-slate-300 hover:text-rose-600 px-1">×</button>` : ''}
+                        </div>
+                      </td>
+                    `;
+                  }).join('');
+                  const shiftBadge = cls.shift === 'sabah' ? 'bg-sky-100 text-sky-700' : cls.shift === 'oglen' ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-700';
+                  const shiftTxt = cls.shift === 'sabah' ? 'Sabahçı' : cls.shift === 'oglen' ? 'Öğlenci' : 'Normal';
+                  return `
+                    <tr>
+                      <td class="p-2 border border-slate-200 sticky left-0 bg-white z-10 font-bold text-slate-800">
+                        <div>${cls.name}</div>
+                        <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold ${shiftBadge}">${shiftTxt}</span>
+                      </td>
+                      ${cells}
+                      <td class="p-2 border border-slate-200 text-center font-bold text-slate-800 bg-slate-50">${clsTotal} sa</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      el.querySelectorAll('[data-mgrade]').forEach(btn => {
+        btn.onclick = () => { state.ui.matrixGradeFilter = btn.dataset.mgrade; renderMatrixTab(); };
+      });
+
+      el.querySelectorAll('[data-inline-t]').forEach(sel => {
+        sel.onchange = () => {
+          const [classId, subjectId] = sel.dataset.inlineT.split('__');
+          const teacherId = sel.value;
+          const existing = state.assignments.find(a => a.classId === classId && a.subjectId === subjectId);
+          const subj = getSubject(subjectId);
+
+          if (!teacherId) {
+            if (existing) {
+              state.assignments = state.assignments.filter(a => a.id !== existing.id);
+            }
+          } else if (existing) {
+            existing.teacherId = teacherId;
+          } else {
+            state.assignments.push({
+              id: uid('asg'), classId, subjectId, teacherId,
+              hours: 2, split: [2], roomType: subj.defaultRoomType || null
+            });
+          }
+          rebuildBlocksFromAssignments(true);
+          scheduleSave(); renderMatrixTab(); updateHeader();
+        };
+      });
+
+      el.querySelectorAll('[data-clear-asg]').forEach(btn => {
+        btn.onclick = () => {
+          state.assignments = state.assignments.filter(a => a.id !== btn.dataset.clearAsg);
+          rebuildBlocksFromAssignments(true);
+          scheduleSave(); renderMatrixTab(); updateHeader();
+        };
+      });
+
+      el.querySelectorAll('[data-auto-col]').forEach(btn => {
+        btn.onclick = () => {
+          const subjectId = btn.dataset.autoCol;
+          const subj = getSubject(subjectId);
+          const pool = [...(teachersBySubj.get(subjectId) || state.teachers)];
+          if (!pool.length) { showToast('Bu branşta öğretmen bulunamadı.', 'warning'); return; }
+
+          const load = new Map();
+          state.teachers.forEach(t => load.set(t.id, getTeacherHours(t.id)));
+
+          let updated = 0;
+          filteredClasses.forEach(cls => {
+            let asg = state.assignments.find(a => a.classId === cls.id && a.subjectId === subjectId);
+            pool.sort((a, b) => {
+              const aM = (a.prefs.shiftPref === cls.shift || a.prefs.shiftPref === 'any') ? 0 : 100;
+              const bM = (b.prefs.shiftPref === cls.shift || b.prefs.shiftPref === 'any') ? 0 : 100;
+              return (load.get(a.id) + aM) - (load.get(b.id) + bM);
+            });
+            const chosen = pool[0];
+            if (!asg) {
+              asg = { id: uid('asg'), classId: cls.id, subjectId, teacherId: chosen.id, hours: 2, split: [2], roomType: subj.defaultRoomType || null };
+              state.assignments.push(asg);
+              load.set(chosen.id, load.get(chosen.id) + 2);
+              updated++;
+            } else if (!asg.teacherId) {
+              asg.teacherId = chosen.id;
+              load.set(chosen.id, load.get(chosen.id) + asg.hours);
+              updated++;
+            }
+          });
+          rebuildBlocksFromAssignments(true);
+          scheduleSave(); renderMatrixTab(); updateHeader();
+          showToast(`${subj.name} için ${updated} şube öğretmenlerle dengeli eşleştirildi.`, 'success');
+        };
+      });
+
+      el.querySelector('#btn-auto-fill-matrix').onclick = () => {
+        const load = new Map();
+        state.teachers.forEach(t => load.set(t.id, getTeacherHours(t.id)));
+        let updated = 0;
+
+        filteredClasses.forEach(cls => {
+          state.subjects.forEach(subj => {
+            const asg = state.assignments.find(a => a.classId === cls.id && a.subjectId === subj.id);
+            if (asg && !asg.teacherId) {
+              const pool = [...(teachersBySubj.get(subj.id) || state.teachers)];
+              if (!pool.length) return;
+              pool.sort((a, b) => (load.get(a.id) || 0) - (load.get(b.id) || 0));
+              asg.teacherId = pool[0].id;
+              load.set(pool[0].id, (load.get(pool[0].id) || 0) + asg.hours);
+              updated++;
+            }
+          });
+        });
+        rebuildBlocksFromAssignments(true);
+        scheduleSave(); renderMatrixTab(); updateHeader();
+        showToast(updated > 0 ? `${updated} eksik atama otomatik dolduruldu.` : 'Eksik öğretmen ataması bulunmadı.', 'success');
+      };
+
+      el.querySelectorAll('[data-edit-asg]').forEach(btn => {
+        btn.onclick = () => {
+          const [classId, subjectId] = btn.dataset.editAsg.split('__');
+          const cls = getClass(classId);
+          const subj = getSubject(subjectId);
+          const existing = state.assignments.find(a => a.classId === classId && a.subjectId === subjectId);
+          const splitStr = existing ? (existing.split || [existing.hours]).join('+') : '2';
+          const hoursVal = existing ? existing.hours : 2;
+          const roomVal = existing ? (existing.roomType || '') : (subj.defaultRoomType || '');
+
+          openModal(`
+            <div class="p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base">${cls.name} · ${subj.name}</h3>
+                ${existing ? `<button id="m-asg-del" class="text-xs text-rose-600 hover:underline font-medium">Dersi Kaldır</button>` : ''}
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tüm Öğretmenler (Branş dışı dahil)</label>
+                <select id="m-asg-teacher" class="w-full px-3 py-2 text-sm border rounded-xl">
+                  <option value="">-- Öğretmen Seçin --</option>
+                  ${state.teachers.map(t => `
+                    <option value="${t.id}" ${existing?.teacherId === t.id ? 'selected' : ''}>${t.name} (${t.branch} · ${getTeacherHours(t.id)} sa)</option>
+                  `).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Haftalık Toplam Saat</label>
+                  <input id="m-asg-hours" type="number" min="1" max="15" value="${hoursVal}" class="w-full px-3 py-2 text-sm border rounded-xl" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Blok Dağılımı (ör. 2+2+1)</label>
+                  <input id="m-asg-split" type="text" value="${splitStr}" class="w-full px-3 py-2 text-sm border rounded-xl" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Özel Derslik Şartı (Opsiyonel)</label>
+                <select id="m-asg-room" class="w-full px-3 py-2 text-sm border rounded-xl">
+                  <option value="">Normal Sınıf</option>
+                  ${state.rooms.map(r => `<option value="${r.id}" ${roomVal === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button onclick="document.getElementById('modal-backdrop').classList.add('hidden')" class="px-4 py-2 text-sm bg-slate-100 rounded-xl">İptal</button>
+                <button id="m-asg-save" class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-xl font-semibold">Kaydet</button>
+              </div>
+            </div>
+          `);
+
+          if (existing) {
+            document.getElementById('m-asg-del').onclick = () => {
+              state.assignments = state.assignments.filter(a => a.id !== existing.id);
+              rebuildBlocksFromAssignments(true);
+              closeModal(); scheduleSave(); renderMatrixTab(); updateHeader();
+            };
+          }
+          document.getElementById('m-asg-save').onclick = () => {
+            const teacherId = document.getElementById('m-asg-teacher').value;
+            const hours = Math.max(1, parseInt(document.getElementById('m-asg-hours').value) || 1);
+            const rawSplit = document.getElementById('m-asg-split').value.split('+').map(x => parseInt(x.trim())).filter(n => n > 0);
+            const splitSum = rawSplit.reduce((a, b) => a + b, 0);
+            const split = (rawSplit.length && splitSum === hours) ? rawSplit : [hours];
+            const roomType = document.getElementById('m-asg-room').value || null;
+
+            if (!teacherId) { showToast('Lütfen bir öğretmen seçin.', 'warning'); return; }
+            if (existing) {
+              existing.teacherId = teacherId; existing.hours = hours; existing.split = split; existing.roomType = roomType;
+            } else {
+              state.assignments.push({ id: uid('asg'), classId, subjectId, teacherId, hours, split, roomType });
+            }
+            rebuildBlocksFromAssignments(true);
+            closeModal(); scheduleSave(); renderMatrixTab(); updateHeader();
+          };
+        };
+      });
+
+      el.querySelector('#btn-copy-template').onclick = () => {
+        openModal(`
+          <div class="p-5 space-y-4">
+            <h3 class="font-bold text-base">Şube Ders Şablonunu Kopyala</h3>
+            <p class="text-xs text-slate-500">Kaynak şubenin tüm derslerini ve saat dağılımlarını seçtiğiniz seviyedeki diğer tüm şubelere tek tıkla kopyalar.</p>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Kaynak Şube</label>
+              <select id="m-tpl-src" class="w-full px-3 py-2 text-sm border rounded-xl">
+                ${state.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Hedef Sınıf Seviyesi</label>
+              <select id="m-tpl-grade" class="w-full px-3 py-2 text-sm border rounded-xl">
+                ${grades.map(g => `<option value="${g}">Tüm ${g}. Sınıflar</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button onclick="document.getElementById('modal-backdrop').classList.add('hidden')" class="px-4 py-2 text-sm bg-slate-100 rounded-xl">İptal</button>
+              <button id="m-tpl-go" class="px-4 py-2 text-sm bg-emerald-600 text-white rounded-xl font-semibold">Şablonu Uygula</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('m-tpl-go').onclick = () => {
+          const srcId = document.getElementById('m-tpl-src').value;
+          const targetGrade = parseInt(document.getElementById('m-tpl-grade').value);
+          const srcAsgs = state.assignments.filter(a => a.classId === srcId);
+          const targets = state.classes.filter(c => c.grade === targetGrade && c.id !== srcId);
+          targets.forEach(tc => {
+            srcAsgs.forEach(sa => {
+              const ex = state.assignments.find(a => a.classId === tc.id && a.subjectId === sa.subjectId);
+              if (!ex) {
+                state.assignments.push({
+                  id: uid('asg'), classId: tc.id, subjectId: sa.subjectId,
+                  teacherId: sa.teacherId, hours: sa.hours, split: [...sa.split], roomType: sa.roomType
+                });
+              } else {
+                ex.hours = sa.hours; ex.split = [...sa.split]; ex.roomType = sa.roomType;
+              }
+            });
+          });
+          rebuildBlocksFromAssignments(true);
+          closeModal(); scheduleSave(); renderMatrixTab(); updateHeader();
+          showToast(`${targets.length} şubeye ders şablonu uygulandı!`, 'success');
+        };
+      };
+
+      el.querySelector('#btn-add-class').onclick = () => {
+        openModal(`
+          <div class="p-5 space-y-4">
+            <h3 class="font-bold text-base">Yeni Şube Ekle</h3>
+            <input id="m-c-name" placeholder="Şube Adı (ör. 5-R)" class="w-full px-3 py-2 text-sm border rounded-xl" />
+            <div class="grid grid-cols-2 gap-3">
+              <input id="m-c-grade" type="number" min="1" max="12" value="5" class="px-3 py-2 text-sm border rounded-xl" />
+              <select id="m-c-shift" class="px-3 py-2 text-sm border rounded-xl">
+                <option value="sabah">Sabahçı</option>
+                <option value="oglen">Öğlenci</option>
+                <option value="normal">Normal</option>
+              </select>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button onclick="document.getElementById('modal-backdrop').classList.add('hidden')" class="px-4 py-2 text-sm bg-slate-100 rounded-xl">İptal</button>
+              <button id="m-c-save" class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-xl font-semibold">Ekle</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('m-c-save').onclick = () => {
+          const name = document.getElementById('m-c-name').value.trim();
+          const grade = parseInt(document.getElementById('m-c-grade').value) || 5;
+          const shift = document.getElementById('m-c-shift').value;
+          if (!name) return;
+          state.classes.push({ id: uid('c'), name, grade, shift });
+          closeModal(); scheduleSave(); renderMatrixTab(); updateHeader();
+        };
+      };
+    }
+
+    // =========================================================================
+    // TAB 4: PROGRAM & DAĞITIM + SÜRÜKLE-BIRAK + RAPOR
+    // =========================================================================
+    function computeTeacherReport(t) {
+      const daysLen = state.config.days.length;
+      const periodsLen = getPeriodsTotal();
+      let prefTotal = 0, prefMet = 0, gaps = 0;
+
+      for (let d = 0; d < daysLen; d++) {
+        let firstP = -1, lastP = -1, hrs = 0;
+        for (let p = 0; p < periodsLen; p++) {
+          const hasLesson = state.blocks.some(b =>
+            b.teacherId === t.id && b.day === d && p >= b.startPeriod && p < b.startPeriod + b.duration
+          );
+          const pref = t.prefs.slotGrid?.[d]?.[p] || 0;
+          if (hasLesson) {
+            hrs++;
+            if (firstP < 0) firstP = p;
+            lastP = p;
+            if (pref === 1) { prefTotal++; prefMet++; }
+            else if (pref === -1) { prefTotal++; }
+          } else {
+            if (pref === -1) { prefTotal++; prefMet++; }
+          }
+        }
+        if (t.prefs.avoidGaps && hrs > 1 && firstP >= 0) {
+          gaps += (lastP - firstP + 1 - hrs);
+        }
+      }
+      return {
+        satPct: prefTotal > 0 ? Math.round((prefMet / prefTotal) * 100) : 100,
+        gaps,
+        hours: getTeacherHours(t.id)
+      };
+    }
+
+    function renderScheduleTab() {
+      const el = document.getElementById('tab-schedule');
+      const placedCount = state.blocks.filter(b => b.day >= 0).length;
+      const totalBlocks = state.blocks.length;
+      const lockedTeachersCount = state.teachers.filter(t => t.locked).length;
+
+      if (!state.ui.selectedViewClassId && state.classes.length) state.ui.selectedViewClassId = state.classes[0].id;
+      if (!state.ui.selectedViewTeacherId && state.teachers.length) state.ui.selectedViewTeacherId = state.teachers[0].id;
+
+      el.innerHTML = `
+        <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              ${isSolving ? `
+                <button id="btn-stop-solver" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-bold shadow-sm transition flex items-center gap-2">
+                  ⏹ Durdur
+                </button>
+              ` : `
+                <button id="btn-start-solver" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-sm transition flex items-center gap-2">
+                  🚀 Dağıtımı Başlat ${lockedTeachersCount > 0 ? `(${lockedTeachersCount} Öğrt. Kilitli)` : ''}
+                </button>
+              `}
+              <select id="sel-solver-time" class="px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-slate-50 font-medium" ${isSolving ? 'disabled' : ''}>
+                <option value="3" ${state.ui.solverDurationSec === 3 ? 'selected' : ''}>3 sn (Hızlı)</option>
+                <option value="5" ${state.ui.solverDurationSec === 5 ? 'selected' : ''}>5 sn (Dengeli)</option>
+                <option value="12" ${state.ui.solverDurationSec === 12 ? 'selected' : ''}>12 sn (Derin)</option>
+              </select>
+              <button id="btn-clear-unlocked" class="px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 rounded-xl" ${isSolving ? 'disabled' : ''}>
+                Kilitsizleri Boşalt
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex bg-slate-100 p-1 rounded-xl gap-1">
+                <button data-sview="class" class="px-3 py-1 rounded-lg text-xs font-semibold ${state.ui.scheduleView === 'class' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'}">Sınıf Görünümü</button>
+                <button data-sview="teacher" class="px-3 py-1 rounded-lg text-xs font-semibold ${state.ui.scheduleView === 'teacher' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'}">Öğretmen Görünümü</button>
+                <button data-sview="report" class="px-3 py-1 rounded-lg text-xs font-semibold ${state.ui.scheduleView === 'report' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'}">Memnuniyet Karnesi</button>
+              </div>
+              <button id="btn-export-csv" class="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 hover:bg-slate-50 rounded-xl">CSV İndir</button>
+              <button id="btn-print" class="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-900 text-white rounded-xl">Yazdır / PDF</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex-1 min-w-[240px]">
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="solver-progress-bar" class="h-full bg-indigo-600 transition-all duration-150" style="width: ${isSolving ? '5' : (placedCount === totalBlocks && totalBlocks > 0 ? '100' : '0')}%"></div>
+              </div>
+              <p id="solver-progress-text" class="text-xs text-slate-500 mt-1">
+                ${isSolving ? 'Web Worker optimizasyonu çalışıyor...' :
+                  state.ui.lastReport
+                    ? `Son Çalışma: ${state.ui.lastReport.iter.toLocaleString('tr-TR')} deneme · Memnuniyet: %${state.ui.lastReport.satPct} · Öğretmen Ara Boşluk: ${state.ui.lastReport.gaps} · Yerleşen Blok: ${placedCount}/${totalBlocks}`
+                    : `Toplam ${totalBlocks} ders bloğunun ${placedCount} tanesi yerleşmiş durumda. Başlat butonuna basın.`}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div id="schedule-view-body"></div>
+      `;
+
+      if (isSolving) {
+        el.querySelector('#btn-stop-solver').onclick = stopOptimization;
+      } else {
+        el.querySelector('#btn-start-solver').onclick = startOptimization;
+        el.querySelector('#sel-solver-time').onchange = (e) => {
+          state.ui.solverDurationSec = parseInt(e.target.value);
+          scheduleSave();
+        };
+        el.querySelector('#btn-clear-unlocked').onclick = () => {
+          state.blocks.forEach(b => {
+            const t = state.teachers.find(x => x.id === b.teacherId);
+            if (!b.pinned && !t?.locked) { b.day = -1; b.startPeriod = -1; }
+          });
+          state.ui.lastReport = null;
+          scheduleSave(); renderScheduleTab();
+          showToast('Kilitli olmayan tüm dersler boşaltıldı.', 'info');
+        };
+      }
+
+      el.querySelectorAll('[data-sview]').forEach(btn => {
+        btn.onclick = () => { state.ui.scheduleView = btn.dataset.sview; renderScheduleTab(); };
+      });
+      el.querySelector('#btn-print').onclick = () => window.print();
+      el.querySelector('#btn-export-csv').onclick = exportScheduleCSV;
+
+      const body = el.querySelector('#schedule-view-body');
+      if (state.ui.scheduleView === 'class') renderClassScheduleGrid(body);
+      else if (state.ui.scheduleView === 'teacher') renderTeacherScheduleGrid(body);
+      else renderSatisfactionReport(body);
+    }
+
+    function renderClassScheduleGrid(container) {
+      const cls = getClass(state.ui.selectedViewClassId);
+      if (!cls) { container.innerHTML = '<div class="bg-white p-8 rounded-2xl text-center text-slate-500">Henüz şube yok.</div>'; return; }
+      const range = getShiftRange(cls.shift);
+      const classBlocks = state.blocks.filter(b => b.classId === cls.id);
+      const unplaced = classBlocks.filter(b => b.day < 0);
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-600">Şube Seç:</label>
+              <select id="sel-view-class" class="px-3 py-1.5 text-sm font-bold border border-slate-300 rounded-xl bg-slate-50">
+                ${state.classes.map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>${c.name} (${c.shift === 'sabah' ? 'Sabahçı' : c.shift === 'oglen' ? 'Öğlenci' : 'Normal'})</option>`).join('')}
+              </select>
+            </div>
+            <p class="no-print text-xs text-slate-500">Ders kartını tutup başka saate sürükleyebilirsiniz (Yeşil = Uygun, Mavi = Takas, Kırmızı = Çakışma).</p>
+          </div>
+
+          ${unplaced.length ? `
+            <div class="no-print p-3 bg-amber-50 border border-amber-200 rounded-xl">
+              <div class="text-xs font-bold text-amber-800 mb-2">Yerleşmemiş Ders Blokları (${unplaced.length}):</div>
+              <div class="flex flex-wrap gap-2">
+                ${unplaced.map(b => renderBlockCardHTML(b, 'class')).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="p-2 border border-slate-200 text-left text-slate-600 w-32">Saat</th>
+                  ${state.config.days.map(d => `<th class="p-2 border border-slate-200 text-center font-bold text-slate-700">${d}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${Array.from({ length: range.end - range.start + 1 }, (_, idx) => {
+                  const p = range.start + idx;
+                  return `
+                    <tr>
+                      <td class="p-2 border border-slate-200 font-medium text-slate-600 bg-slate-50 whitespace-nowrap">${getPeriodLabel(p)}</td>
+                      ${state.config.days.map((__, d) => {
+                        const blk = classBlocks.find(b => b.day === d && b.startPeriod === p);
+                        const coveredByPrev = classBlocks.find(b => b.day === d && b.startPeriod >= 0 && b.startPeriod < p && b.startPeriod + b.duration > p);
+                        if (coveredByPrev) return '';
+                        const rowspan = blk ? `rowspan="${blk.duration}"` : '';
+                        return `
+                          <td ${rowspan} data-drop-d="${d}" data-drop-p="${p}" class="slot-cell p-1.5 border border-slate-200 align-top min-w-[130px] h-14 bg-white">
+                            ${blk ? renderBlockCardHTML(blk, 'class') : ''}
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      container.querySelector('#sel-view-class').onchange = (e) => {
+        state.ui.selectedViewClassId = e.target.value;
+        renderScheduleTab();
+      };
+      bindGridDragAndLock(container);
+    }
+
+    function renderTeacherScheduleGrid(container) {
+      const t = state.teachers.find(x => x.id === state.ui.selectedViewTeacherId);
+      if (!t) { container.innerHTML = '<div class="bg-white p-8 rounded-2xl text-center text-slate-500">Henüz öğretmen yok.</div>'; return; }
+      const periodsLen = getPeriodsTotal();
+      const tBlocks = state.blocks.filter(b => b.teacherId === t.id);
+      const rep = computeTeacherReport(t);
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs font-bold text-slate-600">Öğretmen Seç:</label>
+              <select id="sel-view-teacher" class="px-3 py-1.5 text-sm font-bold border border-slate-300 rounded-xl bg-slate-50">
+                ${state.teachers.map(x => `<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${x.locked ? '🔒 ' : ''}${x.name} (${x.branch})</option>`).join('')}
+              </select>
+              <button id="btn-view-t-lock" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${t.locked ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'}">
+                ${t.locked ? '🔒 Öğretmen Kilitli' : '🔓 Öğretmeni Kilitle'}
+              </button>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg font-semibold">Memnuniyet: %${rep.satPct}</span>
+              <span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg font-semibold">Ara Boşluk: ${rep.gaps} sa</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="p-2 border border-slate-200 text-left text-slate-600 w-32">Saat</th>
+                  ${state.config.days.map(d => `<th class="p-2 border border-slate-200 text-center font-bold text-slate-700">${d}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${Array.from({ length: periodsLen }, (_, p) => `
+                  <tr>
+                    <td class="p-1.5 border border-slate-200 font-medium text-slate-600 bg-slate-50 whitespace-nowrap">${getPeriodLabel(p)}</td>
+                    ${state.config.days.map((__, d) => {
+                      const blk = tBlocks.find(b => b.day === d && b.startPeriod === p);
+                      const covered = tBlocks.find(b => b.day === d && b.startPeriod >= 0 && b.startPeriod < p && b.startPeriod + b.duration > p);
+                      if (covered) return '';
+                      const pref = t.prefs.slotGrid?.[d]?.[p] || 0;
+                      const bgHint = pref === -2 ? 'bg-rose-50/70' : pref === -1 ? 'bg-amber-50/60' : pref === 1 ? 'bg-emerald-50/40' : 'bg-white';
+                      const rowspan = blk ? `rowspan="${blk.duration}"` : '';
+                      return `
+                        <td ${rowspan} data-drop-d="${d}" data-drop-p="${p}" class="slot-cell p-1.5 border border-slate-200 align-top min-w-[130px] h-12 ${bgHint}">
+                          ${blk ? renderBlockCardHTML(blk, 'teacher') : (pref === -2 ? '<span class="text-[10px] text-rose-400">Kapalı</span>' : '')}
+                        </td>
+                      `;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      container.querySelector('#sel-view-teacher').onchange = (e) => {
+        state.ui.selectedViewTeacherId = e.target.value;
+        renderScheduleTab();
+      };
+      container.querySelector('#btn-view-t-lock').onclick = () => {
+        t.locked = !t.locked;
+        scheduleSave(); updateHeader(); renderScheduleTab();
+      };
+      bindGridDragAndLock(container);
+    }
+
+    function renderBlockCardHTML(blk, viewType) {
+      const subj = getSubject(blk.subjectId);
+      const cls = getClass(blk.classId);
+      const t = state.teachers.find(x => x.id === blk.teacherId);
+      const isLocked = blk.pinned || t?.locked;
+      const title = viewType === 'class' ? subj.name : `${cls?.name || ''} · ${subj.shortName}`;
+      const sub = viewType === 'class' ? (t?.name || '') : subj.name;
+
+      return `
+        <div draggable="true" data-drag-blk="${blk.id}" class="h-full rounded-xl p-2 border shadow-2xs cursor-grab active:cursor-grabbing flex flex-col justify-between gap-1 transition"
+             style="background-color: ${subj.color}15; border-color: ${subj.color}55;">
+          <div class="flex items-start justify-between gap-1">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 truncate leading-tight">${title}</div>
+              <div class="text-[11px] text-slate-600 truncate">${sub}</div>
+            </div>
+            <button data-pin-blk="${blk.id}" title="${blk.pinned ? 'Kilidi Kaldır' : 'Bu Dersi Sabitle'}" class="no-print text-xs px-1 rounded hover:bg-white/70 ${isLocked ? 'opacity-100' : 'opacity-40 hover:opacity-100'}">
+              ${isLocked ? '🔒' : '📌'}
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-slate-500">
+            <span>${blk.duration} saat</span>
+            ${blk.roomType ? `<span class="px-1 bg-white/80 rounded border border-slate-200">${state.rooms.find(r => r.id === blk.roomType)?.name?.split(' ')[0] || 'Lab'}</span>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindGridDragAndLock(container) {
+      container.querySelectorAll('[data-pin-blk]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const b = state.blocks.find(x => x.id === btn.dataset.pinBlk);
+          if (b) { b.pinned = !b.pinned; scheduleSave(); renderScheduleTab(); }
+        };
+      });
+
+      const cells = container.querySelectorAll('[data-drop-d]');
+      container.querySelectorAll('[data-drag-blk]').forEach(card => {
+        card.ondragstart = (e) => {
+          const blk = state.blocks.find(b => b.id === card.dataset.dragBlk);
+          if (!blk) return;
+          dragContext = { blockId: blk.id };
+          card.classList.add('dragging-card');
+          e.dataTransfer.setData('text/plain', blk.id);
+
+          cells.forEach(cell => {
+            const d = parseInt(cell.dataset.dropD);
+            const p = parseInt(cell.dataset.dropP);
+            const check = checkBlockPlacement(blk, d, p, [blk.id]);
+            if (check.ok) {
+              cell.classList.add('drop-valid');
+            } else if (check.blocker && check.blocker.duration === blk.duration) {
+              const b2 = check.blocker;
+              const c1 = blk.day >= 0 ? checkBlockPlacement(b2, blk.day, blk.startPeriod, [blk.id, b2.id]) : { ok: false };
+              const c2 = checkBlockPlacement(blk, d, p, [blk.id, b2.id]);
+              cell.classList.add((c1.ok && c2.ok) ? 'drop-swap' : 'drop-invalid');
+            } else {
+              cell.classList.add('drop-invalid');
+            }
+          });
+        };
+
+        card.ondragend = () => {
+          card.classList.remove('dragging-card');
+          cells.forEach(c => c.classList.remove('drop-valid', 'drop-swap', 'drop-invalid'));
+          dragContext = null;
+        };
+      });
+
+      cells.forEach(cell => {
+        cell.ondragover = (e) => e.preventDefault();
+        cell.ondrop = (e) => {
+          e.preventDefault();
+          if (!dragContext) return;
+          const blk = state.blocks.find(b => b.id === dragContext.blockId);
+          if (!blk) return;
+          const d = parseInt(cell.dataset.dropD);
+          const p = parseInt(cell.dataset.dropP);
+
+          const check = checkBlockPlacement(blk, d, p, [blk.id]);
+          if (check.ok) {
+            blk.day = d; blk.startPeriod = p;
+            scheduleSave(); renderScheduleTab();
+            showToast('Ders taşındı.', 'success');
+          } else if (check.blocker && check.blocker.duration === blk.duration && blk.day >= 0) {
+            const b2 = check.blocker;
+            const c1 = checkBlockPlacement(b2, blk.day, blk.startPeriod, [blk.id, b2.id]);
+            const c2 = checkBlockPlacement(blk, d, p, [blk.id, b2.id]);
+            if (c1.ok && c2.ok) {
+              const oldD = blk.day, oldP = blk.startPeriod;
+              blk.day = d; blk.startPeriod = p;
+              b2.day = oldD; b2.startPeriod = oldP;
+              scheduleSave(); renderScheduleTab();
+              showToast('İki ders çakışmasız takas edildi!', 'success');
+            } else {
+              showToast(`Takas yapılamadı: ${!c1.ok ? c1.reason : c2.reason}`, 'error');
+            }
+          } else {
+            showToast(`Yerleştirilemedi: ${check.reason}`, 'error');
+          }
+        };
+      });
+    }
+
+    function renderSatisfactionReport(container) {
+      const rows = state.teachers.map(t => ({ t, rep: computeTeacherReport(t) }));
+      const avgSat = rows.length ? Math.round(rows.reduce((a, r) => a + r.rep.satPct, 0) / rows.length) : 100;
+      const totalGaps = rows.reduce((a, r) => a + r.rep.gaps, 0);
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-900">Öğretmen Memnuniyet Karnesi</h3>
+              <p class="text-xs text-slate-500">Ortalama İstek Karşılama: <b>%${avgSat}</b> · Toplam Ara Boşluk: <b>${totalGaps} saat</b></p>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-[560px]">
+            <table class="w-full border-collapse text-xs">
+              <thead class="bg-slate-100 sticky top-0">
+                <tr>
+                  <th class="p-2 border border-slate-200 text-left">Öğretmen</th>
+                  <th class="p-2 border border-slate-200 text-left">Branş</th>
+                  <th class="p-2 border border-slate-200 text-center">Yük</th>
+                  <th class="p-2 border border-slate-200 text-center">Öncelik</th>
+                  <th class="p-2 border border-slate-200 text-center">Memnuniyet</th>
+                  <th class="p-2 border border-slate-200 text-center">Ara Boşluk</th>
+                  <th class="p-2 border border-slate-200 text-center">Durum</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(({ t, rep }) => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-2 border border-slate-200 font-semibold text-indigo-700 cursor-pointer hover:underline" data-jump-t="${t.id}">${t.name}</td>
+                    <td class="p-2 border border-slate-200 text-slate-600">${t.branch}</td>
+                    <td class="p-2 border border-slate-200 text-center">${rep.hours} sa</td>
+                    <td class="p-2 border border-slate-200 text-center">${t.prefs.weight}/10</td>
+                    <td class="p-2 border border-slate-200 text-center font-bold ${rep.satPct >= 85 ? 'text-emerald-600' : rep.satPct >= 65 ? 'text-amber-600' : 'text-rose-600'}">%${rep.satPct}</td>
+                    <td class="p-2 border border-slate-200 text-center">${rep.gaps}</td>
+                    <td class="p-2 border border-slate-200 text-center">${t.locked ? '🔒 Kilitli' : 'Serbest'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-jump-t]').forEach(td => {
+        td.onclick = () => {
+          state.ui.selectedViewTeacherId = td.dataset.jumpT;
+          state.ui.scheduleView = 'teacher';
+          renderScheduleTab();
+        };
+      });
+    }
+
+    function exportScheduleCSV() {
+      const lines = ['Şube,Gün,Saat,Ders,Öğretmen,Süre'];
+      state.blocks.filter(b => b.day >= 0).forEach(b => {
+        const cls = getClass(b.classId)?.name || '';
+        const day = state.config.days[b.day] || '';
+        const period = getPeriodLabel(b.startPeriod);
+        const subj = getSubject(b.subjectId).name;
+        const teacher = getTeacherName(b.teacherId);
+        lines.push(`"${cls}","${day}","${period}","${subj}","${teacher}",${b.duration}`);
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ders_programi.csv';
+      a.click();
+    }
+
+    // =========================================================================
+    // 6. GLOBAL EVENTS & BOOTSTRAP
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => { state.activeTab = btn.dataset.tab; renderAll(); };
+    });
+
+    document.getElementById('btn-export-json').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ders_programi_yedek.json';
+      a.click();
+    };
+
+    document.getElementById('input-import-json').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.config && parsed.teachers) {
+            state = parsed;
+            scheduleSave(); renderAll();
+            showToast('JSON yedeği başarıyla yüklendi!', 'success');
+          }
+        } catch (_) {
+          showToast('Geçersiz JSON dosyası.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    (async function init() {
+      const saved = await loadFromIDB();
+      if (saved && saved.teachers && saved.teachers.length > 0) {
+        state = saved;
+        renderAll();
+      } else {
+        loadOrtaokul150Demo('dual');
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>

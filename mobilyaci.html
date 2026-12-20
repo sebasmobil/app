@@ -1,0 +1,2327 @@
+<!--
+  MobilyaCut Pro 1.0 — Plaka Kesim & Fire Optimizasyonu
+  Copyright (C) 2026 sebasmobil
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with this program. If not, see <https://www.gnu.org/licenses/agpl-3.0.html>.
+-->
+<!DOCTYPE html>
+<html lang="tr" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <!-- MobilyaCut Pro — sebasmobil — AGPL v3.0 (https://www.gnu.org/licenses/agpl-3.0.html) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MobilyaCut Pro — Plaka Kesim & Fire Optimizasyonu</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MobilyaCut" />
+  <meta name="theme-color" content="#d97706" />
+  <meta name="license" content="AGPL-3.0" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="favicon-icon" rel="icon" type="image/png" href="" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-app: #f4f5f7;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.12);
+    }
+    html.dark {
+      --bg-app: #0b0f17;
+      --bg-card: #131a26;
+      --bg-subtle: #1a2333;
+      --border-color: #263248;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+    }
+    html, body {
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    /* Prevent iOS/Android auto-zoom on input focus */
+    input, select, textarea {
+      font-size: max(16px, 1rem) !important;
+      touch-action: manipulation;
+    }
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+    }
+    .subtle-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    .part-svg-rect { transition: opacity 0.15s ease, stroke-width 0.15s ease; cursor: pointer; }
+    .part-svg-rect:hover { opacity: 0.88; }
+  </style>
+  <style id="dynamic-accent-style"></style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Top Info & License Bar (Sticky + Safe-Area) -->
+  <div id="top-info-bar" class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-[#0b0f17]/95 backdrop-blur-md text-slate-500 dark:text-slate-400" style="padding-top: env(safe-area-inset-top, 0px);">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-8 flex items-center justify-center text-[11px] sm:text-xs font-medium">
+      <div class="flex items-center gap-1.5 tracking-tight whitespace-nowrap truncate">
+        <span>MobilyaCut Pro 1.0</span>
+        <span class="opacity-40">|</span>
+        <span>&copy;sebasmobil 2026</span>
+        <span class="opacity-40">|</span>
+        <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer" class="no-underline text-inherit hover:text-inherit" style="text-decoration: none; color: inherit;">AGPL v3.0</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1520]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="header-logo-box" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 text-white flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+          <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Wood board cross-section at bottom -->
+            <rect x="6" y="45" width="52" height="11" rx="2" fill="#78350f" fill-opacity="0.55" stroke="currentColor" stroke-width="2.2" />
+            <line x1="12" y1="50.5" x2="29" y2="50.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.6" />
+            <line x1="36" y1="50.5" x2="52" y2="50.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.6" />
+            <!-- Circular saw blade (upper cross-section cutting into board) -->
+            <path d="M32 10 L35.5 14.5 L41 12.5 L42.5 18 L48.5 18.5 L47.5 24 L53 27 L50 32 L53.5 36.5 L48.5 39.5 L49.5 45 L14.5 45 L15.5 39.5 L10.5 36.5 L14 32 L11 27 L16.5 24 L15.5 18.5 L21.5 18 L23 12.5 L28.5 14.5 Z" fill="currentColor" fill-opacity="0.95" />
+            <!-- Arbor hole & kerf slots -->
+            <circle cx="32" cy="31" r="5" fill="#b45309" />
+            <circle cx="32" cy="31" r="2.2" fill="currentColor" />
+            <line x1="21" y1="31" x2="25" y2="31" stroke="#b45309" stroke-width="2" stroke-linecap="round" />
+            <line x1="39" y1="31" x2="43" y2="31" stroke="#b45309" stroke-width="2" stroke-linecap="round" />
+            <line x1="32" y1="20" x2="32" y2="24" stroke="#b45309" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">MobilyaCut Pro</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">Plaka Kesim & Fire Optimizasyonu</p>
+        </div>
+      </div>
+
+      <!-- Settings Gear (Left) + PDF Dock Slot (Right) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="settings-gear-btn" onclick="openSettingsModal()" title="Ayarlar" class="w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <div id="pdf-dock-slot" class="w-9 h-9 shrink-0"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3.5">
+
+    <!-- Project Bar -->
+    <section class="card rounded-2xl p-3.5 sm:p-4 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+          <label for="project-select" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">Proje:</label>
+          <select id="project-select" onchange="switchProject(this.value)" class="flex-1 min-w-[180px] max-w-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+          <button type="button" onclick="openNewProjectModal()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+            <i data-lucide="folder-plus" class="w-4 h-4 text-amber-600"></i>
+            <span>Yeni Proje</span>
+          </button>
+          <button type="button" onclick="openRenameProjectModal()" title="Projeyi Yeniden Adlandır" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="duplicateActiveProject()" title="Projeyi Kopyala" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="deleteActiveProject()" title="Projeyi Sil" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-950/40 text-red-600 dark:text-red-400 transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+
+      <!-- Left Column: Settings & Parts List -->
+      <div class="lg:col-span-5 space-y-3.5">
+
+        <!-- Plaque & Saw Settings -->
+        <section class="card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-600"></i>
+              Plaka ve Kesim Ayarları
+            </h2>
+            <div class="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Ölçü Birimi">
+              <button type="button" id="unit-mm-btn" onclick="setUnit('mm')" class="px-2.5 py-1 text-xs font-semibold rounded-md transition">mm</button>
+              <button type="button" id="unit-cm-btn" onclick="setUnit('cm')" class="px-2.5 py-1 text-xs font-semibold rounded-md transition">cm</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="sheet-preset" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Standart Plaka Ölçüsü</label>
+              <select id="sheet-preset" onchange="onSheetPresetChange(this.value)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="2100x2800">2100 × 2800 mm (Standart Suntalam / MDFLam)</option>
+                <option value="1830x3660">1830 × 3660 mm (Uzun Levha / Boy Dolap)</option>
+                <option value="2070x2800">2070 × 2800 mm (İthal / Özel Seri)</option>
+                <option value="1220x2440">1220 × 2440 mm (Kontrplak / HDF)</option>
+                <option value="custom">Özel Ölçü Gir...</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="sheet-w" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Plaka Eni (<span class="unit-label">mm</span>)</label>
+              <input type="number" id="sheet-w" min="100" step="any" oninput="onSheetDimInput()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="sheet-h" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Plaka Boyu (<span class="unit-label">mm</span>)</label>
+              <input type="number" id="sheet-h" min="100" step="any" oninput="onSheetDimInput()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div>
+              <label for="kerf-input" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Testere Kalınlığı (mm)</label>
+              <input type="number" id="kerf-input" min="0" max="15" step="0.1" oninput="onSettingChange('kerf', parseFloat(this.value) || 0)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="trim-input" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Kenar Tıraşlama (mm)</label>
+              <input type="number" id="trim-input" min="0" max="50" step="1" oninput="onSettingChange('trim', parseFloat(this.value) || 0)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Kesim Yöntemi (Giyotin Stratejisi)</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" id="mode-auto" onclick="onSettingChange('cutMode', 'auto')" class="px-2.5 py-2 rounded-xl border text-xs font-semibold transition text-center">
+                  Otomatik<br><span class="text-[10px] font-normal opacity-80">En Az Fire</span>
+                </button>
+                <button type="button" id="mode-horizontal" onclick="onSettingChange('cutMode', 'horizontal')" class="px-2.5 py-2 rounded-xl border text-xs font-semibold transition text-center">
+                  Yatay Kesim<br><span class="text-[10px] font-normal opacity-80">Enine Şerit</span>
+                </button>
+                <button type="button" id="mode-vertical" onclick="onSettingChange('cutMode', 'vertical')" class="px-2.5 py-2 rounded-xl border text-xs font-semibold transition text-center">
+                  Dikey Kesim<br><span class="text-[10px] font-normal opacity-80">Boyuna Şerit</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 flex flex-col gap-2 pt-1">
+              <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+                <input type="checkbox" id="global-grain-lock" onchange="onSettingChange('globalGrainLock', this.checked)" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
+                <span>Tüm parçalarda desen yönünü kilitle (döndürme)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+                <input type="checkbox" id="group-by-material" onchange="onSettingChange('groupByMaterial', this.checked)" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
+                <span>Malzeme türüne göre ayrı plakalara böl (18mm / 8mm vb.)</span>
+              </label>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Add Part Form -->
+        <section class="card rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="plus-square" class="w-4 h-4 text-amber-600"></i>
+            Yeni Parça Ekle
+          </h2>
+
+          <form id="add-part-form" onsubmit="addPart(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="part-name" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Parça Adı</label>
+                <input type="text" id="part-name" placeholder="Örn: Yan Dikme" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="part-material" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Malzeme / Kalınlık</label>
+                <input type="text" id="part-material" list="material-suggestions" value="18mm MDFLam Gövde" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <datalist id="material-suggestions">
+                  <option value="18mm MDFLam Gövde"></option>
+                  <option value="18mm MDFLam Kapak"></option>
+                  <option value="18mm Suntalam"></option>
+                  <option value="8mm HDF Arkalık"></option>
+                  <option value="25mm Tezgah / Raf"></option>
+                </datalist>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="part-w" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">En (<span class="unit-label">mm</span>)</label>
+                <input type="number" id="part-w" min="1" step="any" placeholder="560" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="part-h" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Boy (<span class="unit-label">mm</span>)</label>
+                <input type="number" id="part-h" min="1" step="any" placeholder="720" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="part-qty" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Adet</label>
+                <input type="number" id="part-qty" min="1" max="500" value="2" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+
+            <!-- Edge Banding & Grain -->
+            <div class="subtle-box rounded-xl p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">PVC Kenar Bandı (Bantlanacak Kenarlar)</span>
+                <select id="part-band-mm" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-mono">
+                  <option value="0.4">0.4 mm PVC</option>
+                  <option value="0.8" selected>0.8 mm PVC</option>
+                  <option value="1">1.0 mm PVC</option>
+                  <option value="2">2.0 mm PVC</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-4 gap-2 text-xs">
+                <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                  <input type="checkbox" id="band-top" class="w-4 h-4 rounded text-amber-600" />
+                  <span>Üst</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                  <input type="checkbox" id="band-bottom" class="w-4 h-4 rounded text-amber-600" />
+                  <span>Alt</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                  <input type="checkbox" id="band-left" class="w-4 h-4 rounded text-amber-600" />
+                  <span>Sol</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                  <input type="checkbox" id="band-right" class="w-4 h-4 rounded text-amber-600" />
+                  <span>Sağ</span>
+                </label>
+              </div>
+              <div class="pt-1 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+                  <input type="checkbox" id="part-grain" class="w-4 h-4 rounded text-amber-600" />
+                  <span>Desen yönü sabit (90° döndürme)</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99] shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Listeye Ekle ve Hesapla</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Parts List -->
+        <section class="card rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="list" class="w-4 h-4 text-amber-600"></i>
+              Kesim Listesi (<span id="total-parts-count">0</span> parça)
+            </h2>
+            <button type="button" onclick="clearAllParts()" class="text-xs font-medium text-red-600 dark:text-red-400 hover:underline">Listeyi Temizle</button>
+          </div>
+
+          <div id="parts-list-container" class="space-y-1.5"></div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: KPI Summary + Visual Plaque Optimizer -->
+      <div class="lg:col-span-7 space-y-3.5">
+
+        <!-- KPI Cards -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="card rounded-2xl p-3.5 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gereken Plaka</div>
+            <div id="kpi-sheets" class="text-2xl font-extrabold mt-1 text-amber-600 dark:text-amber-400 font-mono">0</div>
+            <div id="kpi-sheets-sub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Toplam levha</div>
+          </div>
+          <div class="card rounded-2xl p-3.5 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gerçek Fire</div>
+            <div id="kpi-waste" class="text-2xl font-extrabold mt-1 font-mono text-emerald-600 dark:text-emerald-400">%0.0</div>
+            <div id="kpi-waste-sub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">0.00 m² artık · %0 doluluk</div>
+          </div>
+          <div class="card rounded-2xl p-3.5 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kesim Metrajı</div>
+            <div id="kpi-cut-len" class="text-2xl font-extrabold mt-1 font-mono">0.0 m</div>
+            <div id="kpi-used-area" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">0.00 m² net alan</div>
+          </div>
+          <div class="card rounded-2xl p-3.5 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kenar Bandı</div>
+            <div id="kpi-band-len" class="text-2xl font-extrabold mt-1 font-mono">0.0 m</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Toplam PVC metraj</div>
+          </div>
+        </section>
+
+        <!-- Optimization Warnings (oversized parts etc.) -->
+        <div id="warnings-box" class="hidden rounded-2xl border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-3.5 text-xs text-red-800 dark:text-red-200 space-y-1"></div>
+
+        <!-- Material Group Tabs & Plaque Viewer -->
+        <section class="card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="layout-grid" class="w-4 h-4 text-amber-600"></i>
+                Plaka Yerleşim Planı
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Parçaların üzerine dokunarak ölçü ve kenar bandı detayını görün.</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500/80 inline-block"></span> Parça</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/25 border border-emerald-500/60 inline-block"></span> Artık (Kullanılabilir)</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-red-500 inline-block"></span> PVC Bant</span>
+            </div>
+          </div>
+
+          <!-- Quick Pack Mode & Material Group Filter -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="material-tabs" class="flex flex-wrap gap-1.5"></div>
+            <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800/80 text-[11px]">
+              <button type="button" id="pack-all-btn" onclick="onSettingChange('groupByMaterial', false)" class="px-2.5 py-1 rounded-lg font-semibold transition">Tek Plakada Sıkıştır</button>
+              <button type="button" id="pack-mat-btn" onclick="onSettingChange('groupByMaterial', true)" class="px-2.5 py-1 rounded-lg font-semibold transition">Malzemeye Göre Ayır</button>
+            </div>
+          </div>
+
+          <!-- Selected Part Inspector Bar -->
+          <div id="part-inspector" class="subtle-box rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span class="text-slate-500 dark:text-slate-400">Detay görmek için plaka üzerindeki bir parçaya tıklayın veya üzerine gelin.</span>
+          </div>
+
+          <!-- Plaques Render Area -->
+          <div id="plaques-container" class="space-y-6"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- App Settings Modal (Gear) -->
+  <div id="settings-modal" onclick="if(event.target===this) closeSettingsModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4 overscroll-none touch-none">
+    <div class="card rounded-2xl w-full max-w-sm p-5 space-y-5 shadow-xl max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold flex items-center gap-2">
+          <i data-lucide="settings" class="w-4 h-4 text-amber-600"></i>
+          Uygulama Ayarları
+        </h3>
+        <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Theme Selection -->
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Görünüm / Tema</label>
+        <div class="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-100 dark:bg-slate-800/80" role="group" aria-label="Tema Seçimi">
+          <button type="button" id="theme-auto-btn" onclick="setTheme('auto')" class="py-2 px-2 rounded-lg transition flex items-center justify-center gap-1.5 text-xs font-medium">
+            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+            <span>Otomatik</span>
+          </button>
+          <button type="button" id="theme-light-btn" onclick="setTheme('light')" class="py-2 px-2 rounded-lg transition flex items-center justify-center gap-1.5 text-xs font-medium">
+            <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+            <span>Aydınlık</span>
+          </button>
+          <button type="button" id="theme-dark-btn" onclick="setTheme('dark')" class="py-2 px-2 rounded-lg transition flex items-center justify-center gap-1.5 text-xs font-medium">
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+            <span>Karanlık</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Font Size (Küçük / Orta / Büyük + Slider) -->
+      <div class="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-700">
+        <div class="flex items-center justify-between">
+          <label for="font-scale-slider" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Yazı Boyutu</label>
+          <span id="font-scale-label" class="text-[11px] font-mono font-semibold text-amber-600 dark:text-amber-400">%100</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-100 dark:bg-slate-800/80">
+          <button type="button" id="font-sm-btn" onclick="setFontScale(85)" class="py-1.5 px-2 rounded-lg text-xs font-medium transition">Küçük</button>
+          <button type="button" id="font-md-btn" onclick="setFontScale(100)" class="py-1.5 px-2 rounded-lg text-xs font-medium transition">Orta</button>
+          <button type="button" id="font-lg-btn" onclick="setFontScale(115)" class="py-1.5 px-2 rounded-lg text-xs font-medium transition">Büyük</button>
+        </div>
+        <div class="flex items-center gap-2.5 pt-0.5">
+          <span class="text-[11px] text-slate-400 font-mono">A</span>
+          <input type="range" id="font-scale-slider" min="80" max="130" step="1" value="100" oninput="setFontScale(parseInt(this.value, 10))" class="w-full accent-amber-600 cursor-pointer" />
+          <span class="text-sm font-bold text-slate-500 dark:text-slate-300 font-mono">A</span>
+        </div>
+      </div>
+
+      <!-- Infinite Accent Color Theme -->
+      <div class="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-700">
+        <div class="flex items-center justify-between">
+          <label for="accent-color-picker" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Renk Teması (Sonsuz Renk)</label>
+          <span id="accent-hex-label" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">#d97706</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="setAccentColor('#d97706')" title="Kehribar" class="w-7 h-7 rounded-full border-2 border-white dark:border-slate-800 shadow-xs" style="background:#d97706"></button>
+          <button type="button" onclick="setAccentColor('#2563eb')" title="Mavi" class="w-7 h-7 rounded-full border-2 border-white dark:border-slate-800 shadow-xs" style="background:#2563eb"></button>
+          <button type="button" onclick="setAccentColor('#059669')" title="Zümrüt" class="w-7 h-7 rounded-full border-2 border-white dark:border-slate-800 shadow-xs" style="background:#059669"></button>
+          <button type="button" onclick="setAccentColor('#dc2626')" title="Yakut" class="w-7 h-7 rounded-full border-2 border-white dark:border-slate-800 shadow-xs" style="background:#dc2626"></button>
+          <button type="button" onclick="setAccentColor('#7c3aed')" title="Mor" class="w-7 h-7 rounded-full border-2 border-white dark:border-slate-800 shadow-xs" style="background:#7c3aed"></button>
+          <button type="button" onclick="setAccentColor('#0891b2')" title="Turkuaz" class="w-7 h-7 rounded-full border-2 border-white dark:border-slate-800 shadow-xs" style="background:#0891b2"></button>
+          <button type="button" onclick="setAccentColor('#db2777')" title="Gül" class="w-7 h-7 rounded-full border-2 border-white dark:border-slate-800 shadow-xs" style="background:#db2777"></button>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 cursor-pointer text-xs font-semibold">
+            <input type="color" id="accent-color-picker" value="#d97706" oninput="setAccentColor(this.value)" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer" />
+            <span>Özel</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-700">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Veri Yedeği (.json)</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="backupData()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+            <i data-lucide="download" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+            <span>Yedekle</span>
+          </button>
+          <button type="button" onclick="triggerRestore()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+            <i data-lucide="upload" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+            <span>Geri Yükle</span>
+          </button>
+          <input type="file" id="restore-file-input" accept=".json,application/json" onchange="restoreData(event)" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Project Modal -->
+  <div id="new-project-modal" onclick="if(event.target===this) closeNewProjectModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4 overscroll-none touch-none">
+    <div class="card rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Yeni Kesim Projesi</h3>
+        <button type="button" onclick="closeNewProjectModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="new-project-name" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Proje Adı</label>
+          <input type="text" id="new-project-name" placeholder="Örn: Yatak Odası Gardırop" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeNewProjectModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">İptal</button>
+        <button type="button" onclick="createNewProject()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Oluştur</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Project Modal -->
+  <div id="rename-project-modal" onclick="if(event.target===this) closeRenameProjectModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4 overscroll-none touch-none">
+    <div class="card rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold flex items-center gap-2">
+          <i data-lucide="pencil" class="w-4 h-4 text-amber-600"></i>
+          Projeyi Yeniden Adlandır
+        </h3>
+        <button type="button" onclick="closeRenameProjectModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div>
+        <label for="rename-project-input" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Yeni Proje Adı</label>
+        <input type="text" id="rename-project-input" placeholder="Proje adını yazın..." onkeydown="if(event.key==='Enter') saveProjectRename()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeRenameProjectModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">İptal</button>
+        <button type="button" onclick="saveProjectRename()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Part Modal -->
+  <div id="edit-part-modal" onclick="if(event.target===this) closeEditPartModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4 overscroll-none touch-none">
+    <div class="card rounded-2xl w-full max-w-md p-5 space-y-3.5 shadow-xl max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold flex items-center gap-2">
+          <i data-lucide="pencil" class="w-4 h-4 text-amber-600"></i>
+          Parçayı Düzenle
+        </h3>
+        <button type="button" onclick="closeEditPartModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="edit-part-name" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Parça Adı</label>
+            <input type="text" id="edit-part-name" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label for="edit-part-material" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Malzeme / Kalınlık</label>
+            <input type="text" id="edit-part-material" list="material-suggestions" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="edit-part-w" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">En (<span class="unit-label">mm</span>)</label>
+            <input type="number" id="edit-part-w" min="1" step="any" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label for="edit-part-h" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Boy (<span class="unit-label">mm</span>)</label>
+            <input type="number" id="edit-part-h" min="1" step="any" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label for="edit-part-qty" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Adet</label>
+            <input type="number" id="edit-part-qty" min="1" max="500" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <div class="subtle-box rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">PVC Kenar Bandı</span>
+            <select id="edit-part-band-mm" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-mono">
+              <option value="0.4">0.4 mm PVC</option>
+              <option value="0.8">0.8 mm PVC</option>
+              <option value="1">1.0 mm PVC</option>
+              <option value="2">2.0 mm PVC</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="edit-band-top" class="w-4 h-4 rounded text-amber-600" /><span>Üst</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="edit-band-bottom" class="w-4 h-4 rounded text-amber-600" /><span>Alt</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="edit-band-left" class="w-4 h-4 rounded text-amber-600" /><span>Sol</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="edit-band-right" class="w-4 h-4 rounded text-amber-600" /><span>Sağ</span></label>
+          </div>
+          <div class="pt-1 border-t border-slate-200 dark:border-slate-700">
+            <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+              <input type="checkbox" id="edit-part-grain" class="w-4 h-4 rounded text-amber-600" />
+              <span>Desen yönü sabit (90° döndürme)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeEditPartModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">İptal</button>
+        <button type="button" onclick="savePartEdit()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Değişiklikleri Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Page Confirmation Modal -->
+  <div id="confirm-modal" onclick="if(event.target===this) closeConfirmModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4 overscroll-none touch-none">
+    <div class="card rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y">
+      <div class="flex items-start gap-3">
+        <div id="confirm-icon-box" class="w-9 h-9 rounded-xl bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div class="space-y-1">
+          <h3 id="confirm-title" class="text-sm font-bold">Silme Onayı</h3>
+          <p id="confirm-message" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">Vazgeç</button>
+        <button type="button" id="confirm-ok-btn" onclick="executeConfirmedAction()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Always-Visible Circular PDF Button (Docks in header at top, stays pinned on scroll) -->
+  <button type="button" id="header-pdf-btn" onclick="exportPDF()" title="PDF Olarak Kaydet" aria-label="PDF Kaydet" class="fixed z-40 w-9 h-9 rounded-full bg-amber-600 hover:bg-amber-700 text-white shadow-md flex items-center justify-center transition-transform active:scale-95" style="top: 46px; right: 12px;">
+    <i data-lucide="file-text" class="w-4 h-4"></i>
+  </button>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shadow-lg transition-all"></div>
+
+  <script>
+    // ==============================
+    // STATE & STORAGE
+    // ==============================
+    const STORAGE_KEY = 'mobilyacut_pro_v2';
+    const PART_PALETTE = [
+      '#3b82f6', '#f59e0b', '#10b981', '#8b5cf6', '#ec4899',
+      '#06b6d4', '#f97316', '#6366f1', '#14b8a6', '#84cc16'
+    ];
+
+    const PRESETS = {
+      kitchen_base: [
+        { name: 'Alt Dolap Yan Dikme', material: '18mm MDFLam Gövde', w: 560, h: 720, qty: 2, grain: false, bandMm: 0.8, bands: { t: true, b: true, l: true, r: false } },
+        { name: 'Alt Dolap Taban', material: '18mm MDFLam Gövde', w: 560, h: 764, qty: 1, grain: false, bandMm: 0.8, bands: { t: false, b: false, l: true, r: false } },
+        { name: 'Üst Kayıt (Kuşak)', material: '18mm MDFLam Gövde', w: 100, h: 764, qty: 2, grain: false, bandMm: 0.4, bands: { t: true, b: true, l: false, r: false } },
+        { name: 'İç Raf', material: '18mm MDFLam Gövde', w: 520, h: 762, qty: 1, grain: false, bandMm: 0.8, bands: { t: false, b: false, l: true, r: false } },
+        { name: 'Baza Ön', material: '18mm MDFLam Gövde', w: 120, h: 800, qty: 1, grain: true, bandMm: 0.8, bands: { t: true, b: true, l: true, r: true } },
+        { name: 'Dolap Kapağı', material: '18mm MDFLam Kapak', w: 397, h: 716, qty: 2, grain: true, bandMm: 1.0, bands: { t: true, b: true, l: true, r: true } },
+        { name: 'Dolap Arkalığı', material: '8mm HDF Arkalık', w: 780, h: 700, qty: 1, grain: false, bandMm: 0.4, bands: { t: false, b: false, l: false, r: false } }
+      ],
+      kitchen_wall: [
+        { name: 'Üst Dolap Yan Dikme', material: '18mm MDFLam Gövde', w: 320, h: 720, qty: 2, grain: false, bandMm: 0.8, bands: { t: true, b: true, l: true, r: false } },
+        { name: 'Üst/Alt Tabla', material: '18mm MDFLam Gövde', w: 320, h: 764, qty: 2, grain: false, bandMm: 0.8, bands: { t: false, b: false, l: true, r: false } },
+        { name: 'Üst Dolap Rafı', material: '18mm MDFLam Gövde', w: 290, h: 762, qty: 2, grain: false, bandMm: 0.8, bands: { t: false, b: false, l: true, r: false } },
+        { name: 'Üst Dolap Kapağı', material: '18mm MDFLam Kapak', w: 397, h: 716, qty: 2, grain: true, bandMm: 1.0, bands: { t: true, b: true, l: true, r: true } }
+      ],
+      wardrobe: [
+        { name: 'Gardırop Yan Dikme', material: '18mm MDFLam Gövde', w: 580, h: 2000, qty: 2, grain: true, bandMm: 0.8, bands: { t: true, b: false, l: true, r: false } },
+        { name: 'Alt/Üst Tabla', material: '18mm MDFLam Gövde', w: 580, h: 964, qty: 2, grain: false, bandMm: 0.8, bands: { t: false, b: false, l: true, r: false } },
+        { name: 'Orta Dikme', material: '18mm MDFLam Gövde', w: 560, h: 1964, qty: 1, grain: true, bandMm: 0.8, bands: { t: false, b: false, l: true, r: false } },
+        { name: 'Gardırop Rafı', material: '18mm MDFLam Gövde', w: 540, h: 473, qty: 5, grain: false, bandMm: 0.8, bands: { t: false, b: false, l: true, r: false } },
+        { name: 'Gardırop Kapağı', material: '18mm MDFLam Kapak', w: 496, h: 1994, qty: 2, grain: true, bandMm: 1.0, bands: { t: true, b: true, l: true, r: true } },
+        { name: 'Gardırop Arkalık', material: '8mm HDF Arkalık', w: 980, h: 1980, qty: 1, grain: false, bandMm: 0.4, bands: { t: false, b: false, l: false, r: false } }
+      ],
+      bookshelf: [
+        { name: 'Kitaplık Yan', material: '18mm Suntalam', w: 300, h: 1800, qty: 2, grain: true, bandMm: 0.8, bands: { t: true, b: false, l: true, r: false } },
+        { name: 'Kitaplık Raf', material: '18mm Suntalam', w: 300, h: 764, qty: 6, grain: false, bandMm: 0.8, bands: { t: false, b: false, l: true, r: false } },
+        { name: 'Kitaplık Baza', material: '18mm Suntalam', w: 80, h: 764, qty: 1, grain: false, bandMm: 0.8, bands: { t: true, b: false, l: false, r: false } }
+      ],
+      desk: [
+        { name: 'Masa Üst Tabla', material: '25mm Tezgah / Raf', w: 700, h: 1400, qty: 1, grain: true, bandMm: 2.0, bands: { t: true, b: true, l: true, r: true } },
+        { name: 'Masa Yan Ayak', material: '25mm Tezgah / Raf', w: 680, h: 725, qty: 2, grain: true, bandMm: 2.0, bands: { t: false, b: true, l: true, r: true } },
+        { name: 'Arka Perde Kayıt', material: '18mm MDFLam Gövde', w: 350, h: 1350, qty: 1, grain: false, bandMm: 0.4, bands: { t: true, b: true, l: false, r: false } }
+      ]
+    };
+
+    function getDefaultPresetsList() {
+      return [
+        { id: 'kitchen_base', name: 'Mutfak Alt Dolap (80 cm)', parts: JSON.parse(JSON.stringify(PRESETS.kitchen_base)) },
+        { id: 'kitchen_wall', name: 'Mutfak Üst Dolap (80 cm)', parts: JSON.parse(JSON.stringify(PRESETS.kitchen_wall)) },
+        { id: 'wardrobe', name: '2 Kapaklı Gardırop (100×210 cm)', parts: JSON.parse(JSON.stringify(PRESETS.wardrobe)) },
+        { id: 'bookshelf', name: '5 Raflı Kitaplık (80×180 cm)', parts: JSON.parse(JSON.stringify(PRESETS.bookshelf)) },
+        { id: 'desk', name: 'Çalışma Masası (140×70 cm)', parts: JSON.parse(JSON.stringify(PRESETS.desk)) }
+      ];
+    }
+
+    let state = {
+      theme: 'auto',
+      accentColor: '#d97706',
+      fontScale: 100,
+      pdfBtnPos: null,
+      unit: 'mm',
+      activeProjectId: 'proj_1',
+      activeMaterialFilter: 'ALL',
+      presets: getDefaultPresetsList(),
+      projects: [
+        {
+          id: 'proj_1',
+          name: 'Mutfak Alt Dolap Grubu (Örnek)',
+          sheetW: 2100,
+          sheetH: 2800,
+          kerf: 4,
+          trim: 10,
+          cutMode: 'auto',
+          globalGrainLock: false,
+          groupByMaterial: false,
+          parts: PRESETS.kitchen_base.map((p, idx) => ({ id: 'p_init_' + idx, ...p }))
+        }
+      ]
+    };
+
+    let lastOptimization = null;
+
+    // ==============================
+    // THEME & UNIT
+    // ==============================
+    const mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
+    mediaDark.addEventListener('change', () => {
+      if (state.theme === 'auto') applyThemeDOM();
+    });
+
+    function adjustHex(hex, amount) {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const num = parseInt(c, 16);
+      const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+      const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+      return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+
+    function hexToRgba(hex, alpha) {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const num = parseInt(c, 16);
+      return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+    }
+
+    function setAccentColor(hex) {
+      if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+      state.accentColor = hex;
+      saveState();
+      applyAccentColorDOM();
+      applyFontScaleDOM();
+      initPWAIcons();
+    }
+
+    function getLuminance(hex) {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const r = parseInt(c.slice(0, 2), 16) / 255;
+      const g = parseInt(c.slice(2, 4), 16) / 255;
+      const b = parseInt(c.slice(4, 6), 16) / 255;
+      const lin = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    }
+
+    function applyAccentColorDOM() {
+      const hex = state.accentColor || '#d97706';
+      const lum = getLuminance(hex);
+      const isVeryLight = lum > 0.45;
+      const onAccentText = isVeryLight ? '#0f172a' : '#ffffff';
+      const onAccentBorder = lum > 0.75 ? '1px solid rgba(15, 23, 42, 0.22)' : 'none';
+      const lightModeInk = lum > 0.55 ? adjustHex(hex, -110) : hex;
+      const darkModeInk = lum < 0.08 ? '#cbd5e1' : (lum > 0.45 ? hex : adjustHex(hex, 36));
+      const darkHex = adjustHex(hex, -24);
+      const lightHex = adjustHex(hex, 24);
+      const softBg = hexToRgba(lum > 0.75 ? '#64748b' : hex, 0.13);
+
+      const styleEl = document.getElementById('dynamic-accent-style');
+      if (styleEl) {
+        styleEl.textContent = `
+          :root, html.dark { --accent: ${hex}; --accent-soft: ${softBg}; }
+          .bg-amber-600 { background-color: ${hex} !important; color: ${onAccentText} !important; border: ${onAccentBorder} !important; }
+          .hover\:bg-amber-700:hover { background-color: ${darkHex} !important; color: ${onAccentText} !important; }
+          .dark .dark\:bg-amber-600 { background-color: ${hex} !important; color: ${onAccentText} !important; }
+          .dark .dark\:hover\:bg-amber-700:hover { background-color: ${darkHex} !important; color: ${onAccentText} !important; }
+          .text-amber-600 { color: ${lightModeInk} !important; }
+          .text-amber-700 { color: ${lightModeInk} !important; }
+          .dark .dark\:text-amber-400 { color: ${darkModeInk} !important; }
+          .border-amber-500 { border-color: ${lightModeInk} !important; }
+          .dark .border-amber-500 { border-color: ${darkModeInk} !important; }
+          .bg-amber-500\/10 { background-color: ${softBg} !important; }
+          .focus\:ring-amber-500:focus { --tw-ring-color: ${lightModeInk} !important; }
+          input[type='range'] { accent-color: ${hex}; }
+        `;
+      }
+      const logoBox = document.getElementById('header-logo-box');
+      if (logoBox) {
+        logoBox.style.background = `linear-gradient(135deg, ${lightHex}, ${darkHex})`;
+        logoBox.style.color = onAccentText;
+        logoBox.style.border = onAccentBorder;
+      }
+      const picker = document.getElementById('accent-color-picker');
+      if (picker) picker.value = hex;
+      const lbl = document.getElementById('accent-hex-label');
+      if (lbl) lbl.textContent = hex.toLowerCase();
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', hex);
+    }
+
+    function setFontScale(pct) {
+      const val = Math.min(130, Math.max(80, parseInt(pct, 10) || 100));
+      state.fontScale = val;
+      saveState();
+      applyFontScaleDOM();
+    }
+
+    function applyFontScaleDOM() {
+      const val = state.fontScale || 100;
+      document.documentElement.style.fontSize = (16 * val / 100) + 'px';
+      const slider = document.getElementById('font-scale-slider');
+      if (slider) slider.value = val;
+      const lbl = document.getElementById('font-scale-label');
+      if (lbl) lbl.textContent = '%' + val;
+
+      const presets = { sm: 85, md: 100, lg: 115 };
+      Object.entries(presets).forEach(([k, pVal]) => {
+        const btn = document.getElementById('font-' + k + '-btn');
+        if (!btn) return;
+        const active = val === pVal;
+        btn.className = active
+          ? 'py-1.5 px-2 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-xs'
+          : 'py-1.5 px-2 rounded-lg text-xs font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      });
+    }
+
+    function setTheme(mode) {
+      state.theme = mode;
+      saveState();
+      applyThemeDOM();
+    }
+
+    function applyThemeDOM() {
+      applyAccentColorDOM();
+      const isDark = state.theme === 'dark' || (state.theme === 'auto' && mediaDark.matches);
+      document.documentElement.classList.toggle('dark', isDark);
+      ['auto', 'light', 'dark'].forEach(m => {
+        const btn = document.getElementById('theme-' + m + '-btn');
+        if (!btn) return;
+        const active = state.theme === m;
+        btn.className = active
+          ? 'py-2 px-2 rounded-lg transition flex items-center justify-center gap-1.5 text-xs font-semibold bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-xs'
+          : 'py-2 px-2 rounded-lg transition flex items-center justify-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      });
+    }
+
+    function setUnit(u) {
+      state.unit = u;
+      saveState();
+      renderAll();
+    }
+
+    function toDisplay(mmVal) {
+      if (state.unit === 'cm') return Number((mmVal / 10).toFixed(2));
+      return Math.round(mmVal * 10) / 10;
+    }
+
+    function fromDisplay(val) {
+      const n = parseFloat(val);
+      if (isNaN(n)) return 0;
+      return state.unit === 'cm' ? n * 10 : n;
+    }
+
+    // ==============================
+    // PERSISTENCE
+    // ==============================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+            state = { ...state, ...parsed };
+          }
+        }
+      } catch (e) { /* sandbox-safe fallback */ }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* sandbox-safe fallback */ }
+    }
+
+    function getActiveProject() {
+      let p = state.projects.find(pr => pr.id === state.activeProjectId);
+      if (!p) {
+        p = state.projects[0];
+        state.activeProjectId = p.id;
+      }
+      return p;
+    }
+
+    // ==============================
+    // PROJECT MANAGEMENT
+    // ==============================
+    function switchProject(id) {
+      state.activeProjectId = id;
+      state.activeMaterialFilter = 'ALL';
+      saveState();
+      renderAll();
+    }
+
+    let lockedScrollY = 0;
+    let isBodyLocked = false;
+
+    function updateBodyScrollLock() {
+      const modalIds = ['settings-modal', 'new-project-modal', 'rename-project-modal', 'edit-part-modal', 'confirm-modal'];
+      const anyOpen = modalIds.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+      if (anyOpen && !isBodyLocked) {
+        lockedScrollY = window.scrollY || window.pageYOffset || 0;
+        isBodyLocked = true;
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${lockedScrollY}px`;
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+      } else if (!anyOpen && isBodyLocked) {
+        isBodyLocked = false;
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.left = '';
+        document.body.style.right = '';
+        document.body.style.width = '';
+        window.scrollTo(0, lockedScrollY);
+      }
+    }
+
+    function openSettingsModal() {
+      const m = document.getElementById('settings-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      updateBodyScrollLock();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById('settings-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      updateBodyScrollLock();
+    }
+
+    function openNewProjectModal() {
+      document.getElementById('new-project-name').value = '';
+      const modal = document.getElementById('new-project-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateBodyScrollLock();
+    }
+
+    function closeNewProjectModal() {
+      const modal = document.getElementById('new-project-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      updateBodyScrollLock();
+    }
+
+    function createNewProject() {
+      const nameInput = document.getElementById('new-project-name').value.trim();
+      const name = nameInput || ('Proje ' + (state.projects.length + 1));
+      const parts = [];
+      const newProj = {
+        id: 'proj_' + Date.now(),
+        name,
+        sheetW: 2100,
+        sheetH: 2800,
+        kerf: 4,
+        trim: 10,
+        cutMode: 'auto',
+        globalGrainLock: false,
+        groupByMaterial: false,
+        parts
+      };
+      state.projects.push(newProj);
+      state.activeProjectId = newProj.id;
+      state.activeMaterialFilter = 'ALL';
+      saveState();
+      closeNewProjectModal();
+      renderAll();
+      showToast('Yeni proje oluşturuldu: ' + name);
+    }
+
+    function openRenameProjectModal() {
+      const cur = getActiveProject();
+      const input = document.getElementById('rename-project-input');
+      input.value = cur.name;
+      const m = document.getElementById('rename-project-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      updateBodyScrollLock();
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => { input.focus(); input.select(); }, 50);
+    }
+
+    function closeRenameProjectModal() {
+      const m = document.getElementById('rename-project-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      updateBodyScrollLock();
+    }
+
+    function saveProjectRename() {
+      const newName = document.getElementById('rename-project-input').value.trim();
+      if (!newName) {
+        showToast('Lütfen geçerli bir proje adı girin.');
+        return;
+      }
+      const cur = getActiveProject();
+      cur.name = newName;
+      saveState();
+      closeRenameProjectModal();
+      renderAll();
+      showToast('Proje adı güncellendi: ' + newName);
+    }
+
+    function duplicateActiveProject() {
+      const cur = getActiveProject();
+      const copy = JSON.parse(JSON.stringify(cur));
+      copy.id = 'proj_' + Date.now();
+      copy.name = cur.name + ' (Kopya)';
+      state.projects.push(copy);
+      state.activeProjectId = copy.id;
+      saveState();
+      renderAll();
+      showToast('Proje kopyalandı.');
+    }
+
+    function deleteActiveProject() {
+      if (state.projects.length <= 1) {
+        showToast('En az bir proje kalmalıdır.');
+        return;
+      }
+      const cur = getActiveProject();
+      askConfirm(
+        'Projeyi Sil',
+        `"${cur.name}" projesini ve içindeki tüm parçaları silmek istediğinize emin misiniz?`,
+        'Evet, Projeyi Sil',
+        () => {
+          state.projects = state.projects.filter(p => p.id !== cur.id);
+          state.activeProjectId = state.projects[0].id;
+          state.activeMaterialFilter = 'ALL';
+          saveState();
+          renderAll();
+          showToast('Proje silindi.');
+        }
+      );
+    }
+
+    // ==============================
+    // SETTINGS & PARTS CRUD
+    // ==============================
+    function onSheetPresetChange(val) {
+      const proj = getActiveProject();
+      if (val !== 'custom') {
+        const [w, h] = val.split('x').map(Number);
+        proj.sheetW = w;
+        proj.sheetH = h;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function onSheetDimInput() {
+      const proj = getActiveProject();
+      const w = fromDisplay(document.getElementById('sheet-w').value);
+      const h = fromDisplay(document.getElementById('sheet-h').value);
+      if (w >= 50 && h >= 50) {
+        proj.sheetW = w;
+        proj.sheetH = h;
+        saveState();
+        runAndRenderOptimization();
+      }
+    }
+
+    function onSettingChange(field, value) {
+      const proj = getActiveProject();
+      proj[field] = value;
+      saveState();
+      renderAll();
+    }
+
+    function addPart(e) {
+      e.preventDefault();
+      const proj = getActiveProject();
+      const name = document.getElementById('part-name').value.trim();
+      const material = document.getElementById('part-material').value.trim() || '18mm MDFLam Gövde';
+      const w = fromDisplay(document.getElementById('part-w').value);
+      const h = fromDisplay(document.getElementById('part-h').value);
+      const qty = Math.max(1, parseInt(document.getElementById('part-qty').value, 10) || 1);
+      const bandMm = parseFloat(document.getElementById('part-band-mm').value) || 0.8;
+      const grain = document.getElementById('part-grain').checked;
+      const bands = {
+        t: document.getElementById('band-top').checked,
+        b: document.getElementById('band-bottom').checked,
+        l: document.getElementById('band-left').checked,
+        r: document.getElementById('band-right').checked
+      };
+
+      if (!name || w <= 0 || h <= 0) {
+        showToast('Lütfen geçerli parça adı ve ölçü girin.');
+        return;
+      }
+
+      proj.parts.push({
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name, material, w, h, qty, grain, bandMm, bands
+      });
+
+      document.getElementById('part-name').value = '';
+      document.getElementById('part-w').value = '';
+      document.getElementById('part-h').value = '';
+      saveState();
+      renderAll();
+      showToast('Parça eklendi: ' + name);
+    }
+
+    let editingPartId = null;
+
+    function openEditPartModal(id) {
+      const proj = getActiveProject();
+      const p = proj.parts.find(x => x.id === id);
+      if (!p) return;
+      editingPartId = id;
+      document.getElementById('edit-part-name').value = p.name;
+      document.getElementById('edit-part-material').value = p.material || '';
+      document.getElementById('edit-part-w').value = toDisplay(p.w);
+      document.getElementById('edit-part-h').value = toDisplay(p.h);
+      document.getElementById('edit-part-qty').value = p.qty;
+      document.getElementById('edit-part-band-mm').value = String(p.bandMm || 0.8);
+      document.getElementById('edit-band-top').checked = Boolean(p.bands?.t);
+      document.getElementById('edit-band-bottom').checked = Boolean(p.bands?.b);
+      document.getElementById('edit-band-left').checked = Boolean(p.bands?.l);
+      document.getElementById('edit-band-right').checked = Boolean(p.bands?.r);
+      document.getElementById('edit-part-grain').checked = Boolean(p.grain);
+
+      const m = document.getElementById('edit-part-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      updateBodyScrollLock();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeEditPartModal() {
+      editingPartId = null;
+      const m = document.getElementById('edit-part-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      updateBodyScrollLock();
+    }
+
+    function savePartEdit() {
+      if (!editingPartId) return;
+      const proj = getActiveProject();
+      const p = proj.parts.find(x => x.id === editingPartId);
+      if (!p) return;
+
+      const name = document.getElementById('edit-part-name').value.trim();
+      const material = document.getElementById('edit-part-material').value.trim() || '18mm MDFLam Gövde';
+      const w = fromDisplay(document.getElementById('edit-part-w').value);
+      const h = fromDisplay(document.getElementById('edit-part-h').value);
+      const qty = Math.max(1, parseInt(document.getElementById('edit-part-qty').value, 10) || 1);
+      if (!name || w <= 0 || h <= 0) {
+        showToast('Lütfen geçerli parça adı ve ölçü girin.');
+        return;
+      }
+
+      p.name = name;
+      p.material = material;
+      p.w = w;
+      p.h = h;
+      p.qty = qty;
+      p.bandMm = parseFloat(document.getElementById('edit-part-band-mm').value) || 0.8;
+      p.bands = {
+        t: document.getElementById('edit-band-top').checked,
+        b: document.getElementById('edit-band-bottom').checked,
+        l: document.getElementById('edit-band-left').checked,
+        r: document.getElementById('edit-band-right').checked
+      };
+      p.grain = document.getElementById('edit-part-grain').checked;
+
+      saveState();
+      closeEditPartModal();
+      renderAll();
+      showToast('Parça güncellendi: ' + name);
+    }
+
+    function duplicatePart(id) {
+      const proj = getActiveProject();
+      const idx = proj.parts.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      const src = proj.parts[idx];
+      askConfirm(
+        'Parçayı Çoğalt',
+        `"${src.name}" (${toDisplay(src.w)}×${toDisplay(src.h)} ${state.unit}, ${src.qty} adet) parçasının ölçü, malzeme ve kenar bandı bilgileriyle birebir kopyası hemen altına eklensin mi?`,
+        'Evet, Çoğalt',
+        () => {
+          const copy = JSON.parse(JSON.stringify(src));
+          copy.id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          proj.parts.splice(idx + 1, 0, copy);
+          saveState();
+          renderAll();
+          showToast('Parça çoğaltıldı.');
+        },
+        'primary'
+      );
+    }
+
+    function removePart(id) {
+      const proj = getActiveProject();
+      const target = proj.parts.find(p => p.id === id);
+      if (!target) return;
+      askConfirm(
+        'Parçayı Sil',
+        `"${target.name}" (${toDisplay(target.w)}×${toDisplay(target.h)} ${state.unit}) parçasını kesim listesinden silmek istediğinize emin misiniz?`,
+        'Evet, Sil',
+        () => {
+          proj.parts = proj.parts.filter(p => p.id !== id);
+          saveState();
+          renderAll();
+          showToast('Parça silindi.');
+        }
+      );
+    }
+
+    function updatePartQty(id, delta) {
+      const proj = getActiveProject();
+      const p = proj.parts.find(x => x.id === id);
+      if (!p) return;
+      p.qty = Math.max(1, p.qty + delta);
+      saveState();
+      renderAll();
+    }
+
+    function togglePartGrain(id) {
+      const proj = getActiveProject();
+      const p = proj.parts.find(x => x.id === id);
+      if (!p) return;
+      p.grain = !p.grain;
+      saveState();
+      renderAll();
+    }
+
+    function clearAllParts() {
+      const proj = getActiveProject();
+      if (proj.parts.length === 0) return;
+      askConfirm(
+        'Listeyi Temizle',
+        `"${proj.name}" projesindeki tüm parçaları (${proj.parts.length} kalem) silmek istediğinize emin misiniz?`,
+        'Evet, Tümünü Sil',
+        () => {
+          proj.parts = [];
+          saveState();
+          renderAll();
+          showToast('Kesim listesi temizlendi.');
+        }
+      );
+    }
+
+    // ==============================
+    // 2D GUILLOTINE PACKING ENGINE
+    // ==============================
+    function packMaterialGroup(items, sheetW, sheetH, kerf, trim, cutMode, globalGrainLock) {
+      const usableW = Math.max(1, sheetW - 2 * trim);
+      const usableH = Math.max(1, sheetH - 2 * trim);
+
+      const expanded = [];
+      const oversized = [];
+      items.forEach((p, groupIdx) => {
+        const canRotate = !(globalGrainLock || p.grain);
+        const fitsNormal = p.w <= usableW && p.h <= usableH;
+        const fitsRotated = canRotate && (p.h <= usableW && p.w <= usableH);
+        if (!fitsNormal && !fitsRotated) {
+          oversized.push(p);
+          return;
+        }
+        for (let i = 0; i < p.qty; i++) {
+          expanded.push({
+            uid: p.id + '_' + i,
+            partId: p.id,
+            name: p.name,
+            material: p.material,
+            w: p.w,
+            h: p.h,
+            canRotate,
+            bandMm: p.bandMm,
+            bands: p.bands,
+            color: PART_PALETTE[groupIdx % PART_PALETTE.length]
+          });
+        }
+      });
+
+      if (expanded.length === 0) {
+        return { sheets: [], oversized, totalCutLengthMm: 0, totalUsedArea: 0, totalGrossArea: 0, reusableArea: 0, realWasteArea: 0 };
+      }
+
+      const sorts = ['area', 'maxside', 'minside', 'perimeter', 'height', 'width'];
+      const heuristics = ['topFirst', 'leftFirst', 'bssf', 'blsf', 'baf'];
+      const splits = cutMode === 'auto'
+        ? ['horizontal', 'vertical', 'sas', 'las']
+        : (cutMode === 'horizontal' ? ['horizontal'] : ['vertical']);
+
+      const strategies = [];
+      for (const sort of sorts) {
+        for (const heuristic of heuristics) {
+          for (const split of splits) {
+            strategies.push({ sort, heuristic, split });
+          }
+        }
+      }
+
+      let bestResult = null;
+      for (const strat of strategies) {
+        const res = runSingleStrategy(expanded, usableW, usableH, trim, kerf, strat);
+        if (!bestResult || isBetterResult(res, bestResult)) {
+          bestResult = res;
+        }
+      }
+
+      return { ...bestResult, oversized };
+    }
+
+    function isBetterResult(a, b) {
+      if (a.sheets.length !== b.sheets.length) return a.sheets.length < b.sheets.length;
+      // Prioritize keeping the largest single contiguous offcut intact
+      if (Math.abs(a.maxSingleOffcut - b.maxSingleOffcut) > 5000) return a.maxSingleOffcut > b.maxSingleOffcut;
+      // Next, minimize the bounding box of placed parts (tightest corner packing)
+      if (Math.abs(a.boundingArea - b.boundingArea) > 5000) return a.boundingArea < b.boundingArea;
+      if (Math.abs(a.realWasteArea - b.realWasteArea) > 1000) return a.realWasteArea < b.realWasteArea;
+      return a.totalCutLengthMm < b.totalCutLengthMm;
+    }
+
+    function runSingleStrategy(items, usableW, usableH, trim, kerf, strat) {
+      const sorted = [...items].sort((a, b) => {
+        if (strat.sort === 'height') {
+          const ha = a.canRotate ? Math.max(a.w, a.h) : a.h;
+          const hb = b.canRotate ? Math.max(b.w, b.h) : b.h;
+          return hb !== ha ? hb - ha : (b.w * b.h) - (a.w * a.h);
+        }
+        if (strat.sort === 'width') {
+          const wa = a.canRotate ? Math.max(a.w, a.h) : a.w;
+          const wb = b.canRotate ? Math.max(b.w, b.h) : b.w;
+          return wb !== wa ? wb - wa : (b.w * b.h) - (a.w * a.h);
+        }
+        if (strat.sort === 'maxside') {
+          const ma = Math.max(a.w, a.h), mb = Math.max(b.w, b.h);
+          return mb !== ma ? mb - ma : (b.w * b.h) - (a.w * a.h);
+        }
+        if (strat.sort === 'minside') {
+          const ma = Math.min(a.w, a.h), mb = Math.min(b.w, b.h);
+          return mb !== ma ? mb - ma : (b.w * b.h) - (a.w * a.h);
+        }
+        if (strat.sort === 'perimeter') {
+          return (b.w + b.h) - (a.w + a.h);
+        }
+        return (b.w * b.h) - (a.w * a.h);
+      });
+
+      const sheets = [];
+      function createSheet() {
+        return {
+          freeRects: [{ x: trim, y: trim, w: usableW, h: usableH }],
+          placed: [],
+          cuts: [],
+          usedArea: 0
+        };
+      }
+
+      for (const item of sorted) {
+        let bestPlacement = null;
+        for (let sIdx = 0; sIdx < sheets.length; sIdx++) {
+          const cand = findBestRectInSheet(sheets[sIdx], item, strat.heuristic);
+          if (cand && (!bestPlacement || cand.score < bestPlacement.score)) {
+            bestPlacement = { sIdx, ...cand };
+          }
+        }
+        if (!bestPlacement) {
+          const newSheet = createSheet();
+          sheets.push(newSheet);
+          const cand = findBestRectInSheet(newSheet, item, strat.heuristic);
+          bestPlacement = { sIdx: sheets.length - 1, ...cand };
+        }
+        placeAndSplit(sheets[bestPlacement.sIdx], bestPlacement.rectIdx, item, bestPlacement.pw, bestPlacement.ph, bestPlacement.rotated, kerf, strat.split);
+      }
+
+      const sheetGrossArea = (usableW + 2 * trim) * (usableH + 2 * trim);
+      const totalGross = sheets.length * sheetGrossArea;
+      let totalUsed = 0;
+      let totalCutLengthMm = 0;
+      let reusableArea = 0;
+      let maxSingleOffcut = 0;
+
+      sheets.forEach(s => {
+        mergeFreeRects(s.freeRects, kerf);
+        totalUsed += s.usedArea;
+        s.cuts.forEach(c => {
+          totalCutLengthMm += Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+        });
+        if (trim > 0) {
+          totalCutLengthMm += 2 * (usableW + 2 * trim) + 2 * usableH;
+        }
+        s.reusableOffcuts = s.freeRects.filter(r => r.w >= 300 && r.h >= 300);
+        s.reusableArea = s.reusableOffcuts.reduce((acc, r) => {
+          const area = r.w * r.h;
+          if (area > maxSingleOffcut) maxSingleOffcut = area;
+          return acc + area;
+        }, 0);
+        reusableArea += s.reusableArea;
+      });
+
+      let boundingArea = 0;
+      sheets.forEach(s => {
+        let maxX = trim, maxY = trim;
+        s.placed.forEach(p => {
+          if (p.x + p.pw > maxX) maxX = p.x + p.pw;
+          if (p.y + p.ph > maxY) maxY = p.y + p.ph;
+        });
+        boundingArea += (maxX - trim) * (maxY - trim);
+      });
+      const realWasteArea = Math.max(0, totalGross - totalUsed - reusableArea);
+      const wastePct = totalGross > 0 ? (realWasteArea / totalGross) * 100 : 0;
+      return { sheets, wastePct, totalUsedArea: totalUsed, totalGrossArea: totalGross, reusableArea, realWasteArea, maxSingleOffcut, boundingArea, totalCutLengthMm };
+    }
+
+    function mergeFreeRects(rects, kerf) {
+      let merged = true;
+      while (merged) {
+        merged = false;
+        for (let i = 0; i < rects.length && !merged; i++) {
+          for (let j = i + 1; j < rects.length && !merged; j++) {
+            const a = rects[i], b = rects[j];
+            // Same Y and H, adjacent X
+            if (Math.abs(a.y - b.y) < 0.5 && Math.abs(a.h - b.h) < 0.5) {
+              if (Math.abs((a.x + a.w + kerf) - b.x) < 1.5 || Math.abs((a.x + a.w) - b.x) < 1.5) {
+                a.w = (b.x + b.w) - a.x;
+                rects.splice(j, 1);
+                merged = true;
+              } else if (Math.abs((b.x + b.w + kerf) - a.x) < 1.5 || Math.abs((b.x + b.w) - a.x) < 1.5) {
+                b.w = (a.x + a.w) - b.x;
+                rects.splice(i, 1);
+                merged = true;
+              }
+            }
+            // Same X and W, adjacent Y
+            else if (Math.abs(a.x - b.x) < 0.5 && Math.abs(a.w - b.w) < 0.5) {
+              if (Math.abs((a.y + a.h + kerf) - b.y) < 1.5 || Math.abs((a.y + a.h) - b.y) < 1.5) {
+                a.h = (b.y + b.h) - a.y;
+                rects.splice(j, 1);
+                merged = true;
+              } else if (Math.abs((b.y + b.h + kerf) - a.y) < 1.5 || Math.abs((b.y + b.h) - a.y) < 1.5) {
+                b.h = (a.y + a.h) - b.y;
+                rects.splice(i, 1);
+                merged = true;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function findBestRectInSheet(sheet, item, heuristic) {
+      let best = null;
+      for (let i = 0; i < sheet.freeRects.length; i++) {
+        const r = sheet.freeRects[i];
+        const orientations = [{ pw: item.w, ph: item.h, rotated: false }];
+        if (item.canRotate && item.w !== item.h) {
+          orientations.push({ pw: item.h, ph: item.w, rotated: true });
+        }
+        for (const o of orientations) {
+          if (o.pw <= r.w + 0.001 && o.ph <= r.h + 0.001) {
+            const remW = Math.max(0, r.w - o.pw);
+            const remH = Math.max(0, r.h - o.ph);
+            let score = 0;
+            if (heuristic === 'topFirst') {
+              // Fill top rows tightly first to preserve one giant bottom offcut
+              score = (r.y + o.ph) * 100000 + r.x * 10 + remH;
+            } else if (heuristic === 'leftFirst') {
+              // Fill left columns tightly first to preserve one giant right offcut
+              score = (r.x + o.pw) * 100000 + r.y * 10 + remW;
+            } else if (heuristic === 'bssf') {
+              score = Math.min(remW, remH) * 100000 + Math.max(remW, remH) + r.y * 0.01;
+            } else if (heuristic === 'blsf') {
+              score = Math.max(remW, remH) * 100000 + Math.min(remW, remH) + r.y * 0.01;
+            } else {
+              score = (r.w * r.h - o.pw * o.ph) + r.y * 0.01;
+            }
+            if (!best || score < best.score) {
+              best = { rectIdx: i, pw: o.pw, ph: o.ph, rotated: o.rotated, score };
+            }
+          }
+        }
+      }
+      return best;
+    }
+
+    function placeAndSplit(sheet, rectIdx, item, pw, ph, rotated, kerf, splitMode) {
+      const r = sheet.freeRects.splice(rectIdx, 1)[0];
+      sheet.placed.push({ ...item, x: r.x, y: r.y, pw, ph, rotated });
+      sheet.usedArea += pw * ph;
+
+      const rightW = r.w - pw - kerf;
+      const bottomH = r.h - ph - kerf;
+
+      let splitHoriz = splitMode === 'horizontal';
+      if (splitMode === 'sas') {
+        splitHoriz = r.w < r.h;
+      } else if (splitMode === 'las') {
+        splitHoriz = r.w >= r.h;
+      }
+
+      if (splitHoriz) {
+        if (bottomH > 1) {
+          sheet.cuts.push({ x1: r.x, y1: r.y + ph + kerf / 2, x2: r.x + r.w, y2: r.y + ph + kerf / 2 });
+          sheet.freeRects.push({ x: r.x, y: r.y + ph + kerf, w: r.w, h: bottomH });
+        }
+        if (rightW > 1) {
+          sheet.cuts.push({ x1: r.x + pw + kerf / 2, y1: r.y, x2: r.x + pw + kerf / 2, y2: r.y + ph });
+          sheet.freeRects.push({ x: r.x + pw + kerf, y: r.y, w: rightW, h: ph });
+        }
+      } else {
+        if (rightW > 1) {
+          sheet.cuts.push({ x1: r.x + pw + kerf / 2, y1: r.y, x2: r.x + pw + kerf / 2, y2: r.y + r.h });
+          sheet.freeRects.push({ x: r.x + pw + kerf, y: r.y, w: rightW, h: r.h });
+        }
+        if (bottomH > 1) {
+          sheet.cuts.push({ x1: r.x, y1: r.y + ph + kerf / 2, x2: r.x + pw, y2: r.y + ph + kerf / 2 });
+          sheet.freeRects.push({ x: r.x, y: r.y + ph + kerf, w: pw, h: bottomH });
+        }
+      }
+    }
+
+    // ==============================
+    // RENDERING
+    // ==============================
+    function renderAll() {
+      applyThemeDOM();
+      const proj = getActiveProject();
+
+      // Unit buttons & labels
+      document.getElementById('unit-mm-btn').className = state.unit === 'mm'
+        ? 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-xs'
+        : 'px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300';
+      document.getElementById('unit-cm-btn').className = state.unit === 'cm'
+        ? 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-xs'
+        : 'px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300';
+      document.querySelectorAll('.unit-label').forEach(el => { el.textContent = state.unit; });
+
+      // Project selector
+      const projSelect = document.getElementById('project-select');
+      projSelect.innerHTML = state.projects.map(p =>
+        `<option value="${p.id}" ${p.id === proj.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
+      ).join('');
+
+      // Sheet settings
+      const presetKey = `${proj.sheetW}x${proj.sheetH}`;
+      const presetEl = document.getElementById('sheet-preset');
+      const hasPreset = Array.from(presetEl.options).some(o => o.value === presetKey);
+      presetEl.value = hasPreset ? presetKey : 'custom';
+
+      document.getElementById('sheet-w').value = toDisplay(proj.sheetW);
+      document.getElementById('sheet-h').value = toDisplay(proj.sheetH);
+      document.getElementById('kerf-input').value = proj.kerf;
+      document.getElementById('trim-input').value = proj.trim;
+      document.getElementById('global-grain-lock').checked = proj.globalGrainLock;
+      const byMat = Boolean(proj.groupByMaterial);
+      document.getElementById('group-by-material').checked = byMat;
+      document.getElementById('pack-all-btn').className = !byMat
+        ? 'px-2.5 py-1 rounded-lg font-semibold transition bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-xs'
+        : 'px-2.5 py-1 rounded-lg font-medium transition text-slate-600 dark:text-slate-300';
+      document.getElementById('pack-mat-btn').className = byMat
+        ? 'px-2.5 py-1 rounded-lg font-semibold transition bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-xs'
+        : 'px-2.5 py-1 rounded-lg font-medium transition text-slate-600 dark:text-slate-300';
+
+      renderCutModeButtons();
+      renderPartsList();
+      runAndRenderOptimization();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCutModeButtons() {
+      const proj = getActiveProject();
+      ['auto', 'horizontal', 'vertical'].forEach(m => {
+        const btn = document.getElementById('mode-' + m);
+        const active = proj.cutMode === m;
+        btn.className = active
+          ? 'px-2.5 py-2 rounded-xl border border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-semibold transition text-center'
+          : 'px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold transition text-center';
+      });
+    }
+
+    function renderPartsList() {
+      const proj = getActiveProject();
+      const container = document.getElementById('parts-list-container');
+      const totalCount = proj.parts.reduce((acc, p) => acc + p.qty, 0);
+      document.getElementById('total-parts-count').textContent = totalCount;
+
+      if (proj.parts.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Henüz parça eklenmedi. Yukarıdaki formdan parça ekleyin.</div>`;
+        return;
+      }
+
+      container.innerHTML = proj.parts.map((p, idx) => {
+        const color = PART_PALETTE[idx % PART_PALETTE.length];
+        const bandList = [];
+        if (p.bands?.t) bandList.push('Ü');
+        if (p.bands?.b) bandList.push('A');
+        if (p.bands?.l) bandList.push('S');
+        if (p.bands?.r) bandList.push('Sa');
+        const bandText = bandList.length ? `${bandList.join('·')} (${p.bandMm}mm)` : 'Bantsız';
+
+        return `
+          <div class="subtle-box rounded-xl px-2.5 py-2 flex flex-col gap-1.5">
+            <!-- Row 1: Full-width Name + Compact Qty -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>
+                <span class="text-xs font-bold truncate">${escapeHtml(p.name)}</span>
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" onclick="updatePartQty('${p.id}', -1)" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700">-</button>
+                <span class="w-6 text-center text-xs font-mono font-bold">${p.qty}</span>
+                <button type="button" onclick="updatePartQty('${p.id}', 1)" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700">+</button>
+              </div>
+            </div>
+
+            <!-- Row 2: Dimensions, Material, Badges + Action Icons -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0 text-[11px] text-slate-500 dark:text-slate-400">
+                <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">${toDisplay(p.w)}×${toDisplay(p.h)} ${state.unit}</span>
+                <span class="opacity-40">·</span>
+                <span class="truncate max-w-[120px]">${escapeHtml(p.material)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700/70 font-medium">${bandText}</span>
+                <button type="button" onclick="togglePartGrain('${p.id}')" class="text-[10px] px-1.5 py-0.5 rounded font-medium ${p.grain ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-slate-200/70 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300'}">
+                  ${p.grain ? 'Kilitli' : 'Serbest'}
+                </button>
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" onclick="openEditPartModal('${p.id}')" title="Düzenle" class="w-6 h-6 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="duplicatePart('${p.id}')" title="Çoğalt" class="w-6 h-6 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500">
+                  <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="removePart('${p.id}')" title="Sil" class="w-6 h-6 rounded-md hover:bg-red-100 dark:hover:bg-red-950/50 flex items-center justify-center text-red-500">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function runAndRenderOptimization() {
+      const proj = getActiveProject();
+      const groups = {};
+      const byMat = Boolean(proj.groupByMaterial);
+      proj.parts.forEach(p => {
+        const mat = byMat ? (p.material || 'Genel') : 'Tüm Parçalar (Birleşik)';
+        if (!groups[mat]) groups[mat] = [];
+        groups[mat].push(p);
+      });
+
+      const groupNames = Object.keys(groups);
+      if (state.activeMaterialFilter !== 'ALL' && !groups[state.activeMaterialFilter]) {
+        state.activeMaterialFilter = 'ALL';
+      }
+
+      const groupResults = {};
+      let totalSheets = 0;
+      let totalUsedArea = 0;
+      let totalGrossArea = 0;
+      let totalCutLen = 0;
+      let allOversized = [];
+
+      groupNames.forEach(mat => {
+        const res = packMaterialGroup(groups[mat], proj.sheetW, proj.sheetH, proj.kerf, proj.trim, proj.cutMode, proj.globalGrainLock);
+        groupResults[mat] = res;
+        totalSheets += res.sheets.length;
+        totalUsedArea += res.totalUsedArea || 0;
+        totalGrossArea += res.totalGrossArea || 0;
+        totalCutLen += res.totalCutLengthMm || 0;
+        if (res.oversized.length) allOversized.push(...res.oversized);
+      });
+
+      // Calculate total PVC edge banding meters
+      let totalBandMm = 0;
+      proj.parts.forEach(p => {
+        if (!p.bands) return;
+        let perPiece = 0;
+        if (p.bands.t) perPiece += p.w;
+        if (p.bands.b) perPiece += p.w;
+        if (p.bands.l) perPiece += p.h;
+        if (p.bands.r) perPiece += p.h;
+        totalBandMm += perPiece * p.qty;
+      });
+
+      let totalReusableArea = 0;
+      let totalRealWasteArea = 0;
+      groupNames.forEach(mat => {
+        totalReusableArea += groupResults[mat].reusableArea || 0;
+        totalRealWasteArea += groupResults[mat].realWasteArea || 0;
+      });
+      const reusableAreaM2 = totalReusableArea / 1e6;
+      const wasteAreaM2 = totalRealWasteArea / 1e6;
+      const usedAreaM2 = totalUsedArea / 1e6;
+      const wastePct = totalGrossArea > 0 ? (totalRealWasteArea / totalGrossArea) * 100 : 0;
+      const usagePct = totalGrossArea > 0 ? (totalUsedArea / totalGrossArea) * 100 : 0;
+
+      lastOptimization = { proj, groupNames, groupResults, totalSheets, wastePct, wasteAreaM2, reusableAreaM2, usedAreaM2, totalCutLen, totalBandMm };
+
+      // Update KPIs
+      document.getElementById('kpi-sheets').textContent = totalSheets;
+      document.getElementById('kpi-sheets-sub').textContent = `${groupNames.length} plaka grubu`;
+      document.getElementById('kpi-waste').textContent = `%${wastePct.toFixed(1)}`;
+      document.getElementById('kpi-waste-sub').textContent = `${reusableAreaM2.toFixed(2)} m² artık · %${usagePct.toFixed(0)} doluluk`;
+      document.getElementById('kpi-cut-len').textContent = `${(totalCutLen / 1000).toFixed(1)} m`;
+      document.getElementById('kpi-used-area').textContent = `${usedAreaM2.toFixed(2)} m² net alan`;
+      document.getElementById('kpi-band-len').textContent = `${(totalBandMm / 1000).toFixed(1)} m`;
+
+      // Warnings
+      const warnBox = document.getElementById('warnings-box');
+      if (allOversized.length > 0) {
+        warnBox.classList.remove('hidden');
+        warnBox.innerHTML = `<div class="font-bold">Plakaya Sığmayan Parçalar:</div>` +
+          allOversized.map(o => `<div>• ${escapeHtml(o.name)} (${toDisplay(o.w)}×${toDisplay(o.h)} ${state.unit}) plaka net ölçüsünü aşıyor.</div>`).join('');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      // Material Tabs
+      const tabsEl = document.getElementById('material-tabs');
+      if (groupNames.length > 0) {
+        let tabsHtml = `<button type="button" onclick="setMaterialFilter('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${state.activeMaterialFilter === 'ALL' ? 'bg-amber-600 text-white' : 'subtle-box text-slate-600 dark:text-slate-300'}">Tümü (${totalSheets} plaka)</button>`;
+        groupNames.forEach(mat => {
+          const cnt = groupResults[mat].sheets.length;
+          tabsHtml += `<button type="button" onclick="setMaterialFilter('${escapeAttr(mat)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${state.activeMaterialFilter === mat ? 'bg-amber-600 text-white' : 'subtle-box text-slate-600 dark:text-slate-300'}">${escapeHtml(mat)} (${cnt})</button>`;
+        });
+        tabsEl.innerHTML = tabsHtml;
+      } else {
+        tabsEl.innerHTML = '';
+      }
+
+      renderPlaques(groupNames, groupResults, proj);
+    }
+
+    function setMaterialFilter(mat) {
+      state.activeMaterialFilter = mat;
+      runAndRenderOptimization();
+    }
+
+    function renderPlaques(groupNames, groupResults, proj) {
+      const container = document.getElementById('plaques-container');
+      const matsToShow = state.activeMaterialFilter === 'ALL' ? groupNames : [state.activeMaterialFilter];
+
+      if (matsToShow.length === 0 || lastOptimization.totalSheets === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-sm text-slate-400">Yerleşim planı görmek için parça ekleyin.</div>`;
+        return;
+      }
+
+      let html = '';
+      let globalSheetNumber = 0;
+
+      matsToShow.forEach(mat => {
+        const res = groupResults[mat];
+        res.sheets.forEach((sheet, idx) => {
+          globalSheetNumber++;
+          const sheetArea = proj.sheetW * proj.sheetH;
+          const sheetUsedPct = (sheet.usedArea / sheetArea) * 100;
+          const usableOffcuts = sheet.freeRects.filter(r => r.w >= 300 && r.h >= 300);
+          const sheetReusablePct = ((sheet.reusableArea || 0) / sheetArea) * 100;
+          const sheetRealWastePct = Math.max(0, 100 - sheetUsedPct - sheetReusablePct);
+
+          // Build SVG
+          const svgParts = sheet.placed.map((p, pIdx) => {
+            const isTallNarrow = p.ph > p.pw * 1.35 && p.pw < 500;
+            const textSpanW = isTallNarrow ? p.ph : p.pw;
+            const textSpanH = isTallNarrow ? p.pw : p.ph;
+            const label = p.name.length > 18 ? p.name.slice(0, 17) + '…' : p.name;
+            const dimLabel = `${toDisplay(p.pw)}×${toDisplay(p.ph)}${p.rotated ? ' ↻' : ''}`;
+            const maxChars = Math.max(label.length, dimLabel.length);
+            const fontSize = Math.max(22, Math.min(46, textSpanH * 0.22, (textSpanW * 0.84) / (maxChars * 0.56)));
+            const showText = textSpanW > 140 && textSpanH > 85;
+            const cx = p.x + p.pw / 2;
+            const cy = p.y + p.ph / 2;
+            const textTransform = isTallNarrow ? `transform="rotate(-90 ${cx} ${cy})"` : '';
+
+            // Edge banding highlight lines (oriented with rotation)
+            const b = p.bands || {};
+            const bt = p.rotated ? b.l : b.t;
+            const bb = p.rotated ? b.r : b.b;
+            const bl = p.rotated ? b.b : b.l;
+            const br = p.rotated ? b.t : b.r;
+            let bandLines = '';
+            const strokeW = Math.max(6, proj.sheetW * 0.004);
+            if (bt) bandLines += `<line x1="${p.x}" y1="${p.y + strokeW/2}" x2="${p.x + p.pw}" y2="${p.y + strokeW/2}" stroke="#ef4444" stroke-width="${strokeW}" />`;
+            if (bb) bandLines += `<line x1="${p.x}" y1="${p.y + p.ph - strokeW/2}" x2="${p.x + p.pw}" y2="${p.y + p.ph - strokeW/2}" stroke="#ef4444" stroke-width="${strokeW}" />`;
+            if (bl) bandLines += `<line x1="${p.x + strokeW/2}" y1="${p.y}" x2="${p.x + strokeW/2}" y2="${p.y + p.ph}" stroke="#ef4444" stroke-width="${strokeW}" />`;
+            if (br) bandLines += `<line x1="${p.x + p.pw - strokeW/2}" y1="${p.y}" x2="${p.x + p.pw - strokeW/2}" y2="${p.y + p.ph}" stroke="#ef4444" stroke-width="${strokeW}" />`;
+
+            return `
+              <g class="part-svg-rect" onclick="inspectPart('${escapeAttr(mat)}', ${idx}, ${pIdx})" onmouseenter="inspectPart('${escapeAttr(mat)}', ${idx}, ${pIdx})">
+                <rect x="${p.x}" y="${p.y}" width="${p.pw}" height="${p.ph}" fill="${p.color}" fill-opacity="0.24" stroke="${p.color}" stroke-width="3" />
+                ${bandLines}
+                ${showText ? `
+                  <g ${textTransform}>
+                    <text x="${cx}" y="${cy - fontSize * 0.45}" text-anchor="middle" dominant-baseline="middle" font-size="${fontSize}" font-weight="700" fill="currentColor">${escapeHtml(label)}</text>
+                    <text x="${cx}" y="${cy + fontSize * 0.7}" text-anchor="middle" dominant-baseline="middle" font-size="${fontSize * 0.82}" font-family="JetBrains Mono, monospace" fill="currentColor" opacity="0.85">${dimLabel}</text>
+                  </g>
+                ` : ''}
+              </g>
+            `;
+          }).join('');
+
+          const svgOffcuts = usableOffcuts.map(r => {
+            const fSize = Math.max(24, Math.min(44, Math.min(r.w, r.h) * 0.14));
+            return `
+              <g>
+                <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-width="2" stroke-dasharray="14 10" />
+                ${r.w > 180 && r.h > 110 ? `
+                  <text x="${r.x + r.w / 2}" y="${r.y + r.h / 2}" text-anchor="middle" dominant-baseline="middle" font-size="${fSize}" font-family="JetBrains Mono, monospace" fill="#059669">Artık ${toDisplay(r.w)}×${toDisplay(r.h)}</text>
+                ` : ''}
+              </g>
+            `;
+          }).join('');
+
+          const svgCuts = sheet.cuts.map(c =>
+            `<line x1="${c.x1}" y1="${c.y1}" x2="${c.x2}" y2="${c.y2}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 8" opacity="0.7" />`
+          ).join('');
+
+          html += `
+            <div class="subtle-box rounded-2xl p-3 sm:p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="font-bold flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-lg bg-amber-600 text-white font-mono">Plaka #${idx + 1}</span>
+                  <span>${escapeHtml(mat)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
+                  <span>${sheet.placed.length} parça</span>
+                  <span class="text-blue-600 dark:text-blue-400 font-semibold">Kullanım: %${sheetUsedPct.toFixed(1)}</span>
+                  <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Artık: %${sheetReusablePct.toFixed(1)}</span>
+                  <span class="font-semibold ${sheetRealWastePct > 15 ? 'text-amber-600' : 'text-slate-600 dark:text-slate-300'}">Gerçek Fire: %${sheetRealWastePct.toFixed(1)}</span>
+                </div>
+              </div>
+
+              <div class="w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2">
+                <svg viewBox="0 0 ${proj.sheetW} ${proj.sheetH}" class="w-full h-auto max-h-[520px] text-slate-800 dark:text-slate-100 select-none">
+                  <!-- Sheet Base -->
+                  <rect x="0" y="0" width="${proj.sheetW}" height="${proj.sheetH}" fill="none" stroke="#64748b" stroke-width="4" />
+                  <!-- Usable Area (Trim) -->
+                  ${proj.trim > 0 ? `<rect x="${proj.trim}" y="${proj.trim}" width="${proj.sheetW - 2 * proj.trim}" height="${proj.sheetH - 2 * proj.trim}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="12 8" opacity="0.5" />` : ''}
+                  ${svgOffcuts}
+                  ${svgCuts}
+                  ${svgParts}
+                </svg>
+              </div>
+            </div>
+          `;
+        });
+      });
+
+      container.innerHTML = html;
+    }
+
+    function inspectPart(mat, sheetIdx, partIdx) {
+      if (!lastOptimization) return;
+      const sheet = lastOptimization.groupResults[mat]?.sheets[sheetIdx];
+      if (!sheet) return;
+      const p = sheet.placed[partIdx];
+      if (!p) return;
+
+      const b = p.bands || {};
+      const sides = [b.t && 'Üst', b.b && 'Alt', b.l && 'Sol', b.r && 'Sağ'].filter(Boolean);
+      const bandInfo = sides.length ? `${sides.join(', ')} (${p.bandMm} mm PVC)` : 'Kenar bandı yok';
+
+      document.getElementById('part-inspector').innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="w-3 h-3 rounded-full inline-block" style="background:${p.color}"></span>
+          <span class="font-bold">${escapeHtml(p.name)}</span>
+          <span class="font-mono text-amber-600 dark:text-amber-400 font-semibold">${toDisplay(p.w)} × ${toDisplay(p.h)} ${state.unit}</span>
+          ${p.rotated ? '<span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold">90° Döndürüldü</span>' : ''}
+        </div>
+        <div class="text-slate-500 dark:text-slate-400 font-mono">
+          Konum: X=${toDisplay(p.x)}, Y=${toDisplay(p.y)} · ${bandInfo}
+        </div>
+      `;
+    }
+
+    // ==============================
+    // VECTOR PDF EXPORT (NO PRINT DIALOG)
+    // ==============================
+    function trSafe(str) {
+      return String(str || '')
+        .replace(/ğ/g, 'g').replace(/Ğ/g, 'G')
+        .replace(/ü/g, 'u').replace(/Ü/g, 'U')
+        .replace(/ş/g, 's').replace(/Ş/g, 'S')
+        .replace(/ı/g, 'i').replace(/İ/g, 'I')
+        .replace(/ö/g, 'o').replace(/Ö/g, 'O')
+        .replace(/ç/g, 'c').replace(/Ç/g, 'C');
+    }
+
+    function exportPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF modülü yükleniyor, lütfen birkaç saniye sonra tekrar deneyin.');
+        return;
+      }
+      if (!lastOptimization || lastOptimization.totalSheets === 0) {
+        showToast('PDF oluşturmak için önce en az bir parça ekleyin.');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const { proj, groupNames, groupResults, totalSheets, wastePct, wasteAreaM2, usedAreaM2, totalCutLen, totalBandMm } = lastOptimization;
+
+      // Page 1: Summary & Cut List
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text(trSafe('MobilyaCut Pro - Kesim ve Fire Raporu'), 14, 18);
+
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(trSafe(`Proje: ${proj.name}`), 14, 26);
+      doc.text(trSafe(`Plaka: ${proj.sheetW} x ${proj.sheetH} mm | Testere: ${proj.kerf} mm | Tiraslama: ${proj.trim} mm`), 14, 32);
+
+      // Summary Box
+      doc.setDrawColor(200);
+      doc.setFillColor(248, 250, 252);
+      doc.roundedRect(14, 37, 182, 20, 2, 2, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.text(trSafe(`Gereken Plaka: ${totalSheets} Adet`), 18, 45);
+      doc.text(trSafe(`Fire Orani: %${wastePct.toFixed(1)} (${wasteAreaM2.toFixed(2)} m2)`), 78, 45);
+      doc.text(trSafe(`Net Alan: ${usedAreaM2.toFixed(2)} m2`), 148, 45);
+      doc.text(trSafe(`Kesim Metraji: ${(totalCutLen / 1000).toFixed(1)} m`), 18, 52);
+      doc.text(trSafe(`PVC Kenar Bandi: ${(totalBandMm / 1000).toFixed(1)} m`), 78, 52);
+
+      // Cut List Table
+      let y = 66;
+      doc.setFontSize(11);
+      doc.text(trSafe('Kesim Listesi'), 14, y);
+      y += 5;
+
+      doc.setFontSize(8.5);
+      doc.setFillColor(30, 41, 59);
+      doc.setTextColor(255, 255, 255);
+      doc.rect(14, y, 182, 7, 'F');
+      doc.text(trSafe('Parca Adi'), 16, y + 4.8);
+      doc.text(trSafe('Malzeme'), 66, y + 4.8);
+      doc.text(trSafe('En x Boy (mm)'), 112, y + 4.8);
+      doc.text(trSafe('Adet'), 144, y + 4.8);
+      doc.text(trSafe('Kenar Bandi'), 158, y + 4.8);
+      y += 7;
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFont('helvetica', 'normal');
+      proj.parts.forEach((p, idx) => {
+        if (y > 275) {
+          doc.addPage();
+          y = 18;
+        }
+        if (idx % 2 === 1) {
+          doc.setFillColor(245, 247, 250);
+          doc.rect(14, y, 182, 6.5, 'F');
+        }
+        const b = p.bands || {};
+        const bStr = [b.t && 'U', b.b && 'A', b.l && 'S', b.r && 'Sa'].filter(Boolean).join(',') || '-';
+        doc.text(trSafe(p.name).slice(0, 26), 16, y + 4.5);
+        doc.text(trSafe(p.material).slice(0, 22), 66, y + 4.5);
+        doc.text(`${p.w} x ${p.h}`, 112, y + 4.5);
+        doc.text(String(p.qty), 146, y + 4.5);
+        doc.text(`${bStr} (${p.bandMm}mm)`, 158, y + 4.5);
+        y += 6.5;
+      });
+
+      // Visual Plaque Pages
+      groupNames.forEach(mat => {
+        const res = groupResults[mat];
+        res.sheets.forEach((sheet, sIdx) => {
+          doc.addPage();
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(13);
+          doc.text(trSafe(`Plaka #${sIdx + 1} - ${mat}`), 14, 18);
+
+          const sheetWaste = (((proj.sheetW * proj.sheetH) - sheet.usedArea) / (proj.sheetW * proj.sheetH)) * 100;
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.5);
+          doc.text(trSafe(`Olcu: ${proj.sheetW} x ${proj.sheetH} mm | Parca: ${sheet.placed.length} | Fire: %${sheetWaste.toFixed(1)}`), 14, 24);
+
+          const maxW = 182;
+          const maxH = 240;
+          const scale = Math.min(maxW / proj.sheetW, maxH / proj.sheetH);
+          const ox = 14;
+          const oy = 30;
+
+          doc.setDrawColor(50);
+          doc.setLineWidth(0.5);
+          doc.rect(ox, oy, proj.sheetW * scale, proj.sheetH * scale);
+
+          // Placed parts
+          sheet.placed.forEach(p => {
+            const px = ox + p.x * scale;
+            const py = oy + p.y * scale;
+            const pw = p.pw * scale;
+            const ph = p.ph * scale;
+            doc.setFillColor(241, 245, 249);
+            doc.setDrawColor(37, 99, 235);
+            doc.setLineWidth(0.35);
+            doc.rect(px, py, pw, ph, 'FD');
+
+            if (pw > 14 && ph > 8) {
+              doc.setFontSize(6.5);
+              doc.setTextColor(15, 23, 42);
+              doc.text(trSafe(p.name).slice(0, 14), px + pw / 2, py + ph / 2 - 1, { align: 'center' });
+              doc.text(`${p.pw}x${p.ph}`, px + pw / 2, py + ph / 2 + 2.5, { align: 'center' });
+            }
+          });
+        });
+      });
+
+      const fileName = trSafe(proj.name).replace(/[^a-zA-Z0-9_-]+/g, '_') + '_Kesim_Plani.pdf';
+      doc.save(fileName);
+      showToast('PDF kaydedildi: ' + fileName);
+    }
+
+    // ==============================
+    // BACKUP & RESTORE
+    // ==============================
+    function backupData() {
+      try {
+        const payload = {
+          app: 'MobilyaCut Pro',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `MobilyaCut_Yedek_${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Tüm projeler yedeklendi.');
+      } catch (e) {
+        showToast('Yedekleme sırasında bir hata oluştu.');
+      }
+    }
+
+    function triggerRestore() {
+      const input = document.getElementById('restore-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    function restoreData(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const restoredState = parsed && parsed.state ? parsed.state : parsed;
+          if (!restoredState || !Array.isArray(restoredState.projects) || restoredState.projects.length === 0) {
+            showToast('Geçersiz yedek dosyası.');
+            return;
+          }
+          state = { ...state, ...restoredState };
+          saveState();
+          renderAll();
+          showToast(`Yedek geri yüklendi (${state.projects.length} proje).`);
+        } catch (err) {
+          showToast('Yedek dosyası okunamadı.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==============================
+    // HELPERS
+    // ==============================
+    let pendingConfirmAction = null;
+
+    function askConfirm(title, message, okLabel, onConfirm, tone = 'danger') {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const iconBox = document.getElementById('confirm-icon-box');
+      okBtn.textContent = okLabel || 'Evet, Sil';
+      if (tone === 'primary') {
+        okBtn.className = 'px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition';
+        iconBox.className = 'w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0';
+      } else {
+        okBtn.className = 'px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition';
+        iconBox.className = 'w-9 h-9 rounded-xl bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0';
+      }
+      pendingConfirmAction = onConfirm;
+      const m = document.getElementById('confirm-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      updateBodyScrollLock();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmAction = null;
+      const m = document.getElementById('confirm-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      updateBodyScrollLock();
+    }
+
+    function executeConfirmedAction() {
+      const fn = pendingConfirmAction;
+      closeConfirmModal();
+      if (typeof fn === 'function') fn();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escapeAttr(s) {
+      return String(s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 3000);
+    }
+
+    // ==============================
+    // PWA & IPHONE ICON GENERATOR
+    // ==============================
+    function drawSawIconPNG(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+
+      // Rich dark-amber gradient background (rounded-friendly full bleed for iOS)
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#1e293b');
+      grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Subtle warm glow behind blade
+      const rad = ctx.createRadialGradient(size * 0.5, size * 0.45, size * 0.05, size * 0.5, size * 0.45, size * 0.45);
+      rad.addColorStop(0, 'rgba(245, 158, 11, 0.28)');
+      rad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, size, size);
+
+      const cx = size * 0.5;
+      const cy = size * 0.48;
+      const outerR = size * 0.34;
+      const innerR = size * 0.27;
+      const teeth = 18;
+      const cutY = size * 0.68;
+
+      // Circular saw blade clipped above cut line (cross-section cutting wood)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, size, cutY);
+      ctx.clip();
+
+      ctx.beginPath();
+      for (let i = 0; i < teeth; i++) {
+        const a1 = (i / teeth) * Math.PI * 2;
+        const a2 = ((i + 0.45) / teeth) * Math.PI * 2;
+        const a3 = ((i + 0.75) / teeth) * Math.PI * 2;
+        const x1 = cx + Math.cos(a1) * innerR;
+        const y1 = cy + Math.sin(a1) * innerR;
+        const x2 = cx + Math.cos(a2) * outerR;
+        const y2 = cy + Math.sin(a2) * outerR;
+        const x3 = cx + Math.cos(a3) * innerR;
+        const y3 = cy + Math.sin(a3) * innerR;
+        if (i === 0) ctx.moveTo(x1, y1);
+        else ctx.lineTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineTo(x3, y3);
+      }
+      ctx.closePath();
+      const bladeGrad = ctx.createLinearGradient(0, cy - outerR, size, cy + outerR);
+      const acc = state.accentColor || '#d97706';
+      bladeGrad.addColorStop(0, adjustHex(acc, 28));
+      bladeGrad.addColorStop(1, acc);
+      ctx.fillStyle = bladeGrad;
+      ctx.fill();
+
+      // Arbor hole
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.085, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.035, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+
+      // Expansion slots
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = Math.max(2, size * 0.022);
+      ctx.lineCap = 'round';
+      [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(ang => {
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * size * 0.14, cy + Math.sin(ang) * size * 0.14);
+        ctx.lineTo(cx + Math.cos(ang) * size * 0.21, cy + Math.sin(ang) * size * 0.21);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Wood panel cross-section at bottom
+      const boardX = size * 0.12;
+      const boardW = size * 0.76;
+      const boardH = size * 0.14;
+      ctx.fillStyle = '#92400e';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = Math.max(2, size * 0.018);
+      ctx.beginPath();
+      ctx.roundRect(boardX, cutY, boardW, boardH, size * 0.03);
+      ctx.fill();
+      ctx.stroke();
+
+      // Kerf notch in the wood
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - size * 0.015, cutY - 1, size * 0.03, size * 0.05);
+
+      return c.toDataURL('image/png');
+    }
+
+    function initPWAIcons() {
+      try {
+        const icon180 = drawSawIconPNG(180);
+        const icon512 = drawSawIconPNG(512);
+        const appleLink = document.getElementById('apple-touch-icon');
+        const favLink = document.getElementById('favicon-icon');
+        if (appleLink) appleLink.href = icon180;
+        if (favLink) favLink.href = icon180;
+
+        const manifest = {
+          name: 'MobilyaCut Pro — Plaka Kesim',
+          short_name: 'MobilyaCut',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#d97706',
+          icons: [
+            { src: icon180, sizes: '180x180', type: 'image/png' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const mLink = document.getElementById('pwa-manifest');
+        if (mLink) mLink.href = URL.createObjectURL(mBlob);
+      } catch (e) { /* ignore */ }
+    }
+
+    function syncPdfDockPosition() {
+      const slot = document.getElementById('pdf-dock-slot');
+      const btn = document.getElementById('header-pdf-btn');
+      const topBar = document.getElementById('top-info-bar');
+      if (!slot || !btn) return;
+      const rect = slot.getBoundingClientRect();
+      const barBottom = topBar ? topBar.getBoundingClientRect().bottom : 0;
+      btn.style.left = rect.left + 'px';
+      btn.style.top = Math.max(barBottom + 10, rect.top) + 'px';
+    }
+
+    // Init
+    initPWAIcons();
+    loadState();
+    renderAll();
+    syncPdfDockPosition();
+    window.addEventListener('scroll', syncPdfDockPosition, { passive: true });
+    window.addEventListener('resize', syncPdfDockPosition);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SBM App Merkezi — Tek Çatı Altında Tüm Uygulamalar</title>
+  <meta name="theme-color" content="#4f46e5">
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-dark: #4338ca;
+      --accent-soft: #eef2ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --sidebar-w: 272px;
+      --topbar-h: 58px;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, .06);
+      --font-scale: 1;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1a2335;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #263248;
+      --accent-soft: rgba(79, 70, 229, .22);
+      --ok-soft: rgba(5, 150, 105, .2);
+      --warn-soft: rgba(217, 119, 6, .2);
+      --danger-soft: rgba(220, 38, 38, .2);
+      --shadow: 0 10px 28px rgba(0, 0, 0, .35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(14px * var(--font-scale));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      transition: transform .22s ease;
+    }
+
+    .brand {
+      height: var(--topbar-h);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-weight: 700; font-size: 15px; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      padding: 0 10px;
+      margin-bottom: 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 500;
+      transition: background .15s, color .15s;
+    }
+
+    .nav-item:hover { background: var(--surface-2); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: .9; }
+    .nav-count {
+      margin-left: auto;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .nav-item.active .nav-count {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .sidebar-app-item {
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .pool-dot {
+      margin-left: auto;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+    .icon-btn svg { width: 18px; height: 18px; }
+    .menu-toggle { display: none; }
+
+    .topbar-title {
+      font-weight: 700;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-spacer { flex: 1; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: background .15s, border-color .15s;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn svg { width: 16px; height: 16px; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, .25);
+      color: var(--danger);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Views */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .view { display: none; max-width: 1240px; margin: 0 auto; }
+    .view.active { display: block; }
+
+    /* Viewer (iframe) */
+    .viewer-wrap {
+      display: none;
+      flex: 1;
+      position: relative;
+      background: var(--surface);
+    }
+    .viewer-wrap.active { display: flex; flex-direction: column; }
+    .viewer-wrap iframe {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    /* Hub */
+    .hero-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-val { font-size: 24px; font-weight: 800; line-height: 1.15; }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 8px 12px;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .search-box .input { padding-left: 34px; }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin: 18px 0 10px;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .app-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform .14s, border-color .14s;
+      position: relative;
+    }
+    .app-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .app-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .card-meta { flex: 1; min-width: 0; }
+    .card-name { font-weight: 700; font-size: 15px; line-height: 1.25; }
+    .card-file { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, monospace; }
+    .card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; flex: 1; }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge-ok { background: var(--ok-soft); border-color: rgba(5, 150, 105, .25); color: var(--ok); }
+    .badge-accent { background: var(--accent-soft); border-color: rgba(79, 70, 229, .25); color: var(--accent); }
+    .badge-warn { background: var(--warn-soft); border-color: rgba(217, 119, 6, .25); color: var(--warn); }
+
+    .star-btn {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 2px;
+      font-size: 17px;
+      line-height: 1;
+    }
+    .star-btn.fav { color: #f59e0b; }
+
+    /* Panel / Tables */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-head h2 { margin: 0; font-size: 17px; }
+    .panel-desc { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font-weight: 700; font-size: 12px; color: var(--muted); white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: var(--surface-2); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+    }
+
+    /* Code block */
+    pre.code {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* Settings */
+    .color-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: var(--text); transform: scale(1.06); }
+
+    /* Modal */
+    .modal-ov {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-ov.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: min(820px, 100%);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
+    }
+    .modal-sm { width: min(460px, 100%); }
+    .modal-hd {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-hd h3 { margin: 0; font-size: 16px; }
+    .modal-bd { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-ft {
+      padding: 13px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-2);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
+    .reconcile-sec {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .reconcile-h {
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--surface-2);
+      display: flex;
+      justify-content: space-between;
+    }
+    .reconcile-row {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity .18s, transform .18s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .45);
+      z-index: 35;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop.open { display: block; }
+      .menu-toggle { display: grid; }
+      .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: 1fr; }
+      .content { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">SBM</div>
+        <div>
+          <div class="brand-title">App Merkezi</div>
+          <div class="brand-sub">sebasmobil.github.io/app</div>
+        </div>
+      </div>
+      <div class="sidebar-scroll">
+        <div>
+          <div class="nav-label">Ana Menü</div>
+          <button class="nav-item active" data-view="hub">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            Uygulamalar
+            <span class="nav-count" id="sbAppCount">15</span>
+          </button>
+          <button class="nav-item" data-view="pool">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Ortak Öğrenci Havuzu
+            <span class="nav-count" id="sbPoolCount">0</span>
+          </button>
+          <button class="nav-item" data-view="backup">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Ortak Yedekleme
+            <span class="nav-count" id="sbKeyCount">0</span>
+          </button>
+          <button class="nav-item" data-view="integrate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Havuz Entegrasyonu
+          </button>
+          <button class="nav-item" data-view="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Görünüm &amp; Ayarlar
+          </button>
+        </div>
+
+        <div>
+          <div class="nav-label">Kategoriler</div>
+          <div id="sbCategories"></div>
+        </div>
+
+        <div>
+          <div class="nav-label">Hızlı Geçiş</div>
+          <div id="sbQuickApps"></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-toggle" id="menuBtn" title="Menü">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title" id="topbarTitle">Uygulamalar</div>
+        <div class="topbar-spacer"></div>
+        <div id="viewerActions" style="display:none;gap:7px;align-items:center;">
+          <button class="btn btn-sm" id="btnBackHub">Ana Sayfa</button>
+          <button class="icon-btn" id="btnReloadApp" title="Yenile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <button class="icon-btn" id="btnOpenNewTab" title="Yeni sekmede aç">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </button>
+          <button class="icon-btn" id="btnFullscreen" title="Tam ekran">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+        </div>
+        <button class="icon-btn" id="btnThemeQuick" title="Tema değiştir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </header>
+
+      <!-- Normal Scroll Content -->
+      <div class="content" id="contentArea">
+        <!-- HUB -->
+        <section class="view active" id="view-hub">
+          <div class="hero-kpis">
+            <div class="kpi-card">
+              <div class="kpi-val" id="kpiApps">15</div>
+              <div class="kpi-lbl">Kayıtlı Uygulama</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-val" id="kpiPool">0</div>
+              <div class="kpi-lbl">Havuzdaki Öğrenci</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-val" id="kpiKeys">0</div>
+              <div class="kpi-lbl">Kayıtlı Veri Anahtarı</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-val" id="kpiSize">0 KB</div>
+              <div class="kpi-lbl">Tarayıcı Depolama</div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="input" id="hubSearch" placeholder="Uygulama veya dosya adı ara (ör. kütüphane, nöbet, ölçek)...">
+            </div>
+            <label class="btn" style="cursor:pointer;">
+              <input type="checkbox" id="filterPoolOnly" style="accent-color:var(--accent);">
+              Havuz Destekli
+            </label>
+          </div>
+
+          <div class="pills" id="hubCategoryPills"></div>
+
+          <div id="favSection" style="display:none;">
+            <div class="section-title">Favoriler &amp; Hızlı Erişim</div>
+            <div class="app-grid" id="favGrid"></div>
+          </div>
+
+          <div class="section-title" id="allGridTitle">Tüm Uygulamalar</div>
+          <div class="app-grid" id="appGrid"></div>
+        </section>
+
+        <!-- POOL -->
+        <section class="view" id="view-pool">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Ortak Öğrenci Havuzu (sbm_pool_v1)</h2>
+                <p class="panel-desc">Öğrencileri bir kez yükleyin; havuz destekli tüm uygulamalar bu listeden akıllı eşleştirme ile güncelleyebilsin.</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="btn btn-primary" id="btnAddStudent">+ Öğrenci Ekle</button>
+                <button class="btn" id="btnImportPool">CSV / Excel Yapıştır</button>
+                <button class="btn" id="btnExportPoolCsv">CSV İndir</button>
+                <button class="btn" id="btnExportPoolJson">JSON İndir</button>
+              </div>
+            </div>
+
+            <div class="hero-kpis" style="margin-bottom:14px;">
+              <div class="kpi-card">
+                <div class="kpi-val" id="poolTotalKpi">0</div>
+                <div class="kpi-lbl">Toplam Öğrenci</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-val" id="poolClassKpi">0</div>
+                <div class="kpi-lbl">Sınıf / Şube</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-val" id="poolAppsKpi">5</div>
+                <div class="kpi-lbl">Havuz Kullanan Uygulama</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-val" id="poolUpdatedKpi" style="font-size:15px;">—</div>
+                <div class="kpi-lbl">Son Güncelleme</div>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" class="input" id="poolSearch" placeholder="No, ad soyad veya sınıf ara...">
+              </div>
+              <select class="select" id="poolClassFilter" style="width:180px;">
+                <option value="">Tüm Sınıflar</option>
+              </select>
+              <button class="btn btn-danger btn-sm" id="btnDeleteSelectedPool" style="display:none;">Seçilileri Sil</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:36px;"><input type="checkbox" id="poolSelectAll"></th>
+                    <th>Okul No</th>
+                    <th>Ad Soyad</th>
+                    <th>Sınıf</th>
+                    <th>Cinsiyet</th>
+                    <th>Not</th>
+                    <th style="width:120px;">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="poolTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- BACKUP -->
+        <section class="view" id="view-backup">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Ortak Yedekleme &amp; Geri Yükleme</h2>
+                <p class="panel-desc">Her uygulamanın kendi yedekleme sistemi korunur. Buradan aynı alan adındaki tüm uygulama verilerini, ortak havuzu ve tema ayarlarını tek dosyada yedekleyebilirsiniz.</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="btn" id="btnRefreshBackupScan">Yeniden Tara</button>
+                <button class="btn btn-primary" id="btnDownloadBackup">Seçilileri Yedekle (.json)</button>
+                <label class="btn" style="cursor:pointer;">
+                  Yedekten Geri Yükle
+                  <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;">
+                </label>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="field">
+                <label>İsteğe Bağlı Yedek Şifresi (AES-GCM)</label>
+                <input type="password" class="input" id="backupPassword" placeholder="Boş bırakılırsa düz JSON indirilir">
+              </div>
+              <div class="field">
+                <label>Hızlı Seçim</label>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-sm" id="btnBackupSelectAll">Tümünü Seç</button>
+                  <button class="btn btn-sm" id="btnBackupSelectNone">Temizle</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:36px;"><input type="checkbox" id="backupMasterCb" checked></th>
+                    <th>Uygulama / Veri Grubu</th>
+                    <th>Anahtar Sayısı</th>
+                    <th>Boyut</th>
+                    <th>Örnek Anahtarlar</th>
+                  </tr>
+                </thead>
+                <tbody id="backupTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- INTEGRATE -->
+        <section class="view" id="view-integrate">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Alt Uygulamalara "Havuzdan Güncelle" Bağlama</h2>
+                <p class="panel-desc">Öğrenci kullanan her HTML dosyasına aynı klasördeki <code>sbm-bridge.js</code> dosyasını ekleyerek ortak tema ve 4 yönlü akıllı eşleştirme ekranını aktif edebilirsiniz.</p>
+              </div>
+              <button class="btn btn-sm" id="btnCopySnippet">Kodu Kopyala</button>
+            </div>
+            <pre class="code" id="integrationSnippet">&lt;script src="./sbm-bridge.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+// Örnek: Uygulamanın öğrenci güncelleme butonuna bağlama
+function havuzdanGuncelle() {
+  SBMPoolBridge.openSyncModal({
+    title: 'Ortak Havuzdan Güncelle',
+    currentStudents: mevcutOgrenciler, // Uygulamadaki aktif öğrenci dizisi
+    onApply: function (yeniListe, ozet) {
+      mevcutOgrenciler = yeniListe;
+      veriyiKaydet();
+      ekraniYenile();
+      alert(ozet.updatedCount + ' güncellendi, ' + ozet.addedCount + ' yeni eklendi.');
+    }
+  });
+}
+&lt;/script&gt;</pre>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Yeni Kategori veya Uygulama Ekleme</h2>
+                <p class="panel-desc">İleride Sağlık vb. yeni uygulamalar eklemek için <code>index.html</code> içindeki <code>APPS</code> dizisine tek bir nesne eklemeniz yeterlidir.</p>
+              </div>
+            </div>
+            <pre class="code">{
+  id: 'saglik-takip',
+  name: 'Sağlık Takip',
+  file: 'saglik-takip.html',
+  category: 'saglik',
+  desc: 'Kişisel sağlık ve ilaç takibi.',
+  usesPool: false,
+  color: '#059669',
+  prefixes: ['sbm_saglik_']
+}</pre>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="view" id="view-settings">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Ortak Görünüm &amp; Tema Köprüsü (SBM-BRIDGE v1)</h2>
+                <p class="panel-desc">Burada seçtiğiniz tema, vurgu rengi ve yazı boyutu <code>sbm_theme</code>, <code>sbm_color</code>, <code>sbm_color_custom</code> ve <code>sbm_font</code> anahtarlarıyla kaydedilir ve alt uygulamalara anında iletilir.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label>Tema Modu</label>
+                <select class="select" id="setThemeMode">
+                  <option value="auto">Otomatik (Sistem)</option>
+                  <option value="light">Açık Tema</option>
+                  <option value="dark">Karanlık Tema</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Yazı Boyutu</label>
+                <select class="select" id="setFontScale">
+                  <option value="sm">Küçük</option>
+                  <option value="md">Normal</option>
+                  <option value="lg">Büyük</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+              <label>Vurgu Rengi</label>
+              <div class="color-row" id="accentSwatches"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Merkez Tercihleri</h2>
+                <p class="panel-desc">Sadece ana uygulamanın favori/son kullanılanlar listesini sıfırlar. Uygulama verilerine ve öğrenci havuzuna dokunmaz.</p>
+              </div>
+              <button class="btn btn-danger btn-sm" id="btnResetHubPrefs">Merkez Tercihlerini Sıfırla</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Iframe Viewer -->
+      <div class="viewer-wrap" id="viewerWrap">
+        <iframe id="appFrame" src="about:blank" title="Uygulama Görünümü"></iframe>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Student Modal -->
+  <div class="modal-ov" id="studentModal">
+    <div class="modal modal-sm">
+      <div class="modal-hd">
+        <h3 id="studentModalTitle">Öğrenci Ekle</h3>
+        <button class="btn btn-sm" data-close="studentModal">Kapat</button>
+      </div>
+      <div class="modal-bd">
+        <input type="hidden" id="stId">
+        <div class="form-grid">
+          <div class="field">
+            <label>Okul No</label>
+            <input class="input" id="stNo" placeholder="Ör. 1042">
+          </div>
+          <div class="field">
+            <label>Sınıf / Şube</label>
+            <input class="input" id="stClass" placeholder="Ör. 9-A">
+          </div>
+        </div>
+        <div class="field">
+          <label>Ad Soyad *</label>
+          <input class="input" id="stName" placeholder="Ör. Ayşe Yılmaz">
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Cinsiyet</label>
+            <select class="select" id="stGender">
+              <option value="">Belirtilmemiş</option>
+              <option value="K">Kız (K)</option>
+              <option value="E">Erkek (E)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Not</label>
+            <input class="input" id="stNotes" placeholder="İsteğe bağlı">
+          </div>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button class="btn" data-close="studentModal">Vazgeç</button>
+        <button class="btn btn-primary" id="btnSaveStudent">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pool Import + Reconciliation Modal -->
+  <div class="modal-ov" id="importModal">
+    <div class="modal">
+      <div class="modal-hd">
+        <h3>CSV / Excel Yapıştır &amp; Akıllı Eşleştir</h3>
+        <button class="btn btn-sm" data-close="importModal">Kapat</button>
+      </div>
+      <div class="modal-bd">
+        <div id="importStep1">
+          <p class="panel-desc" style="margin-bottom:8px;">Excel veya e-Okul tablosundan kopyaladığınız satırları yapıştırın ya da <code>.csv</code> / <code>.txt</code> dosyası seçin. Sütun sırası örneği: <b>No | Ad Soyad | Sınıf | Cinsiyet</b></p>
+          <textarea class="textarea" id="importRawText" rows="8" placeholder="101	Ahmet Demir	9-A	E&#10;102	Zeynep Kaya	9-A	K&#10;103;Mehmet Akın;9-B;E"></textarea>
+          <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Dosya Seç (.csv / .txt)
+              <input type="file" id="importFileInput" accept=".csv,.txt,.tsv" style="display:none;">
+            </label>
+            <span style="font-size:12px;color:var(--muted);">Sekme, noktalı virgül (;) veya virgül (,) otomatik algılanır.</span>
+          </div>
+        </div>
+        <div id="importStep2" style="display:none;flex-direction:column;gap:12px;"></div>
+      </div>
+      <div class="modal-ft">
+        <button class="btn" id="btnImportBack" style="display:none;">Geri</button>
+        <button class="btn" data-close="importModal">Vazgeç</button>
+        <button class="btn btn-primary" id="btnImportAnalyze">Eşleştirmeyi Önizle</button>
+        <button class="btn btn-primary" id="btnImportApply" style="display:none;">Seçilileri Havuza Uygula</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restore Backup Preview Modal -->
+  <div class="modal-ov" id="restoreModal">
+    <div class="modal modal-sm">
+      <div class="modal-hd">
+        <h3>Yedekten Geri Yükleme Önizleme</h3>
+        <button class="btn btn-sm" data-close="restoreModal">Kapat</button>
+      </div>
+      <div class="modal-bd" id="restoreModalBody"></div>
+      <div class="modal-ft">
+        <button class="btn" data-close="restoreModal">Vazgeç</button>
+        <button class="btn btn-primary" id="btnConfirmRestore">Geri Yüklemeyi Başlat</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./sbm-bridge.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================== YAPILANDIRMA ==================== */
+      var CATEGORIES = [
+        { id: 'all', label: 'Tümü' },
+        { id: 'egitim', label: 'Eğitim & Okul' },
+        { id: 'uretkenlik', label: 'Üretkenlik & İş' },
+        { id: 'eglence', label: 'Eğlence & Medya' },
+        { id: 'yasam', label: 'Günlük Yaşam & Araç' },
+        { id: 'saglik', label: 'Sağlık (Yakında)' }
+      ];
+
+      var APPS = [
+        { id: 'sinif-duzeni', name: 'Sınıf Düzeni', file: 'sinif-duzeni.html', category: 'egitim', desc: 'Oturma planı, yerleşim şablonları ve öğrenci dağılımı.', usesPool: true, color: '#4f46e5', abbr: 'SD', prefixes: ['sod_'] },
+        { id: 'sinif-asistani', name: 'Sınıf Asistanı', file: 'sinif-asistani.html', category: 'egitim', desc: 'Akıllı tahta, rastgele seçici, yoklama, ödev ve sayaç.', usesPool: true, color: '#2563eb', abbr: 'SA', prefixes: ['sinifasistani_', 'sinifstudyo_'] },
+        { id: 'olcekler', name: 'Değerlendirme Ölçekleri', file: 'olcekler.html', category: 'egitim', desc: 'Proje, ders içi performans ve ödev değerlendirme ölçekleri.', usesPool: true, color: '#7c3aed', abbr: 'ÖL', prefixes: ['hayme_degerlendirme', 'olcek_'] },
+        { id: 'rehberlik', name: 'PDR İzleme & Risk Haritası', file: 'rehberlik.html', category: 'egitim', desc: 'MEB rehberlik, risk haritası ve öğrenci takip merkezi.', usesPool: true, color: '#0d9488', abbr: 'PD', prefixes: ['meb_rehberlik_'] },
+        { id: 'nobet-cizelgesi', name: 'Nöbet Çizelgesi', file: 'nobet-cizelgesi.html', category: 'egitim', desc: 'Adil nöbetçi öğrenci planlama, tatil takvimi ve PDF/Excel çıktı.', usesPool: true, color: '#0284c7', abbr: 'NÖ', prefixes: ['nbt_'] },
+        { id: 'program-matik', name: 'Program Matik', file: 'program-matik.html', category: 'egitim', desc: 'Haftalık ders programı hazırlama ve düzenleme aracı.', usesPool: false, color: '#4338ca', abbr: 'PM', prefixes: ['program', 'pm_'] },
+        { id: 'yazili-matik', name: 'Yazılı Matik', file: 'yazili-matik.html', category: 'egitim', desc: 'Yazılı sınav hazırlama ve şablon oluşturma aracı.', usesPool: false, color: '#6366f1', abbr: 'YM', prefixes: ['yazili', 'ym_'] },
+        { id: 'optik-okuyucu', name: 'Optik Okuyucu', file: 'optik-okuyucu.html', category: 'egitim', desc: 'Optik form okuma ve sınav değerlendirme aracı.', usesPool: false, color: '#0891b2', abbr: 'OO', prefixes: ['optik', 'oo_'] },
+        { id: 'testmatik', name: 'TestMatik', file: 'testmatik.html', category: 'egitim', desc: 'Test oluşturma, soru bankası ve değerlendirme.', usesPool: false, color: '#1d4ed8', abbr: 'TM', prefixes: ['testmatik', 'tm_'] },
+        { id: 'kutuphane', name: 'Seyyar Kütüphane', file: 'kutuphane.html', category: 'egitim', desc: 'Kitap ve ödünç takip uygulaması.', usesPool: true, color: '#e11d48', abbr: 'SK', prefixes: ['kb-', 'kb_', 'kutuphane'] },
+        { id: 'plan-asistani', name: 'Plan Asistanı', file: 'plan-asistani.html', category: 'uretkenlik', desc: 'Günlük/haftalık planlama ve görev takibi.', usesPool: false, color: '#059669', abbr: 'PA', prefixes: ['plan_', 'plan-'] },
+        { id: 'pdf-duzenleyici', name: 'PDF Düzenleyici', file: 'pdf-duzenleyici.html', category: 'uretkenlik', desc: 'Tarayıcı içi PDF birleştirme, bölme ve düzenleme.', usesPool: false, color: '#dc2626', abbr: 'PF', prefixes: ['pdf_', 'pdf-'] },
+        { id: 'mobilyaci', name: 'Mobilyacı', file: 'mobilyaci.html', category: 'uretkenlik', desc: 'Sipariş, ölçü ve atölye takip uygulaması.', usesPool: false, color: '#b45309', abbr: 'MB', prefixes: ['mobilyaci', 'mb_'] },
+        { id: 'muzik-calar', name: 'Müzik Çalar', file: 'muzik-calar.html', category: 'eglence', desc: 'Yerel ses ve çalma listesi yürütücüsü.', usesPool: false, color: '#9333ea', abbr: 'MÇ', prefixes: ['muzik', 'music'] },
+        { id: 'arac-takip', name: 'Araç Takip', file: 'arac-takip.html', category: 'yasam', desc: 'Yakıt, bakım, muayene ve masraf kayıtları.', usesPool: false, color: '#475569', abbr: 'AT', prefixes: ['arac', 'at_'] }
+      ];
+
+      var ACCENTS = [
+        { id: 'indigo', hex: '#4f46e5', name: 'İndigo' },
+        { id: 'blue', hex: '#2563eb', name: 'Mavi' },
+        { id: 'teal', hex: '#0d9488', name: 'Turkuaz' },
+        { id: 'emerald', hex: '#059669', name: 'Zümrüt' },
+        { id: 'crimson', hex: '#e11d48', name: 'Kızıl' },
+        { id: 'amber', hex: '#d97706', name: 'Kehribar' },
+        { id: 'violet', hex: '#7c3aed', name: 'Mor' },
+        { id: 'slate', hex: '#475569', name: 'Arduvaz' }
+      ];
+
+      var HUB_PREFS_KEY = 'sbm_hub_prefs_v1';
+      var state = {
+        view: 'hub',
+        category: 'all',
+        activeApp: null,
+        prefs: loadPrefs(),
+        importReconcile: null,
+        restorePayload: null,
+        backupGroups: []
+      };
+
+      function loadPrefs() {
+        try {
+          var p = JSON.parse(localStorage.getItem(HUB_PREFS_KEY) || '{}');
+          return {
+            favorites: Array.isArray(p.favorites) ? p.favorites : [],
+            recent: Array.isArray(p.recent) ? p.recent : []
+          };
+        } catch (e) {
+          return { favorites: [], recent: [] };
+        }
+      }
+      function savePrefs() {
+        try { localStorage.setItem(HUB_PREFS_KEY, JSON.stringify(state.prefs)); } catch (e) {}
+      }
+
+      /* ==================== YARDIMCI ==================== */
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function fmtBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+      function toast(msg) {
+        var el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+      }
+      function catLabel(id) {
+        var c = CATEGORIES.find(function (x) { return x.id === id; });
+        return c ? c.label : id;
+      }
+
+      function getPool() { return window.SBMPoolBridge ? SBMPoolBridge.readPool() : []; }
+      function setPool(list) {
+        if (window.SBMPoolBridge) SBMPoolBridge.writePool(list);
+        broadcastToFrame({ type: 'SBM_POOL_UPDATE' });
+        refreshStats();
+      }
+      function broadcastToFrame(msg) {
+        var f = $('appFrame');
+        if (f && f.contentWindow && state.activeApp) {
+          try { f.contentWindow.postMessage(msg, window.location.origin); } catch (e) {}
+        }
+      }
+
+      function openModal(id) { $(id).classList.add('open'); }
+      function closeModal(id) { $(id).classList.remove('open'); }
+      document.querySelectorAll('[data-close]').forEach(function (b) {
+        b.addEventListener('click', function () { closeModal(b.getAttribute('data-close')); });
+      });
+
+      /* ==================== GÖRÜNÜM GEÇİŞLERİ ==================== */
+      function setView(viewName) {
+        state.view = viewName;
+        state.activeApp = null;
+        $('viewerWrap').classList.remove('active');
+        $('viewerActions').style.display = 'none';
+        $('contentArea').style.display = 'block';
+        document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+        $('view-' + viewName).classList.add('active');
+
+        document.querySelectorAll('.sidebar .nav-item[data-view]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-view') === viewName);
+        });
+
+        var titles = {
+          hub: 'Uygulamalar',
+          pool: 'Ortak Öğrenci Havuzu',
+          backup: 'Ortak Yedekleme',
+          integrate: 'Havuz Entegrasyonu',
+          settings: 'Görünüm & Ayarlar'
+        };
+        $('topbarTitle').textContent = titles[viewName] || 'App Merkezi';
+        closeSidebar();
+
+        if (viewName === 'hub') renderHub();
+        if (viewName === 'pool') renderPool();
+        if (viewName === 'backup') renderBackup();
+        if (viewName === 'settings') renderSettings();
+        refreshStats();
+      }
+
+      function openApp(app) {
+        state.activeApp = app;
+        state.prefs.recent = [app.id].concat(state.prefs.recent.filter(function (x) { return x !== app.id; })).slice(0, 6);
+        savePrefs();
+
+        $('contentArea').style.display = 'none';
+        $('viewerWrap').classList.add('active');
+        $('viewerActions').style.display = 'flex';
+        $('topbarTitle').textContent = app.name;
+        $('appFrame').src = './' + app.file;
+
+        document.querySelectorAll('.sidebar .nav-item[data-view]').forEach(function (b) { b.classList.remove('active'); });
+        closeSidebar();
+      }
+
+      function closeSidebar() {
+        $('sidebar').classList.remove('open');
+        $('backdrop').classList.remove('open');
+      }
+
+      $('menuBtn').addEventListener('click', function () {
+        $('sidebar').classList.toggle('open');
+        $('backdrop').classList.toggle('open');
+      });
+      $('backdrop').addEventListener('click', closeSidebar);
+      $('btnBackHub').addEventListener('click', function () {
+        $('appFrame').src = 'about:blank';
+        setView('hub');
+      });
+      $('btnReloadApp').addEventListener('click', function () {
+        if (state.activeApp) $('appFrame').src = './' + state.activeApp.file;
+      });
+      $('btnOpenNewTab').addEventListener('click', function () {
+        if (state.activeApp) window.open('./' + state.activeApp.file, '_blank', 'noopener');
+      });
+      $('btnFullscreen').addEventListener('click', function () {
+        var el = $('viewerWrap');
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (el.requestFullscreen) el.requestFullscreen();
+      });
+
+      document.querySelectorAll('.sidebar .nav-item[data-view]').forEach(function (btn) {
+        btn.addEventListener('click', function () { setView(btn.getAttribute('data-view')); });
+      });
+
+      /* ==================== SIDEBAR ==================== */
+      function renderSidebarExtras() {
+        $('sbCategories').innerHTML = CATEGORIES.map(function (c) {
+          var cnt = c.id === 'all' ? APPS.length : APPS.filter(function (a) { return a.category === c.id; }).length;
+          return '<button class="nav-item sidebar-app-item' + (state.category === c.id && state.view === 'hub' ? ' active' : '') + '" data-cat="' + c.id + '">' +
+            esc(c.label) + '<span class="nav-count">' + cnt + '</span></button>';
+        }).join('');
+
+        $('sbCategories').querySelectorAll('[data-cat]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.category = b.getAttribute('data-cat');
+            setView('hub');
+          });
+        });
+
+        var quick = APPS.filter(function (a) { return state.prefs.favorites.indexOf(a.id) >= 0; });
+        if (!quick.length) quick = APPS.slice(0, 5);
+        $('sbQuickApps').innerHTML = quick.map(function (a) {
+          return '<button class="nav-item sidebar-app-item" data-open-id="' + a.id + '">' +
+            '<span style="width:10px;height:10px;border-radius:3px;background:' + a.color + ';flex-shrink:0;"></span>' +
+            '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(a.name) + '</span>' +
+            (a.usesPool ? '<span class="pool-dot" title="Ortak havuz destekli"></span>' : '') +
+          '</button>';
+        }).join('');
+
+        $('sbQuickApps').querySelectorAll('[data-open-id]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var a = APPS.find(function (x) { return x.id === b.getAttribute('data-open-id'); });
+            if (a) openApp(a);
+          });
+        });
+      }
+
+      /* ==================== DEPOLAMA TARAMA ==================== */
+      function scanStorage() {
+        var totalBytes = 0;
+        var totalKeys = 0;
+        var appBytes = {};
+        var grouped = {};
+
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i);
+          var val = localStorage.getItem(key) || '';
+          var bytes = (key.length + val.length) * 2;
+          totalBytes += bytes;
+          totalKeys++;
+
+          var matchedId = 'other';
+          if (key === 'sbm_pool_v1') matchedId = '__pool__';
+          else if (key === 'sbm_theme' || key === 'sbm_color' || key === 'sbm_color_custom' || key === 'sbm_font' || key === HUB_PREFS_KEY) matchedId = '__bridge__';
+          else {
+            for (var a = 0; a < APPS.length; a++) {
+              var app = APPS[a];
+              if (app.prefixes.some(function (p) { return key.toLowerCase().indexOf(p.toLowerCase()) === 0; })) {
+                matchedId = app.id;
+                break;
+              }
+            }
+          }
+
+          if (!grouped[matchedId]) grouped[matchedId] = { keys: [], bytes: 0 };
+          grouped[matchedId].keys.push(key);
+          grouped[matchedId].bytes += bytes;
+          appBytes[matchedId] = (appBytes[matchedId] || 0) + bytes;
+        }
+
+        return { totalBytes: totalBytes, totalKeys: totalKeys, grouped: grouped, appBytes: appBytes };
+      }
+
+      function refreshStats() {
+        var pool = getPool();
+        var scan = scanStorage();
+        $('sbAppCount').textContent = APPS.length;
+        $('sbPoolCount').textContent = pool.length;
+        $('sbKeyCount').textContent = scan.totalKeys;
+        $('kpiApps').textContent = APPS.length;
+        $('kpiPool').textContent = pool.length;
+        $('kpiKeys').textContent = scan.totalKeys;
+        $('kpiSize').textContent = fmtBytes(scan.totalBytes);
+        renderSidebarExtras();
+      }
+
+      /* ==================== HUB ==================== */
+      function appCardHtml(a, appBytes) {
+        var isFav = state.prefs.favorites.indexOf(a.id) >= 0;
+        var sz = appBytes[a.id] || 0;
+        return '<div class="app-card" data-app="' + a.id + '">' +
+          '<div class="card-top">' +
+            '<div class="app-icon" style="background:' + a.color + '">' + esc(a.abbr) + '</div>' +
+            '<div class="card-meta">' +
+              '<div class="card-name">' + esc(a.name) + '</div>' +
+              '<div class="card-file">./' + esc(a.file) + '</div>' +
+            '</div>' +
+            '<button class="star-btn' + (isFav ? ' fav' : '') + '" data-fav="' + a.id + '" title="Favori">' + (isFav ? '★' : '☆') + '</button>' +
+          '</div>' +
+          '<div class="card-desc">' + esc(a.desc) + '</div>' +
+          '<div class="card-foot">' +
+            '<span class="badge">' + esc(catLabel(a.category)) + '</span>' +
+            (a.usesPool ? '<span class="badge badge-ok">Havuz</span>' : '') +
+            (sz > 0 ? '<span class="badge badge-accent">' + fmtBytes(sz) + '</span>' : '') +
+          '</div>' +
+        '</div>';
+      }
+
+      function bindCardClicks(container) {
+        container.querySelectorAll('[data-fav]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var id = btn.getAttribute('data-fav');
+            var idx = state.prefs.favorites.indexOf(id);
+            if (idx >= 0) state.prefs.favorites.splice(idx, 1);
+            else state.prefs.favorites.push(id);
+            savePrefs();
+            renderHub();
+            renderSidebarExtras();
+          });
+        });
+        container.querySelectorAll('[data-app]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            var a = APPS.find(function (x) { return x.id === card.getAttribute('data-app'); });
+            if (a) openApp(a);
+          });
+        });
+      }
+
+      function renderHub() {
+        var scan = scanStorage();
+        var q = ($('hubSearch').value || '').trim().toLowerCase();
+        var poolOnly = $('filterPoolOnly').checked;
+
+        $('hubCategoryPills').innerHTML = CATEGORIES.map(function (c) {
+          return '<button class="pill' + (state.category === c.id ? ' active' : '') + '" data-pill="' + c.id + '">' + esc(c.label) + '</button>';
+        }).join('');
+        $('hubCategoryPills').querySelectorAll('[data-pill]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.category = b.getAttribute('data-pill');
+            renderHub();
+            renderSidebarExtras();
+          });
+        });
+
+        var favApps = APPS.filter(function (a) { return state.prefs.favorites.indexOf(a.id) >= 0; });
+        if (favApps.length && !q && state.category === 'all' && !poolOnly) {
+          $('favSection').style.display = 'block';
+          $('favGrid').innerHTML = favApps.map(function (a) { return appCardHtml(a, scan.appBytes); }).join('');
+          bindCardClicks($('favGrid'));
+        } else {
+          $('favSection').style.display = 'none';
+        }
+
+        var filtered = APPS.filter(function (a) {
+          if (state.category !== 'all' && a.category !== state.category) return false;
+          if (poolOnly && !a.usesPool) return false;
+          if (q && (a.name + ' ' + a.file + ' ' + a.desc).toLowerCase().indexOf(q) < 0) return false;
+          return true;
+        });
+
+        $('allGridTitle').textContent = state.category === 'all' ? 'Tüm Uygulamalar (' + filtered.length + ')' : catLabel(state.category) + ' (' + filtered.length + ')';
+        $('appGrid').innerHTML = filtered.length
+          ? filtered.map(function (a) { return appCardHtml(a, scan.appBytes); }).join('')
+          : '<div class="empty-state" style="grid-column:1/-1;">Bu filtrede henüz uygulama bulunmuyor. İleride yeni kategoriler ve uygulamalar kolayca eklenebilir.</div>';
+        bindCardClicks($('appGrid'));
+      }
+
+      $('hubSearch').addEventListener('input', renderHub);
+      $('filterPoolOnly').addEventListener('change', renderHub);
+
+      /* ==================== ORTAK ÖĞRENCİ HAVUZU ==================== */
+      function renderPool() {
+        var pool = getPool();
+        var q = ($('poolSearch').value || '').trim().toLowerCase();
+        var clsFilter = $('poolClassFilter').value;
+
+        var classes = [];
+        pool.forEach(function (s) {
+          if (s.className && classes.indexOf(s.className) < 0) classes.push(s.className);
+        });
+        classes.sort();
+
+        $('poolClassFilter').innerHTML = '<option value="">Tüm Sınıflar</option>' +
+          classes.map(function (c) { return '<option value="' + esc(c) + '"' + (c === clsFilter ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
+
+        $('poolTotalKpi').textContent = pool.length;
+        $('poolClassKpi').textContent = classes.length;
+        $('poolAppsKpi').textContent = APPS.filter(function (a) { return a.usesPool; }).length;
+        try {
+          var rawEnv = JSON.parse(localStorage.getItem('sbm_pool_v1') || '{}');
+          $('poolUpdatedKpi').textContent = rawEnv.updatedAt ? new Date(rawEnv.updatedAt).toLocaleDateString('tr-TR') : '—';
+        } catch (e) { $('poolUpdatedKpi').textContent = '—'; }
+
+        var list = pool.filter(function (s) {
+          if (clsFilter && s.className !== clsFilter) return false;
+          if (q && (s.no + ' ' + s.name + ' ' + s.className).toLowerCase().indexOf(q) < 0) return false;
+          return true;
+        });
+
+        var tbody = $('poolTableBody');
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Havuzda kayıtlı öğrenci yok. "+ Öğrenci Ekle" veya "CSV / Excel Yapıştır" ile başlayabilirsiniz.</td></tr>';
+          updatePoolSelectionBtn();
+          return;
+        }
+
+        tbody.innerHTML = list.map(function (s) {
+          return '<tr>' +
+            '<td><input type="checkbox" class="pool-cb" data-id="' + esc(s.id) + '"></td>' +
+            '<td><b>' + esc(s.no || '—') + '</b></td>' +
+            '<td>' + esc(s.name) + '</td>' +
+            '<td><span class="badge">' + esc(s.className || '—') + '</span></td>' +
+            '<td>' + esc(s.gender || '—') + '</td>' +
+            '<td style="color:var(--muted);">' + esc(s.notes || '') + '</td>' +
+            '<td>' +
+              '<button class="btn btn-sm" data-edit="' + esc(s.id) + '">Düzenle</button> ' +
+              '<button class="btn btn-sm btn-danger" data-del="' + esc(s.id) + '">Sil</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+
+        tbody.querySelectorAll('.pool-cb').forEach(function (cb) { cb.addEventListener('change', updatePoolSelectionBtn); });
+        tbody.querySelectorAll('[data-edit]').forEach(function (b) {
+          b.addEventListener('click', function () { openStudentModal(b.getAttribute('data-edit')); });
+        });
+        tbody.querySelectorAll('[data-del]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = b.getAttribute('data-del');
+            setPool(getPool().filter(function (s) { return s.id !== id; }));
+            renderPool();
+            toast('Öğrenci havuzdan silindi.');
+          });
+        });
+        updatePoolSelectionBtn();
+      }
+
+      function updatePoolSelectionBtn() {
+        var n = document.querySelectorAll('.pool-cb:checked').length;
+        var btn = $('btnDeleteSelectedPool');
+        btn.style.display = n ? 'inline-flex' : 'none';
+        btn.textContent = 'Seçilileri Sil (' + n + ')';
+      }
+
+      $('poolSelectAll').addEventListener('change', function () {
+        var c = $('poolSelectAll').checked;
+        document.querySelectorAll('.pool-cb').forEach(function (cb) { cb.checked = c; });
+        updatePoolSelectionBtn();
+      });
+      $('btnDeleteSelectedPool').addEventListener('click', function () {
+        var ids = {};
+        document.querySelectorAll('.pool-cb:checked').forEach(function (cb) { ids[cb.getAttribute('data-id')] = true; });
+        setPool(getPool().filter(function (s) { return !ids[s.id]; }));
+        $('poolSelectAll').checked = false;
+        renderPool();
+        toast('Seçili öğrenciler silindi.');
+      });
+      $('poolSearch').addEventListener('input', renderPool);
+      $('poolClassFilter').addEventListener('change', renderPool);
+
+      function openStudentModal(id) {
+        var pool = getPool();
+        var s = id ? pool.find(function (x) { return x.id === id; }) : null;
+        $('studentModalTitle').textContent = s ? 'Öğrenciyi Düzenle' : 'Öğrenci Ekle';
+        $('stId').value = s ? s.id : '';
+        $('stNo').value = s ? s.no : '';
+        $('stName').value = s ? s.name : '';
+        $('stClass').value = s ? s.className : '';
+        $('stGender').value = s ? s.gender : '';
+        $('stNotes').value = s ? (s.notes || '') : '';
+        openModal('studentModal');
+      }
+      $('btnAddStudent').addEventListener('click', function () { openStudentModal(null); });
+      $('btnSaveStudent').addEventListener('click', function () {
+        var name = $('stName').value.trim();
+        if (!name) { toast('Ad Soyad zorunludur.'); return; }
+        var id = $('stId').value;
+        var entry = {
+          id: id || ('st_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6)),
+          no: $('stNo').value.trim(),
+          name: name,
+          className: $('stClass').value.trim().toUpperCase(),
+          gender: $('stGender').value,
+          notes: $('stNotes').value.trim()
+        };
+        var pool = getPool();
+        if (id) pool = pool.map(function (s) { return s.id === id ? entry : s; });
+        else pool.push(entry);
+        setPool(pool);
+        closeModal('studentModal');
+        renderPool();
+        toast(id ? 'Öğrenci güncellendi.' : 'Öğrenci havuza eklendi.');
+      });
+
+      /* CSV / JSON Dışa Aktar */
+      function downloadFile(content, filename, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      $('btnExportPoolCsv').addEventListener('click', function () {
+        var pool = getPool();
+        if (!pool.length) { toast('Havuz boş.'); return; }
+        var lines = ['No;Ad Soyad;Sınıf;Cinsiyet;Not'].concat(pool.map(function (s) {
+          return [s.no, s.name, s.className, s.gender, s.notes || ''].map(function (v) {
+            return '"' + String(v || '').replace(/"/g, '""') + '"';
+          }).join(';');
+        }));
+        downloadFile('\uFEFF' + lines.join('\r\n'), 'sbm-ogrenci-havuzu.csv', 'text/csv;charset=utf-8');
+      });
+      $('btnExportPoolJson').addEventListener('click', function () {
+        var pool = getPool();
+        downloadFile(JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), students: pool }, null, 2), 'sbm-ogrenci-havuzu.json', 'application/json');
+      });
+
+      /* İçe Aktarma + 4 Yönlü Akıllı Eşleştirme */
+      function parsePastedStudents(text) {
+        var lines = String(text || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        var parsed = [];
+        lines.forEach(function (line, idx) {
+          var sep = line.indexOf('\t') >= 0 ? '\t' : line.indexOf(';') >= 0 ? ';' : ',';
+          var cols = line.split(sep).map(function (c) { return c.replace(/^"|"$/g, '').trim(); });
+          if (idx === 0 && /ad|soyad|isim|no|sınıf|sinif/i.test(line) && !/^\d+$/.test(cols[0])) return;
+          if (!cols.length) return;
+          var no = '', name = '', className = '', gender = '';
+          if (cols.length >= 2 && /^\d+$/.test(cols[0])) {
+            no = cols[0]; name = cols[1]; className = cols[2] || ''; gender = cols[3] || '';
+          } else if (cols.length >= 3 && /^\d+$/.test(cols[1])) {
+            className = cols[0]; no = cols[1]; name = cols[2]; gender = cols[3] || '';
+          } else {
+            name = cols[0]; className = cols[1] || ''; gender = cols[2] || '';
+          }
+          if (name) {
+            parsed.push({
+              no: no,
+              name: name,
+              className: className.toUpperCase(),
+              gender: gender.toUpperCase().slice(0, 1)
+            });
+          }
+        });
+        return parsed;
+      }
+
+      $('btnImportPool').addEventListener('click', function () {
+        $('importStep1').style.display = 'block';
+        $('importStep2').style.display = 'none';
+        $('btnImportBack').style.display = 'none';
+        $('btnImportAnalyze').style.display = 'inline-flex';
+        $('btnImportApply').style.display = 'none';
+        openModal('importModal');
+      });
+      $('importFileInput').addEventListener('change', function (e) {
+        var f = e.target.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function () { $('importRawText').value = r.result || ''; };
+        r.readAsText(f, 'UTF-8');
+      });
+      $('btnImportBack').addEventListener('click', function () {
+        $('importStep1').style.display = 'block';
+        $('importStep2').style.display = 'none';
+        $('btnImportBack').style.display = 'none';
+        $('btnImportAnalyze').style.display = 'inline-flex';
+        $('btnImportApply').style.display = 'none';
+      });
+      $('btnImportAnalyze').addEventListener('click', function () {
+        var incoming = parsePastedStudents($('importRawText').value);
+        if (!incoming.length) { toast('Geçerli öğrenci satırı bulunamadı.'); return; }
+        var res = SBMPoolBridge.reconcile(incoming, getPool());
+        state.importReconcile = res;
+
+        function sec(key, label, list, checked, fn) {
+          if (!list.length) return '';
+          return '<div class="reconcile-sec"><div class="reconcile-h"><span>' + esc(label) + '</span><span>' + list.length + '</span></div>' +
+            list.map(function (item, idx) {
+              return '<label class="reconcile-row"><input type="checkbox" data-rgrp="' + key + '" data-ridx="' + idx + '"' + (checked ? ' checked' : '') + '>' +
+                '<div>' + fn(item) + '</div></label>';
+            }).join('') + '</div>';
+        }
+
+        $('importStep2').innerHTML =
+          '<div class="hero-kpis" style="margin:0;">' +
+            '<div class="kpi-card"><div class="kpi-val" style="color:var(--ok)">' + res.matched.length + '</div><div class="kpi-lbl">Eşleşti</div></div>' +
+            '<div class="kpi-card"><div class="kpi-val" style="color:var(--warn)">' + res.suspicious.length + '</div><div class="kpi-lbl">Şüpheli</div></div>' +
+            '<div class="kpi-card"><div class="kpi-val" style="color:var(--accent)">' + res.added.length + '</div><div class="kpi-lbl">Yeni</div></div>' +
+            '<div class="kpi-card"><div class="kpi-val" style="color:var(--muted)">' + res.localOnly.length + '</div><div class="kpi-lbl">Mevcut (Korunur)</div></div>' +
+          '</div>' +
+          sec('suspicious', 'Şüpheli / Çakışan Kayıtlar', res.suspicious, false, function (x) {
+            return '<b>' + esc(x.local.no || '—') + ' · ' + esc(x.local.name) + '</b> → <b>' + esc(x.incoming.no || '—') + ' · ' + esc(x.incoming.name) + '</b> (' + esc(x.incoming.className || '—') + ')<div style="font-size:11.5px;color:var(--muted)">' + esc(x.reason) + '</div>';
+          }) +
+          sec('added', 'Yeni Öğrenciler', res.added, true, function (x) {
+            return '<b>' + esc(x.incoming.no || '—') + ' · ' + esc(x.incoming.name) + '</b> (' + esc(x.incoming.className || '—') + ')';
+          }) +
+          sec('matched', 'Otomatik Eşleşenler', res.matched, true, function (x) {
+            return '<b>' + esc(x.incoming.no || '—') + ' · ' + esc(x.incoming.name) + '</b> (' + esc(x.incoming.className || '—') + ')<div style="font-size:11.5px;color:var(--muted)">' + esc(x.reason) + '</div>';
+          });
+
+        $('importStep1').style.display = 'none';
+        $('importStep2').style.display = 'flex';
+        $('btnImportBack').style.display = 'inline-flex';
+        $('btnImportAnalyze').style.display = 'none';
+        $('btnImportApply').style.display = 'inline-flex';
+      });
+
+      $('btnImportApply').addEventListener('click', function () {
+        var res = state.importReconcile;
+        if (!res) return;
+        var updMap = {};
+        var adds = [];
+        $('importStep2').querySelectorAll('input[data-rgrp]:checked').forEach(function (cb) {
+          var g = cb.getAttribute('data-rgrp');
+          var i = parseInt(cb.getAttribute('data-ridx'), 10);
+          if (g === 'matched' || g === 'suspicious') {
+            var u = res[g][i];
+            updMap[u.local.id] = Object.assign({}, u.local, {
+              no: u.incoming.no || u.local.no,
+              name: u.incoming.name || u.local.name,
+              className: u.incoming.className || u.local.className,
+              gender: u.incoming.gender || u.local.gender
+            });
+          } else if (g === 'added') {
+            adds.push(res.added[i].incoming);
+          }
+        });
+        var next = getPool().map(function (s) { return updMap[s.id] || s; }).concat(adds);
+        setPool(next);
+        closeModal('importModal');
+        renderPool();
+        toast('Havuz güncellendi: ' + Object.keys(updMap).length + ' güncelleme, ' + adds.length + ' yeni.');
+      });
+
+      /* ==================== ORTAK YEDEKLEME ==================== */
+      function groupDisplayName(id) {
+        if (id === '__pool__') return 'Ortak Öğrenci Havuzu (sbm_pool_v1)';
+        if (id === '__bridge__') return 'Ortak Tema & Merkez Tercihleri';
+        if (id === 'other') return 'Diğer / Tanımlanmamış Anahtarlar';
+        var a = APPS.find(function (x) { return x.id === id; });
+        return a ? a.name : id;
+      }
+
+      function renderBackup() {
+        var scan = scanStorage();
+        var ids = Object.keys(scan.grouped).sort();
+        state.backupGroups = ids;
+
+        var tbody = $('backupTableBody');
+        if (!ids.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Bu tarayıcıda henüz kayıtlı uygulama verisi bulunmuyor.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = ids.map(function (id) {
+          var g = scan.grouped[id];
+          return '<tr>' +
+            '<td><input type="checkbox" class="bk-cb" data-bk="' + esc(id) + '" checked></td>' +
+            '<td><b>' + esc(groupDisplayName(id)) + '</b></td>' +
+            '<td>' + g.keys.length + '</td>' +
+            '<td>' + fmtBytes(g.bytes) + '</td>' +
+            '<td style="font-size:11.5px;color:var(--muted);font-family:ui-monospace,monospace;">' + esc(g.keys.slice(0, 3).join(', ')) + (g.keys.length > 3 ? '…' : '') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      $('btnRefreshBackupScan').addEventListener('click', function () { renderBackup(); refreshStats(); toast('Depolama yeniden tarandı.'); });
+      $('btnBackupSelectAll').addEventListener('click', function () { document.querySelectorAll('.bk-cb').forEach(function (c) { c.checked = true; }); $('backupMasterCb').checked = true; });
+      $('btnBackupSelectNone').addEventListener('click', function () { document.querySelectorAll('.bk-cb').forEach(function (c) { c.checked = false; }); $('backupMasterCb').checked = false; });
+      $('backupMasterCb').addEventListener('change', function () {
+        var c = $('backupMasterCb').checked;
+        document.querySelectorAll('.bk-cb').forEach(function (cb) { cb.checked = c; });
+      });
+
+      /* AES-GCM yardımcıları */
+      function bufToB64(buf) {
+        var b = new Uint8Array(buf), s = '';
+        for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+        return btoa(s);
+      }
+      function b64ToBuf(b64) {
+        var s = atob(b64), b = new Uint8Array(s.length);
+        for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+        return b;
+      }
+      async function deriveKey(password, salt) {
+        var enc = new TextEncoder();
+        var km = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: salt, iterations: 100000, hash: 'SHA-256' },
+          km,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+      async function encryptJson(obj, password) {
+        var salt = crypto.getRandomValues(new Uint8Array(16));
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        var key = await deriveKey(password, salt);
+        var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+        return {
+          sbmBackup: true,
+          encrypted: true,
+          alg: 'AES-GCM',
+          salt: bufToB64(salt),
+          iv: bufToB64(iv),
+          data: bufToB64(ct),
+          createdAt: new Date().toISOString()
+        };
+      }
+      async function decryptJson(pkg, password) {
+        var key = await deriveKey(password, b64ToBuf(pkg.salt));
+        var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(pkg.iv) }, key, b64ToBuf(pkg.data));
+        return JSON.parse(new TextDecoder().decode(pt));
+      }
+
+      $('btnDownloadBackup').addEventListener('click', async function () {
+        var scan = scanStorage();
+        var selected = {};
+        document.querySelectorAll('.bk-cb:checked').forEach(function (c) { selected[c.getAttribute('data-bk')] = true; });
+        var data = {};
+        var count = 0;
+        Object.keys(selected).forEach(function (id) {
+          var g = scan.grouped[id];
+          if (!g) return;
+          g.keys.forEach(function (k) { data[k] = localStorage.getItem(k); count++; });
+        });
+        if (!count) { toast('Yedeklenecek veri seçilmedi.'); return; }
+
+        var payload = {
+          sbmBackup: true,
+          version: 1,
+          origin: window.location.origin,
+          createdAt: new Date().toISOString(),
+          keyCount: count,
+          storage: data
+        };
+
+        var pw = $('backupPassword').value;
+        var outObj = payload;
+        var nameSuffix = '';
+        if (pw) {
+          if (!window.crypto || !crypto.subtle) { toast('Tarayıcı şifrelemeyi desteklemiyor.'); return; }
+          outObj = await encryptJson(payload, pw);
+          nameSuffix = '-sifreli';
+        }
+        var d = new Date().toISOString().slice(0, 10);
+        downloadFile(JSON.stringify(outObj, null, 2), 'sbm-tum-yedek-' + d + nameSuffix + '.json', 'application/json');
+        toast(count + ' anahtar yedeklendi.');
+      });
+
+      $('backupFileInput').addEventListener('change', async function (e) {
+        var f = e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        try {
+          var parsed = JSON.parse(await f.text());
+          if (parsed && parsed.encrypted) {
+            var pw = prompt('Bu yedek şifreli. Lütfen parolayı girin:');
+            if (!pw) return;
+            parsed = await decryptJson(parsed, pw);
+          }
+          if (!parsed || !parsed.storage || typeof parsed.storage !== 'object') {
+            toast('Geçersiz yedek dosyası formatı.');
+            return;
+          }
+          state.restorePayload = parsed;
+          var keys = Object.keys(parsed.storage);
+          $('restoreModalBody').innerHTML =
+            '<p style="margin:0;font-size:13px;">Tarih: <b>' + esc(parsed.createdAt ? new Date(parsed.createdAt).toLocaleString('tr-TR') : '—') + '</b> · Anahtar sayısı: <b>' + keys.length + '</b></p>' +
+            '<div class="field"><label>Geri Yükleme Modu</label>' +
+            '<select class="select" id="restoreMode"><option value="merge">Birleştir (Yedekteki anahtarları ekle/güncelle, diğerlerini koru)</option><option value="overwrite">Tam Değiştir (Mevcut tüm localStorage verisini silip yedekten kur)</option></select></div>';
+          openModal('restoreModal');
+        } catch (err) {
+          toast('Yedek okunamadı veya parola hatalı.');
+        }
+      });
+
+      $('btnConfirmRestore').addEventListener('click', function () {
+        var p = state.restorePayload;
+        if (!p) return;
+        var mode = $('restoreMode').value;
+        if (mode === 'overwrite') localStorage.clear();
+        Object.keys(p.storage).forEach(function (k) {
+          localStorage.setItem(k, p.storage[k]);
+        });
+        SBMBridge.applyTheme();
+        broadcastToFrame({ type: 'SBM_BRIDGE_UPDATE' });
+        broadcastToFrame({ type: 'SBM_POOL_UPDATE' });
+        closeModal('restoreModal');
+        renderBackup();
+        refreshStats();
+        toast('Yedek başarıyla geri yüklendi.');
+      });
+
+      /* ==================== ENTEGRASYON KOPYALA ==================== */
+      $('btnCopySnippet').addEventListener('click', function () {
+        var txt = $('integrationSnippet').textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('Kod panoya kopyalandı.'); });
+      });
+
+      /* ==================== AYARLAR & TEMA ==================== */
+      function renderSettings() {
+        var t = SBMBridge.getTheme();
+        $('setThemeMode').value = t.theme;
+        $('setFontScale').value = t.font;
+        $('accentSwatches').innerHTML = ACCENTS.map(function (a) {
+          return '<button type="button" class="swatch' + (t.color === a.id ? ' active' : '') + '" data-acc="' + a.id + '" style="background:' + a.hex + '" title="' + a.name + '"></button>';
+        }).join('') +
+        '<input type="color" id="customColorPicker" value="' + esc(t.colorCustom || '#4f46e5') + '" title="Özel renk" style="width:36px;height:36px;padding:0;border:1px solid var(--border);border-radius:10px;cursor:pointer;">';
+
+        $('accentSwatches').querySelectorAll('[data-acc]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            SBMBridge.setTheme({ color: b.getAttribute('data-acc') });
+            syncBridgeCss();
+            renderSettings();
+          });
+        });
+        $('customColorPicker').addEventListener('input', function (e) {
+          SBMBridge.setTheme({ color: 'custom', colorCustom: e.target.value });
+          syncBridgeCss();
+        });
+      }
+
+      function syncBridgeCss() {
+        var r = SBMBridge.applyTheme();
+        document.documentElement.style.setProperty('--accent', r.primary);
+        document.documentElement.style.setProperty('--accent-dark', getComputedStyle(document.documentElement).getPropertyValue('--sbm-accent-dark') || r.primary);
+        document.documentElement.style.setProperty('--font-scale', getComputedStyle(document.documentElement).getPropertyValue('--sbm-font-scale') || '1');
+        broadcastToFrame({ type: 'SBM_BRIDGE_UPDATE', payload: SBMBridge.getTheme() });
+      }
+
+      $('setThemeMode').addEventListener('change', function () { SBMBridge.setTheme({ theme: $('setThemeMode').value }); syncBridgeCss(); });
+      $('setFontScale').addEventListener('change', function () { SBMBridge.setTheme({ font: $('setFontScale').value }); syncBridgeCss(); });
+      $('btnThemeQuick').addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-theme');
+        SBMBridge.setTheme({ theme: cur === 'dark' ? 'light' : 'dark' });
+        syncBridgeCss();
+      });
+      $('btnResetHubPrefs').addEventListener('click', function () {
+        localStorage.removeItem(HUB_PREFS_KEY);
+        state.prefs = { favorites: [], recent: [] };
+        renderHub();
+        renderSidebarExtras();
+        toast('Merkez tercihleri sıfırlandı.');
+      });
+
+      /* ==================== BAŞLAT ==================== */
+      syncBridgeCss();
+      refreshStats();
+      renderHub();
+    })();
+  </script>
+</body>
+</html>

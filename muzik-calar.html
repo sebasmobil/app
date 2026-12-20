@@ -1,6 +1,43 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<!-- SBM-UNIFIED-BOOT:BEGIN -->
+<script>
+(function(){
+  try{
+    var m=localStorage.getItem('sbm_theme');
+    var dark=(m==='dark')||(!m&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var t=dark?'dark':'light';
+    var r=document.documentElement;
+    r.setAttribute('data-theme',t);
+    r.setAttribute('data-sbm-theme',t);
+    if(dark)r.classList.add('dark');else r.classList.remove('dark');
+    var c=localStorage.getItem('sbm_color')||'blue';
+    r.setAttribute('data-color',c);
+    var fm={xs:0.85,sm:0.925,md:1,lg:1.1,xl:1.2,xxl:1.32};
+    var fid=localStorage.getItem('sbm_font')||'md';
+    if(!fm[fid])fid='md';
+    r.setAttribute('data-sbm-font',fid);
+    r.style.setProperty('--sbm-font-scale',String(fm[fid]));
+    r.style.setProperty('--font-scale',String(fm[fid]));
+    r.style.setProperty('--fs-scale',String(fm[fid]));
+    r.style.setProperty('--ui-scale',String(fm[fid]));
+    var bg=dark?'#0b1120':'#f4f6fa';
+    var tx=dark?'#f1f5f9':'#0f172a';
+    r.style.setProperty('--sbm-bg',bg);
+    r.style.setProperty('--sbm-surface',dark?'#111827':'#ffffff');
+    r.style.setProperty('--sbm-surface2',dark?'#162033':'#f8fafc');
+    r.style.setProperty('--sbm-cell',dark?'#1e293b':'#f1f5f9');
+    r.style.setProperty('--sbm-text',tx);
+    r.style.setProperty('--sbm-text2',dark?'#cbd5e1':'#334155');
+    r.style.setProperty('--sbm-muted',dark?'#94a3b8':'#64748b');
+    r.style.setProperty('--sbm-border',dark?'#1e293b':'#e2e8f0');
+    r.style.setProperty('--sbm-border2',dark?'#334155':'#cbd5e1');
+  }catch(e){}
+})();
+</script>
+<!-- SBM-UNIFIED-BOOT:END -->
+
   <!-- Müzik Çalar — sebasmobil — AGPL v3.0 (https://www.gnu.org/licenses/agpl-3.0.html) -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -1678,10 +1715,37 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
+
+<!-- SBM-THEME:BEGIN v2 (sebasmobil ortak tema köprüsü) -->
+<script>
+(function(){
+  var K_T='sbm_theme', K_C='sbm_color', K_H='sbm_color_custom';
+  var ACC={blue:['#5b8eff','#3a6ef5'],rose:['#ff6b9d','#e11d78'],amber:['#f59e0b','#d97706'],green:['#10b981','#059669'],purple:['#a855f7','#9333ea'],cyan:['#22d3ee','#0891b2'],orange:['#fb923c','#ea580c'],mono:['#e2e8f0','#334155']};
+  var root=document.documentElement;
+  var mq=null; try{ mq=window.matchMedia('(prefers-color-scheme: dark)'); }catch(e){}
+  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function applySbm(){
+    var m=get(K_T); var mode=(m==='light'||m==='dark')?m:'auto';
+    var t=mode==='auto'?((mq&&mq.matches)?'dark':'light'):mode;
+    var c=get(K_C)||'blue'; if(c!=='custom'&&!ACC[c])c='blue';
+    root.setAttribute('data-sbm',t);
+    root.setAttribute('data-sbm-color',c);
+    var hx=(c==='custom')?get(K_H):(ACC[c]?(t==='light'?ACC[c][1]:ACC[c][0]):'#5b8eff');
+    if(/^#[0-9a-f]{6}$/i.test(hx||'')){ root.style.setProperty('--sbm-accent',hx); }
+    if(root.hasAttribute('data-theme')){ root.setAttribute('data-theme',t); }
+  }
+  window.addEventListener('storage',function(e){ if(!e.key||e.key===K_T||e.key===K_C||e.key===K_H) applySbm(); });
+  window.addEventListener('message',function(e){ if(e&&e.data&&e.data.type==='sbm-theme-changed') applySbm(); });
+  if(mq){ var ch=function(){ applySbm(); }; if(mq.addEventListener) mq.addEventListener('change',ch); else if(mq.addListener) mq.addListener(ch); }
+  applySbm();
+})();
+</script>
+<!-- SBM-THEME:END -->
+
 </head>
 <body>
   <div class="app-shell">
-    <div class="app-license-bar">Müzik Çalar v3.16 | ©sebasmobil 2026 | AGPL v3.0</div>
+    <div class="app-license-bar">Müzik Çalar v3.17 | ©sebasmobil 2026 | AGPL v3.0</div>
     <header class="app-header">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
@@ -1692,7 +1756,7 @@
           </svg>
         </div>
         <div>
-          <div style="display:flex;align-items:center;gap:7px;"><h1>Müzik Çalar</h1><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);display:inline-block;">v3.16</span></div>
+          <div style="display:flex;align-items:center;gap:7px;"><h1>Müzik Çalar</h1><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);display:inline-block;">v3.17</span></div>
         </div>
       </div>
 
@@ -5178,7 +5242,7 @@
 
         $('copyDiagBtn').addEventListener('click', async () => {
           const header = [
-            `Müzik Çalar Teşhis Raporu (v3.16)`,
+            `Müzik Çalar Teşhis Raporu (v3.17)`,
             `UA: ${navigator.userAgent}`,
             `canControlVolume=${canControlVolume} | crossfade=${state.crossfadeSec}s | liveAudioAnalysis=${state.liveAudioAnalysis}`,
             `queue=${state.queue.length} | currentIndex=${state.currentIndex} | repeat=${state.repeat} | shuffle=${state.shuffle}`,
@@ -5312,4 +5376,7 @@
     })();
   </script>
 </body>
-</html>
+</htm<!-- SBM-UNIFIED-BRIDGE:BEGIN -->
+<script src="./sbm-bridge.js"></script>
+<!-- SBM-UNIFIED-BRIDGE:END -->
+l>

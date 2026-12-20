@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr" data-theme="dark" data-view="list">
 <head>
-<script>try{document.documentElement.setAttribute('data-icons',localStorage.getItem('sbm_icons')==='plain'?'plain':'color');}catch(e){document.documentElement.setAttribute('data-icons','color');}try{var _l=localStorage.getItem('sbm_layout');if(_l!=='classic'){if(_l!=='panel'&&_l!=='shelves')_l='home';document.documentElement.setAttribute('data-layout',_l);}}catch(e){document.documentElement.setAttribute('data-layout','home');}</script>
+<script>try{document.documentElement.setAttribute('data-icons',localStorage.getItem('sbm_icons')==='plain'?'plain':'color');}catch(e){document.documentElement.setAttribute('data-icons','color');}try{var _l=localStorage.getItem('sbm_layout');if(_l!=='classic'){if(_l!=='panel'&&_l!=='shelves')_l='home';document.documentElement.setAttribute('data-layout',_l);}}catch(e){document.documentElement.setAttribute('data-layout','home');}try{var _fm={xs:0.85,sm:0.925,md:1,lg:1.1,xl:1.2,xxl:1.32},_f=localStorage.getItem('sbm_font')||'md';if(!_fm[_f])_f='md';document.documentElement.setAttribute('data-sbm-font',_f);document.documentElement.style.setProperty('--font-scale',String(_fm[_f]));document.documentElement.style.setProperty('--sbm-font-scale',String(_fm[_f]));}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" id="themeColorMeta" content="#20242f">
@@ -30,17 +30,18 @@
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ── DARK THEME ── */
+/* ── DARK THEME (Nöbet Çizelgesi standardı) ── */
 :root {
-  --bg:        #20242f;
-  --bg2:       #262b37;
-  --surface:   #2b313d;
-  --surface2:  #353c4b;
-  --border:    rgba(255,255,255,0.10);
-  --border2:   rgba(255,255,255,0.17);
-  --text:      #f0f4ff;
-  --text2:     #9aa3bf;
-  --text3:     #7a84a1;
+  --bg:        #0b1120;
+  --bg2:       #162033;
+  --surface:   #111827;
+  --surface2:  #162033;
+  --cell:      #1e293b;
+  --border:    #1e293b;
+  --border2:   #334155;
+  --text:      #f1f5f9;
+  --text2:     #cbd5e1;
+  --text3:     #94a3b8;
   --accent:    #5b8eff;
   --accent2:   #5b8eff;
   --accent3:   #5b8eff;
@@ -48,24 +49,25 @@
   --amber:     #ffb83f;
   --glow1:     rgba(91,142,255,0.15);
   --glow2:     rgba(91,142,255,0.12);
-  --card:      #2b313d;
-  --card-hover:#323948;
+  --card:      #111827;
+  --card-hover:#162033;
   --radius:    16px;
   --shadow:    0 1px 3px rgba(0,0,0,0.35);
-  --header-bg: rgba(32,36,47,0.94);
+  --header-bg: rgba(11,17,32,0.92);
   --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
 }
 
 [data-theme="light"] {
-  --bg:        #f3f4f6;
-  --bg2:       #ffffff;
+  --bg:        #f4f6fa;
+  --bg2:       #f8fafc;
   --surface:   #ffffff;
-  --surface2:  #eceef2;
-  --border:    rgba(0,0,0,0.08);
-  --border2:   rgba(0,0,0,0.14);
-  --text:      #0d1120;
-  --text2:     #5b6272;
-  --text3:     #9aa1b2;
+  --surface2:  #f8fafc;
+  --cell:      #f1f5f9;
+  --border:    #e2e8f0;
+  --border2:   #cbd5e1;
+  --text:      #0f172a;
+  --text2:     #334155;
+  --text3:     #64748b;
   --accent:    #3a6ef5;
   --accent2:   #3a6ef5;
   --accent3:   #3a6ef5;
@@ -76,7 +78,7 @@
   --card:      #ffffff;
   --card-hover:#fafafa;
   --shadow:    0 1px 2px rgba(0,0,0,0.05);
-  --header-bg: rgba(226,229,245,0.95);
+  --header-bg: rgba(244,246,250,0.92);
 }
 
 /* ── ACCENT COLOR THEMES (düz renk) ── */
@@ -1288,6 +1290,94 @@ html[data-theme="dark"][data-icons="color"] [data-ic] { box-shadow: 0 0 0 1px rg
     animation: none !important; width: 100%;
   }
 }
+
+/* ── METİN BOYUTU (Ölçekler 6 kademeli standart) ── */
+html { font-size: calc(16px * var(--font-scale, 1)); }
+@media print { html { font-size: 16px !important; } }
+.sbm-fs-wrap {
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sbm-fs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text2);
+  letter-spacing: .01em;
+}
+.sbm-fs-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 1px 6px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+.sbm-fs-chip {
+  flex: 0 0 auto;
+  min-width: 62px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border2);
+  background: var(--bg2);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.sbm-fs-chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.sbm-fs-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent, #ffffff);
+}
+.sbm-fs-aa { font-weight: 800; line-height: 1.05; }
+.sbm-fs-lbl { font-size: 10px; font-weight: 600; opacity: .9; white-space: nowrap; }
+.sbm-fs-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.sbm-fs-slider-row input[type="range"] {
+  flex: 1 1 0%;
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  height: 22px;
+  background: transparent;
+  border: none;
+}
+.sbm-fs-badge {
+  flex-shrink: 0;
+  min-width: 48px;
+  text-align: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent, #ffffff);
+}
+.palette-panel { max-width: min(320px, calc(100vw - 24px)) !important; }
 </style>
 <!-- SBM-HUB-CSS:BEGIN -->
 <style>
@@ -1549,7 +1639,7 @@ html[data-theme="dark"][data-icons="color"] [data-ic] { box-shadow: 0 0 0 1px rg
       <div class="info-item"><span class="info-lbl">Lisans</span><span class="info-val"><a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL v3.0</a></span></div>
       <div class="info-item"><span class="info-lbl">Instagram</span><span class="info-val"><a href="https://instagram.com/sebasmobil" target="_blank" rel="noopener">@sebasmobil</a></span></div>
       <div class="info-item"><span class="info-lbl">E-posta</span><span class="info-val"><a href="mailto:sebasmobil@proton.me">sebasmobil@proton.me</a></span></div>
-      <div class="info-item"><span class="info-lbl">Sürüm</span><span class="info-val">v2.56</span></div>
+      <div class="info-item"><span class="info-lbl">Sürüm</span><span class="info-val">v2.57</span></div>
     </div>
   </div>
 </div>
@@ -2314,9 +2404,9 @@ function _showToast(msg) {
 
 function _broadcastTheme(){
   try{
-    var msg={type:'sbm-theme-changed',theme:localStorage.getItem('sbm_theme'),color:localStorage.getItem('sbm_color'),custom:localStorage.getItem('sbm_color_custom')};
+    var _tf=localStorage.getItem('sbm_font')||'md';var _tt=localStorage.getItem('sbm_theme');var _tc=localStorage.getItem('sbm_color')||'blue';var _tx=localStorage.getItem('sbm_color_custom')||'#3a6ef5';var msg={type:'sbm-theme-changed',theme:_tt,color:_tc,custom:_tx,font:_tf};var msg2={type:'SBM_BRIDGE_UPDATE',payload:{theme:_tt||'auto',color:_tc,colorCustom:_tx,font:_tf}};
     document.querySelectorAll('iframe').forEach(function(fr){
-      try{ fr.contentWindow.postMessage(msg,'*'); }catch(e){}
+      try{ fr.contentWindow.postMessage(msg,'*'); fr.contentWindow.postMessage(msg2,'*'); }catch(e){}
     });
   }catch(e){}
 }
@@ -2344,7 +2434,8 @@ _sysDark.addEventListener('change', e => {
 // Ortak tema: başka bir sekme/uygulama (iframe) temayı değiştirince burada da uygula
 window.addEventListener('storage', e => {
   try {
-    if (e.key === null || e.key === 'sbm_theme') {
+    if (e.key === null || e.key === 'sbm_font') { setFontScale(getFontScaleId(), true); }
+      if (e.key === null || e.key === 'sbm_theme') {
       const sv = localStorage.getItem('sbm_theme');
       const mode = (sv === 'light' || sv === 'dark') ? sv : 'auto';
       _applyTheme(mode === 'auto' ? (_sysDark.matches ? 'dark' : 'light') : mode);
@@ -2443,6 +2534,45 @@ function _clearCustom() {
   ['--accent', '--accent2', '--accent3', '--glow1', '--glow2', '--on-accent'].forEach(p => root.style.removeProperty(p));
 }
 
+
+const SBM_FONT_SCALES = [
+  { id:'xs',  label:'Daha Küçük', scale:0.85,  aaPx:14 },
+  { id:'sm',  label:'Küçük',      scale:0.925, aaPx:16 },
+  { id:'md',  label:'Varsayılan', scale:1.00,  aaPx:18 },
+  { id:'lg',  label:'Büyük',      scale:1.10,  aaPx:20 },
+  { id:'xl',  label:'Daha Büyük', scale:1.20,  aaPx:23 },
+  { id:'xxl', label:'Çok Büyük',  scale:1.32,  aaPx:26 }
+];
+function getFontScaleId() {
+  try {
+    const v = localStorage.getItem('sbm_font') || 'md';
+    return SBM_FONT_SCALES.some(x => x.id === v) ? v : 'md';
+  } catch (e) { return 'md'; }
+}
+function setFontScale(id, noSave) {
+  const idx = Math.max(0, SBM_FONT_SCALES.findIndex(x => x.id === id));
+  const item = SBM_FONT_SCALES[idx] || SBM_FONT_SCALES[2];
+  document.documentElement.setAttribute('data-sbm-font', item.id);
+  document.documentElement.style.setProperty('--font-scale', String(item.scale));
+  document.documentElement.style.setProperty('--sbm-font-scale', String(item.scale));
+  if (!noSave) {
+    try { localStorage.setItem('sbm_font', item.id); } catch (e) {}
+    if (typeof _broadcastTheme === 'function') _broadcastTheme();
+  }
+  const slider = document.getElementById('sbmFsSlider');
+  if (slider) slider.value = String(idx);
+  const badge = document.getElementById('sbmFsBadge');
+  if (badge) badge.textContent = '%' + Math.round(item.scale * 100);
+  const lbl = document.getElementById('sbmFsLabel');
+  if (lbl) lbl.textContent = item.label;
+  document.querySelectorAll('.sbm-fs-chip').forEach(ch => {
+    const act = ch.dataset.fid === item.id;
+    ch.classList.toggle('active', act);
+    ch.setAttribute('aria-checked', act ? 'true' : 'false');
+  });
+}
+window.setFontScale = setFontScale;
+
 function buildPalette() {
   const panel = document.getElementById('palettePanel');
   panel.innerHTML = '';
@@ -2476,6 +2606,33 @@ function buildPalette() {
   inp.addEventListener('input', () => applyCustom(inp.value));
   lab.appendChild(inp);
   panel.appendChild(lab);
+  const fsWrap = document.createElement('div');
+  fsWrap.className = 'sbm-fs-wrap';
+  fsWrap.innerHTML =
+    '<div class="sbm-fs-head"><span>Aa Metin Boyutu</span><span id="sbmFsLabel">Varsayılan</span></div>' +
+    '<div class="sbm-fs-strip" role="radiogroup" aria-label="Metin boyutu seçenekleri">' +
+    SBM_FONT_SCALES.map(f =>
+      '<button type="button" class="sbm-fs-chip" role="radio" aria-checked="false" data-fid="' + f.id + '">' +
+      '<span class="sbm-fs-aa" style="font-size:' + f.aaPx + 'px">Aa</span>' +
+      '<span class="sbm-fs-lbl">' + f.label + '</span></button>'
+    ).join('') +
+    '</div>' +
+    '<div class="sbm-fs-slider-row">' +
+      '<span style="font-size:12px;font-weight:700;color:var(--text3);">A</span>' +
+      '<input type="range" id="sbmFsSlider" min="0" max="5" step="1" value="2" aria-label="Metin boyutu kaydırıcısı">' +
+      '<span style="font-size:19px;font-weight:700;color:var(--text3);">A</span>' +
+      '<span class="sbm-fs-badge" id="sbmFsBadge">%100</span>' +
+    '</div>';
+  panel.appendChild(fsWrap);
+  fsWrap.querySelectorAll('.sbm-fs-chip').forEach(ch => {
+    ch.addEventListener('click', (ev) => { ev.stopPropagation(); setFontScale(ch.dataset.fid); });
+  });
+  const fsSlider = fsWrap.querySelector('#sbmFsSlider');
+  if (fsSlider) fsSlider.addEventListener('input', () => {
+    const f = SBM_FONT_SCALES[parseInt(fsSlider.value, 10)] || SBM_FONT_SCALES[2];
+    setFontScale(f.id);
+  });
+  setFontScale(getFontScaleId(), true);
   document.getElementById('paletteDots').innerHTML = '<div class="palette-btn-dot"></div>';
   _syncPanel();
 }

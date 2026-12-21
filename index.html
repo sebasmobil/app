@@ -725,13 +725,13 @@ html[data-view="list"] .app-card:hover .card-arrow {
 .app-dock {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 450;
   display: none; gap: 8px; overflow-x: auto;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 12px max(8px, calc(env(safe-area-inset-bottom, 0px) - 22px));
   background: var(--bg); border-top: 1px solid var(--border);
   scrollbar-width: none;
 }
 .app-dock::-webkit-scrollbar { display: none; }
 .app-dock.show { display: flex; }
-body.has-dock { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+body.has-dock { padding-bottom: calc(64px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 22px))); }
 .dock-chip {
   flex: 0 0 auto; display: flex; align-items: stretch;
   border: 1px solid var(--border); border-radius: 18px;
@@ -1656,7 +1656,7 @@ input, select, textarea, .hub-in, .hub-sel, #hmSearch, #pnSearch {
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner">v1.34 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div id="sbmTopBar" role="banner">v1.35 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">

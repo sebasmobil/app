@@ -1,5 +1,5 @@
 /*!
- * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.1) & Ortak Öğrenci Havuzu (SBM-POOL v1)
+ * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.2) & Ortak Öğrenci Havuzu (SBM-POOL v1)
  * Temel aydınlık/karanlık zemin paleti: Nöbet Çizelgesi standardı
  * Metin boyutu ölçeği: Ölçekler 6 kademeli standardı (xs..xxl: 0.85..1.32)
  * © sebasmobil — AGPL-3.0
@@ -246,7 +246,7 @@
       '  --on-accent: var(--sbm-on-accent) !important;',
       '  --accent-fg: var(--sbm-on-accent) !important;',
       '  --accent-ink: var(--sbm-on-accent) !important;',
-      '  --accent-text: var(--sbm-accent) !important;',
+      '  --accent-soft-text: var(--sbm-accent) !important;',
       '  --primary: var(--sbm-accent) !important;',
       '  --primary-d: var(--sbm-accent-dark) !important;',
       '  --primary-soft: var(--sbm-accent-soft) !important;',
@@ -289,6 +289,7 @@
     root.setAttribute('data-sbm-theme', mode);
     root.setAttribute('data-theme', mode);
     root.setAttribute('data-color', cur.color || 'blue');
+    if (global.__SBM_DISABLE_HUE) root.setAttribute('data-hue', 'off');
     if (mode === 'dark') {
       root.classList.add('dark');
       if (document.body) document.body.classList.add('dark');
@@ -335,7 +336,9 @@
 
     setP('--accent', primary); setP('--accent2', primary); setP('--accent3', primary);
     setP('--accent-hover', darker); setP('--accent-soft', soft); setP('--accent-border', soft);
-    setP('--accent-ink', onAcc); setP('--accent-fg', onAcc); setP('--accent-text', primary);
+    setP('--accent-ink', onAcc); setP('--accent-fg', onAcc);
+    setP('--accent-text', global.__SBM_ACCENT_TEXT_IS_ON ? onAcc : primary);
+    setP('--accent-soft-text', primary);
     setP('--on-accent', onAcc); setP('--stamp', primary); setP('--stamp-ink', onAcc); setP('--gold', primary);
     setP('--primary', primary); setP('--primary-d', darker); setP('--primary-soft', soft);
     setP('--primary-border', soft); setP('--on-primary', onAcc);
@@ -353,6 +356,7 @@
     setP('--base-font-size', (16 * fi.scale).toFixed(2) + 'px');
     setP('--base-font', (15 * fi.scale).toFixed(2) + 'px');
     setP('--plan-font-size', (15 * fi.scale).toFixed(2) + 'px');
+    setP('--app-font-size', (16 * fi.scale).toFixed(2) + 'px');
 
     var out = {
       theme: cur.theme, resolved: mode, color: cur.color, colorCustom: cur.colorCustom,

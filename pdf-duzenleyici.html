@@ -154,16 +154,16 @@
     #blockEditorModal button.be-active,
     html[data-theme="dark"] #blockEditorModal button.be-active,
     html[data-hue="on"] #blockEditorModal button.be-active {
-      background-color: #4f46e5 !important;
-      border-color: #4f46e5 !important;
+      background-color: var(--sbm-accent) !important;
+      border-color: var(--sbm-accent) !important;
       color: #ffffff !important;
     }
     #blockEditorModal #beSaveCloseBtn,
     #blockEditorModal #beEditTextInlineBtn,
     #blockEditorModal #beEditTableCellsBtn,
     #blockEditorModal #beDoneTableBtn {
-      background-color: #4f46e5 !important;
-      border-color: #4f46e5 !important;
+      background-color: var(--sbm-accent) !important;
+      border-color: var(--sbm-accent) !important;
       color: #ffffff !important;
     }
     #blockEditorModal #beDeleteBtn {
@@ -339,9 +339,9 @@
     }
     button.bg-blue-600,
     html[data-theme="dark"] button.bg-blue-600 {
-      background-color: #2563eb !important;
+      background-color: var(--sbm-accent) !important;
       color: #ffffff !important;
-      border-color: #2563eb !important;
+      border-color: var(--sbm-accent) !important;
     }
     /* Apply Hue Theme + Auto-Contrast Text across ALL primary/secondary buttons, badges, icons & bars */
     html[data-hue="on"] .bg-blue-600,
@@ -632,7 +632,7 @@
   <!-- Top Sticky Safe-Area Info Strip + Navbar -->
   <div class="sticky top-0 z-30 no-print">
     <div id="topLicenseStrip" class="w-full text-[10px] sm:text-[11px] font-medium text-center whitespace-nowrap overflow-hidden text-ellipsis select-none">
-      PDF Düzenleyici v5.11 | ©sebasmobil 2026 | AGPL v3.0
+      PDF Düzenleyici v5.12 | ©sebasmobil 2026 | AGPL v3.0
     </div>
     <header class="bg-white border-b border-slate-200 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 relative">
     <div class="flex-1 flex items-center gap-3 min-w-0">
@@ -664,7 +664,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">PDF Düzenleyici</h1>
-            <span id="appVersionBadge" class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 shrink-0">v5.11</span>
+            <span id="appVersionBadge" class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 shrink-0">v5.12</span>
           </div>
           <p class="text-xs text-slate-500 hidden sm:block">Boşlukları temizle, hedef sayfa sayısına sığdır</p>
         </div>
@@ -7574,7 +7574,7 @@
 
 <!-- SBM-UNIFIED-BRIDGE:BEGIN -->
 <script>window.__SBM_TW_PRIMARY="blue";window.__SBM_ACCENT_TEXT_IS_ON=true;window.__SBM_DISABLE_HUE=true;</script>
-<script src="./sbm-bridge.js?v=3.2"></script>
+<script src="./sbm-bridge.js?v=3.3"></script>
 <!-- SBM-UNIFIED-BRIDGE:END -->
 </body>
 </html>

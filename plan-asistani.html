@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.55 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.56 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -251,14 +251,74 @@
     }
   </style>
 
-<!-- SBM-THEME:BEGIN v2 (sebasmobil ortak tema köprüsü) -->
+<!-- SBM-THEME:BEGIN v3 (sebasmobil ortak tema köprüsü) -->
 <script>
 (function(){
   var K_T='sbm_theme', K_C='sbm_color', K_H='sbm_color_custom';
-  var ACC={blue:['#5b8eff','#3a6ef5'],rose:['#ff6b9d','#e11d78'],amber:['#f59e0b','#d97706'],green:['#10b981','#059669'],purple:['#a855f7','#9333ea'],cyan:['#22d3ee','#0891b2'],orange:['#fb923c','#ea580c'],mono:['#e2e8f0','#334155']};
+  var ACC={
+    blue:['#5b8eff','#3a6ef5'],
+    rose:['#ff6b9d','#e11d78'],
+    amber:['#f59e0b','#d97706'],
+    green:['#10b981','#059669'],
+    purple:['#a855f7','#9333ea'],
+    cyan:['#22d3ee','#0891b2'],
+    orange:['#fb923c','#ea580c'],
+    mono:['#e2e8f0','#334155'],
+    indigo:['#818cf8','#4f46e5'],
+    teal:['#2dd4bf','#0d9488'],
+    emerald:['#34d399','#059669'],
+    crimson:['#fb7185','#e11d48'],
+    violet:['#a78bfa','#7c3aed'],
+    slate:['#94a3b8','#475569']
+  };
   var root=document.documentElement;
   var mq=null; try{ mq=window.matchMedia('(prefers-color-scheme: dark)'); }catch(e){}
   function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function hexToRgbArr(h){
+    var s=String(h||'').replace('#','').trim();
+    if(s.length===3) s=s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
+    var n=parseInt(s,16);
+    if(!isFinite(n)) return [29,78,216];
+    return [(n>>16)&255,(n>>8)&255,n&255];
+  }
+  function mixRgb(a,b,t){
+    return [
+      Math.round(a[0]+(b[0]-a[0])*t),
+      Math.round(a[1]+(b[1]-a[1])*t),
+      Math.round(a[2]+(b[2]-a[2])*t)
+    ];
+  }
+  function lum(rgb){
+    var c=rgb.map(function(v){
+      v/=255;
+      return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);
+    });
+    return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+  }
+  function applyBrandVars(hx){
+    if(!/^#[0-9a-f]{6}$/i.test(hx||'')) return;
+    var base=hexToRgbArr(hx);
+    root.style.setProperty('--sbm-accent',hx);
+    root.style.setProperty('--brand-50-rgb',mixRgb(base,[255,255,255],0.90).join(' '));
+    root.style.setProperty('--brand-100-rgb',mixRgb(base,[255,255,255],0.80).join(' '));
+    root.style.setProperty('--brand-500-rgb',mixRgb(base,[255,255,255],0.12).join(' '));
+    root.style.setProperty('--brand-600-rgb',base.join(' '));
+    root.style.setProperty('--brand-700-rgb',mixRgb(base,[0,0,0],0.18).join(' '));
+    root.style.setProperty('--brand-900-rgb',mixRgb(base,[0,0,0],0.42).join(' '));
+    root.classList.toggle('accent-light',lum(base)>0.45);
+  }
+  function getAccentHex(){
+    var m=get(K_T); var mode=(m==='light'||m==='dark')?m:'auto';
+    var t=mode==='auto'?((mq&&mq.matches)?'dark':'light'):mode;
+    var c=get(K_C);
+    if(!c) return null;
+    if(c==='custom'){
+      var hx=get(K_H);
+      return /^#[0-9a-f]{6}$/i.test(hx||'')?hx:null;
+    }
+    if(!ACC[c]) c='blue';
+    return t==='light'?ACC[c][1]:ACC[c][0];
+  }
   function applySbm(){
     var m=get(K_T); var mode=(m==='light'||m==='dark')?m:'auto';
     var t=mode==='auto'?((mq&&mq.matches)?'dark':'light'):mode;
@@ -266,9 +326,16 @@
     root.setAttribute('data-sbm',t);
     root.setAttribute('data-sbm-color',c);
     var hx=(c==='custom')?get(K_H):(ACC[c]?(t==='light'?ACC[c][1]:ACC[c][0]):'#5b8eff');
-    if(/^#[0-9a-f]{6}$/i.test(hx||'')){ root.style.setProperty('--sbm-accent',hx); }
+    if(/^#[0-9a-f]{6}$/i.test(hx||'')){
+      applyBrandVars(hx);
+      if(typeof window.__sbmSyncPlanAccent==='function'){
+        try{ window.__sbmSyncPlanAccent(hx,t); }catch(e){}
+      }
+    }
     if(root.hasAttribute('data-theme')){ root.setAttribute('data-theme',t); }
   }
+  window.__sbmGetAccentHex=getAccentHex;
+  window.__sbmApplyBrandVars=applyBrandVars;
   window.addEventListener('storage',function(e){ if(!e.key||e.key===K_T||e.key===K_C||e.key===K_H) applySbm(); });
   window.addEventListener('message',function(e){ if(e&&e.data&&e.data.type==='sbm-theme-changed') applySbm(); });
   if(mq){ var ch=function(){ applySbm(); }; if(mq.addEventListener) mq.addEventListener('change',ch); else if(mq.addListener) mq.addListener(ch); }
@@ -283,7 +350,7 @@
   <!-- Sabit Üst Bilgi Şeridi & Başlık -->
   <div class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur px-3 pb-1 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none whitespace-nowrap overflow-hidden text-ellipsis" style="padding-top: calc(env(safe-area-inset-top, 0px) + 4px);">
-      <span>S-Plan v2.55</span>
+      <span>S-Plan v2.56</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -764,7 +831,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.55
+        S-Plan • v2.56
       </div>
     </section>
   </main>
@@ -1522,7 +1589,7 @@
 
   <script>
     /*!
-     * S-Plan v2.55 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.56 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -1684,6 +1751,10 @@
         const p = JSON.parse(raw);
         if (p.theme) state.theme = p.theme;
         if (p.accentHex) state.accentHex = p.accentHex;
+        if (typeof window.__sbmGetAccentHex === 'function') {
+          const sbmHex = window.__sbmGetAccentHex();
+          if (sbmHex) state.accentHex = sbmHex;
+        }
         if (p.fontSize) state.fontSize = Number(p.fontSize);
         if (Array.isArray(p.favorites)) state.favorites = p.favorites;
         if (p.calendar) state.calendar = { ...DEFAULT_CALENDAR, ...p.calendar };
@@ -1717,7 +1788,17 @@
         if (p.selectedCourseId) state.selectedCourseId = p.selectedCourseId;
         if (p.customPlans && typeof p.customPlans === 'object') state.customPlans = p.customPlans;
       } catch (e) {}
+      if (typeof window.__sbmGetAccentHex === 'function') {
+        const sbmHex = window.__sbmGetAccentHex();
+        if (sbmHex) state.accentHex = sbmHex;
+      }
     }
+
+    window.__sbmSyncPlanAccent = function(hx) {
+      if (!/^#[0-9a-f]{6}$/i.test(hx || '')) return;
+      state.accentHex = hx;
+      if (typeof applyAccentColor === 'function') applyAccentColor();
+    };
 
     function savePersisted() {
       try {
@@ -4985,7 +5066,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.55\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.56\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -5072,7 +5153,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.55',
+        version: 'v2.56',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
@@ -7248,8 +7329,7 @@
   </script>
 
 <!-- SBM-UNIFIED-BRIDGE:BEGIN -->
-<script>window.__SBM_TW_PRIMARY="amber";</script>
-<script src="./sbm-bridge.js?v=3.1"></script>
+<script src="./sbm-bridge.js?v=3.4"></script>
 <!-- SBM-UNIFIED-BRIDGE:END -->
 </body>
 </html>

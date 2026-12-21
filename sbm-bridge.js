@@ -1,5 +1,5 @@
 /*!
- * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.2) & Ortak Öğrenci Havuzu (SBM-POOL v1)
+ * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.3) & Ortak Öğrenci Havuzu (SBM-POOL v1)
  * Temel aydınlık/karanlık zemin paleti: Nöbet Çizelgesi standardı
  * Metin boyutu ölçeği: Ölçekler 6 kademeli standardı (xs..xxl: 0.85..1.32)
  * © sebasmobil — AGPL-3.0
@@ -288,6 +288,8 @@
 
     root.setAttribute('data-sbm-theme', mode);
     root.setAttribute('data-theme', mode);
+    root.setAttribute('data-mode', mode);
+    root.setAttribute('data-mode-pref', cur.theme || 'auto');
     root.setAttribute('data-color', cur.color || 'blue');
     if (global.__SBM_DISABLE_HUE) root.setAttribute('data-hue', 'off');
     if (mode === 'dark') {
@@ -312,6 +314,14 @@
     setP('--sbm-surface', p.surface); setP('--sbm-surface2', p.surface2); setP('--sbm-cell', p.cell);
     setP('--sbm-text', p.text); setP('--sbm-text2', p.text2); setP('--sbm-muted', p.muted);
     setP('--sbm-border', p.border); setP('--sbm-border2', p.border2); setP('--sbm-header', p.header);
+    setP('--header-bg', p.surface);
+    setP('--header-bg2', p.surface2);
+    setP('--on-header', p.text);
+    setP('--header-muted', p.muted);
+    setP('--header-pill-bg', p.cell);
+    setP('--header-pill-border', p.border2);
+    setP('--ink-soft', p.text2);
+    setP('--surface-1', p.surface);
     setP('--sbm-accent', primary); setP('--sbm-accent-dark', darker);
     setP('--sbm-accent-soft', soft); setP('--sbm-on-accent', onAcc);
 

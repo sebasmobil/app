@@ -314,7 +314,7 @@ nav button{font-size:calc(15px * var(--sbm-font-scale, 1));}
 </style>
 </head>
 <body>
-<div id="vb"><span>Pro <span id="ver">2.0.18</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
+<div id="vb"><span>Pro <span id="ver">2.0.19</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
 <header>
   <h1>Hızlı Not Girişi</h1>
   <nav><button data-v="ex" class="on">Yazılılar</button><button data-v="st">Öğrenciler</button><a href="./not-doldurucu.html" target="_blank" rel="noopener" id="eoka">Not Doldurucu</a></nav>
@@ -1413,9 +1413,99 @@ function mount(){
     b.className='b';
     b.style.cssText='width:100%;margin:6px 0 0';
     b.onclick=function(){SBMPool.dialog(AD);};
-    row.parentNode.insertBefore(b,row.nextSibling);
+    var bar=document.createElement('div');
+    bar.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0';
+    b.style.cssText='width:100%;margin:0';
+    var be=document.createElement('button');
+    be.type='button';be.id='btnExportStHNG';be.className='g';
+    be.textContent='📤 Dışa Aktar';
+    be.style.cssText='width:100%;margin:0;font-weight:700';
+    be.onclick=function(){if(window.openExportStHNG)window.openExportStHNG();};
+    bar.appendChild(b);bar.appendChild(be);
+    row.parentNode.insertBefore(bar,row.nextSibling);
   }
 }
+window.openExportStHNG=function(){
+  if(!S.st.length)return toast('Dışa aktarılacak öğrenci yok');
+  var clsSet={};S.st.forEach(function(s){var c=String(s.cls||'').trim()||'Sınıfsız';clsSet[c]=(clsSet[c]||0)+1;});
+  var clsList=Object.keys(clsSet).sort(function(a,b){return a.localeCompare(b,'tr',{numeric:true});});
+  var curFilter=($('#cf2')&&$('#cf2').value)||'';
+  var g=$('#gd');
+  var clsHtml=clsList.map(function(c){
+    var chk=(!curFilter || curFilter===c)?' checked':'';
+    return '<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--el);cursor:pointer;font-size:14px"><input type="checkbox" class="exClsChk" value="'+esc(c)+'"'+chk+' style="width:18px;height:18px;accent-color:var(--ac)"><span><b>'+esc(c)+'</b> <span style="color:var(--mut)">('+clsSet[c]+')</span></span></label>';
+  }).join('');
+  g.innerHTML='<h3>Öğrenci Listesini Dışa Aktar</h3>'+
+    '<p style="color:var(--mut);font-size:13.5px;margin:0 0 10px">Hangi öğrencileri dışa aktarmak istiyorsunuz?</p>'+
+    '<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">'+
+      '<button type="button" class="b" id="exModeAll" style="flex:1;padding:8px 10px">Tüm Öğrenciler ('+S.st.length+')</button>'+
+      '<button type="button" class="g" id="exModeCls" style="flex:1;padding:8px 10px">Sınıf Seç</button>'+
+    '</div>'+
+    '<div id="exClsWrap" style="display:none;margin-bottom:10px">'+
+      '<div style="display:flex;gap:6px;margin-bottom:6px"><button type="button" class="g" id="exAllOn" style="padding:5px 10px;font-size:12.5px">Tümünü Seç</button><button type="button" class="g" id="exAllOff" style="padding:5px 10px;font-size:12.5px">Temizle</button></div>'+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px;max-height:200px;overflow:auto">'+clsHtml+'</div>'+
+    '</div>'+
+    '<div id="exSummary" style="font-size:13px;color:var(--mut);margin:8px 0 12px"></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'+
+      '<button type="button" class="b" id="exGoXlsx">📊 Excel (.xlsx)</button>'+
+      '<button type="button" class="b" id="exGoCsv">📄 CSV (.csv)</button>'+
+    '</div>'+
+    '<button type="button" class="g" id="exCancel" style="width:100%">Vazgeç</button>';
+  var mode=curFilter?'cls':'all';
+  var wrap=g.querySelector('#exClsWrap'), sumEl=g.querySelector('#exSummary');
+  function getPicked(){
+    if(mode==='all')return S.st.slice();
+    var on={};g.querySelectorAll('.exClsChk:checked').forEach(function(x){on[x.value]=1;});
+    return S.st.filter(function(s){var c=String(s.cls||'').trim()||'Sınıfsız';return !!on[c];});
+  }
+  function updUI(){
+    g.querySelector('#exModeAll').className=(mode==='all'?'b':'g');
+    g.querySelector('#exModeCls').className=(mode==='cls'?'b':'g');
+    wrap.style.display=(mode==='cls'?'block':'none');
+    var list=getPicked();
+    sumEl.textContent='Seçilen: '+list.length+' öğrenci';
+    g.querySelector('#exGoXlsx').disabled=!list.length;
+    g.querySelector('#exGoCsv').disabled=!list.length;
+  }
+  g.querySelector('#exModeAll').onclick=function(){mode='all';updUI();};
+  g.querySelector('#exModeCls').onclick=function(){mode='cls';updUI();};
+  g.querySelector('#exAllOn').onclick=function(){g.querySelectorAll('.exClsChk').forEach(function(x){x.checked=true;});updUI();};
+  g.querySelector('#exAllOff').onclick=function(){g.querySelectorAll('.exClsChk').forEach(function(x){x.checked=false;});updUI();};
+  g.onchange=updUI;
+  g.querySelector('#exCancel').onclick=closeG;
+  function fileSlug(){
+    if(mode==='all')return 'ogrenci-listesi-tumu';
+    var cs=Array.from(g.querySelectorAll('.exClsChk:checked')).map(function(x){return x.value;});
+    var label=cs.length===1?cs[0]:(cs.length+'-sinif');
+    return ('ogrenci-listesi-'+label).replace(/[^a-zA-Z0-9ÇĞİÖŞÜçğıöşü_-]+/g,'-');
+  }
+  g.querySelector('#exGoXlsx').onclick=function(){
+    var list=getPicked().sort(function(a,b){return String(a.cls||'').localeCompare(String(b.cls||''),'tr',{numeric:true})||(parseInt(a.no)||0)-(parseInt(b.no)||0)||String(a.name||'').localeCompare(String(b.name||''),'tr');});
+    if(!list.length)return toast('En az bir öğrenci seçin');
+    if(!window.XLSX)return toast('Excel kütüphanesi yüklenemedi (CSV kullanabilirsiniz)');
+    var rows=[['Okul No','Ad Soyad','Sınıf','Özel Eğitim']];
+    list.forEach(function(s){rows.push([String(s.no||''),String(s.name||''),String(s.cls||''),s.ozel?'Evet':'']);});
+    var ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:10},{wch:30},{wch:10},{wch:12}];
+    var wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Ogrenciler');
+    XLSX.writeFile(wb,fileSlug()+'.xlsx');
+    closeG();toast(list.length+' öğrenci Excel olarak dışa aktarıldı');
+  };
+  g.querySelector('#exGoCsv').onclick=function(){
+    var list=getPicked().sort(function(a,b){return String(a.cls||'').localeCompare(String(b.cls||''),'tr',{numeric:true})||(parseInt(a.no)||0)-(parseInt(b.no)||0)||String(a.name||'').localeCompare(String(b.name||''),'tr');});
+    if(!list.length)return toast('En az bir öğrenci seçin');
+    function qcsv(v){v=String(v==null?'':v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+    var lines=['Okul No;Ad Soyad;Sınıf;Özel Eğitim'];
+    list.forEach(function(s){lines.push([s.no||'',s.name||'',s.cls||'',s.ozel?'Evet':''].map(qcsv).join(';'));});
+    var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileSlug()+'.csv';
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},600);
+    closeG();toast(list.length+' öğrenci CSV olarak dışa aktarıldı');
+  };
+  updUI();
+  $('#gm').classList.add('on');
+};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);
 else mount();
 setTimeout(mount,400);

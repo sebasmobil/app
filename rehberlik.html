@@ -450,7 +450,7 @@ ead>
     <div id="topBarWrapper" class="fixed top-0 inset-x-0 z-30 shadow-sm">
       <div id="sebasInfoStrip" class="w-full bg-slate-100/95 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800/80 backdrop-blur no-print" style="padding-top: env(safe-area-inset-top, 0px);">
         <div class="max-w-[1400px] mx-auto px-2 h-[22px] flex items-center justify-center">
-          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.16 | ©sebasmobil 2026 | AGPL v3.0</span>
+          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.19 | ©sebasmobil 2026 | AGPL v3.0</span>
         </div>
       </div>
       <header class="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5">
@@ -889,6 +889,7 @@ ead>
                 </button>
               </div>
             </div>
+            <div id="mappingFilterBadges" class="flex flex-wrap gap-2 text-xs"></div>
             <div id="mappingGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto scrollbar-thin pr-1"></div>
           </div>
 
@@ -2776,27 +2777,66 @@ ead>
     state.import.mapping = mapping;
   }
 
-  function renderMappingPanel() {
-    const schema = getImportSchema(state.import.type);
-    document.getElementById('mappingFileBadge').textContent = `(${state.import.fileName} • ${state.import.rows.length} satır • ${state.import.headers.length} sütun)`;
-    document.getElementById('mappingGrid').innerHTML = state.import.headers.map((h, idx) => {
-      const selected = state.import.mapping[idx] || '';
+  function renderMappingPanel(skipScroll) {
+    const schema = [...getImportSchema(state.import.type)].sort((a, b) =>
+      String(a.label || '').localeCompare(String(b.label || ''), 'tr', { sensitivity: 'base' })
+    );
+    const mapFilter = state.import.mapFilter || 'all';
+    const headers = state.import.headers || [];
+    const totalCount = headers.length;
+    const skippedCount = headers.filter((_, idx) => !(state.import.mapping[idx] || '')).length;
+    const matchedCount = totalCount - skippedCount;
+
+    document.getElementById('mappingFileBadge').textContent = `(${state.import.fileName} • ${state.import.rows.length} satır • ${totalCount} sütun)`;
+
+    const filterBar = document.getElementById('mappingFilterBadges');
+    if (filterBar) {
+      const mkCls = (key) => `px-2.5 py-1 rounded-full cursor-pointer transition select-none text-xs ${mapFilter === key ? 'ring-2 ring-offset-1 ring-current shadow-sm font-bold' : 'opacity-90 hover:opacity-100 font-medium'}`;
+      filterBar.innerHTML = `
+        <button type="button" data-map-flt="all" class="${mkCls('all')} bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100">Tümü: ${totalCount}</button>
+        <button type="button" data-map-flt="skipped" class="${mkCls('skipped')} bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">Atlanıyor (İçeri Alınmıyor): ${skippedCount}</button>
+        <button type="button" data-map-flt="matched" class="${mkCls('matched')} bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">Eşleşen: ${matchedCount}</button>
+      `;
+      filterBar.querySelectorAll('[data-map-flt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-map-flt');
+          state.import.mapFilter = (key !== 'all' && state.import.mapFilter === key) ? 'all' : key;
+          renderMappingPanel(true);
+        });
+      });
+    }
+
+    const items = headers.map((h, idx) => ({ h, idx, selected: state.import.mapping[idx] || '' }))
+      .filter(it => mapFilter === 'all' ? true : mapFilter === 'skipped' ? !it.selected : !!it.selected);
+
+    document.getElementById('mappingGrid').innerHTML = items.length ? items.map(({ h, idx, selected }) => {
+      const isSkipped = !selected;
       const sampleVal = state.import.rows[0]?.[idx] ?? '';
+      const cardCls = isSkipped
+        ? 'p-2.5 rounded-xl border-2 border-rose-400 dark:border-rose-600 bg-rose-50/90 dark:bg-rose-950/40 space-y-1.5'
+        : 'p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-1.5';
+      const selCls = isSkipped
+        ? 'w-full rounded-lg border-2 border-rose-400 dark:border-rose-500 bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 font-semibold px-2 py-1 text-xs'
+        : 'w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-xs';
       return `
-        <div class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-1.5">
-          <div class="text-xs font-semibold truncate" title="${escapeHtml(h)}">${escapeHtml(h)}</div>
-          <div class="text-[10px] text-slate-400 truncate">Örnek: ${escapeHtml(String(sampleVal || '(boş)'))}</div>
-          <select data-map-col="${idx}" class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-xs">
+        <div class="${cardCls}">
+          <div class="flex items-start justify-between gap-1.5">
+            <div class="text-xs font-semibold truncate" title="${escapeHtml(h)}">${escapeHtml(h)}</div>
+            ${isSkipped ? '<span class="shrink-0 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-bold">Atlanıyor</span>' : ''}
+          </div>
+          <div class="text-[10px] ${isSkipped ? 'text-rose-600/80 dark:text-rose-300/80' : 'text-slate-400'} truncate">Örnek: ${escapeHtml(String(sampleVal || '(boş)'))}</div>
+          <select data-map-col="${idx}" class="${selCls}">
             <option value="">-- Atla (İçeri Alma) --</option>
             ${schema.map(f => `<option value="${f.key}" ${selected === f.key ? 'selected' : ''}>${escapeHtml(f.label)}</option>`).join('')}
           </select>
         </div>
       `;
-    }).join('');
+    }).join('') : '<div class="col-span-full p-5 text-center text-xs text-slate-400 border border-slate-200 dark:border-slate-800 rounded-xl">Bu filtrede sütun yok.</div>';
+
     document.getElementById('importUploadCard').classList.add('hidden');
     document.getElementById('mappingPanel').classList.remove('hidden');
     document.getElementById('auditPanel').classList.add('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!skipScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     if (typeof lucide !== 'undefined') lucide.createIcons();
   }
 
@@ -2885,18 +2925,35 @@ ead>
     const newer = rows.filter(r => r.status === 'new').length;
     const conf = rows.filter(r => r.conflicts.length > 0).length;
 
-    document.getElementById('auditSummaryBadges').innerHTML = `
-      <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-medium">Kesin Eşleşme: ${exact}</span>
-      <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 font-medium">Şüpheli / Adaş: ${fuzzy}</span>
-      <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 font-medium">Listede Yok (Yeni): ${newer}</span>
-      ${conf ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 font-medium">Çakışma: ${conf}</span>` : ''}
-    `;
+    const filterSel = document.getElementById('auditFilterSelect');
+    const filter = filterSel ? filterSel.value : 'all';
+    const badgeCls = (key, base) => `${base} cursor-pointer transition select-none ${filter === key ? 'ring-2 ring-offset-1 ring-current shadow-sm font-bold' : 'opacity-90 hover:opacity-100 font-medium'}`;
 
-    const filter = document.getElementById('auditFilterSelect').value;
+    const badgeCont = document.getElementById('auditSummaryBadges');
+    badgeCont.innerHTML = `
+      <button type="button" data-audit-badge="all" class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100 ${badgeCls('all', '')}">Tümü: ${rows.length}</button>
+      <button type="button" data-audit-badge="exact" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 ${badgeCls('exact', '')}">Kesin Eşleşme: ${exact}</button>
+      <button type="button" data-audit-badge="fuzzy" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 ${badgeCls('fuzzy', '')}">Şüpheli / Adaş: ${fuzzy}</button>
+      <button type="button" data-audit-badge="new" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 ${badgeCls('new', '')}">Listede Yok (Yeni): ${newer}</button>
+      ${conf ? `<button type="button" data-audit-badge="conflict" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 ${badgeCls('conflict', '')}">Çakışma: ${conf}</button>` : ''}
+    `;
+    badgeCont.querySelectorAll('[data-audit-badge]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-audit-badge');
+        if (filterSel) {
+          filterSel.value = (key !== 'all' && filterSel.value === key) ? 'all' : key;
+        }
+        renderAuditPanel();
+      });
+    });
+
     const filtered = rows.filter(r => filter === 'all' ? true : filter === 'conflict' ? r.conflicts.length > 0 : r.status === filter);
+    const sortedStudents = [...state.students].sort((a, b) =>
+      String(a.adSoyad || '').localeCompare(String(b.adSoyad || ''), 'tr', { sensitivity: 'base' })
+    );
     const studentOptions = (selectedId) =>
       `<option value="">-- Öğrenci Seçin --</option>` +
-      state.students.map(s => `<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>${escapeHtml(s.adSoyad)} (${escapeHtml(s.sinif || '-')} • ${escapeHtml(s.okulNo || '-')})</option>`).join('');
+      sortedStudents.map(s => `<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>${escapeHtml(s.adSoyad)} (${escapeHtml(s.sinif || '-')} • ${escapeHtml(s.okulNo || '-')})</option>`).join('');
 
     document.getElementById('auditTableBody').innerHTML = filtered.length ? filtered.map(r => {
       const idx = rows.indexOf(r);
@@ -3392,7 +3449,7 @@ ead>
         return;
       }
       if (e.target.dataset.selectId) { e.target.checked ? state.selectedIds.add(e.target.dataset.selectId) : state.selectedIds.delete(e.target.dataset.selectId); renderStudents(); }
-      if (e.target.dataset.mapCol !== undefined) state.import.mapping[e.target.dataset.mapCol] = e.target.value;
+      if (e.target.dataset.mapCol !== undefined) { state.import.mapping[e.target.dataset.mapCol] = e.target.value; renderMappingPanel(true); }
       if (e.target.dataset.auditAction !== undefined) { state.import.auditRows[Number(e.target.dataset.auditAction)].action = e.target.value; renderAuditPanel(); }
       if (e.target.dataset.auditTarget !== undefined) state.import.auditRows[Number(e.target.dataset.auditTarget)].targetId = e.target.value;
       if (e.target.dataset.compSlot !== undefined) {

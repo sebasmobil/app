@@ -2620,7 +2620,7 @@
 
 
 <!-- Sticky Top Bar + Desktop Tabs -->
-<div id="topInfoBar" role="contentinfo" aria-label="Uygulama bilgisi">Seyyar Kütüphane v4.5 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div id="topInfoBar" role="contentinfo" aria-label="Uygulama bilgisi">Seyyar Kütüphane v4.6 | ©sebasmobil 2026 | AGPL v3.0</div>
 <header class="app-header">
   <div class="app-header-inner">
     <div class="brand">
@@ -4452,18 +4452,25 @@ $('confirmImport').addEventListener('click', ()=>{
     clearImportInputs();
     return;
   }
-  const arr = state.students;
-  records.forEach(rec=>{
-    rec.id = uid(); delete rec._split; delete rec._single; delete rec._gs;
-    arr.push(rec);
-    if(rec.level && !state.levels.includes(rec.level)) state.levels.push(rec.level);
-  });
-  renderStudents();
-  saveState();
   $('importBackdrop').classList.remove('open');
   clearImportInputs();
-  if(note) $('msg').textContent = note;
-  if(typeof showToast === 'function') showToast(records.length + ' öğrenci eklendi', 'ok', 2800);
+  if(window.SBMPool && SBMPool.audit){
+    const inc = records.map((rec,i)=>{
+      const r = Object.assign({}, rec); delete r._split; delete r._single; delete r._gs;
+      return {_aid:'kt_'+i, no:r.no||'', name:[r.firstName, r.lastName].filter(Boolean).join(' '), cls:'', raw:r};
+    });
+    SBMPool.audit(inc, {
+      noClass: true,
+      list: ()=>state.students.map(s=>({ref:s,pid:s.pid,no:s.no,name:fullName(s),cls:''})),
+      add: p=>{ const r = Object.assign({}, p.raw||{}); r.id = uid(); state.students.push(r); if(r.level && !state.levels.includes(r.level)) state.levels.push(r.level); },
+      update: (ref,p)=>{ const r=p.raw||{}; if(p.no!==undefined)ref.no=p.no; if(r.firstName!==undefined)ref.firstName=r.firstName; if(r.lastName!==undefined)ref.lastName=r.lastName; if(r.level){ ref.level=r.level; if(!state.levels.includes(r.level)) state.levels.push(r.level); } },
+      done: n=>{ if(n){ renderStudents(); saveState(); try{generate();}catch(e){} if(note) $('msg').textContent = note; if(typeof showToast === 'function') showToast(n + ' öğrenci işlendi', 'ok', 2800); } }
+    }, { title:'📊 Excel / CSV Öğrenci Denetimi', sourceLabel:'Excel / CSV' });
+  } else {
+    const arr = state.students;
+    records.forEach(rec=>{ rec.id = uid(); delete rec._split; delete rec._single; delete rec._gs; arr.push(rec); if(rec.level && !state.levels.includes(rec.level)) state.levels.push(rec.level); });
+    renderStudents(); saveState(); if(note) $('msg').textContent = note; if(typeof showToast === 'function') showToast(records.length + ' öğrenci eklendi', 'ok', 2800);
+  }
 });
 
 // --- v4.2 Smart Turkish Fuzzy Owner Matching Helpers ---
@@ -6952,7 +6959,7 @@ $('closeResetMenu').addEventListener('click', ()=>$('resetMenuBackdrop').classLi
 <!-- SBM-POOL:BEGIN v3 (ortak öğrenci havuzu ve akıllı eşleştirme — sınıf asistanı tasarımı) -->
 <script>
 (function(){
-  if(window.SBMPool && window.SBMPool.v >= 3) return;
+  if(window.SBMPool && window.SBMPool.v >= 4) return;
   var K='sbm_pool_v1';
   function uid(){ return 'p_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
   function norm(s){ return String(s==null?'':s).replace(/\s+/g,' ').trim(); }
@@ -7011,11 +7018,13 @@ $('closeResetMenu').addEventListener('click', ()=>$('resetMenuBackdrop').classLi
     return b;
   }
   var P = window.SBMPool = window.SBMPool || {};
-  P.v=3; P.K=K; P.uid=uid; P.norm=norm; P.normName=normName; P.normCls=normCls; P.sim=sim; P.read=read; P.write=write; P.active=active; P.classes=classes; P.toast=toast; P.fab=fab;
+  P.v=4; P.K=K; P.uid=uid; P.norm=norm; P.normName=normName; P.normCls=normCls; P.sim=sim; P.read=read; P.write=write; P.active=active; P.classes=classes; P.toast=toast; P.fab=fab;
 
-  P.dialog = function(ad){
+  P.dialog = function(ad){ return P.audit(active(), ad, { title:'👥 Ortak Havuzdan Öğrenci Çek / Güncelle', sourceLabel:'sbm_pool_v1' }); };
+  P.audit = function(incomingList, ad, opts){
     ad = ad || {};
-    var pool = active();
+    opts = opts || {};
+    var pool = Array.isArray(incomingList) ? incomingList.filter(function(s){ return s && !s.del && norm(s.name); }) : [];
     var old = document.getElementById('sbmPoolModalV2'); if(old) old.remove();
     var th = document.documentElement.getAttribute('data-theme') || document.documentElement.getAttribute('data-sbm-theme') || document.documentElement.getAttribute('data-sbm') || '';
     var light = th === 'light' || (!th && window.matchMedia && !window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -7085,8 +7094,8 @@ $('closeResetMenu').addEventListener('click', ()=>$('resetMenuBackdrop').classLi
     box.innerHTML =
       '<div class="sp-hd" style="border-bottom:1px solid '+bd+'">'+
         '<div style="min-width:0">'+
-          '<div class="sp-title">👥 Ortak Havuzdan Öğrenci Çek / Güncelle</div>'+
-          '<div class="sp-sub" style="color:'+fg2+'">Kaynak: sbm_pool_v1 ('+pool.length+' aktif öğrenci)'+(noteText?' · '+esc(noteText):'')+'</div>'+
+          '<div class="sp-title">'+esc(opts.title||'👥 Öğrenci İçe Aktarma Denetimi')+'</div>'+
+          '<div class="sp-sub" style="color:'+fg2+'">Kaynak: '+esc(opts.sourceLabel||'Liste')+' ('+pool.length+' öğrenci)'+(noteText?' · '+esc(noteText):'')+'</div>'+
         '</div>'+
         '<button type="button" class="sp-x" id="sbmPmClose" style="border:1px solid '+bd+';background:'+bg2+';color:'+fg+'">✕</button>'+
       '</div>'+
@@ -7166,7 +7175,7 @@ $('closeResetMenu').addEventListener('click', ()=>$('resetMenuBackdrop').classLi
         if(!item){
           item = { p:p, ex:null, st:'new', act:'new', reason:'Yeni öğrenci' };
         }
-        if(actOverrides[p.id]) item.act = actOverrides[p.id];
+        var __ok = p.id || p._aid || (norm(p.no)+'|'+normName(p.name)+'|'+normCls(p.cls)); item._ok = __ok; if(actOverrides[__ok]) item.act = actOverrides[__ok];
         return item;
       });
     }
@@ -7194,7 +7203,7 @@ $('closeResetMenu').addEventListener('click', ()=>$('resetMenuBackdrop').classLi
       buildPlan();
       var b = box.querySelector('#sbmPmBody');
       if(!pool.length){
-        b.innerHTML = '<div style="padding:28px 16px;text-align:center;color:'+fg2+';font-size:.9rem;line-height:1.5">Ortak havuzda henüz öğrenci yok.<br>Ana uygulamadan (<strong>index.html → Öğrenci Havuzu</strong>) öğrenci eklediğinde burada görünecek.</div>';
+        b.innerHTML = '<div style="padding:28px 16px;text-align:center;color:'+fg2+';font-size:.9rem;line-height:1.5">'+esc(opts.sourceLabel==='sbm_pool_v1'?'Ortak havuzda henüz öğrenci yok. Ana uygulamadan (index.html → Öğrenci Havuzu) öğrenci eklediğinde burada görünecek.':'Aktarılacak öğrenci bulunamadı.')+'</div>';
         box.querySelector('#sbmPmApply').disabled = true;
         box.querySelector('#sbmPmStat').textContent = '';
         return;
@@ -7259,7 +7268,7 @@ $('closeResetMenu').addEventListener('click', ()=>$('resetMenuBackdrop').classLi
         sel.onchange=function(){
           var idx=+sel.getAttribute('data-sbmact');
           plan[idx].act = sel.value;
-          actOverrides[plan[idx].p.id] = sel.value;
+          actOverrides[plan[idx]._ok] = sel.value;
           updateStat();
         };
       });
@@ -7269,7 +7278,7 @@ $('closeResetMenu').addEventListener('click', ()=>$('resetMenuBackdrop').classLi
       var n=0;
       plan.forEach(function(x){
         if(x.act==='skip') return;
-        if(x.act==='update' && x.ex){ ad.update(x.ex.ref, x.p); if(ad.link) ad.link(x.ex.ref, x.p.id); n++; }
+        if(x.act==='update' && x.ex){ ad.update(x.ex.ref, x.p); if(ad.link && x.p.id) ad.link(x.ex.ref, x.p.id); n++; }
         else if(x.act==='new'){ ad.add(x.p); n++; }
       });
       if(ad.done) ad.done(n);

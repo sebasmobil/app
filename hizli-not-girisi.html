@@ -325,7 +325,7 @@ button.b,.b{background:var(--ac);color:var(--onac);border-color:var(--ac);}
 </style>
 </head>
 <body>
-<div id="vb"><span>Pro <span id="ver">2.0.29</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
+<div id="vb"><span>Pro <span id="ver">2.0.30</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
 <header>
   <h1>Hızlı Not Girişi</h1>
   <nav><button data-v="ex" class="on">Yazılılar</button><button data-v="st">Öğrenciler</button><a href="./not-doldurucu.html" target="_blank" rel="noopener" id="eoka">Not Doldurucu</a></nav>
@@ -1465,7 +1465,7 @@ go('ex');
       var n=0;
       plan.forEach(function(x){
         if(x.act==='skip') return;
-        if(x.act==='update' && x.ex){ ad.update(x.ex.ref, x.p); if(ad.link && x.p.id) ad.link(x.ex.ref, x.p.id); n++; }
+        if(x.act==='update' && x.ex){ var _uf={no:x.p.no,name:x.p.name,cls:x.p.cls}; if(x.p.ozel!==undefined)_uf.ozel=x.p.ozel; ad.update(x.ex.ref, _uf); if(ad.link && x.p.id) ad.link(x.ex.ref, x.p.id); n++; }
         else if(x.act==='new'){ ad.add(x.p); n++; }
       });
       if(ad.done) ad.done(n);
@@ -1481,7 +1481,7 @@ go('ex');
 var AD={
  list:function(){return S.st.map(function(s){return{ref:s,pid:s.pid,no:s.no,name:s.name,cls:s.cls};});},
  add:function(p){var o={id:uid(),no:p.no,name:p.name,cls:p.cls,pid:p.id};if(p.ozel)o.ozel=true;S.st.push(o);},
- update:function(r,f){var oldCls=r.cls;for(var k in f)r[k]=f[k];if(f.cls!==undefined&&f.cls!==oldCls)__sbmSyncStudentCls(r.id,oldCls,r.cls);},
+ update:function(r,f){var oldCls=r.cls;if(f.no!==undefined)r.no=f.no;if(f.name!==undefined)r.name=f.name;if(f.cls!==undefined)r.cls=f.cls;if(f.ozel!==undefined)r.ozel=!!f.ozel;if(f.cls!==undefined&&f.cls!==oldCls)__sbmSyncStudentCls(r.id,oldCls,r.cls);},
  link:function(r,pid){r.pid=pid;},
  done:function(n){if(n){sortS();save();fillCls();rS();if(typeof rEx==='function')rEx();if(typeof cur!=='undefined'&&cur&&typeof rE==='function')rE();}},
  toast:function(m){toast(m);}

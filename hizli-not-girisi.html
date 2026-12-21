@@ -325,7 +325,7 @@ button.b,.b{background:var(--ac);color:var(--onac);border-color:var(--ac);}
 </style>
 </head>
 <body>
-<div id="vb"><span>Pro <span id="ver">2.0.27</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
+<div id="vb"><span>Pro <span id="ver">2.0.29</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
 <header>
   <h1>Hızlı Not Girişi</h1>
   <nav><button data-v="ex" class="on">Yazılılar</button><button data-v="st">Öğrenciler</button><a href="./not-doldurucu.html" target="_blank" rel="noopener" id="eoka">Not Doldurucu</a></nav>
@@ -358,6 +358,7 @@ button.b,.b{background:var(--ac);color:var(--onac);border-color:var(--ac);}
 
 <section id="v-st">
   <input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" hidden>
+  <input type="file" id="bfile" accept=".json,.txt,application/json,text/plain" hidden>
   <div class="ctl">
     <div class="row r3"><button class="b" id="impbtn">Excel / CSV'den aktar</button><button class="g" id="imphelp" aria-label="Nasıl hazırlanır?" title="Nasıl hazırlanır?">ⓘ</button><button class="b" id="addbtn">+ Elle ekle</button></div>
     <div class="row r2"><div class="sbx"><input id="q2" type="search" placeholder="Tüm sınıflarda ara…" autocomplete="off"><button class="clr" data-for="q2" hidden aria-label="Temizle">✕</button></div><select id="cf2"></select><button class="g" id="ozbtn" aria-label="Özel gereksinimli öğrenciler" title="Özel gereksinimli öğrenciler"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M6 3h2v18H6z"/><path d="M8 4h11l-2.5 4L19 12H8z"/></svg><span class="ozn" id="ozn" hidden></span></button></div>
@@ -972,16 +973,55 @@ const KEYS=()=>Object.keys(localStorage).filter(k=>k.indexOf('hng')===0&&k!=='hn
 function mkBackup(){const d={};KEYS().forEach(k=>d[k]=localStorage.getItem(k));d.hng2=JSON.stringify(S);
  return JSON.stringify({app:'hizli-not-girisi',v:1,date:new Date().toISOString(),data:d})}
 function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
-function doRestore(txt){let o,n;try{o=JSON.parse(txt)}catch(e){return toast('Yedek okunamadı')}
- if(!o||o.app!=='hizli-not-girisi'||!o.data||!o.data.hng2)return toast('Bu bir Hızlı Not Girişi yedeği değil');
- try{n=JSON.parse(o.data.hng2)}catch(e){return toast('Yedek bozuk')}
- if(!Array.isArray(n.st)||!Array.isArray(n.ex))return toast('Yedek bozuk');
- const dt=o.date?new Date(o.date).toLocaleString('tr'):'';
- ask(`Yedek ${dt}\n${n.st.length} öğrenci, ${n.ex.length} yazılı.\n\nŞu anki tüm veriler bu yedekle DEĞİŞTİRİLECEK. Devam edilsin mi?`,()=>{
- n.ex.forEach(e=>{e.sc=e.sc||{};e.cls=e.cls||[]});n.terms=S.terms||n.terms;
- KEYS().forEach(k=>localStorage.removeItem(k));
- Object.keys(o.data).forEach(k=>{if(k.indexOf('hng')===0&&k!=='hng')try{localStorage.setItem(k,o.data[k])}catch(e){}});
- S=n;sel.clear();cur=null;applyTheme();go('ex');closeG();toast('Yedek geri yüklendi')},{ok:'Geri yükle'})}
+function doRestore(txt){
+  let o,n;
+  try{o=JSON.parse(txt)}catch(e){return toast('Yedek okunamadı')}
+  if(!o)return toast('Yedek boş');
+  // 1. Güncel hng2 yedeği (string veya nesne)
+  if(o.data&&o.data.hng2){
+    try{n=typeof o.data.hng2==='string'?JSON.parse(o.data.hng2):o.data.hng2}catch(e){return toast('Yedek bozuk')}
+  }
+  // 2. Eski v1 (hng) yedeği -> hng2 formatına otomatik dönüştür (tüm notları koru!)
+  else if((o.data&&o.data.hng)||(o.st&&Array.isArray(o.st)&&!o.ex)){
+    let oldObj;
+    try{oldObj=(o.data&&o.data.hng)?(typeof o.data.hng==='string'?JSON.parse(o.data.hng):o.data.hng):o}catch(e){return toast('Eski yedek bozuk')}
+    if(!oldObj||!Array.isArray(oldObj.st))return toast('Bu bir Hızlı Not Girişi yedeği değil');
+    const stList=oldObj.st.map(s=>({id:s.id||uid(),no:s.no||'',name:s.name||'',cls:s.cls||'',ozel:!!s.ozel}));
+    const ex={id:uid(),title:oldObj.exam||'Yazılı',max:Array.isArray(oldObj.max)&&oldObj.max.length?oldObj.max:[100],cls:[...new Set(stList.map(s=>s.cls))],sc:{},gm:{}};
+    oldObj.st.forEach((s,idx)=>{
+      const sid=stList[idx].id;
+      if(Array.isArray(s.sc)&&s.sc.some(v=>v!=null))ex.sc[sid]=s.sc.slice();
+    });
+    n={st:stList,ex:[ex],fab:null};
+  }
+  // 3. Doğrudan {st, ex} ham JSON yedeği
+  else if(Array.isArray(o.st)&&Array.isArray(o.ex)){n=o;}
+  else return toast('Bu bir Hızlı Not Girişi yedeği değil');
+
+  if(!n||!Array.isArray(n.st)||!Array.isArray(n.ex))return toast('Yedek bozuk');
+  // Toplam kayıtlı not sayısını hesapla ve kullanıcıya net göster
+  let totalSc=0;
+  n.ex.forEach(e=>{
+    e.sc=e.sc||{};e.cls=e.cls||[];e.gm=e.gm||{};
+    Object.keys(e.sc).forEach(k=>{if(Array.isArray(e.sc[k])&&e.sc[k].some(v=>v!=null))totalSc++;});
+  });
+  const dt=o.date?new Date(o.date).toLocaleString('tr'):'';
+  ask(`Yedek ${dt}\n${n.st.length} öğrenci, ${n.ex.length} yazılı, ${totalSc} not kaydı.\n\nŞu anki tüm veriler bu yedekle DEĞİŞTİRİLECEK. Devam edilsin mi?`,()=>{
+    // Notu olan öğrencinin sınıfını ex.cls listesinde garantiye al
+    const stMap={};n.st.forEach(s=>{stMap[s.id]=s;});
+    n.ex.forEach(e=>{
+      Object.keys(e.sc).forEach(sid=>{
+        const st=stMap[sid];
+        if(st&&st.cls&&Array.isArray(e.sc[sid])&&e.sc[sid].some(v=>v!=null)&&!e.cls.includes(st.cls))e.cls.push(st.cls);
+      });
+    });
+    n.terms=S.terms||n.terms;
+    KEYS().forEach(k=>localStorage.removeItem(k));
+    if(o.data){Object.keys(o.data).forEach(k=>{if(k.indexOf('hng')===0&&k!=='hng'&&k!=='hng2')try{localStorage.setItem(k,o.data[k])}catch(e){}});}
+    S=n;save();sel.clear();cur=null;applyTheme();go('ex');closeG();
+    toast(`Yedek geri yüklendi (${totalSc} not kaydı)`);
+  },{ok:'Geri yükle'})
+}
 const cleanSc=()=>{const ids=new Set(S.st.map(s=>s.id));S.ex.forEach(e=>Object.keys(e.sc).forEach(k=>{if(!ids.has(k))delete e.sc[k]}))};
 function afterReset(msg){save();sel.clear();if(cur&&!exById(cur))cur=null;go(view);toast(msg);setDlg('r')}
 function resetFabs(){[['#fab',162],['#ml',92]].forEach(([s,b])=>{const e=$(s);e.style.left=e.style.top='';e.style.right='14px';e.style.bottom=b+'px'});S.fab=S.ml=null}
@@ -1021,7 +1061,22 @@ function setDlg(tab){tab=tab||'b';const g=$('#gd');
   if(d.a==='terms'){closeG();return termsRead()}
   if(d.a==='dl'){dl('hizli-not-girisi-yedek-'+$('#ver').textContent+'-'+new Date().toISOString().slice(0,10)+'.json',mkBackup());return toast('Yedek indirildi')}
   if(d.a==='cp'){const t=mkBackup();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Yedek panoya kopyalandı'),()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Yedek panoya kopyalandı')}catch(x){toast('Kopyalanamadı')}ta.remove()});return}
-  if(d.a==='pick'){const f=document.createElement('input');f.type='file';f.accept='.json,application/json,text/plain';f.onchange=async()=>{if(f.files[0])doRestore(await f.files[0].text())};f.click();return}
+  if(d.a==='pick'){
+  const f=$('#bfile');if(!f)return toast('Dosya seçici bulunamadı');
+  f.value='';
+  f.onchange=function(){
+    const file=f.files&&f.files[0];if(!file)return;
+    const readDone=function(txt){f.value='';if(!txt)return toast('Dosya boş');doRestore(txt);};
+    if(file.text){
+      file.text().then(readDone).catch(function(){
+        const fr=new FileReader();fr.onload=function(){readDone(String(fr.result||''));};fr.onerror=function(){toast('Dosya okunamadı');};fr.readAsText(file,'utf-8');
+      });
+    }else{
+      const fr=new FileReader();fr.onload=function(){readDone(String(fr.result||''));};fr.onerror=function(){toast('Dosya okunamadı');};fr.readAsText(file,'utf-8');
+    }
+  };
+  f.click();return
+}
   if(d.a==='rs'){const t=$('#bt').value.trim();return t?doRestore(t):toast('Önce yedek metnini yapıştırın')}
   const r=d.r;if(!r)return;
   const ex=exById($('#rx')&&$('#rx').value),c=classes()[+($('#rc')?$('#rc').value:-1)];

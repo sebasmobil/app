@@ -1044,19 +1044,19 @@ html[data-layout="home"] .card-top .badge, html[data-layout="home"] .card-short,
 html[data-layout="home"] .card-icon { width: 76px; height: 76px; border-radius: 22px; background: var(--cat) !important; transition: transform .15s; }
 html[data-layout="home"] .card-icon svg { width: 34px; height: 34px; color: #fff !important; }
 html[data-layout="home"] .app-card:active .card-icon { transform: scale(.93); }
-html[data-layout="home"] .card-name { font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; font-weight: 600; line-height: 1.25; max-width: 96px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-html[data-layout="home"] body { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-html[data-layout="home"] body.has-dock { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
-html[data-layout="home"] #lyDock { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 300; justify-content: center; gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--border2); }
+html[data-layout="home"] .card-name { font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; font-weight: 600; line-height: 1.25; width: 100%; max-width: 100%; padding: 0 2px; text-align: center; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html[data-layout="home"] body { padding-bottom: calc(74px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 22px))); }
+html[data-layout="home"] body.has-dock { padding-bottom: calc(130px + max(8px, calc(env(safe-area-inset-bottom, 0px) - 22px))); }
+html[data-layout="home"] #lyDock { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 300; justify-content: center; gap: 4px; padding: 6px 10px max(8px, calc(env(safe-area-inset-bottom, 0px) - 22px)); background: var(--surface); border-top: 1px solid var(--border2); }
 html[data-layout="home"] body.has-dock #lyDock { bottom: var(--appdock-h, 64px); }
-.ly-dk { flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 0; border: 0; border-radius: 17px; background: transparent; color: var(--text2); font: 600 11px 'Space Grotesk', sans-serif; cursor: pointer; }
+.ly-dk { flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; border: 0; border-radius: 17px; background: transparent; color: var(--text2); font: 600 11px 'Space Grotesk', sans-serif; cursor: pointer; }
 .ly-dk svg { width: 23px; height: 23px; }
 .ly-dk.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
 @media (max-width: 600px) {
   html[data-layout="home"] .apps-grid { grid-template-columns: repeat(4, 1fr); gap: 16px 4px; }
   html[data-layout="home"] .card-icon { width: 64px; height: 64px; border-radius: 19px; }
   html[data-layout="home"] .card-icon svg { width: 30px; height: 30px; }
-  html[data-layout="home"] .card-name { font-size: 11.5px; max-width: 80px; }
+  html[data-layout="home"] .card-name { font-size: 11.5px; max-width: 100%; }
 }
 @media (max-width: 340px) { html[data-layout="home"] .apps-grid { grid-template-columns: repeat(3, 1fr); } }
 
@@ -1419,7 +1419,7 @@ html { font-size: calc(16px * var(--font-scale, 1)); }
 
 /* Ana uygulama metinlerini --font-scale ile canlı ölçekle */
 .card-name { font-size: calc(16px * var(--font-scale, 1)) !important; }
-html[data-layout="home"] .card-name { font-size: calc(13px * var(--font-scale, 1)) !important; }
+html[data-layout="home"] .card-name { font-size: calc(12.5px * var(--font-scale, 1)) !important; max-width: 100% !important; overflow-wrap: break-word; text-align: center; }
 .card-short { font-size: calc(13px * var(--font-scale, 1)) !important; }
 .cat-title { font-size: calc(12px * var(--font-scale, 1)) !important; }
 .section-title { font-size: calc(20px * var(--font-scale, 1)) !important; }
@@ -1687,7 +1687,7 @@ html[data-layout="home"] .card-name { font-size: calc(13px * var(--font-scale, 1
       <div class="info-item"><span class="info-lbl">Lisans</span><span class="info-val"><a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL v3.0</a></span></div>
       <div class="info-item"><span class="info-lbl">Instagram</span><span class="info-val"><a href="https://instagram.com/sebasmobil" target="_blank" rel="noopener">@sebasmobil</a></span></div>
       <div class="info-item"><span class="info-lbl">E-posta</span><span class="info-val"><a href="mailto:sebasmobil@proton.me">sebasmobil@proton.me</a></span></div>
-      <div class="info-item"><span class="info-lbl">Sürüm</span><span class="info-val">v1.4</span></div>
+      <div class="info-item"><span class="info-lbl">Sürüm</span><span class="info-val">v1.5</span></div>
     </div>
   </div>
 </div>

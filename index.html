@@ -1592,7 +1592,8 @@ html[data-layout="home"][data-home-tab="data"] #hmDataView {
   gap: 6px;
 }
 #hmDataView .hub-row { flex-wrap: wrap; }
-#hmDataView .hub-list { max-height: 48vh; }
+#hmDataView .hub-list { max-height: 48vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#hmDataView #plWork .hub-list { max-height: none !important; overflow: visible !important; }
 
 /* Üst şerit içi genişleyen arama alanı */
 header { position: sticky; top: 0; z-index: 30; }
@@ -1655,7 +1656,7 @@ input, select, textarea, .hub-in, .hub-sel, #hmSearch, #pnSearch {
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner">v1.33 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div id="sbmTopBar" role="banner">v1.34 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -3791,7 +3792,7 @@ SBM_HUB.addTab('havuz','👥 Öğrenciler',function(p){
       var ids=selectedList();if(!ids.length)return;
       var cl=P.classes();
       var opt='<option value="">— Mevcut sınıf seçin —</option>'+cl.map(function(c){return'<option value="'+esc(c.cls)+'">'+esc(c.cls)+' ('+c.n+')</option>';}).join('');
-      work.innerHTML='<div class="hub-list" style="padding:10px"><p class="hub-p" style="margin-bottom:6px"><b>'+ids.length+' öğrenci</b> için hedef sınıfı seçin veya yeni sınıf adı yazın:</p>'+
+      work.innerHTML='<div class="hub-list" style="padding:10px;max-height:none;overflow:visible"><p class="hub-p" style="margin-bottom:6px"><b>'+ids.length+' öğrenci</b> için hedef sınıfı seçin veya yeni sınıf adı yazın:</p>'+
         '<select class="hub-sel" id="mvSel" style="width:100%;margin-bottom:6px">'+opt+'</select>'+
         '<input class="hub-in" id="mvIn" placeholder="Veya yeni sınıf yazın (örn. 7/A)" style="margin-bottom:6px">'+
         '<div class="hub-row"><button class="hub-b" id="mvX" type="button">Vazgeç</button><button class="hub-b p" id="mvOk" type="button">Taşı</button></div></div>';

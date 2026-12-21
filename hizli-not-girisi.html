@@ -294,27 +294,38 @@ body.lk{position:fixed;left:0;right:0;width:100%}
 <style id="sbm-unified-hng-theme">
 :root,
 :root[data-t="light"],
-:root[data-t="dark"],
-:root[data-theme="light"],
-:root[data-theme="dark"]{
-  --bg: var(--sbm-bg, var(--bg));
-  --card: var(--sbm-surface, var(--card));
-  --el: var(--sbm-surface2, var(--el));
-  --ink: var(--sbm-text, var(--ink));
-  --mut: var(--sbm-muted, var(--mut));
-  --ln: var(--sbm-border, var(--ln));
-  --ac: var(--sbm-accent, var(--ac));
+:root[data-theme="light"]{
+  --bg: var(--sbm-bg, #f4f6fa);
+  --card: var(--sbm-surface, #ffffff);
+  --el: var(--sbm-surface2, #f1f5f9);
+  --ink: var(--sbm-text, #0f172a);
+  --mut: var(--sbm-muted, #64748b);
+  --ln: var(--sbm-border, #e2e8f0);
+  --ac: var(--sbm-accent, #2563eb);
   --acs: color-mix(in srgb, var(--ac) 14%, transparent);
-  --onac: var(--sbm-accent-fg, #fff);
+  --onac: var(--sbm-accent-fg, #ffffff);
+}
+:root[data-t="dark"],
+:root[data-theme="dark"]{
+  --bg: var(--sbm-bg, #0b1120);
+  --card: var(--sbm-surface, #111827);
+  --el: var(--sbm-surface2, #1e293b);
+  --ink: var(--sbm-text, #f1f5f9);
+  --mut: var(--sbm-muted, #94a3b8);
+  --ln: var(--sbm-border, #334155);
+  --ac: var(--sbm-accent, #3b82f6);
+  --acs: color-mix(in srgb, var(--ac) 20%, transparent);
+  --onac: var(--sbm-accent-fg, #ffffff);
 }
 html{font-size:calc(16px * var(--sbm-font-scale, 1));}
 body{font-size:calc(15px * var(--sbm-font-scale, 1));background:var(--bg);color:var(--ink);}
 nav button{font-size:calc(15px * var(--sbm-font-scale, 1));}
 #vb{font-size:calc(12.5px * var(--sbm-font-scale, 1));}
+button.b,.b{background:var(--ac);color:var(--onac);border-color:var(--ac);}
 </style>
 </head>
 <body>
-<div id="vb"><span>Pro <span id="ver">2.0.19</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
+<div id="vb"><span>Pro <span id="ver">2.0.21</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
 <header>
   <h1>Hızlı Not Girişi</h1>
   <nav><button data-v="ex" class="on">Yazılılar</button><button data-v="st">Öğrenciler</button><a href="./not-doldurucu.html" target="_blank" rel="noopener" id="eoka">Not Doldurucu</a></nav>
@@ -334,6 +345,14 @@ nav button{font-size:calc(15px * var(--sbm-font-scale, 1));}
       <div class="row"><button id="back" aria-label="Geri" title="Geri"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b class="et" id="etit"></b><span class="hint" id="epg"></span></div>
       <div class="row r2"><div class="sbx"><input id="eq" type="search" placeholder="Öğrenci ara (tüm sınıflarda)…" autocomplete="off"><button class="clr" data-for="eq" hidden aria-label="Temizle">✕</button></div><select id="ecf"></select></div>
       <div class="row r2"><select id="es"><option value="cls">Sınıf → No</option><option value="name">Ad Soyad</option><option value="no">Okul no</option><option value="pd">Puan ↓</option><option value="pa">Puan ↑</option></select><select id="est" aria-label="Durum filtresi"><option value="all">Tümü</option><option value="none">Hiç not girilmemiş</option><option value="part">Eksik girilmiş</option><option value="full">Tam girilmiş</option><option value="open">Tamamlanmamış (hiç + eksik)</option></select></div>
+      <div class="row" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px">
+        <button type="button" class="g" id="btnVoiceHNG" style="padding:7px 10px;font-size:13px;font-weight:700">🎙️ Sesli</button>
+        <button type="button" class="g" id="btnMissHNG" style="padding:7px 10px;font-size:13px;font-weight:700">⚠️ Eksik</button>
+        <button type="button" class="g" id="btnTelafiHNG" style="padding:7px 10px;font-size:13px;font-weight:700">📝 Telafi (G/M)</button>
+        <button type="button" class="g" id="btnAnaHNG" style="padding:7px 10px;font-size:13px;font-weight:700">📊 Analiz</button>
+        <button type="button" class="g" id="btnPrtHNG" style="padding:7px 10px;font-size:13px;font-weight:700">🖨️ Yazdır</button>
+      </div>
+      <div id="voiceBarHNG" hidden style="margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--acs);border:1px solid var(--ac);font-size:13.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"></div>
     </div>
     <div id="el"></div>
   </div>
@@ -1512,5 +1531,280 @@ setTimeout(mount,400);
 }catch(e){console.warn("SBMPool",e);}})();
 </script>
 <script src="./sbm-bridge.js?v=3.4"></script>
+
+<script id="sbm-hng-pro-tools">
+(function(){
+  /* Kısa onay bip sesi */
+  function beep(ok){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      var ctx=new AC(),osc=ctx.createOscillator(),g=ctx.createGain();
+      osc.type='sine';osc.frequency.value=ok?880:320;g.gain.value=0.06;
+      osc.connect(g);g.connect(ctx.destination);osc.start();
+      setTimeout(function(){osc.stop();ctx.close();},ok?90:180);
+    }catch(e){}
+  }
+  /* Türkçe yazılı sayıları sayıya çevirici (0-100) */
+  function parseTrNum(txt){
+    var s=String(txt||'').toLocaleLowerCase('tr').trim();
+    var m=/\b(\d{1,3})\b/.exec(s);
+    if(m)return parseInt(m[1],10);
+    var ones={'sıfır':0,'sifir':0,'bir':1,'iki':2,'üç':3,'uc':3,'dört':4,'dort':4,'beş':5,'bes':5,'altı':6,'alti':6,'yedi':7,'sekiz':8,'dokuz':9};
+    var tens={'on':10,'yirmi':20,'otuz':30,'kırk':40,'kirk':40,'elli':50,'altmış':60,'altmis':60,'yetmiş':70,'yetmis':70,'seksen':80,'doksan':90};
+    if(/\byüz\b|\byuz\b/.test(s))return 100;
+    var tokens=s.split(/[^a-zçğıöşü]+/).filter(Boolean);
+    var total=0,found=false;
+    for(var i=0;i<tokens.length;i++){
+      var w=tokens[i];
+      if(tens[w]!==undefined){total+=tens[w];found=true;}
+      else if(ones[w]!==undefined){total+=ones[w];found=true;}
+    }
+    return found?total:null;
+  }
+  function getGm(ex){if(!ex.gm)ex.gm={};return ex.gm;}
+  function curExam(){return (typeof cur!=='undefined'&&cur)?exById(cur):null;}
+
+  /* ⚠️ Eksik / Girilmemiş Notlar */
+  function wireButtons(){
+    var bMiss=$('#btnMissHNG'),bTel=$('#btnTelafiHNG'),bAna=$('#btnAnaHNG'),bPrt=$('#btnPrtHNG'),bV=$('#btnVoiceHNG');
+    if(!bAna || bAna.dataset.wired)return;
+    bAna.dataset.wired='1';
+
+    bMiss.onclick=function(){
+      var ex=curExam();if(!ex)return;
+      var gm=getGm(ex);
+      var st=exSt(ex);
+      var open=st.filter(function(s){return !done(ex,s)&&!gm[s.id];});
+      if(!open.length){toast('✓ Tüm öğrencilerin notu girilmiş!');return;}
+      $('#est').value='open';
+      if(typeof rEList==='function')rEList();else if(typeof rE==='function')rE();
+      toast('⚠️ '+open.length+' öğrencinin notu eksik');
+    };
+
+    /* 📝 Telafi (G / M) Takip Penceresi */
+    bTel.onclick=function(){
+      var ex=curExam();if(!ex)return;
+      var gm=getGm(ex),st=exSt(ex).slice().sort(function(a,b){return cmpC(a.cls,b.cls)||(parseInt(a.no)||0)-(parseInt(b.no)||0)||a.name.localeCompare(b.name,'tr');});
+      var g=$('#gd');
+      var gmList=st.filter(function(s){return !!gm[s.id];});
+      var rows=st.map(function(s){
+        var stt=gm[s.id]||'';
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid var(--ln)">'+
+          '<span style="font-size:13.5px"><b>'+esc(s.no||'-')+'</b> · '+esc(s.name)+' <span style="color:var(--mut)">('+esc(lab(s.cls))+')</span></span>'+
+          '<span style="display:flex;gap:4px">'+
+            '<button type="button" class="'+(stt==='G'?'b':'g')+'" data-gm="'+s.id+'" data-v="G" style="padding:4px 9px;font-size:12px">G</button>'+
+            '<button type="button" class="'+(stt==='M'?'b':'g')+'" data-gm="'+s.id+'" data-v="M" style="padding:4px 9px;font-size:12px">M</button>'+
+            (stt?'<button type="button" class="g" data-gm="'+s.id+'" data-v="" style="padding:4px 7px;font-size:12px">✕</button>':'')+
+          '</span></div>';
+      }).join('');
+      g.innerHTML='<h3>Telafi / Girmedi (G) &amp; Mazeretli (M)</h3>'+
+        '<p style="font-size:13px;color:var(--mut);margin:0 0 8px">İşaretlenen: <b>'+gmList.length+'</b> öğrenci</p>'+
+        '<div style="max-height:52vh;overflow:auto;margin-bottom:10px">'+rows+'</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+          '<button type="button" class="b" id="telCopy">📋 Telafi Listesini Kopyala</button>'+
+          '<button type="button" class="g" id="telClose">Kapat</button>'+
+        '</div>';
+      g.onclick=function(e){
+        var b=e.target.closest('button[data-gm]');
+        if(b){
+          var sid=b.dataset.gm,v=b.dataset.v;
+          if(v)gm[sid]=v;else delete gm[sid];
+          save();if(typeof rE==='function')rE();bTel.onclick();
+        }
+      };
+      g.querySelector('#telCopy').onclick=function(){
+        var l=st.filter(function(s){return !!gm[s.id];});
+        if(!l.length)return toast('İşaretli G/M öğrencisi yok');
+        var txt=exFull(ex)+' — Telafi Listesi\n'+l.map(function(s){return (s.no||'-')+'\t'+s.name+'\t'+lab(s.cls)+'\t'+(gm[s.id]==='G'?'Girmedi':'Mazeretli');}).join('\n');
+        copyText(txt).then(function(){toast(l.length+' öğrencilik telafi listesi kopyalandı');});
+      };
+      g.querySelector('#telClose').onclick=closeG;
+      $('#gm').classList.add('on');
+    };
+
+    /* 📊 Yazılı Analizi, Puan Dağılımı, Madde Analizi & Karşılaştırma Grafiği */
+    bAna.onclick=function(){
+      var ex=curExam();if(!ex)return;
+      var gm=getGm(ex),st=exSt(ex);
+      var scores=[],empty=0,gmCnt=0;
+      st.forEach(function(s){
+        if(gm[s.id]){gmCnt++;return;}
+        var a=gs(ex,s.id);
+        if(a.every(function(v){return v==null;})){empty++;return;}
+        scores.push(sum(a));
+      });
+      var avg=scores.length?Math.round(scores.reduce(function(x,y){return x+y;},0)/scores.length*10)/10:0;
+      var hi=scores.length?Math.max.apply(null,scores):0;
+      var lo=scores.length?Math.min.apply(null,scores):0;
+      var maxSum=Math.round(ex.max.reduce(function(x,y){return x+(+y||0);},0)*100)/100||100;
+      var buckets=[
+        {l:'0–49',c:0,col:'#dc2626'},{l:'50–69',c:0,col:'#f59e0b'},
+        {l:'70–84',c:0,col:'#2563eb'},{l:'85–100',c:0,col:'#16a34a'}
+      ];
+      scores.forEach(function(sc){
+        var p=maxSum?sc/maxSum*100:sc;
+        if(p<50)buckets[0].c++;else if(p<70)buckets[1].c++;else if(p<85)buckets[2].c++;else buckets[3].c++;
+      });
+      var maxB=Math.max.apply(null,buckets.map(function(b){return b.c;}).concat([1]));
+      var distHtml=buckets.map(function(b){
+        var w=Math.round(b.c/maxB*100);
+        return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px"><span style="width:52px">'+b.l+'</span><div style="flex:1;height:16px;background:var(--el);border-radius:6px;overflow:hidden"><div style="width:'+w+'%;height:100%;background:'+b.col+'"></div></div><b style="width:28px;text-align:right">'+b.c+'</b></div>';
+      }).join('');
+      // Madde analizi
+      var itemHtml='';
+      if(ex.max.length>1){
+        itemHtml='<h4 style="margin:12px 0 6px;font-size:14px">Soru Bazlı Madde Analizi</h4>'+ex.max.map(function(mx,qi){
+          var vals=[];st.forEach(function(s){var a=gs(ex,s.id);if(a[qi]!=null)vals.push(a[qi]);});
+          var qAvg=vals.length?vals.reduce(function(x,y){return x+y;},0)/vals.length:0;
+          var pct=mx?Math.round(qAvg/mx*100):0;
+          var col=pct<50?'#dc2626':(pct<75?'#f59e0b':'#16a34a');
+          return '<div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12.5px"><span style="width:62px">Soru '+(qi+1)+' ('+mx+')</span><div style="flex:1;height:12px;background:var(--el);border-radius:6px;overflow:hidden"><div style="width:'+pct+'%;height:100%;background:'+col+'"></div></div><b style="width:42px;text-align:right;color:'+col+'">%'+pct+'</b></div>';
+        }).join('');
+      }
+      // Şube karşılaştırması
+      var clsAvgHtml='';
+      var clsList=ex.cls.slice().sort(cmpC);
+      if(clsList.length>1){
+        clsAvgHtml='<h4 style="margin:12px 0 6px;font-size:14px">Şube Ortalamaları</h4>'+clsList.map(function(c){
+          var cs=[];st.filter(function(s){return s.cls===c&&!gm[s.id];}).forEach(function(s){var a=gs(ex,s.id);if(a.some(function(v){return v!=null;}))cs.push(sum(a));});
+          var ca=cs.length?Math.round(cs.reduce(function(x,y){return x+y;},0)/cs.length*10)/10:0;
+          var w=Math.min(100,Math.round(ca/maxSum*100));
+          return '<div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px"><span style="width:62px">'+esc(lab(c))+'</span><div style="flex:1;height:14px;background:var(--el);border-radius:6px;overflow:hidden"><div style="width:'+w+'%;height:100%;background:var(--ac)"></div></div><b style="width:42px;text-align:right">'+ca+'</b></div>';
+        }).join('');
+      }
+      // Yazılılar arası karşılaştırma
+      var exCmpHtml='';
+      if(S.ex.length>1){
+        exCmpHtml='<h4 style="margin:12px 0 6px;font-size:14px">Yazılılar Arası Karşılaştırma</h4>'+S.ex.map(function(e2){
+          var es=[];exSt(e2).forEach(function(s){var a=gs(e2,s.id);if(a.some(function(v){return v!=null;}))es.push(sum(a));});
+          var ea=es.length?Math.round(es.reduce(function(x,y){return x+y;},0)/es.length*10)/10:0;
+          var ms=Math.round(e2.max.reduce(function(x,y){return x+(+y||0);},0)*100)/100||100;
+          var w=Math.min(100,Math.round(ea/ms*100));
+          return '<div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12.5px"><span style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(e2.title)+'</span><div style="flex:1;height:12px;background:var(--el);border-radius:6px;overflow:hidden"><div style="width:'+w+'%;height:100%;background:var(--ac)"></div></div><b style="width:40px;text-align:right">'+ea+'</b></div>';
+        }).join('');
+      }
+      var g=$('#gd');
+      g.innerHTML='<h3>📊 '+esc(exFull(ex))+' — Analiz</h3>'+
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 12px;text-align:center">'+
+          '<div style="background:var(--el);padding:8px;border-radius:10px"><div style="font-size:11.5px;color:var(--mut)">Ortalama</div><b style="font-size:18px">'+avg+'</b></div>'+
+          '<div style="background:var(--el);padding:8px;border-radius:10px"><div style="font-size:11.5px;color:var(--mut)">En Yüksek / Düşük</div><b style="font-size:15px">'+hi+' / '+lo+'</b></div>'+
+          '<div style="background:var(--el);padding:8px;border-radius:10px"><div style="font-size:11.5px;color:var(--mut)">Boş / G-M</div><b style="font-size:15px">'+empty+' / '+gmCnt+'</b></div>'+
+        '</div>'+
+        '<h4 style="margin:6px 0;font-size:14px">Puan Dağılımı</h4>'+distHtml+itemHtml+clsAvgHtml+exCmpHtml+
+        '<div style="margin-top:12px"><button type="button" class="b" id="anaClose" style="width:100%">Kapat</button></div>';
+      g.querySelector('#anaClose').onclick=closeG;
+      $('#gm').classList.add('on');
+    };
+
+    /* 🖨️ Yazdırılabilir PDF / Çıktı (Sınıf Özeti & Veli Bilgilendirme) */
+    bPrt.onclick=function(){
+      var ex=curExam();if(!ex)return;
+      var gm=getGm(ex),st=exSt(ex).slice().sort(function(a,b){return cmpC(a.cls,b.cls)||(parseInt(a.no)||0)-(parseInt(b.no)||0)||a.name.localeCompare(b.name,'tr');});
+      var g=$('#gd');
+      g.innerHTML='<h3>🖨️ Yazdır / PDF Çıktısı</h3>'+
+        '<p style="font-size:13px;color:var(--mut);margin:0 0 10px">Tarayıcının yazdırma ekranından <b>PDF olarak kaydet</b> seçeneğini kullanabilirsiniz.</p>'+
+        '<div style="display:grid;gap:8px">'+
+          '<button type="button" class="b" id="prtTbl">📋 Sınıf Not Özeti Tablosu</button>'+
+          '<button type="button" class="b" id="prtVeli">💌 Veli Bilgilendirme Kartları</button>'+
+          '<button type="button" class="g" id="prtX">Vazgeç</button>'+
+        '</div>';
+      function openPrint(title,bodyHtml){
+        var w=window.open('','_blank');
+        if(!w)return toast('Açılır pencere engellendi');
+        w.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font:13px system-ui,-apple-system,sans-serif;color:#111;margin:18px}h2{margin:0 0 10px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;page-break-inside:avoid}@media print{button{display:none}}</style></head><body><button onclick="window.print()" style="margin-bottom:10px;padding:8px 14px">🖨️ Yazdır / PDF Kaydet</button><h2>'+esc(title)+'</h2>'+bodyHtml+'</body></html>');
+        w.document.close();closeG();
+      }
+      g.querySelector('#prtTbl').onclick=function(){
+        var hdr='<tr><th>No</th><th>Ad Soyad</th><th>Sınıf</th>'+ex.max.map(function(m,i){return '<th>S'+(i+1)+' ('+m+')</th>';}).join('')+'<th>Toplam</th><th>Durum</th></tr>';
+        var bdy=st.map(function(s){
+          var a=gs(ex,s.id),stTxt=gm[s.id]==='G'?'Girmedi':(gm[s.id]==='M'?'Mazeretli':(a.every(function(v){return v==null;})?'Boş':'Tam'));
+          return '<tr><td>'+esc(s.no||'-')+'</td><td>'+esc(s.name)+'</td><td>'+esc(lab(s.cls))+'</td>'+a.map(function(v){return '<td>'+(v==null?'':fmt(v))+'</td>';}).join('')+'<td><b>'+(gm[s.id]?gm[s.id]:T(a))+'</b></td><td>'+stTxt+'</td></tr>';
+        }).join('');
+        openPrint(exFull(ex)+' — Sınıf Not Özeti','<table><thead>'+hdr+'</thead><tbody>'+bdy+'</tbody></table>');
+      };
+      g.querySelector('#prtVeli').onclick=function(){
+        var cards=st.map(function(s){
+          var a=gs(ex,s.id),tot=gm[s.id]==='G'?'Girmedi':(gm[s.id]==='M'?'Mazeretli':(T(a)||'Girilmedi'));
+          return '<div class="card"><b>'+esc(exFull(ex))+'</b><div style="margin:6px 0">Öğrenci: <b>'+esc(s.name)+'</b> ('+esc(s.no||'-')+' · '+esc(lab(s.cls))+')</div><div style="font-size:15px">Not: <b>'+tot+'</b></div></div>';
+        }).join('');
+        openPrint(exFull(ex)+' — Veli Bilgilendirme','<div class="cards">'+cards+'</div>');
+      };
+      g.querySelector('#prtX').onclick=closeG;
+      $('#gm').classList.add('on');
+    };
+
+    /* 🎙️ Sesle Not Girişi (Web Speech API, tr-TR) */
+    var rec=null,vOn=false,vIdx=0,vList=[];
+    var bar=$('#voiceBarHNG');
+    function showBar(msg){
+      bar.hidden=false;
+      bar.innerHTML='<span>🎙️ '+msg+'</span><button type="button" class="g" id="vStopB" style="padding:4px 9px;font-size:12px">Durdur</button>';
+      bar.querySelector('#vStopB').onclick=stopVoice;
+    }
+    function stopVoice(){
+      vOn=false;bV.className='g';bV.textContent='🎙️ Sesli';
+      if(rec){try{rec.stop();}catch(e){}rec=null;}
+      bar.hidden=true;
+    }
+    function startVoice(){
+      var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){toast('Bu tarayıcı sesle not girişini desteklemiyor (Safari/Chrome ve HTTPS gerekli)');return;}
+      var ex=curExam();if(!ex)return;
+      vList=exSt(ex).slice().sort(function(a,b){return cmpC(a.cls,b.cls)||(parseInt(a.no)||0)-(parseInt(b.no)||0)||a.name.localeCompare(b.name,'tr');});
+      if(!vList.length){toast('Bu yazılıda öğrenci yok');return;}
+      // ilk boş öğrenciden başla
+      var fIdx=vList.findIndex(function(s){return !done(ex,s)&&!(getGm(ex)[s.id]);});
+      vIdx=fIdx>=0?fIdx:0;
+      vOn=true;bV.className='b';bV.textContent='⏹ Durdur';
+      showBar('Hazır: <b>'+esc(vList[vIdx].no||'-')+' · '+esc(vList[vIdx].name)+'</b> — not söyleyin');
+      rec=new SR();rec.lang='tr-TR';rec.interimResults=false;rec.continuous=true;
+      rec.onresult=function(ev){
+        var res=ev.results[ev.results.length-1];if(!res||!res[0])return;
+        var raw=String(res[0].transcript||'').trim().toLocaleLowerCase('tr');
+        var exNow=curExam();if(!exNow)return stopVoice();
+        var gm=getGm(exNow);
+        if(/durdur|kapat|bitir/.test(raw)){stopVoice();toast('Sesli giriş durduruldu');return;}
+        if(/\bgeri\b/.test(raw)){vIdx=Math.max(0,vIdx-1);showBar('Geri → <b>'+esc(vList[vIdx].no||'-')+' · '+esc(vList[vIdx].name)+'</b>');return;}
+        if(/\batla\b|\bgeç\b|\bgec\b/.test(raw)){vIdx=Math.min(vList.length-1,vIdx+1);showBar('Atlandı → <b>'+esc(vList[vIdx].no||'-')+' · '+esc(vList[vIdx].name)+'</b>');return;}
+        var target=vList[vIdx],valStr=raw;
+        // Numara + not kontrolü ("numara 142 seksen beş" veya "142 85")
+        var nm=/^(?:numara\s+)?(\d{1,5})\s+(.+)$/.exec(raw);
+        if(nm){
+          var byNo=vList.findIndex(function(s){return String(s.no).trim()===nm[1];});
+          if(byNo>=0){target=vList[byNo];vIdx=byNo;valStr=nm[2];}
+        }
+        if(/girmedi/.test(valStr)){
+          gm[target.id]='G';save();if(typeof rE==='function')rE();beep(true);
+          showBar('✓ <b>'+esc(target.name)+'</b> → G (Girmedi)');
+          if(vIdx<vList.length-1)vIdx++;return;
+        }
+        if(/mazeret/.test(valStr)){
+          gm[target.id]='M';save();if(typeof rE==='function')rE();beep(true);
+          showBar('✓ <b>'+esc(target.name)+'</b> → M (Mazeretli)');
+          if(vIdx<vList.length-1)vIdx++;return;
+        }
+        var num=parseTrNum(valStr);
+        var maxSum=Math.round(exNow.max.reduce(function(x,y){return x+(+y||0);},0)*100)/100||100;
+        if(num==null||num<0||num>maxSum){beep(false);showBar('Anlaşılamadı ("'+esc(raw)+'"). 0–'+maxSum+' arası söyleyin.');return;}
+        var arr=gs(exNow,target.id,true);
+        delete gm[target.id];
+        if(exNow.max.length===1){arr[0]=num;}
+        else{var qi=arr.findIndex(function(v){return v==null;});if(qi<0)qi=0;arr[qi]=Math.min(num,+exNow.max[qi]||num);}
+        save();if(typeof rE==='function')rE();beep(true);
+        var nxt=vIdx<vList.length-1?vList[vIdx+1]:null;
+        showBar('✓ <b>'+esc(target.name)+'</b> → <b>'+num+'</b>'+(nxt?' · Sıradaki: '+esc(nxt.name):' · Liste bitti!'));
+        if(done(exNow,target)&&nxt)vIdx++;
+      };
+      rec.onerror=function(e){if(vOn&&e.error!=='no-speech'){beep(false);showBar('Mikrofon/bağlantı hatası: '+esc(e.error));}};
+      rec.onend=function(){if(vOn&&rec){try{rec.start();}catch(e){stopVoice();}}};
+      try{rec.start();}catch(e){stopVoice();toast('Mikrofon başlatılamadı');}
+    }
+    bV.onclick=function(){if(vOn)stopVoice();else startVoice();};
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wireButtons);
+  else wireButtons();
+  setTimeout(wireButtons,500);
+})();
+</script>
 </body>
 </html>

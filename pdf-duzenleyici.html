@@ -5443,6 +5443,7 @@
     }
 
     function applyThemeAndFont() {
+      if (window.SBMBridge && window.SBMBridge.applyTheme) { window.SBMBridge.applyTheme(); return; }
       let resolved = uiPrefs.themeMode;
       if (resolved === 'system') {
         resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -7572,8 +7573,8 @@
   </script>
 
 <!-- SBM-UNIFIED-BRIDGE:BEGIN -->
-<script>window.__SBM_TW_PRIMARY="blue";</script>
-<script src="./sbm-bridge.js?v=3.1"></script>
+<script>window.__SBM_TW_PRIMARY="blue";window.__SBM_ACCENT_TEXT_IS_ON=true;window.__SBM_DISABLE_HUE=true;</script>
+<script src="./sbm-bridge.js?v=3.2"></script>
 <!-- SBM-UNIFIED-BRIDGE:END -->
 </body>
 </html>

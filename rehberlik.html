@@ -450,7 +450,7 @@ ead>
     <div id="topBarWrapper" class="fixed top-0 inset-x-0 z-30 shadow-sm">
       <div id="sebasInfoStrip" class="w-full bg-slate-100/95 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800/80 backdrop-blur no-print" style="padding-top: env(safe-area-inset-top, 0px);">
         <div class="max-w-[1400px] mx-auto px-2 h-[22px] flex items-center justify-center">
-          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.15 | ©sebasmobil 2026 | AGPL v3.0</span>
+          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.16 | ©sebasmobil 2026 | AGPL v3.0</span>
         </div>
       </div>
       <header class="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5">
@@ -4651,6 +4651,16 @@ ead>
   switchView('dashboard');
   if (typeof lucide !== 'undefined') lucide.createIcons();
   initV11Listeners();
+  window.__SBM_REH_API = {
+    getStudents: () => state.students,
+    save: () => saveStudents(),
+    render: () => {
+      try { updateSidebarBadges(); } catch(e){}
+      try { renderStudents(); } catch(e){}
+      try { renderDashboard(); } catch(e){}
+    },
+    toast: (m, tp) => { if (typeof showToast === 'function') showToast(m, tp || 'success'); }
+  };
 })();
 
 
@@ -5025,13 +5035,15 @@ ead>
 (function(){
   function openPool(){
     if(!window.SBMPool) return;
+    var api = window.__SBM_REH_API;
+    if(!api){ alert('Öğrenci listesi henüz hazır değil. Sayfayı yenileyip tekrar deneyin.'); return; }
     SBMPool.dialog({
-      list:function(){ return (state.students||[]).map(function(s){ return {ref:s,pid:s.pid,no:s.okulNo,name:s.adSoyad,cls:s.sinif}; }); },
+      list:function(){ return (api.getStudents()||[]).map(function(s){ return {ref:s,pid:s.pid,no:s.okulNo,name:s.adSoyad,cls:s.sinif}; }); },
       add:function(p){
-        state.students.push({
+        api.getStudents().push({
           id:'std-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),
           okulNo:p.no||'', adSoyad:p.name||'', sinif:p.cls||'', pid:p.id,
-          risk:'low', tags:[], form1:{}, form2:{}, notes:[]
+          cinsiyet:'', dogumTarihi:'', form1:{}, form2:{}, notes:[]
         });
       },
       update:function(r,p){
@@ -5042,10 +5054,9 @@ ead>
       link:function(r,pid){ r.pid=pid; },
       done:function(n){
         if(n){
-          if(typeof saveStudents==='function') saveStudents();
-          if(typeof renderStudents==='function') renderStudents();
-          if(typeof renderDashboard==='function') renderDashboard();
-          if(typeof showToast==='function') showToast('👥 Havuzdan '+n+' öğrenci işlendi','success');
+          api.save();
+          api.render();
+          api.toast('👥 Havuzdan '+n+' öğrenci işlendi','success');
         }
       }
     });

@@ -1,5 +1,5 @@
 /*!
- * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.3) & Ortak Öğrenci Havuzu (SBM-POOL v1)
+ * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.4) & Ortak Öğrenci Havuzu (SBM-POOL v1)
  * Temel aydınlık/karanlık zemin paleti: Nöbet Çizelgesi standardı
  * Metin boyutu ölçeği: Ölçekler 6 kademeli standardı (xs..xxl: 0.85..1.32)
  * © sebasmobil — AGPL-3.0
@@ -279,7 +279,12 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
+  var _applying = false;
+  var _lsHookLock = false;
   function applyTheme(cfg) {
+    if (_applying) return;
+    _applying = true;
+    try {
     ensureUnifiedStyle();
     var cur = cfg || getTheme();
     var mode = resolveThemeMode(cur.theme);
@@ -376,7 +381,9 @@
       try { global.onSBMThemeChange(out); } catch (e) {}
     }
     return out;
+    } finally { _applying = false; }
   }
+
 
   function broadcast(next) {
     try {
@@ -396,11 +403,16 @@
 
   function setTheme(partial) {
     var next = Object.assign(getTheme(), partial || {});
-    if (next.theme === 'auto' || !next.theme) { try { global.localStorage.removeItem(KEYS.theme); } catch (e) {} }
-    else safeSet(KEYS.theme, next.theme);
-    safeSet(KEYS.color, next.color);
-    safeSet(KEYS.colorCustom, next.colorCustom);
-    safeSet(KEYS.font, next.font);
+    _lsHookLock = true;
+    try {
+      if (next.theme === 'auto' || !next.theme) { try { global.localStorage.removeItem(KEYS.theme); } catch (e) {} }
+      else safeSet(KEYS.theme, next.theme);
+      safeSet(KEYS.color, next.color);
+      safeSet(KEYS.colorCustom, next.colorCustom);
+      safeSet(KEYS.font, next.font);
+    } finally {
+      _lsHookLock = false;
+    }
     var applied = applyTheme(next);
     broadcast(next);
     return applied;
@@ -732,6 +744,73 @@
       try { global.onSBMPoolChange(readPool()); } catch (err) {}
     }
   });
+
+  // Aynı sekme/pencere içinde doğrudan localStorage'a yazılan tema/renk/font değişikliklerini anında uygula
+  try {
+    if (global.Storage && global.Storage.prototype && !global.__SBM_LS_HOOKED) {
+      global.__SBM_LS_HOOKED = true;
+      var _origSet = global.Storage.prototype.setItem;
+      var _origRem = global.Storage.prototype.removeItem;
+      var _syncTimer = null;
+      var _scheduleSync = function () {
+        if (_lsHookLock || _applying) return;
+        clearTimeout(_syncTimer);
+        _syncTimer = setTimeout(function () {
+          var cur = getTheme();
+          applyTheme(cur);
+          broadcast(cur);
+        }, 10);
+      };
+      global.Storage.prototype.setItem = function (k, v) {
+        var r = _origSet.apply(this, arguments);
+        if (this === global.localStorage && (k === KEYS.theme || k === KEYS.color || k === KEYS.colorCustom || k === KEYS.font)) {
+          _scheduleSync();
+        }
+        return r;
+      };
+      global.Storage.prototype.removeItem = function (k) {
+        var r = _origRem.apply(this, arguments);
+        if (this === global.localStorage && (k === KEYS.theme || k === KEYS.color || k === KEYS.colorCustom || k === KEYS.font)) {
+          _scheduleSync();
+        }
+        return r;
+      };
+    }
+  } catch (e) {}
+
+  // Alt uygulamanın kendi tema düğmesi <html data-theme> veya class="dark" değiştirdiğinde anında yakala ve eşitle
+  try {
+    if (global.MutationObserver && document.documentElement) {
+      var _lastObsMode = null;
+      var _obsTimer = null;
+      var _obs = new global.MutationObserver(function (muts) {
+        if (_applying || _lsHookLock) return;
+        var root = document.documentElement;
+        var detected = null;
+        for (var i = 0; i < muts.length; i++) {
+          var m = muts[i];
+          if (m.attributeName === 'data-theme' || m.attributeName === 'data-mode') {
+            var val = (root.getAttribute(m.attributeName) || '').toLowerCase();
+            if (val === 'dark' || val === 'light') detected = val;
+          } else if (m.attributeName === 'class') {
+            detected = root.classList.contains('dark') ? 'dark' : 'light';
+          }
+        }
+        if (!detected) return;
+        var curSbm = root.getAttribute('data-sbm-theme');
+        if (detected === curSbm && detected === _lastObsMode) return;
+        clearTimeout(_obsTimer);
+        _obsTimer = setTimeout(function () {
+          if (_applying || _lsHookLock) return;
+          var nowMode = root.getAttribute('data-sbm-theme');
+          if (detected === nowMode) return;
+          _lastObsMode = detected;
+          setTheme({ theme: detected });
+        }, 15);
+      });
+      _obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode', 'class'] });
+    }
+  } catch (e) {}
 
   try {
     var mq = global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)');

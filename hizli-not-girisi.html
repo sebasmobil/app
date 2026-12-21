@@ -325,7 +325,7 @@ button.b,.b{background:var(--ac);color:var(--onac);border-color:var(--ac);}
 </style>
 </head>
 <body>
-<div id="vb"><span>Pro <span id="ver">2.0.26</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
+<div id="vb"><span>Pro <span id="ver">2.0.27</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
 <header>
   <h1>Hızlı Not Girişi</h1>
   <nav><button data-v="ex" class="on">Yazılılar</button><button data-v="st">Öğrenciler</button><a href="./not-doldurucu.html" target="_blank" rel="noopener" id="eoka">Not Doldurucu</a></nav>
@@ -416,7 +416,15 @@ const DERS0=['Türkçe','Türk Dili ve Edebiyatı','Matematik','Fen Bilimleri','
 const dersList=()=>S.dersler||DERS0.slice();
 const exFull=e=>(e.ders?e.ders+' · ':'')+e.title;
 const exById=id=>S.ex.find(e=>e.id===id),stById=id=>S.st.find(s=>s.id===id);
-const exSt=ex=>S.st.filter(s=>ex.cls.includes(s.cls));
+const exSt=ex=>S.st.filter(s=>ex.cls.includes(s.cls)||(ex.sc&&ex.sc[s.id]&&ex.sc[s.id].some(v=>v!=null))||(ex.gm&&ex.gm[s.id]));
+function __sbmSyncStudentCls(sid,oldCls,newCls){
+  if(!newCls||oldCls===newCls)return;
+  (S.ex||[]).forEach(function(ex){
+    var inEx=(oldCls&&ex.cls.includes(oldCls))||(ex.sc&&ex.sc[sid]&&ex.sc[sid].some(function(v){return v!=null;}))||(ex.gm&&ex.gm[sid]);
+    if(inEx && !ex.cls.includes(newCls))ex.cls.push(newCls);
+  });
+}
+
 const gs=(ex,id,mk)=>{let a=ex.sc[id];if(!a){if(!mk)return ex.max.map(()=>null);a=ex.sc[id]=ex.max.map(()=>null)}while(a.length<ex.max.length)a.push(null);a.length=ex.max.length;return a};
 const done=(ex,s)=>gs(ex,s.id).every(v=>v!=null);
 /* Onay penceresi (tarayıcı confirm/prompt bazı ortamlarda engelli) */
@@ -708,14 +716,15 @@ function doImport(){if($('#m_no').value==='')return toast('Okul numarası sütun
  const incoming=L.map(s=>({id:s.pid||undefined,no:String(s.no||'').trim(),name:String(s.name||'').trim(),cls:String(s.cls||'').trim(),ozel:!!(s.ozel||oldOz.has(s.no+'|'+s.cls))}));
  const doneAfter=function(n){sortS();save();closeG();fillCls();rS();toast((n||0)+' öğrenci işlendi'+(skipped?` · numarasız ${skipped} satır atlandı`:''))};
  if(window.SBMPool && window.SBMPool.audit){
+   const oldByNo={};S.st.forEach(function(st){if(st.no)oldByNo[String(st.no).trim()]=st;});
    if(isRep){
-     if(!confirm('Değiştir (replace) modu seçili. Mevcut '+S.st.length+' öğrenci silinip içe aktarılan liste eklensin mi? (Özel eğitim işaretleri korunur.)'))return;
+     if(!confirm('Değiştir (replace) modu seçili. Mevcut '+S.st.length+' öğrenci listesi yenilensin mi? (Aynı numaralı öğrencilerin notları ve özel eğitim işaretleri korunur.)'))return;
      S.st=[];
    }
    const adImp={
      list:function(){return S.st.map(function(s){return{ref:s,pid:s.pid,no:s.no,name:s.name,cls:s.cls};});},
-     add:function(p){var o={id:uid(),no:p.no,name:p.name,cls:p.cls};if(p.id)o.pid=p.id;if(p.ozel||oldOz.has(p.no+'|'+p.cls))o.ozel=true;S.st.push(o);},
-     update:function(r,f){if(f.no!==undefined)r.no=f.no;if(f.name!==undefined)r.name=f.name;if(f.cls!==undefined)r.cls=f.cls;if(oldOz.has(r.no+'|'+r.cls))r.ozel=true;},
+     add:function(p){var prev=isRep&&p.no?oldByNo[String(p.no).trim()]:null;var o={id:prev?prev.id:uid(),no:p.no,name:p.name,cls:p.cls};if(p.id)o.pid=p.id;else if(prev&&prev.pid)o.pid=prev.pid;if(p.ozel||(prev&&prev.ozel)||oldOz.has(p.no+'|'+p.cls))o.ozel=true;if(prev&&prev.cls!==o.cls)__sbmSyncStudentCls(o.id,prev.cls,o.cls);S.st.push(o);},
+     update:function(r,f){var oldCls=r.cls;if(f.no!==undefined)r.no=f.no;if(f.name!==undefined)r.name=f.name;if(f.cls!==undefined)r.cls=f.cls;if(f.cls!==undefined&&f.cls!==oldCls)__sbmSyncStudentCls(r.id,oldCls,r.cls);if(oldOz.has(r.no+'|'+r.cls))r.ozel=true;},
      link:function(r,pid){if(pid)r.pid=pid;},
      done:doneAfter,
      toast:function(m){toast(m);}
@@ -1417,9 +1426,9 @@ go('ex');
 var AD={
  list:function(){return S.st.map(function(s){return{ref:s,pid:s.pid,no:s.no,name:s.name,cls:s.cls};});},
  add:function(p){var o={id:uid(),no:p.no,name:p.name,cls:p.cls,pid:p.id};if(p.ozel)o.ozel=true;S.st.push(o);},
- update:function(r,f){for(var k in f)r[k]=f[k];},
+ update:function(r,f){var oldCls=r.cls;for(var k in f)r[k]=f[k];if(f.cls!==undefined&&f.cls!==oldCls)__sbmSyncStudentCls(r.id,oldCls,r.cls);},
  link:function(r,pid){r.pid=pid;},
- done:function(n){if(n){sortS();save();fillCls();rS();}},
+ done:function(n){if(n){sortS();save();fillCls();rS();if(typeof rEx==='function')rEx();if(typeof cur!=='undefined'&&cur&&typeof rE==='function')rE();}},
  toast:function(m){toast(m);}
 };
 function mount(){

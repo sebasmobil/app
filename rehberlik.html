@@ -293,7 +293,7 @@
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased overflow-x-hidden">
 
   <!-- PIN Lock Overlay -->
-  <div id="pinOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="pinOverlay" style="z-index:90" class="fixed inset-0 z-[90] hidden bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-6 shadow-2xl text-center">
       <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-600 dark:bg-slate-800">
         <i data-lucide="lock" class="h-6 w-6"></i>
@@ -491,7 +491,7 @@
     <div id="topBarWrapper" class="fixed top-0 inset-x-0 z-30 shadow-sm">
       <div id="sebasInfoStrip" class="w-full bg-slate-100/95 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800/80 backdrop-blur no-print" style="padding-top: env(safe-area-inset-top, 0px);">
         <div class="max-w-[1400px] mx-auto px-2 h-[22px] flex items-center justify-center">
-          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.21 | ©sebasmobil 2026 | AGPL v3.0</span>
+          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.23 | ©sebasmobil 2026 | AGPL v3.0</span>
         </div>
       </div>
       <header class="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5">
@@ -1160,7 +1160,7 @@
   </nav>
 
   <!-- MODAL: Student Detail / Edit / Create (Sıfırdan Sade Tasarım) -->
-  <div id="studentModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
+  <div id="studentModal" style="z-index:60" class="fixed inset-0 z-[60] hidden bg-slate-950/60 backdrop-blur-md overscroll-contain flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-2xl h-[88vh] max-h-[820px] flex flex-col shadow-2xl overflow-hidden">
       <!-- Fixed Header -->
       <div class="shrink-0 px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3">

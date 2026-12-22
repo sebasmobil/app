@@ -491,7 +491,7 @@
     <div id="topBarWrapper" class="fixed top-0 inset-x-0 z-30 shadow-sm">
       <div id="sebasInfoStrip" class="w-full bg-slate-100/95 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200/80 dark:border-slate-800/80 backdrop-blur no-print" style="padding-top: env(safe-area-inset-top, 0px);">
         <div class="max-w-[1400px] mx-auto px-2 h-[22px] flex items-center justify-center">
-          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.23 | ©sebasmobil 2026 | AGPL v3.0</span>
+          <span class="text-[10.5px] leading-none font-medium tracking-wide whitespace-nowrap truncate select-none">PDR İzleme 1.24 | ©sebasmobil 2026 | AGPL v3.0</span>
         </div>
       </div>
       <header class="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5">
@@ -1656,7 +1656,10 @@
     const savedTemplates = safeGet(TEMPLATES_KEY, null);
     if (savedTemplates) state.templates = savedTemplates;
   }
-  function saveStudents() { safeSet(STORAGE_KEY, state.students); }
+  function saveStudents() {
+    if (Array.isArray(state.students)) state.students.forEach(normalizeStudentPhones);
+    safeSet(STORAGE_KEY, state.students);
+  }
   function saveSettings() { safeSet(SETTINGS_KEY, state.settings); }
   function saveTemplates() { safeSet(TEMPLATES_KEY, state.templates); }
 
@@ -1784,8 +1787,36 @@
   function hasFormData(obj) {
     return obj && Object.values(obj).some(v => v !== undefined && v !== null && String(v).trim() !== '');
   }
+  function normalizeTRPhone(num) {
+    const raw = String(num ?? '').trim();
+    if (!raw) return '';
+    let d = raw.replace(/\D/g, '');
+    if (!d) return '';
+    if (d.startsWith('0090') && d.length >= 14) d = d.slice(4);
+    else if (d.startsWith('090') && d.length === 13) d = d.slice(3);
+    else if (d.startsWith('90') && d.length === 12) d = d.slice(2);
+    while (d.startsWith('00') && d.length > 10) d = d.slice(1);
+    if (d.length === 10 && /^[23458]/.test(d)) return '0' + d;
+    if (d.length === 11 && d.startsWith('0')) return d;
+    if (d.length === 10) return '0' + d;
+    return d;
+  }
+  function normalizeStudentPhones(stu) {
+    if (!stu || !stu.form2) return false;
+    let changed = false;
+    for (const k of ['f2_anneTel', 'f2_babaTel']) {
+      if (stu.form2[k]) {
+        const norm = normalizeTRPhone(stu.form2[k]);
+        if (norm !== stu.form2[k]) {
+          stu.form2[k] = norm;
+          changed = true;
+        }
+      }
+    }
+    return changed;
+  }
   function cleanTel(num) {
-    return String(num || '').replace(/[^0-9+]/g, '');
+    return normalizeTRPhone(num);
   }
   function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -3872,10 +3903,8 @@
     return String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
   }
   function vcfTel(num) {
-    const d = String(num || '').replace(/[^0-9+]/g, '');
+    const d = normalizeTRPhone(num);
     if (!d) return '';
-    if (d.startsWith('+')) return d;
-    if (d.length === 10) return '+90' + d;
     if (d.length === 11 && d.startsWith('0')) return '+90' + d.slice(1);
     return d;
   }
@@ -4744,6 +4773,11 @@
   loadAll();
   bindEvents();
   applyTheme();
+  if (Array.isArray(state.students)) {
+    let migratedPhones = 0;
+    state.students.forEach(s => { if (normalizeStudentPhones(s)) migratedPhones++; });
+    if (migratedPhones > 0) safeSet(STORAGE_KEY, state.students);
+  }
   initModalObserver();
   if (state.settings.pin) document.getElementById('pinOverlay').classList.remove('hidden');
   switchView('dashboard');

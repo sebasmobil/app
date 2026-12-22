@@ -649,7 +649,7 @@ html[data-view="list"] .app-card:hover .card-arrow {
 /* ── FAVORİLER + UZUN BASMA MENÜSÜ ── */
 .app-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .app-card.lp-press { transform: scale(.97) !important; }
-.app-card.is-fav .card-name::after { content: ' ★'; color: var(--amber); font-size: .85em; }
+/* fav star moved to .card-icon::after */
 
 .ctx-bg {
   position: fixed; inset: 0; z-index: 700;
@@ -747,10 +747,7 @@ body.has-dock { padding-bottom: calc(64px + max(8px, calc(env(safe-area-inset-bo
   width: 32px; border: none; border-left: 1px solid var(--border);
   background: none; color: var(--text3); font-size: 12px; cursor: pointer;
 }
-.app-card.is-running .card-name::before {
-  content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-  background: #22c55e; margin-right: 6px; vertical-align: middle;
-}
+/* running dot moved to .card-icon::before */
 .app-frame-body { flex: 1 1 auto; min-height: 0; position: relative; }
 .app-frame-body::before {
   content: 'Yükleniyor…'; position: absolute; inset: 0;
@@ -1653,10 +1650,120 @@ header.hdr-searching #hdrSearchWrap {
 input, select, textarea, .hub-in, .hub-sel, #hmSearch, #pnSearch {
   font-size: 16px !important;
 }
+
+/* ── SBM v1.37: Global icon corner badges (Fav ★ top-right, Running ● top-left) ── */
+.card-icon { position: relative; overflow: visible !important; }
+.app-card.is-fav .card-icon::after {
+  content: '★';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  z-index: 4;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f59e0b;
+  color: #fff;
+  border: 2px solid var(--bg, #fff);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .28), 0 0 0 1px rgba(0, 0, 0, .08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+.app-card.is-running .card-icon::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  z-index: 4;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #16a34a;
+  border: 2.5px solid var(--bg, #fff);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .38), 0 0 0 1.5px rgba(15, 23, 42, .22);
+  pointer-events: none;
+}
+html[data-view="list"] .app-card.is-fav .card-icon::after,
+html[data-layout="panel"] .app-card.is-fav .card-icon::after {
+  width: 16px; height: 16px; font-size: 9px; top: -4px; right: -4px; border-width: 1.5px;
+}
+html[data-view="list"] .app-card.is-running .card-icon::before,
+html[data-layout="panel"] .app-card.is-running .card-icon::before {
+  width: 11px; height: 11px; top: -3px; left: -3px; border-width: 2px;
+}
+html[data-layout="home"] .app-card.is-fav .card-icon::after {
+  width: 22px; height: 22px; font-size: 12px; top: -5px; right: -5px;
+}
+html[data-layout="home"] .app-card.is-running .card-icon::before {
+  width: 15px; height: 15px; top: -4px; left: -4px; border-width: 2.5px;
+}
+html[data-layout="shelves"] .app-card.is-fav .card-icon::after {
+  width: 22px; height: 22px; font-size: 12px; top: -4px; right: -4px;
+}
+html[data-layout="shelves"] .app-card.is-running .card-icon::before {
+  width: 15px; height: 15px; top: -3px; left: -3px; border-width: 2.5px;
+}
+
+/* ── SBM v1.37: Ana Ekran label modes (Normal / Tek Satır / Kayan / Etiketsiz) ── */
+.hm-lbl-wrap { display: none; }
+html[data-layout="home"] .hm-lbl-wrap {
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+  grid-column: 1 / -1 !important;
+  justify-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+html[data-layout="home"] .hm-lbl-wrap .pn-lab {
+  margin: 2px 0 0 2px;
+}
+html[data-layout="home"] .hm-lbl-wrap .hm-lbl-seg {
+  width: 100% !important;
+  grid-template-columns: 1fr 1fr !important;
+  display: grid !important;
+  gap: 4px;
+  box-sizing: border-box !important;
+}
+html[data-layout="home"][data-home-label="single"] .card-name {
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  -webkit-line-clamp: unset !important;
+}
+html[data-layout="home"][data-home-label="scroll"] .card-name {
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  -webkit-line-clamp: unset !important;
+}
+html[data-layout="home"][data-home-label="scroll"] .card-name .cn-marquee {
+  display: inline-block;
+  will-change: transform;
+  animation: sbm-cn-scroll var(--mq-dur, 4.5s) ease-in-out infinite alternate;
+}
+@keyframes sbm-cn-scroll {
+  0%, 18% { transform: translateX(0); }
+  82%, 100% { transform: translateX(var(--mq-shift, 0px)); }
+}
+html[data-layout="home"][data-home-label="none"] .card-name {
+  display: none !important;
+}
+html[data-layout="home"][data-home-label="none"] .app-card {
+  gap: 0 !important;
+}
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner">v1.36 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div id="sbmTopBar" role="banner">v1.38 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -3105,9 +3212,24 @@ window.fc = function(cat, btn) {
       b.onclick = () => setIcons(m);
       seg2.appendChild(b);
     });
+    const lblWrap = document.createElement('div');
+    lblWrap.className = 'hm-lbl-wrap';
+    const seg3 = document.createElement('div');
+    seg3.className = 'lay-seg hm-lbl-seg'; seg3.setAttribute('role', 'group'); seg3.setAttribute('aria-label', 'Uygulama adı');
+    const curLbl = root.getAttribute('data-home-label') || 'normal';
+    [['normal', 'Normal'], ['single', 'Tek Satır'], ['scroll', 'Kayan'], ['none', 'Etiketsiz']].forEach(([m, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.hmlbl = m; b.textContent = label;
+      b.classList.toggle('active', m === curLbl);
+      b.onclick = () => setHomeLabel(m);
+      seg3.appendChild(b);
+    });
+    lblWrap.appendChild(mk('Uygulama Adı'));
+    lblWrap.appendChild(seg3);
     const first = panel.firstElementChild;
     panel.insertBefore(mk('Düzen'), first); panel.insertBefore(seg, first);
     panel.insertBefore(mk('Simgeler'), first); panel.insertBefore(seg2, first);
+    panel.insertBefore(lblWrap, first);
     const ms = panel.querySelector('.mode-seg'); if (ms) panel.insertBefore(mk('Görünüm'), ms);
     const sw = panel.querySelector('.color-swatch');
     if (sw) panel.insertBefore(mk('Renk'), sw); else panel.appendChild(mk('Renk'));
@@ -3257,6 +3379,55 @@ window.fc = function(cat, btn) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(updateMore));
 
   // ── Düzeni uygula ──
+  const HOME_LABELS = ['normal', 'single', 'scroll', 'none'];
+  function _syncLabelMarquee() {
+    const mode = root.getAttribute('data-home-label') || 'normal';
+    const isHomeScroll = (layout === 'home' && mode === 'scroll');
+    $$('.app-card .card-name').forEach(el => {
+      if (!el.dataset.rawName) el.dataset.rawName = el.textContent.trim();
+      const raw = el.dataset.rawName;
+      if (!isHomeScroll) {
+        if (el.querySelector('.cn-marquee')) el.textContent = raw;
+        el.style.removeProperty('--mq-shift');
+        el.style.removeProperty('--mq-dur');
+        return;
+      }
+      el.textContent = raw;
+      const overflow = el.scrollWidth - el.clientWidth;
+      if (overflow > 2) {
+        const sp = document.createElement('span');
+        sp.className = 'cn-marquee';
+        sp.textContent = raw;
+        el.textContent = '';
+        el.appendChild(sp);
+        const shift = -(overflow + 6);
+        const dur = Math.max(3.6, Math.min(8, 2.2 + overflow * 0.055)).toFixed(2) + 's';
+        el.style.setProperty('--mq-shift', shift + 'px');
+        el.style.setProperty('--mq-dur', dur);
+      } else {
+        el.style.removeProperty('--mq-shift');
+        el.style.removeProperty('--mq-dur');
+      }
+    });
+  }
+  function setHomeLabel(m, init) {
+    if (HOME_LABELS.indexOf(m) < 0) m = 'normal';
+    if (m === 'normal') root.removeAttribute('data-home-label');
+    else root.setAttribute('data-home-label', m);
+    try { localStorage.setItem('sbm_home_label', m); } catch (e) {}
+    $$('.hm-lbl-seg button').forEach(b => b.classList.toggle('active', b.dataset.hmlbl === m));
+    requestAnimationFrame(_syncLabelMarquee);
+  }
+  try {
+    const savedLbl = localStorage.getItem('sbm_home_label');
+    if (savedLbl && HOME_LABELS.indexOf(savedLbl) >= 0 && savedLbl !== 'normal') {
+      root.setAttribute('data-home-label', savedLbl);
+    }
+  } catch (e) {}
+  window.addEventListener('resize', () => {
+    if (layout === 'home' && root.getAttribute('data-home-label') === 'scroll') _syncLabelMarquee();
+  });
+
   function setLayout(l, init) {
     if (LAYOUTS.indexOf(l) < 0) l = 'home';
     layout = l;
@@ -3268,7 +3439,8 @@ window.fc = function(cat, btn) {
     clearSearch();
     $$('.cat-block.sh-open').forEach(b => { b.classList.remove('sh-open'); const s = $('.sh-all', b); if (s) { s.textContent = 'Tümünü göster'; s.setAttribute('aria-expanded', 'false'); } });
     requestAnimationFrame(updateMore);
-    $$('.lay-seg:not(.ico-seg) button').forEach(b => b.classList.toggle('active', b.dataset.lay === l));
+    $$('.lay-seg:not(.ico-seg):not(.hm-lbl-seg) button').forEach(b => b.classList.toggle('active', b.dataset.lay === l));
+    requestAnimationFrame(_syncLabelMarquee);
     refreshFeat(); buildSide();
     if (l === 'panel') pnSelect(selId && cardFor(selId) ? selId : firstId());
     if (!init) window.scrollTo(0, 0);

@@ -1622,7 +1622,7 @@ input.score-input:disabled{
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 18px max(8px, calc(env(safe-area-inset-bottom, 0px) - 22px));
   border-top: 1.5px solid var(--line);
   background: var(--card-bg);
   flex-shrink: 0;

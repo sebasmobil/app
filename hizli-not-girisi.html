@@ -60,7 +60,7 @@ input,select,textarea{font-size:16px!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--card);border-bottom:1px solid var(--ln);position:sticky;top:26px;z-index:5;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 16px}
 h1{font-size:17px;margin:0;font-weight:700}h3{margin:0 0 10px}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;gap:6px;padding:8px 10px max(8px,calc(env(safe-area-inset-bottom,0px) - 22px));background:var(--card);border-top:1px solid var(--ln)}
 nav button{flex:1;border:0;background:none;color:var(--mut);padding:13px 8px;border-radius:10px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 nav button.on{background:var(--acs);color:var(--ac)}
 body{padding:26px 0 84px}
@@ -288,7 +288,7 @@ body.lk{position:fixed;left:0;right:0;width:100%}
 .ozr input{width:22px;height:22px;flex:none}.ozr b{font-size:15px}.ozr small{display:block;color:var(--mut);font-size:12px}
 .mg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mg2 label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px;min-width:0}.mg2 select{width:100%}
 .pcard{background:var(--el);border:1px solid var(--ln);border-radius:12px;padding:9px 10px;margin-bottom:8px}.pl{display:flex;align-items:center;gap:6px}.pl+.pl{margin-top:7px}.pl .hint{width:62px;flex:none}.pl input{width:64px;text-align:center;padding:6px 3px;background:var(--card)}.pl select{padding:6px 4px;background:var(--card);flex:none}.pl input[type=checkbox]{width:22px;height:22px;padding:0;flex:none}.pdel{margin-left:auto;padding:4px 11px!important}
-.pfoot{position:sticky;bottom:0;z-index:3;display:flex;gap:10px;margin:10px -14px -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--ln)}.pfoot button{flex:1;height:44px;font-size:16px}
+.pfoot{position:sticky;bottom:0;z-index:3;display:flex;gap:10px;margin:10px -14px -14px;padding:10px 14px max(8px,calc(env(safe-area-inset-bottom,0px) - 22px));background:var(--card);border-top:1px solid var(--ln)}.pfoot button{flex:1;height:44px;font-size:16px}
 .pvw{margin-top:4px}.pvw table{width:100%}.pvw td,.pvw th{padding:5px 3px;font-size:12.5px}.pvw th{z-index:2}.pvw td{white-space:normal;word-break:break-word}.pvw td:first-child{white-space:nowrap;font-size:12px}.pvi{width:42px;text-align:center;padding:5px 1px}
 </style>
 <style id="sbm-unified-hng-theme">
@@ -325,7 +325,7 @@ button.b,.b{background:var(--ac);color:var(--onac);border-color:var(--ac);}
 </style>
 </head>
 <body>
-<div id="vb"><span>Pro <span id="ver">2.0.30</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
+<div id="vb"><span>Pro <span id="ver">2.0.31</span> | ©sebasmobil 2026 | AGPL v3.0</span></div>
 <header>
   <h1>Hızlı Not Girişi</h1>
   <nav><button data-v="ex" class="on">Yazılılar</button><button data-v="st">Öğrenciler</button><a href="./not-doldurucu.html" target="_blank" rel="noopener" id="eoka">Not Doldurucu</a></nav>
@@ -349,7 +349,7 @@ button.b,.b{background:var(--ac);color:var(--onac);border-color:var(--ac);}
         <button type="button" class="g" id="btnMissHNG" style="padding:7px 10px;font-size:13px;font-weight:700">⚠️ Eksik</button>
         <button type="button" class="g" id="btnTelafiHNG" style="padding:7px 10px;font-size:13px;font-weight:700">📝 Telafi (G/M)</button>
         <button type="button" class="g" id="btnAnaHNG" style="padding:7px 10px;font-size:13px;font-weight:700">📊 Analiz</button>
-        <button type="button" class="g" id="btnPrtHNG" style="padding:7px 10px;font-size:13px;font-weight:700">🖨️ Yazdır</button>
+        <button type="button" class="g" id="btnPrtHNG" style="display:none" aria-hidden="true">🖨️ Yazdır</button>
       </div>
     </div>
     <div id="el"></div>

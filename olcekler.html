@@ -1385,7 +1385,7 @@ input.score-input:disabled{
     border-bottom: none;
     border-top: 1.5px solid var(--line);
     box-shadow: 0 -4px 18px rgba(0,0,0,.10);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 22px));
     background: var(--card-bg);
   }
   .nav-tabs{
@@ -1415,10 +1415,10 @@ input.score-input:disabled{
     box-shadow: none;
   }
   .shell{
-    padding: 12px 12px calc(88px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 12px calc(76px + max(6px, calc(env(safe-area-inset-bottom, 0px) - 22px)));
   }
   .toast{
-    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(68px + max(6px, calc(env(safe-area-inset-bottom, 0px) - 22px)));
     left: 14px;
     right: 14px;
     max-width: none;
@@ -1886,7 +1886,7 @@ body{
 
 
 /* ============================================================
-   v1.0.66 — YENİ ÖZELLİK STİLLERİ
+   v1.0.67 — YENİ ÖZELLİK STİLLERİ
    ============================================================ */
 .list-toolbar{
   display: flex;
@@ -5617,7 +5617,7 @@ document.getElementById('btnBlank-odev').addEventListener('click', ()=>openClass
 })();
 
 /* ============================================================
-   v1.0.66 — 7 YENİ ÖZELLİK MODÜLÜ
+   v1.0.67 — 7 YENİ ÖZELLİK MODÜLÜ
    1. Yedek Al / Geri Yükle (JSON)
    2. Hazır Ders Kriter Şablonları + Özel Şablon Kaydetme
    3. e-Okul Yapıştırarak İçe Aktarma + Toplu Puan Verme

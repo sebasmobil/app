@@ -293,7 +293,7 @@ tr.wk td{background:var(--wk)!important;color:var(--wk-tx)}
 
 /* Mobile bottom nav */
 @media (max-width:719px){
-  .tabs-wrap{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--bd)}
+  .tabs-wrap{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 10px max(8px,calc(env(safe-area-inset-bottom,0px) - 22px));background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--bd)}
   .tabs{border:0;background:transparent;padding:0;box-shadow:none;gap:4px}
   .tab-btn{flex-direction:column;gap:3px;padding:7px 4px;font-size:11px;border-radius:10px}
   .tab-btn svg{width:19px;height:19px}
@@ -640,7 +640,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #top-btn.show{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
 #top-btn svg{width:20px;height:20px;stroke-width:2.4}
 @media (max-width:719px){
-  #top-btn{right:14px;bottom:calc(82px + env(safe-area-inset-bottom));width:42px;height:42px}
+  #top-btn{right:14px;bottom:calc(74px + max(8px,calc(env(safe-area-inset-bottom,0px) - 22px)));width:42px;height:42px}
 }
 
 
@@ -648,7 +648,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .day-card.today{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 4px 14px color-mix(in srgb,var(--pri) 18%,transparent)}
 .day-card.today-pulse{animation:todayPulse 1.1s ease}
 @keyframes todayPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pri) 55%,transparent)}70%{box-shadow:0 0 0 8px color-mix(in srgb,var(--pri) 0%,transparent)}100%{box-shadow:0 0 0 1px var(--pri)}}
-.pill-today{background:var(--pri);color:var(--pri-tx);font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;letter-spacing:.02em}
+.pill-today{background:var(--pri,#2563eb);color:var(--pri-tx,#ffffff) !important;border:1px solid var(--pri-bd,rgba(0,0,0,.12));box-shadow:0 1px 2px rgba(0,0,0,.16);font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;letter-spacing:.03em;display:inline-flex;align-items:center}
 .pill-muaf{background:var(--cell);color:var(--muted);border:1px dashed var(--bd-strong);font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px}
 .stu-row.is-muaf .stu-name{opacity:.62;text-decoration:line-through;text-decoration-color:var(--muted)}
 .day-st .st-n.st-lbl{width:auto;max-width:92px;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -722,9 +722,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </script>
 <!-- SBM-THEME:END -->
 
-/head>
+</head>
 <body>
-<div id="vbar" class="np">Pro 2.7 | ©sebasmobil | <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL v3.0</a></div>
+<div id="vbar" class="np">Pro 2.8 | ©sebasmobil | <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL v3.0</a></div>
 <header class="np">
   <div class="hdr-in">
     <div class="brand">

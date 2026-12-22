@@ -637,6 +637,65 @@
       display: flex;
     }
 
+    /* ── S-Test 6.6: Collapsible & compact floating selection bar ── */
+    .float-toggle-btn {
+      padding: 0.28rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color, #cbd5e1);
+      background: var(--bg-soft, #f1f5f9);
+      color: var(--text-main, #0f172a);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .floating-bar.is-collapsed {
+      padding: 0.4rem 0.65rem !important;
+      gap: 0 !important;
+      border-radius: 999px !important;
+      width: auto !important;
+      max-width: calc(100vw - 1.2rem) !important;
+    }
+    .floating-bar.is-collapsed #quickAssignRow,
+    .floating-bar.is-collapsed #floatDrawModeBtn,
+    .floating-bar.is-collapsed #floatMultiSelectBtn,
+    .floating-bar.is-collapsed #selectAllBoxesBtn,
+    .floating-bar.is-collapsed #clearSelectionBtn,
+    .floating-bar.is-collapsed #saveAllBoxesBtn,
+    .floating-bar.is-collapsed #floatDeleteBtn {
+      display: none !important;
+    }
+    .floating-bar.is-collapsed .float-top-row {
+      flex-wrap: nowrap !important;
+      gap: 0.45rem !important;
+      align-items: center !important;
+    }
+    .floating-bar.is-collapsed .float-left-grp,
+    .floating-bar.is-collapsed .float-right-grp {
+      flex-wrap: nowrap !important;
+      gap: 0.35rem !important;
+    }
+    @media (max-width: 640px) {
+      .floating-bar {
+        bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+        width: calc(100vw - 1rem);
+        padding: 0.45rem 0.6rem;
+        gap: 0.32rem;
+      }
+      .floating-bar .btn-sm {
+        padding: 0.3rem 0.5rem;
+        font-size: 0.78rem;
+      }
+      #tab-crop {
+        padding-bottom: var(--float-bar-pad, 16rem);
+      }
+    }
+    #tab-crop {
+      padding-bottom: var(--float-bar-pad, 6rem);
+    }
+
+
     .upload-dropzone {
       border: 2px dashed var(--border-color);
       border-radius: 0.75rem;
@@ -1846,7 +1905,7 @@
 </head>
 <body>
   <div class="top-sticky-shell">
-    <div class="top-info-bar">S-Test 6.5 | &copy;sebasmobil 2026 | AGPL v3.0</div>
+    <div class="top-info-bar">S-Test 6.6 | &copy;sebasmobil 2026 | AGPL v3.0</div>
     <header class="app-header">
       <div class="header-top-row">
         <div class="brand">
@@ -1932,18 +1991,19 @@
 
       <!-- Floating Bottom Action Bar -->
       <div class="floating-bar" id="floatingSelectionBar" style="flex-direction:column;align-items:stretch;gap:0.45rem;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+        <div class="float-top-row" style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
+          <div class="float-left-grp" style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" id="floatDrawModeBtn" aria-pressed="false">Alan Çiz</button>
             <button type="button" class="btn btn-sm" id="floatMultiSelectBtn" aria-pressed="false">Çoklu Seçim</button>
             <span id="floatingSelText" style="font-weight:700;font-size:0.86rem;">Soru seçilmedi</span>
             <button type="button" class="btn btn-sm" id="selectAllBoxesBtn">Tümünü Seç</button>
             <button type="button" class="btn btn-sm" id="clearSelectionBtn" style="display:none;">Seçimi Bırak</button>
           </div>
-          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+          <div class="float-right-grp" style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-danger btn-sm" id="floatDeleteBtn" style="display:none;">Sil</button>
             <button type="button" class="btn btn-primary btn-sm" id="openTagModalBtn" disabled>Havuza Ekle</button>
             <button type="button" class="btn btn-sm" id="saveAllBoxesBtn" disabled>Tümünü Ekle</button>
+            <button type="button" class="float-toggle-btn" id="floatCollapseBtn" title="Araç çubuğunu gizle / göster" aria-expanded="true">▾ Gizle</button>
           </div>
         </div>
         <div id="quickAssignRow" style="display:none;flex-direction:column;gap:0.35rem;padding-top:0.35rem;border-top:1px solid var(--border-light);">
@@ -6485,5 +6545,43 @@
 <!-- SBM-UNIFIED-BRIDGE:BEGIN -->
 <script src="./sbm-bridge.js?v=3.1"></script>
 <!-- SBM-UNIFIED-BRIDGE:END -->
+
+<script>
+(function(){
+  const bar = document.getElementById('floatingSelectionBar');
+  const btn = document.getElementById('floatCollapseBtn');
+  const cropTab = document.getElementById('tab-crop');
+  if (!bar || !btn) return;
+  let collapsed = false;
+  try { collapsed = localStorage.getItem('stest_float_collapsed') === '1'; } catch (e) {}
+  function syncPad() {
+    if (!cropTab) return;
+    if (bar.classList.contains('visible')) {
+      const h = Math.ceil(bar.getBoundingClientRect().height || 0);
+      cropTab.style.setProperty('--float-bar-pad', (h + 28) + 'px');
+    } else {
+      cropTab.style.setProperty('--float-bar-pad', '2rem');
+    }
+  }
+  function apply() {
+    bar.classList.toggle('is-collapsed', collapsed);
+    btn.textContent = collapsed ? '▴ Araçlar' : '▾ Gizle';
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    requestAnimationFrame(syncPad);
+  }
+  btn.addEventListener('click', () => {
+    collapsed = !collapsed;
+    try { localStorage.setItem('stest_float_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+    apply();
+  });
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncPad).observe(bar);
+  }
+  const mo = new MutationObserver(syncPad);
+  mo.observe(bar, { attributes: true, attributeFilter: ['class', 'style'] });
+  window.addEventListener('resize', syncPad);
+  apply();
+})();
+</script>
 </body>
 </html>

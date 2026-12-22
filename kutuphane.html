@@ -1510,7 +1510,7 @@
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid var(--border);
-    padding: 0.35rem 0.3rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.35rem 0.3rem max(6px, calc(env(safe-area-inset-bottom, 0px) - 22px));
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.15rem;
   }
@@ -1622,7 +1622,7 @@
     bottom: 0;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
-    padding: 0.32rem 0.2rem calc(0.32rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.32rem 0.2rem max(6px, calc(env(safe-area-inset-bottom, 0px) - 22px));
   }
   .bottom-nav .tab-btn {
     min-width: 0;
@@ -1745,7 +1745,7 @@
   .bottom-nav {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     gap: 4px !important;
-    padding: 0.36rem 0.35rem calc(0.36rem + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 0.36rem 0.35rem max(6px, calc(env(safe-area-inset-bottom, 0px) - 22px)) !important;
   }
   .bottom-nav .tab-btn {
     font-size:calc(11px * var(--sbm-font-scale, 1)) !important;
@@ -2620,7 +2620,7 @@
 
 
 <!-- Sticky Top Bar + Desktop Tabs -->
-<div id="topInfoBar" role="contentinfo" aria-label="Uygulama bilgisi">Seyyar Kütüphane v4.6 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div id="topInfoBar" role="contentinfo" aria-label="Uygulama bilgisi">Seyyar Kütüphane v4.7 | ©sebasmobil 2026 | AGPL v3.0</div>
 <header class="app-header">
   <div class="app-header-inner">
     <div class="brand">

@@ -1769,9 +1769,168 @@ html[data-layout="home"][data-home-label="none"] .app-card {
   gap: 0 !important;
 }
 </style>
+
+<style id="sbm-fav-pill-v151">
+/* Favori Uygulamalar — Tema Uyumlu Çerçeveli Panel + Kompakt Yatay Kart/Hap Görünümü */
+#sec-fav:not(.hidden) {
+  padding: 13px 13px 14px !important;
+  margin-bottom: 22px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent, #5b8eff) 13%, var(--surface, rgba(255, 255, 255, 0.04))),
+    color-mix(in srgb, var(--accent2, var(--accent, #5b8eff)) 6%, var(--surface, rgba(255, 255, 255, 0.02)))
+  ) !important;
+  border: 1px solid color-mix(in srgb, var(--accent, #5b8eff) 32%, var(--border, rgba(255, 255, 255, 0.12))) !important;
+  box-shadow:
+    0 8px 24px -10px color-mix(in srgb, var(--accent, #5b8eff) 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  position: relative;
+}
+html[data-theme="light"] #sec-fav:not(.hidden) {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent, #3a6ef5) 11%, #ffffff),
+    color-mix(in srgb, var(--accent2, var(--accent, #3a6ef5)) 5%, #f8fafc)
+  ) !important;
+  border-color: color-mix(in srgb, var(--accent, #3a6ef5) 28%, rgba(15, 23, 42, 0.08)) !important;
+  box-shadow:
+    0 8px 20px -12px color-mix(in srgb, var(--accent, #3a6ef5) 26%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+#sec-fav .cat-header {
+  margin-bottom: 11px !important;
+}
+#sec-fav .cat-rule {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent, #5b8eff) 40%, transparent), transparent) !important;
+}
+#sec-fav .cat-count {
+  border-color: color-mix(in srgb, var(--accent, #5b8eff) 30%, var(--border, rgba(255,255,255,0.12))) !important;
+  background: color-mix(in srgb, var(--accent, #5b8eff) 10%, transparent) !important;
+}
+#sec-fav #favGrid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+@media (min-width: 640px) {
+  #sec-fav #favGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 960px) {
+  #sec-fav #favGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+#sec-fav #favGrid .app-card,
+html[data-layout] #sec-fav #favGrid .app-card,
+html[data-view] #sec-fav #favGrid .app-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 8px 11px 8px 8px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  background: color-mix(in srgb, var(--bg, #0d1117) 58%, rgba(255, 255, 255, 0.06)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent, #5b8eff) 18%, var(--border, rgba(255, 255, 255, 0.10))) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+  text-align: left !important;
+  overflow: hidden !important;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease !important;
+}
+html[data-theme="light"] #sec-fav #favGrid .app-card {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: color-mix(in srgb, var(--accent, #3a6ef5) 18%, rgba(15, 23, 42, 0.08)) !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+}
+#sec-fav #favGrid .app-card:active {
+  transform: scale(0.97) !important;
+}
+#sec-fav #favGrid .card-top,
+html[data-layout] #sec-fav #favGrid .card-top,
+html[data-view] #sec-fav #favGrid .card-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#sec-fav #favGrid .card-icon,
+html[data-layout] #sec-fav #favGrid .card-icon,
+html[data-view] #sec-fav #favGrid .card-icon {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border-radius: 10px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 18px !important;
+}
+#sec-fav #favGrid .card-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+#sec-fav #favGrid .app-card.is-fav .card-icon::after {
+  display: none !important;
+  content: none !important;
+}
+/* Etiket görünümü ayarı favori kartlarında da çalışır (yalnızca 'none' etiketsiz modda isim görünür kalır) */
+#sec-fav #favGrid .card-name,
+html[data-layout] #sec-fav #favGrid .card-name,
+html[data-view] #sec-fav #favGrid .card-name,
+html[data-layout="home"][data-home-label="none"] #sec-fav #favGrid .card-name {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: calc(13px * var(--font-scale, 1)) !important;
+  font-weight: 600 !important;
+  line-height: 1.22 !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow: hidden !important;
+  overflow-wrap: break-word !important;
+  text-overflow: unset !important;
+  -webkit-line-clamp: unset !important;
+  color: var(--text) !important;
+}
+html[data-home-label="single"] #sec-fav #favGrid .card-name,
+html[data-layout="home"][data-home-label="single"] #sec-fav #favGrid .card-name {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html[data-home-label="scroll"] #sec-fav #favGrid .card-name,
+html[data-layout="home"][data-home-label="scroll"] #sec-fav #favGrid .card-name {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+}
+html[data-home-label="scroll"] #sec-fav #favGrid .card-name .cn-marquee,
+html[data-layout="home"][data-home-label="scroll"] #sec-fav #favGrid .card-name .cn-marquee {
+  display: inline-block !important;
+  will-change: transform;
+  animation: sbm-cn-scroll var(--mq-dur, 4.5s) ease-in-out infinite alternate !important;
+}
+#sec-fav #favGrid .badge,
+#sec-fav #favGrid .card-short,
+#sec-fav #favGrid .card-foot {
+  display: none !important;
+}
+</style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner">v1.48 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div id="sbmTopBar" role="banner">v1.51 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">

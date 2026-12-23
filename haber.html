@@ -1,0 +1,3352 @@
+<!DOCTYPE html>
+<html lang="tr" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gündem Özeti — Reklamsız Türkçe ve Dünya Haber Okuyucu</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin-slow { animation: spin 1s linear infinite; }
+    .reader-body p { margin-bottom: 1rem; line-height: 1.75; }
+    .reader-body a { color: #4f46e5; text-decoration: underline; }
+    .dark .reader-body a { color: #818cf8; }
+    .reader-body img { max-width: 100%; height: auto; border-radius: 0.75rem; margin: 1rem 0; }
+    :root {
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.12);
+      --accent-border: rgba(79, 70, 229, 0.35);
+      --news-font-scale: 1;
+    }
+    .accent-bg { background-color: var(--accent) !important; color: #ffffff !important; }
+    .accent-bg:hover { background-color: var(--accent-hover) !important; }
+    .accent-text { color: var(--accent) !important; }
+    .accent-soft-bg { background-color: var(--accent-soft) !important; color: var(--accent) !important; }
+    .accent-border { border-color: var(--accent-border) !important; }
+    .accent-ring { accent-color: var(--accent); }
+    .reader-body { font-size: calc(15px * var(--news-font-scale)) !important; }
+    .news-card-title { font-size: calc(15px * var(--news-font-scale)) !important; }
+    .news-card-summary { font-size: calc(12.5px * var(--news-font-scale)) !important; }
+    .news-card-featured-title { font-size: calc(20px * var(--news-font-scale)) !important; }
+    input[type="range"].accent-slider { accent-color: var(--accent); }
+    input[type="checkbox"] { accent-color: var(--accent); }
+    html, body {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    .modal-scroll-locked {
+      overflow: hidden !important;
+    }
+    .modal-scroll-area {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+    #newsGrid, #newsGrid article, #newsGrid img {
+      touch-action: pan-y;
+    }
+    #discoverViewport {
+      touch-action: none;
+    }
+    .news-layout-cards3 {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 0.875rem;
+    }
+    .news-layout-cards2 {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 1.125rem;
+    }
+    @media (max-width: 520px) {
+      .news-layout-cards3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.45rem !important; }
+      .news-layout-cards3 article > div:last-child { padding: 0.5rem !important; gap: 0.3rem !important; }
+      .news-layout-cards3 .news-card-title { font-size: calc(11px * var(--news-font-scale)) !important; line-height: 1.25 !important; }
+      .news-layout-cards3 .news-card-summary { display: none !important; }
+      .news-layout-cards2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.625rem !important; }
+    }
+    .news-layout-list {
+      display: flex !important;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .news-layout-compact {
+      display: flex !important;
+      flex-direction: column;
+      gap: 0;
+    }
+    .news-layout-magazine {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 1rem;
+    }
+    .news-featured-span {
+      grid-column: 1 / -1 !important;
+    }
+    /* Keşfet (Tam Ekran Kaydırmalı Kart) Geçiş Animasyonları */
+    .discover-stage { perspective: 1200px; }
+    @keyframes dFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes dFadeOut { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes dSlideInUp { from { opacity: 0; transform: translateY(70px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes dSlideOutUp { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-70px) scale(0.97); } }
+    @keyframes dSlideInDown { from { opacity: 0; transform: translateY(-70px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes dSlideOutDown { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(70px) scale(0.97); } }
+    @keyframes dZoomIn { from { opacity: 0; transform: scale(0.84); } to { opacity: 1; transform: scale(1); } }
+    @keyframes dZoomOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
+    @keyframes dBlurIn { from { opacity: 0; filter: blur(18px); transform: scale(1.03); } to { opacity: 1; filter: blur(0); transform: scale(1); } }
+    @keyframes dBlurOut { from { opacity: 1; filter: blur(0); transform: scale(1); } to { opacity: 0; filter: blur(18px); transform: scale(0.97); } }
+    @keyframes dRevealIn { from { opacity: 0.2; clip-path: inset(100% 0 0 0 round 24px); transform: scale(1.04); } to { opacity: 1; clip-path: inset(0 0 0 0 round 24px); transform: scale(1); } }
+    @keyframes dRevealOut { from { opacity: 1; clip-path: inset(0 0 0 0 round 24px); transform: scale(1); } to { opacity: 0.2; clip-path: inset(0 0 100% 0 round 24px); transform: scale(0.96); } }
+
+    .d-anim-fade-in { animation: dFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .d-anim-fade-out { animation: dFadeOut 0.28s ease-in both; }
+    .d-anim-slide-in-next { animation: dSlideInUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .d-anim-slide-out-next { animation: dSlideOutUp 0.28s ease-in both; }
+    .d-anim-slide-in-prev { animation: dSlideInDown 0.44s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .d-anim-slide-out-prev { animation: dSlideOutDown 0.28s ease-in both; }
+    .d-anim-zoom-in { animation: dZoomIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .d-anim-zoom-out { animation: dZoomOut 0.26s ease-in both; }
+    .d-anim-blur-in { animation: dBlurIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .d-anim-blur-out { animation: dBlurOut 0.28s ease-in both; }
+    .d-anim-reveal-in { animation: dRevealIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .d-anim-reveal-out { animation: dRevealOut 0.30s ease-in both; }
+    /* Mobilde metin yazarken otomatik yakınlaştırmayı (iOS/Android zoom) tamamen engelle */
+    input, select, textarea {
+      touch-action: manipulation;
+    }
+    @media (max-width: 768px) {
+      input[type="text"],
+      input[type="search"],
+      input[type="url"],
+      input[type="email"],
+      input[type="number"],
+      textarea,
+      select {
+        font-size: 16px !important;
+      }
+    }
+    /* Animasyonlu açılır arama kutusu */
+    #searchExpandBox.is-open {
+      width: 100%;
+      max-width: 24rem;
+      border-color: var(--accent-border);
+      background-color: var(--tw-bg-opacity, #fff);
+    }
+    .dark #searchExpandBox.is-open {
+      background-color: #0f172a;
+    }
+    html:not(.dark) #searchExpandBox.is-open {
+      background-color: #ffffff;
+    }
+    #searchExpandBox.is-open #searchInput {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #searchExpandBox.is-open #btnCloseSearch {
+      display: inline-flex;
+    }
+    @media (max-width: 639px) {
+      #searchExpandBox.is-open {
+        position: fixed;
+        top: 0.75rem;
+        left: 0.75rem;
+        right: 0.75rem;
+        width: auto;
+        max-width: none;
+        height: 2.5rem;
+        z-index: 45;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.22);
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Üst Menü (Header) -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenDrawer" type="button" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Kaynaklar ve filtreler">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg accent-bg flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+          </div>
+          <div class="leading-tight hidden sm:block">
+            <h1 class="text-base font-bold tracking-tight">Gündem Özeti</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">TR &amp; Dünya • Reklamsız</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animasyonlu Açılır Arama -->
+      <div id="searchBarWrap" class="flex-1 flex items-center justify-end min-w-0">
+        <div id="searchExpandBox" class="relative flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent transition-all duration-300 ease-out overflow-hidden w-9 h-9">
+          <button id="btnToggleSearch" type="button" class="relative w-9 h-9 shrink-0 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition" title="Ara" aria-label="Aramayı aç">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.3 5.3a7.5 7.5 0 0011.35 11.35z"/></svg>
+            <span id="searchActiveDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full accent-bg"></span>
+          </button>
+          <input id="searchInput" type="search" enterkeyhint="search" placeholder="Haber veya kaynak ara..." class="flex-1 min-w-0 bg-transparent text-sm pr-1 focus:outline-none opacity-0 pointer-events-none transition-opacity duration-200" />
+          <button id="btnCloseSearch" type="button" class="hidden w-7 h-7 mr-1 rounded-full shrink-0 items-center justify-center bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition" title="Aramayı kapat" aria-label="Aramayı kapat">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sağ Kontroller -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="hidden xl:flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl px-2.5 py-1.5 text-xs">
+          <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
+          <select id="autoRefreshSelect" class="bg-transparent text-slate-700 dark:text-slate-200 font-medium focus:outline-none cursor-pointer" aria-label="Otomatik yenileme süresi">
+            <option value="0" class="dark:bg-slate-800">Oto: Kapalı</option>
+            <option value="300" class="dark:bg-slate-800">5 dk</option>
+            <option value="600" class="dark:bg-slate-800">10 dk</option>
+            <option value="900" class="dark:bg-slate-800">15 dk</option>
+            <option value="1800" class="dark:bg-slate-800">30 dk</option>
+          </select>
+          <span id="countdownBadge" class="hidden font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 pl-1 border-l border-slate-300 dark:border-slate-700">--:--</span>
+        </div>
+
+        <!-- Keşfet (Tam Ekran Kart Akışı) Butonu -->
+        <button id="btnOpenDiscover" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white text-sm font-semibold transition shadow-sm" title="Tam ekran rastgele haber kartlarını aç (Keşfet)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span class="hidden sm:inline">Keşfet</span>
+        </button>
+
+        <!-- Yönetim Ekranı Butonu -->
+        <button id="btnOpenManager" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-medium transition" title="Kaynak ve kategori yönetim ekranını aç">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="hidden md:inline">Yönetim</span>
+        </button>
+
+        <!-- Yenile -->
+        <button id="btnRefresh" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl accent-bg text-sm font-medium transition shadow-sm" title="Haberleri şimdi yenile">
+          <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span class="hidden sm:inline">Yenile</span>
+        </button>
+
+        <!-- Görünüm Ayarları Butonu -->
+        <button id="btnTheme" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-xs font-medium" title="Görünüm Ayarları" aria-label="Görünüm ayarlarını aç">
+          <svg id="themeIconSystem" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18c1.1 0 2-.9 2-2v-.5a1.5 1.5 0 011.5-1.5H18a3 3 0 003-3 9 9 0 00-9-9z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg>
+          <svg id="themeIconLight" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          <svg id="themeIconDark" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+          <span id="themeLabel" class="hidden sm:inline">Görünüm</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana Düzen -->
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 flex gap-6">
+    <div id="drawerBackdrop" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- Sol Kenar Çubuğu -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-20 left-0 z-50 lg:z-10 h-full lg:h-[calc(100vh-6rem)] w-80 max-w-[88vw] bg-white dark:bg-slate-900 border-r lg:border border-slate-200 dark:border-slate-800 lg:rounded-2xl shadow-xl lg:shadow-xs flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0 overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold">Kaynaklar ve Ayarlar</h2>
+          <p id="activeSourceSummary" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">0 kaynak seçili</p>
+        </div>
+        <button id="btnCloseDrawer" type="button" class="lg:hidden w-9 h-9 rounded-full inline-flex items-center justify-center bg-slate-200/85 dark:bg-slate-800 border border-slate-300/80 dark:border-slate-600 text-slate-700 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white shadow-xs transition shrink-0" aria-label="Menüyü kapat">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto modal-scroll-area p-4 space-y-4">
+        <!-- Hızlı Yönetim ve RSS Ekleme -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnOpenManagerSide" type="button" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition">
+            Yönetim Paneli
+          </button>
+          <button id="btnOpenAddRss" type="button" class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl border border-dashed border-indigo-400 dark:border-indigo-500/60 bg-indigo-50/60 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/70 text-xs font-semibold transition">
+            + RSS Ekle
+          </button>
+        </div>
+
+        <!-- Mobil Otomatik Yenileme -->
+        <div class="xl:hidden space-y-1">
+          <label for="autoRefreshSelectMobile" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Otomatik Yenileme</label>
+          <select id="autoRefreshSelectMobile" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+            <option value="0">Kapalı</option>
+            <option value="300">Her 5 dakikada bir</option>
+            <option value="600">Her 10 dakikada bir</option>
+            <option value="900">Her 15 dakikada bir</option>
+            <option value="1800">Her 30 dakikada bir</option>
+          </select>
+        </div>
+
+        <!-- Akıllı Anahtarlar -->
+        <div class="space-y-2">
+          <label class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/60 cursor-pointer">
+            <div>
+              <span class="block text-xs font-semibold text-emerald-900 dark:text-emerald-200">Otomatik Türkçe çeviri</span>
+              <span class="block text-[10px] text-emerald-700/80 dark:text-emerald-300/80">Yabancı haberleri Türkçeye çevirir</span>
+            </div>
+            <input id="toggleAutoTranslate" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900/60 cursor-pointer">
+            <div>
+              <span class="block text-xs font-semibold text-indigo-900 dark:text-indigo-200">Otomatik tam metin çek</span>
+              <span class="block text-[10px] text-indigo-600/80 dark:text-indigo-300/80">Haberi açınca tüm yazıyı getirir</span>
+            </div>
+            <input id="toggleAutoFullText" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 cursor-pointer">
+            <span class="text-xs font-medium text-slate-700 dark:text-slate-200">Okunan haberleri gizle</span>
+            <input id="toggleHideRead" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+          </label>
+        </div>
+
+        <!-- Hızlı Seçim -->
+        <div class="flex items-center justify-between text-xs pt-1">
+          <div class="flex gap-2">
+            <button id="btnSelectStarter" type="button" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Önerilen</button>
+            <span class="text-slate-300 dark:text-slate-700">|</span>
+            <button id="btnSelectAll" type="button" class="text-slate-600 dark:text-slate-400 hover:underline">Tümü</button>
+            <span class="text-slate-300 dark:text-slate-700">|</span>
+            <button id="btnSelectNone" type="button" class="text-slate-600 dark:text-slate-400 hover:underline">Temizle</button>
+          </div>
+        </div>
+
+        <!-- Kaynak Listesi -->
+        <div id="sourceGroupsContainer" class="space-y-3.5"></div>
+
+        <!-- Gizlenen Kelimeler -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gizlenen Kelimeler</h3>
+            <span id="mutedCount" class="text-[11px] text-slate-400">0</span>
+          </div>
+          <form id="muteForm" class="flex gap-1.5">
+            <input id="muteInput" type="text" placeholder="Örn: reklam, magazin" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none" />
+            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 text-white text-xs font-medium shrink-0">Gizle</button>
+          </form>
+          <div id="mutedChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="p-3 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+        Ücretsiz köprü ve çeviri limitleri için aynı anda 6–12 kaynak aktif etmeniz önerilir.
+      </div>
+    </aside>
+
+    <!-- Sağ Ana Akış -->
+    <main class="flex-1 min-w-0 space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-1.5 shadow-xs">
+        <div id="categoryTabs" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-1"></div>
+      </div>
+
+      <!-- Durum Çubuğu -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-3.5 py-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="statusText">Hazır</span>
+          <span id="articleCountBadge" class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">0 haber</span>
+          <span id="translateStatusBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium">Çevriliyor...</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="lastUpdatedText">Henüz yenilenmedi</span>
+          <button id="btnErrorDetails" type="button" class="hidden text-amber-600 dark:text-amber-400 hover:underline font-medium">0 hata detayı</button>
+        </div>
+      </div>
+
+      <div id="progressBarWrap" class="hidden w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div id="progressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div id="errorPanel" class="hidden bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl p-3.5 text-xs text-amber-800 dark:text-amber-200 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold">Bazı kaynaklardan veri alınamadı</span>
+          <button id="btnCloseErrorPanel" type="button" class="text-amber-700 dark:text-amber-300 hover:underline">Kapat</button>
+        </div>
+        <ul id="errorList" class="list-disc list-inside space-y-0.5"></ul>
+      </div>
+
+      <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <div id="emptyState" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg>
+        </div>
+        <h3 id="emptyTitle" class="text-base font-semibold text-slate-800 dark:text-slate-100">Gösterilecek haber bulunamadı</h3>
+        <p id="emptyDesc" class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">Farklı bir kategori seçebilir, aramayı temizleyebilir veya Yönetim ekranından kaynak/kategori ayarlarını güncelleyebilirsiniz.</p>
+        <div class="pt-1 flex justify-center gap-2">
+          <button id="btnClearFilters" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">Filtreleri Temizle</button>
+          <button id="btnEmptyRefresh" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Yeniden Dene</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Yönetim Ekranı (Kaynaklar, Kategoriler, Çeviri Ayarları) -->
+  <div id="managerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/55 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold">Kaynak ve Kategori Yönetim Ekranı</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Hangi siteleri ve kategorileri görmek istediğini buradan tek tıkla yönet.</p>
+        </div>
+        <button id="btnCloseManager" type="button" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-slate-200/85 dark:bg-slate-800 border border-slate-300/80 dark:border-slate-600 text-slate-700 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white shadow-xs transition shrink-0" aria-label="Kapat">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Yönetim Sekmeleri -->
+      <div class="px-5 pt-3 border-b border-slate-200 dark:border-slate-800 flex gap-2">
+        <button type="button" data-mgr-tab="sources" class="mgr-tab px-3.5 py-2 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400">Kaynaklar</button>
+        <button type="button" data-mgr-tab="categories" class="mgr-tab px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Kategoriler</button>
+        <button type="button" data-mgr-tab="translation" class="mgr-tab px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Çeviri &amp; Önbellek</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto modal-scroll-area p-5">
+        <!-- Kaynaklar Sekmesi -->
+        <div id="mgrPanelSources" class="space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="mgrSourceSearch" type="search" placeholder="Kaynak ara (ör. Guardian, TRT, AA...)" class="flex-1 min-w-[200px] px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none" />
+            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-[11px]">
+              <button type="button" data-lang-filter="all" class="mgr-lang-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 font-semibold shadow-xs">Tümü</button>
+              <button type="button" data-lang-filter="tr" class="mgr-lang-btn px-2.5 py-1 rounded-lg font-medium text-slate-500">Türkçe</button>
+              <button type="button" data-lang-filter="en" class="mgr-lang-btn px-2.5 py-1 rounded-lg font-medium text-slate-500">Yabancı (EN)</button>
+            </div>
+            <button id="btnMgrAddRss" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+ Özel RSS Ekle</button>
+          </div>
+          <div id="mgrSourcesList" class="space-y-4"></div>
+        </div>
+
+        <!-- Kategoriler Sekmesi -->
+        <div id="mgrPanelCategories" class="hidden space-y-3">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Oklarla kategorilerin <strong>sırasını değiştirebilir</strong>, butonla istemediklerini (ör. <strong>Spor</strong>) üst ekrandan ve <strong>Tümü</strong> akışından tamamen gizleyebilirsin.</p>
+          <div id="mgrCategoriesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Çeviri & Önbellek Sekmesi -->
+        <div id="mgrPanelTranslation" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-sm font-semibold">Otomatik Türkçe Çeviri</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Yabancı kaynakların başlıklarını, özetlerini ve açılan tam metinlerini otomatik Türkçeye çevirir.</div>
+              </div>
+              <input id="mgrToggleAutoTranslate" type="checkbox" class="w-4 h-4 accent-emerald-600 mt-1 cursor-pointer" />
+            </label>
+            <label class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-sm font-semibold">Otomatik Tam Metin Çek</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Habere tıkladığında siteye gitmeden tüm metni reklamsız olarak getirir.</div>
+              </div>
+              <input id="mgrToggleAutoFullText" type="checkbox" class="w-4 h-4 accent-indigo-600 mt-1 cursor-pointer" />
+            </label>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold">Çeviri ve Haber Önbelleği</div>
+              <div id="cacheStatsText" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0 çeviri önbellekte saklanıyor.</div>
+            </div>
+            <button id="btnClearTransCache" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-xs font-semibold transition">Çeviri Önbelleğini Temizle</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">Değişiklikler otomatik kaydedilir.</span>
+        <button id="btnMgrSaveAndRefresh" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Kapat ve Yenile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Okuma Penceresi (Modal) -->
+  <div id="readerModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-6 bg-black/55 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="readerSource" class="px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold truncate">Kaynak</span>
+          <span id="readerLangBadge" class="hidden px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-bold shrink-0">EN → TR</span>
+          <span id="readerCategory" class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-medium shrink-0">Kategori</span>
+        </div>
+        <button id="btnCloseReader" type="button" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-slate-200/85 dark:bg-slate-800 border border-slate-300/80 dark:border-slate-600 text-slate-700 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white shadow-xs transition shrink-0" aria-label="Pencereyi kapat">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto modal-scroll-area p-5 sm:p-6 space-y-4">
+        <h2 id="readerTitle" class="text-xl sm:text-2xl font-bold leading-snug text-slate-900 dark:text-white"></h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="readerDate" class="text-slate-500 dark:text-slate-400"></span>
+            <span id="readerModeBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">RSS Özeti</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <!-- Türkçe / Orijinal Geçiş -->
+            <div id="readerLangSwitchWrap" class="hidden items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-[11px]">
+              <button id="btnReaderViewTR" type="button" class="px-2 py-1 rounded-md bg-white dark:bg-slate-900 font-semibold text-emerald-700 dark:text-emerald-300 shadow-xs">Türkçe</button>
+              <button id="btnReaderViewOrig" type="button" class="px-2 py-1 rounded-md font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Orijinal</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer select-none" title="Haber açınca tam metni otomatik çekmeyi aç veya kapat">
+              <input id="toggleAutoFullTextReader" type="checkbox" class="w-3.5 h-3.5 accent-indigo-600 rounded cursor-pointer" />
+              <span class="font-medium">Oto</span>
+            </label>
+            <button id="readerBtnFetchFull" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 font-semibold transition">
+              <svg id="readerFetchIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span id="readerFetchLabel">Tam Metni Çek</span>
+            </button>
+          </div>
+        </div>
+        <div id="readerFullStatus" class="hidden text-xs rounded-xl px-3.5 py-2.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-900/60 flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin shrink-0"></span>
+          <span id="readerFullStatusText">Haberin tam metni getiriliyor...</span>
+        </div>
+        <div id="readerImageWrap" class="hidden rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+          <img id="readerImage" src="" alt="" class="w-full max-h-80 object-cover" />
+        </div>
+        <div id="readerContent" class="reader-body text-[15px] text-slate-700 dark:text-slate-200 leading-relaxed"></div>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
+          Uygulama önce RSS özetini gösterir; açıksa reklamsız tam metni çeker ve yabancı içerikleri Türkçeye çevirir. Ücretli duvar (paywall) veya sert bot koruması olan sitelerde yalnızca özet görünebilir.
+        </p>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="readerBtnBookmark" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            <span id="readerBookmarkLabel">Kaydet</span>
+          </button>
+          <button id="readerBtnCopy" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            Linki Kopyala
+          </button>
+        </div>
+        <a id="readerExternalLink" href="" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+          Orijinal Haberi Aç
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5m0-5L10 14M5 9v10h10"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kendi RSS Ekleme Modalı -->
+  <div id="addRssModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">Kendi RSS Kaynağını Ekle</h3>
+        <button id="btnCloseAddRss" type="button" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-slate-200/85 dark:bg-slate-800 border border-slate-300/80 dark:border-slate-600 text-slate-700 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white shadow-xs transition shrink-0" aria-label="Kapat">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="addRssForm" class="p-5 space-y-4">
+        <div class="space-y-1">
+          <label for="rssNameInput" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Kaynak Adı</label>
+          <input id="rssNameInput" type="text" required placeholder="Örn: Reuters World veya Cumhuriyet" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div class="space-y-1">
+          <label for="rssUrlInput" class="text-xs font-semibold text-slate-600 dark:text-slate-300">RSS / Atom URL (HTTPS)</label>
+          <input id="rssUrlInput" type="url" required placeholder="https://ornek.com/rss.xml" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="rssCategoryInput" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Kategori</label>
+            <select id="rssCategoryInput" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none">
+              <option value="turkiye">Türkiye Gündemi</option>
+              <option value="dunya">Dünya Gündemi</option>
+              <option value="ekonomi">Ekonomi</option>
+              <option value="teknoloji">Teknoloji</option>
+              <option value="bilim">Bilim</option>
+              <option value="spor">Spor</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="rssLangInput" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Kaynak Dili</label>
+            <select id="rssLangInput" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none">
+              <option value="tr">Türkçe (TR)</option>
+              <option value="en">Yabancı (Türkçeye çevir)</option>
+            </select>
+          </div>
+        </div>
+        <p id="addRssError" class="hidden text-xs text-rose-600 dark:text-rose-400 font-medium"></p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btnCancelAddRss" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Vazgeç</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Kaynağı Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Görünüm Ayarları Modalı -->
+  <div id="appearanceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/55 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Görünüm Ayarları</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tema, yazı boyutu, renk ve haber düzenini kişiselleştir.</p>
+        </div>
+        <button id="btnCloseAppearance" type="button" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-slate-200/85 dark:bg-slate-800 border border-slate-300/80 dark:border-slate-600 text-slate-700 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white shadow-xs transition shrink-0" aria-label="Kapat">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto modal-scroll-area p-5 space-y-6">
+        <!-- Tema Modu -->
+        <div class="space-y-2.5">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tema</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-theme-choice="system" class="theme-choice-btn p-3 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4"/></svg>
+              Otomatik
+            </button>
+            <button type="button" data-theme-choice="light" class="theme-choice-btn p-3 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+              Aydınlık
+            </button>
+            <button type="button" data-theme-choice="dark" class="theme-choice-btn p-3 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+              Karanlık
+            </button>
+          </div>
+        </div>
+
+        <!-- Metin Boyutu Sürgüsü -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="fontScaleSlider" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Metin Boyutu</label>
+            <span id="fontScaleLabel" class="px-2 py-0.5 rounded-full text-[11px] font-semibold accent-soft-bg">Orta (%100)</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-400 font-semibold">A</span>
+            <input id="fontScaleSlider" type="range" min="0.80" max="1.40" step="0.05" value="1" class="accent-slider flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer" />
+            <span class="text-lg text-slate-600 dark:text-slate-200 font-bold">A</span>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-400 px-4">
+            <span>Çok küçük</span>
+            <span>Küçük</span>
+            <span>Orta</span>
+            <span>Büyük</span>
+            <span>Çok büyük</span>
+          </div>
+        </div>
+
+        <!-- Renk Teması -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Renk Teması</label>
+            <span id="accentHexLabel" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">#4F46E5</span>
+          </div>
+          <div id="accentPresets" class="flex flex-wrap items-center gap-2"></div>
+          <div class="flex items-center gap-3 pt-1">
+            <label for="accentColorPicker" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium cursor-pointer transition">
+              <input id="accentColorPicker" type="color" value="#4f46e5" class="w-6 h-6 rounded border-0 bg-transparent cursor-pointer p-0" />
+              İstediğin rengi seç
+            </label>
+            <span class="text-[11px] text-slate-400">Sınırsız özel renk desteği</span>
+          </div>
+        </div>
+
+        <!-- Görünüm Düzeni -->
+        <div class="space-y-2.5">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Haber Görünüm Düzeni</label>
+          <div id="layoutChoices" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" data-layout="cards3" class="layout-choice-btn p-2.5 rounded-xl border text-left transition">
+              <div class="grid grid-cols-3 gap-1 mb-1.5 h-5">
+                <span class="rounded bg-current opacity-25"></span><span class="rounded bg-current opacity-25"></span><span class="rounded bg-current opacity-25"></span>
+              </div>
+              <div class="text-xs font-semibold">3'lü Kart</div>
+            </button>
+            <button type="button" data-layout="cards2" class="layout-choice-btn p-2.5 rounded-xl border text-left transition">
+              <div class="grid grid-cols-2 gap-1 mb-1.5 h-5">
+                <span class="rounded bg-current opacity-25"></span><span class="rounded bg-current opacity-25"></span>
+              </div>
+              <div class="text-xs font-semibold">İkili Sütun</div>
+            </button>
+            <button type="button" data-layout="list" class="layout-choice-btn p-2.5 rounded-xl border text-left transition">
+              <div class="flex flex-col gap-1 mb-1.5 h-5 justify-center">
+                <div class="flex gap-1"><span class="w-3 h-2 rounded bg-current opacity-35"></span><span class="flex-1 h-2 rounded bg-current opacity-20"></span></div>
+                <div class="flex gap-1"><span class="w-3 h-2 rounded bg-current opacity-35"></span><span class="flex-1 h-2 rounded bg-current opacity-20"></span></div>
+              </div>
+              <div class="text-xs font-semibold">Liste</div>
+            </button>
+            <button type="button" data-layout="compact" class="layout-choice-btn p-2.5 rounded-xl border text-left transition">
+              <div class="flex flex-col gap-1 mb-1.5 h-5 justify-center">
+                <span class="h-1 w-full rounded bg-current opacity-25"></span>
+                <span class="h-1 w-5/6 rounded bg-current opacity-25"></span>
+                <span class="h-1 w-4/6 rounded bg-current opacity-25"></span>
+              </div>
+              <div class="text-xs font-semibold">Kompakt Başlık</div>
+            </button>
+            <button type="button" data-layout="magazine" class="layout-choice-btn p-2.5 rounded-xl border text-left transition">
+              <div class="grid grid-cols-2 gap-1 mb-1.5 h-5">
+                <span class="col-span-2 h-2 rounded bg-current opacity-35"></span>
+                <span class="h-2 rounded bg-current opacity-20"></span>
+                <span class="h-2 rounded bg-current opacity-20"></span>
+              </div>
+              <div class="text-xs font-semibold">Dergi (Geniş)</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <button id="btnResetAppearance" type="button" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:underline font-medium">Varsayılana Sıfırla</button>
+        <button id="btnDoneAppearance" type="button" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold transition">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keşfet — Tam Ekran Rastgele Haber Kartları (Reels / Story Tarzı) -->
+  <div id="discoverModal" class="fixed inset-0 z-[55] hidden flex-col bg-slate-950 text-white select-none">
+    <!-- Üst Kontrol Çubuğu -->
+    <div class="relative z-20 px-4 sm:px-6 h-16 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 to-transparent">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-fuchsia-500 to-indigo-500 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <div class="leading-tight min-w-0">
+          <div class="text-sm font-bold truncate">Keşfet</div>
+          <div id="discoverCounter" class="text-[11px] text-white/65">0 / 0</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="discoverAnimSelect" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium focus:outline-none cursor-pointer" title="Geçiş animasyonunu seç" aria-label="Geçiş animasyonu">
+          <option value="slide" class="bg-slate-900">Kaydırma</option>
+          <option value="blur" class="bg-slate-900">Bulanık</option>
+          <option value="reveal" class="bg-slate-900">Perde Açılımı</option>
+        </select>
+        <button id="btnDiscoverFilters" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold transition" title="Keşfet kategori, kaynak ve sıralama ayarları">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+          <span class="hidden sm:inline">Filtre</span>
+        </button>
+        <button id="btnCloseDiscover" type="button" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-white/20 hover:bg-white/30 border border-white/35 text-white shadow-sm backdrop-blur-md transition shrink-0" title="Kapat (ESC)" aria-label="Kapat">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Merkez Kart Sahnesi -->
+    <div id="discoverStage" class="discover-stage relative flex-1 flex items-center justify-center px-3 sm:px-6 py-2 overflow-hidden">
+      <div id="discoverViewport" class="relative w-full max-w-xl h-full max-h-[84vh] overflow-hidden rounded-3xl">
+        <div id="discoverCardPrev" class="absolute inset-0 w-full h-full will-change-[transform,clip-path,opacity]" style="transform: translateY(-100%);"></div>
+        <div id="discoverCardWrap" class="absolute inset-0 w-full h-full will-change-[transform,clip-path,opacity]" style="transform: translateY(0%); z-index: 2;"></div>
+        <div id="discoverCardNext" class="absolute inset-0 w-full h-full will-change-[transform,clip-path,opacity]" style="transform: translateY(100%);"></div>
+      </div>
+
+      <!-- Masaüstü Sağ Gezinme Butonları -->
+      <div class="hidden sm:flex flex-col gap-3 absolute right-6 top-1/2 -translate-y-1/2 z-20">
+        <button id="btnDiscoverPrev" type="button" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 backdrop-blur-md border border-white/15 flex items-center justify-center transition" title="Önceki haber (↑)" aria-label="Önceki haber">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+        </button>
+        <button id="btnDiscoverNext" type="button" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 backdrop-blur-md border border-white/15 flex items-center justify-center transition" title="Sonraki haber (↓)" aria-label="Sonraki haber">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Keşfet Özel Filtre Paneli -->
+    <div id="discoverFilterDrawer" class="hidden absolute inset-0 z-30 bg-black/70 backdrop-blur-sm items-center justify-center p-4">
+      <div class="bg-slate-900 border border-white/15 rounded-2xl shadow-2xl w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden text-white">
+        <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold">Keşfet Ayarları</h3>
+            <p class="text-[11px] text-white/60">Sadece bu kart ekranına özel kategori, kaynak ve sıralama.</p>
+          </div>
+          <button id="btnCloseDiscoverFilter" type="button" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-white/20 hover:bg-white/30 border border-white/35 text-white shadow-sm backdrop-blur-md transition shrink-0" aria-label="Kapat">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="flex-1 overflow-y-auto modal-scroll-area p-5 space-y-5">
+          <div class="space-y-2">
+            <label for="discoverOrderSelect" class="text-[11px] font-bold uppercase tracking-wider text-white/60">Sıralama / Güncellik</label>
+            <select id="discoverOrderSelect" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white focus:outline-none">
+              <option value="latest_mix" class="bg-slate-900">En Yeni Haberler Önde (Hafif Karışık)</option>
+              <option value="newest" class="bg-slate-900">Kronolojik (En Son Dakika En Üstte)</option>
+              <option value="random" class="bg-slate-900">Tamamen Rastgele</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-white/60">Kategoriler</label>
+              <button id="btnDiscoverCatAll" type="button" class="text-[11px] text-indigo-400 hover:underline">Tümünü seç</button>
+            </div>
+            <div id="discoverFilterCats" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-white/60">Kaynaklar</label>
+              <div class="flex gap-2 text-[11px]">
+                <button id="btnDiscoverSrcAll" type="button" class="text-indigo-400 hover:underline">Hepsi</button>
+                <button id="btnDiscoverSrcClear" type="button" class="text-white/50 hover:underline">Temizle</button>
+              </div>
+            </div>
+            <p class="text-[10px] text-white/50">Hiçbir kaynak seçilmezse ana ekrandaki aktif kaynaklar kullanılır.</p>
+            <div id="discoverFilterSources" class="space-y-1 max-h-48 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+        <div class="px-5 py-3.5 bg-black/30 border-t border-white/10 flex justify-end gap-2">
+          <button id="btnApplyDiscoverFilter" type="button" class="px-4 py-2 rounded-xl accent-bg text-xs font-bold transition">Uygula ve Göster</button>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- Yukarı Çık Butonu -->
+  <button id="btnScrollTop" type="button" class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full accent-bg shadow-lg flex items-center justify-center opacity-0 translate-y-3 pointer-events-none transition-all duration-200 hover:scale-105" title="Yukarı çık" aria-label="Sayfanın en üstüne çık">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+  </button>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        theme: 'go_theme_v2',
+        fontScale: 'go_font_scale_v1',
+        accentColor: 'go_accent_color_v1',
+        layoutMode: 'go_layout_mode_v2',
+        discoverAnim: 'go_discover_anim_v2',
+        discoverOrder: 'go_discover_order_v1',
+        discoverCats: 'go_discover_cats_v1',
+        discoverSources: 'go_discover_sources_v1',
+        enabledSources: 'go_enabled_sources_v2',
+        hiddenCategories: 'go_hidden_categories_v1',
+        categoryOrder: 'go_category_order_v1',
+        customSources: 'go_custom_sources_v1',
+        bookmarks: 'go_bookmarks_v1',
+        mutedWords: 'go_muted_words_v1',
+        readIds: 'go_read_ids_v1',
+        hideRead: 'go_hide_read_v1',
+        autoRefresh: 'go_auto_refresh_v1',
+        autoFullText: 'go_auto_full_text_v1',
+        autoTranslate: 'go_auto_translate_v1',
+        transCache: 'go_trans_cache_v1',
+        cache: 'go_articles_cache_v2',
+      };
+
+      const CATEGORIES = [
+        { id: 'tumu', label: 'Tümü', lock: true },
+        { id: 'turkiye', label: 'Türkiye Gündemi' },
+        { id: 'dunya', label: 'Dünya Gündemi' },
+        { id: 'ekonomi', label: 'Ekonomi' },
+        { id: 'teknoloji', label: 'Teknoloji' },
+        { id: 'bilim', label: 'Bilim' },
+        { id: 'spor', label: 'Spor' },
+        { id: 'kaydedilenler', label: 'Kaydedilenler', lock: true },
+      ];
+
+      const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
+
+      const DEFAULT_SOURCES = [
+        // Uluslararası Türkçe
+        { id: 'bbc-tr', name: 'BBC Türkçe', group: 'Uluslararası Türkçe', category: 'dunya', lang: 'tr', url: 'https://feeds.bbci.co.uk/turkce/rss.xml', starter: true },
+        { id: 'dw-tr', name: 'DW Türkçe', group: 'Uluslararası Türkçe', category: 'dunya', lang: 'tr', url: 'https://rss.dw.com/rdf/rss-tur-all', starter: false },
+
+        // Ulusal Haber (TR)
+        { id: 'trt-gundem', name: 'TRT Haber Gündem', group: 'Ulusal Haber (TR)', category: 'turkiye', lang: 'tr', url: 'https://www.trthaber.com/gundem_articles.rss', starter: true },
+        { id: 'trt-dunya', name: 'TRT Haber Dünya', group: 'Ulusal Haber (TR)', category: 'dunya', lang: 'tr', url: 'https://www.trthaber.com/dunya_articles.rss', starter: false },
+        { id: 'trt-ekonomi', name: 'TRT Haber Ekonomi', group: 'Ulusal Haber (TR)', category: 'ekonomi', lang: 'tr', url: 'https://www.trthaber.com/ekonomi_articles.rss', starter: false },
+        { id: 'trt-spor', name: 'TRT Haber Spor', group: 'Ulusal Haber (TR)', category: 'spor', lang: 'tr', url: 'https://www.trthaber.com/spor_articles.rss', starter: false },
+        { id: 'trt-bilim', name: 'TRT Haber Bilim-Tek', group: 'Ulusal Haber (TR)', category: 'bilim', lang: 'tr', url: 'https://www.trthaber.com/bilim_teknoloji_articles.rss', starter: false },
+        { id: 'aa-guncel', name: 'AA Güncel', group: 'Ulusal Haber (TR)', category: 'turkiye', lang: 'tr', url: 'https://www.aa.com.tr/tr/rss/default?cat=guncel', starter: false },
+        { id: 'aa-dunya', name: 'AA Dünya', group: 'Ulusal Haber (TR)', category: 'dunya', lang: 'tr', url: 'https://www.aa.com.tr/tr/rss/default?cat=dunya', starter: false },
+        { id: 'aa-ekonomi', name: 'AA Ekonomi', group: 'Ulusal Haber (TR)', category: 'ekonomi', lang: 'tr', url: 'https://www.aa.com.tr/tr/rss/default?cat=ekonomi', starter: false },
+        { id: 'aa-spor', name: 'AA Spor', group: 'Ulusal Haber (TR)', category: 'spor', lang: 'tr', url: 'https://www.aa.com.tr/tr/rss/default?cat=spor', starter: false },
+        { id: 'aa-bilim', name: 'AA Bilim-Teknoloji', group: 'Ulusal Haber (TR)', category: 'bilim', lang: 'tr', url: 'https://www.aa.com.tr/tr/rss/default?cat=bilim-teknoloji', starter: false },
+        { id: 'ntv-tr', name: 'NTV Türkiye', group: 'Ulusal Haber (TR)', category: 'turkiye', lang: 'tr', url: 'https://www.ntv.com.tr/turkiye.rss', starter: true },
+        { id: 'ntv-dunya', name: 'NTV Dünya', group: 'Ulusal Haber (TR)', category: 'dunya', lang: 'tr', url: 'https://www.ntv.com.tr/dunya.rss', starter: false },
+        { id: 'ntv-ekonomi', name: 'NTV Ekonomi', group: 'Ulusal Haber (TR)', category: 'ekonomi', lang: 'tr', url: 'https://www.ntv.com.tr/ekonomi.rss', starter: false },
+        { id: 'ntv-teknoloji', name: 'NTV Teknoloji', group: 'Ulusal Haber (TR)', category: 'teknoloji', lang: 'tr', url: 'https://www.ntv.com.tr/teknoloji.rss', starter: false },
+        { id: 'ntv-spor', name: 'NTV Spor', group: 'Ulusal Haber (TR)', category: 'spor', lang: 'tr', url: 'https://www.ntvspor.net/rss/anasayfa', starter: true },
+        { id: 'sozcu', name: 'Sözcü', group: 'Ulusal Haber (TR)', category: 'turkiye', lang: 'tr', url: 'https://www.sozcu.com.tr/rss/tum-haberler.xml', starter: false },
+
+        // Ekonomi (TR)
+        { id: 'bloomberght', name: 'Bloomberg HT', group: 'Ekonomi (TR)', category: 'ekonomi', lang: 'tr', url: 'https://www.bloomberght.com/rss', starter: true },
+        { id: 'dunya-gazete', name: 'Dünya Gazetesi', group: 'Ekonomi (TR)', category: 'ekonomi', lang: 'tr', url: 'https://www.dunya.com/rss', starter: false },
+        { id: 'ekonomim', name: 'Ekonomim', group: 'Ekonomi (TR)', category: 'ekonomi', lang: 'tr', url: 'https://www.ekonomim.com/rss', starter: false },
+
+        // Teknoloji ve Bilim (TR)
+        { id: 'webtekno', name: 'Webtekno', group: 'Teknoloji ve Bilim (TR)', category: 'teknoloji', lang: 'tr', url: 'https://www.webtekno.com/rss.xml', starter: true },
+        { id: 'shiftdelete', name: 'ShiftDelete.Net', group: 'Teknoloji ve Bilim (TR)', category: 'teknoloji', lang: 'tr', url: 'https://shiftdelete.net/feed', starter: false },
+        { id: 'donanimhaber', name: 'DonanımHaber', group: 'Teknoloji ve Bilim (TR)', category: 'teknoloji', lang: 'tr', url: 'https://www.donanimhaber.com/rss/tum/', starter: false },
+        { id: 'evrimagaci', name: 'Evrim Ağacı', group: 'Teknoloji ve Bilim (TR)', category: 'bilim', lang: 'tr', url: 'https://evrimagaci.org/rss.xml', starter: true },
+
+        // Uluslararası — Dünya (EN → TR)
+        { id: 'bbc-world-en', name: 'BBC News World', group: 'Uluslararası — Dünya (EN)', category: 'dunya', lang: 'en', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', starter: false },
+        { id: 'guardian-world', name: 'The Guardian World', group: 'Uluslararası — Dünya (EN)', category: 'dunya', lang: 'en', url: 'https://www.theguardian.com/world/rss', starter: true },
+        { id: 'aljazeera-en', name: 'Al Jazeera English', group: 'Uluslararası — Dünya (EN)', category: 'dunya', lang: 'en', url: 'https://www.aljazeera.com/xml/rss/all.xml', starter: false },
+        { id: 'france24-en', name: 'France 24 English', group: 'Uluslararası — Dünya (EN)', category: 'dunya', lang: 'en', url: 'https://www.france24.com/en/rss', starter: false },
+        { id: 'dw-en', name: 'DW English', group: 'Uluslararası — Dünya (EN)', category: 'dunya', lang: 'en', url: 'https://rss.dw.com/rdf/rss-en-top', starter: false },
+        { id: 'npr-news', name: 'NPR News', group: 'Uluslararası — Dünya (EN)', category: 'dunya', lang: 'en', url: 'https://feeds.npr.org/1001/rss.xml', starter: false },
+
+        // Uluslararası — Ekonomi (EN → TR)
+        { id: 'bbc-biz-en', name: 'BBC News Business', group: 'Uluslararası — Ekonomi (EN)', category: 'ekonomi', lang: 'en', url: 'https://feeds.bbci.co.uk/news/business/rss.xml', starter: false },
+
+        // Uluslararası — Teknoloji (EN → TR)
+        { id: 'techcrunch', name: 'TechCrunch', group: 'Uluslararası — Teknoloji (EN)', category: 'teknoloji', lang: 'en', url: 'https://techcrunch.com/feed/', starter: true },
+        { id: 'theverge', name: 'The Verge', group: 'Uluslararası — Teknoloji (EN)', category: 'teknoloji', lang: 'en', url: 'https://www.theverge.com/rss/index.xml', starter: false },
+        { id: 'arstechnica', name: 'Ars Technica', group: 'Uluslararası — Teknoloji (EN)', category: 'teknoloji', lang: 'en', url: 'https://feeds.arstechnica.com/arstechnica/index', starter: false },
+        { id: 'wired', name: 'Wired', group: 'Uluslararası — Teknoloji (EN)', category: 'teknoloji', lang: 'en', url: 'https://www.wired.com/feed/rss', starter: false },
+
+        // Uluslararası — Bilim (EN → TR)
+        { id: 'sciencedaily', name: 'ScienceDaily', group: 'Uluslararası — Bilim (EN)', category: 'bilim', lang: 'en', url: 'https://www.sciencedaily.com/rss/top/science.xml', starter: false },
+        { id: 'physorg', name: 'Phys.org', group: 'Uluslararası — Bilim (EN)', category: 'bilim', lang: 'en', url: 'https://phys.org/rss-feed/', starter: false },
+      ];
+
+      function readStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch { return fallback; }
+      }
+
+      function writeStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch { /* ignore */ }
+      }
+
+      const state = {
+        theme: readStorage(STORAGE_KEYS.theme, 'system'),
+        fontScale: Number(readStorage(STORAGE_KEYS.fontScale, 1)) || 1,
+        accentColor: readStorage(STORAGE_KEYS.accentColor, '#4f46e5'),
+        layoutMode: readStorage(STORAGE_KEYS.layoutMode, 'magazine'),
+        discoverAnim: readStorage(STORAGE_KEYS.discoverAnim, 'slide'),
+        discoverOrder: readStorage(STORAGE_KEYS.discoverOrder, 'latest_mix'),
+        discoverCats: new Set(readStorage(STORAGE_KEYS.discoverCats, [])),
+        discoverSources: new Set(readStorage(STORAGE_KEYS.discoverSources, [])),
+        discoverQueue: [],
+        discoverIndex: 0,
+        discoverAnimating: false,
+        discoverLastAnim: '',
+        customSources: readStorage(STORAGE_KEYS.customSources, []),
+        enabledSourceIds: new Set(readStorage(STORAGE_KEYS.enabledSources, DEFAULT_SOURCES.filter(s => s.starter).map(s => s.id))),
+        hiddenCategories: new Set(readStorage(STORAGE_KEYS.hiddenCategories, [])),
+        categoryOrder: readStorage(STORAGE_KEYS.categoryOrder, ['turkiye', 'dunya', 'ekonomi', 'teknoloji', 'bilim', 'spor']),
+        bookmarks: readStorage(STORAGE_KEYS.bookmarks, {}),
+        mutedWords: readStorage(STORAGE_KEYS.mutedWords, []),
+        readIds: new Set(readStorage(STORAGE_KEYS.readIds, [])),
+        hideRead: readStorage(STORAGE_KEYS.hideRead, false),
+        autoRefreshSeconds: Number(readStorage(STORAGE_KEYS.autoRefresh, 0)) || 0,
+        autoFullText: readStorage(STORAGE_KEYS.autoFullText, true),
+        autoTranslate: readStorage(STORAGE_KEYS.autoTranslate, true),
+        transCache: readStorage(STORAGE_KEYS.transCache, {}),
+        activeCategory: 'tumu',
+        searchQuery: '',
+        articles: [],
+        lastUpdated: null,
+        isLoading: false,
+        errors: [],
+        countdownLeft: 0,
+        activeReaderArticle: null,
+        readerLangMode: 'tr', // 'tr' | 'orig'
+        readerOrigParagraphs: [],
+        readerTrParagraphs: [],
+        fullTextCache: {},
+        readerRequestSeq: 0,
+        isTranslatingFeed: false,
+        mgrTab: 'sources',
+        mgrSearch: '',
+        mgrLangFilter: 'all',
+      };
+
+      const cached = readStorage(STORAGE_KEYS.cache, null);
+      if (cached && Array.isArray(cached.articles)) {
+        state.articles = cached.articles;
+        state.lastUpdated = cached.lastUpdated || null;
+      }
+
+      const el = {
+        html: document.documentElement,
+        searchInput: document.getElementById('searchInput'),
+        searchExpandBox: document.getElementById('searchExpandBox'),
+        btnToggleSearch: document.getElementById('btnToggleSearch'),
+        btnCloseSearch: document.getElementById('btnCloseSearch'),
+        searchActiveDot: document.getElementById('searchActiveDot'),
+        autoRefreshSelect: document.getElementById('autoRefreshSelect'),
+        autoRefreshSelectMobile: document.getElementById('autoRefreshSelectMobile'),
+        countdownBadge: document.getElementById('countdownBadge'),
+        btnRefresh: document.getElementById('btnRefresh'),
+        refreshIcon: document.getElementById('refreshIcon'),
+        btnTheme: document.getElementById('btnTheme'),
+        themeIconSystem: document.getElementById('themeIconSystem'),
+        themeIconLight: document.getElementById('themeIconLight'),
+        themeIconDark: document.getElementById('themeIconDark'),
+        themeLabel: document.getElementById('themeLabel'),
+        appearanceModal: document.getElementById('appearanceModal'),
+        btnCloseAppearance: document.getElementById('btnCloseAppearance'),
+        btnDoneAppearance: document.getElementById('btnDoneAppearance'),
+        btnResetAppearance: document.getElementById('btnResetAppearance'),
+        fontScaleSlider: document.getElementById('fontScaleSlider'),
+        fontScaleLabel: document.getElementById('fontScaleLabel'),
+        accentPresets: document.getElementById('accentPresets'),
+        accentColorPicker: document.getElementById('accentColorPicker'),
+        accentHexLabel: document.getElementById('accentHexLabel'),
+        layoutChoices: document.getElementById('layoutChoices'),
+        btnOpenDiscover: document.getElementById('btnOpenDiscover'),
+        discoverModal: document.getElementById('discoverModal'),
+        discoverStage: document.getElementById('discoverStage'),
+        discoverViewport: document.getElementById('discoverViewport'),
+        discoverCardPrev: document.getElementById('discoverCardPrev'),
+        discoverCardWrap: document.getElementById('discoverCardWrap'),
+        discoverCardNext: document.getElementById('discoverCardNext'),
+        discoverCounter: document.getElementById('discoverCounter'),
+        discoverAnimSelect: document.getElementById('discoverAnimSelect'),
+        btnCloseDiscover: document.getElementById('btnCloseDiscover'),
+        btnDiscoverPrev: document.getElementById('btnDiscoverPrev'),
+        btnDiscoverNext: document.getElementById('btnDiscoverNext'),
+        btnDiscoverFilters: document.getElementById('btnDiscoverFilters'),
+        discoverFilterDrawer: document.getElementById('discoverFilterDrawer'),
+        btnCloseDiscoverFilter: document.getElementById('btnCloseDiscoverFilter'),
+        discoverOrderSelect: document.getElementById('discoverOrderSelect'),
+        discoverFilterCats: document.getElementById('discoverFilterCats'),
+        discoverFilterSources: document.getElementById('discoverFilterSources'),
+        btnDiscoverCatAll: document.getElementById('btnDiscoverCatAll'),
+        btnDiscoverSrcAll: document.getElementById('btnDiscoverSrcAll'),
+        btnDiscoverSrcClear: document.getElementById('btnDiscoverSrcClear'),
+        btnApplyDiscoverFilter: document.getElementById('btnApplyDiscoverFilter'),
+        btnOpenManager: document.getElementById('btnOpenManager'),
+        btnOpenManagerSide: document.getElementById('btnOpenManagerSide'),
+        sidebar: document.getElementById('sidebar'),
+        drawerBackdrop: document.getElementById('drawerBackdrop'),
+        btnOpenDrawer: document.getElementById('btnOpenDrawer'),
+        btnCloseDrawer: document.getElementById('btnCloseDrawer'),
+        activeSourceSummary: document.getElementById('activeSourceSummary'),
+        sourceGroupsContainer: document.getElementById('sourceGroupsContainer'),
+        btnSelectStarter: document.getElementById('btnSelectStarter'),
+        btnSelectAll: document.getElementById('btnSelectAll'),
+        btnSelectNone: document.getElementById('btnSelectNone'),
+        toggleHideRead: document.getElementById('toggleHideRead'),
+        toggleAutoFullText: document.getElementById('toggleAutoFullText'),
+        toggleAutoTranslate: document.getElementById('toggleAutoTranslate'),
+        muteForm: document.getElementById('muteForm'),
+        muteInput: document.getElementById('muteInput'),
+        mutedChips: document.getElementById('mutedChips'),
+        mutedCount: document.getElementById('mutedCount'),
+        categoryTabs: document.getElementById('categoryTabs'),
+        statusDot: document.getElementById('statusDot'),
+        statusText: document.getElementById('statusText'),
+        articleCountBadge: document.getElementById('articleCountBadge'),
+        translateStatusBadge: document.getElementById('translateStatusBadge'),
+        lastUpdatedText: document.getElementById('lastUpdatedText'),
+        btnErrorDetails: document.getElementById('btnErrorDetails'),
+        progressBarWrap: document.getElementById('progressBarWrap'),
+        progressBar: document.getElementById('progressBar'),
+        errorPanel: document.getElementById('errorPanel'),
+        errorList: document.getElementById('errorList'),
+        btnCloseErrorPanel: document.getElementById('btnCloseErrorPanel'),
+        newsGrid: document.getElementById('newsGrid'),
+        emptyState: document.getElementById('emptyState'),
+        emptyTitle: document.getElementById('emptyTitle'),
+        emptyDesc: document.getElementById('emptyDesc'),
+        btnClearFilters: document.getElementById('btnClearFilters'),
+        btnEmptyRefresh: document.getElementById('btnEmptyRefresh'),
+        // Manager
+        managerModal: document.getElementById('managerModal'),
+        btnCloseManager: document.getElementById('btnCloseManager'),
+        btnMgrSaveAndRefresh: document.getElementById('btnMgrSaveAndRefresh'),
+        mgrPanelSources: document.getElementById('mgrPanelSources'),
+        mgrPanelCategories: document.getElementById('mgrPanelCategories'),
+        mgrPanelTranslation: document.getElementById('mgrPanelTranslation'),
+        mgrSourceSearch: document.getElementById('mgrSourceSearch'),
+        mgrSourcesList: document.getElementById('mgrSourcesList'),
+        mgrCategoriesList: document.getElementById('mgrCategoriesList'),
+        btnMgrAddRss: document.getElementById('btnMgrAddRss'),
+        mgrToggleAutoTranslate: document.getElementById('mgrToggleAutoTranslate'),
+        mgrToggleAutoFullText: document.getElementById('mgrToggleAutoFullText'),
+        cacheStatsText: document.getElementById('cacheStatsText'),
+        btnClearTransCache: document.getElementById('btnClearTransCache'),
+        // Reader
+        readerModal: document.getElementById('readerModal'),
+        btnCloseReader: document.getElementById('btnCloseReader'),
+        readerSource: document.getElementById('readerSource'),
+        readerLangBadge: document.getElementById('readerLangBadge'),
+        readerCategory: document.getElementById('readerCategory'),
+        readerTitle: document.getElementById('readerTitle'),
+        readerDate: document.getElementById('readerDate'),
+        readerModeBadge: document.getElementById('readerModeBadge'),
+        readerLangSwitchWrap: document.getElementById('readerLangSwitchWrap'),
+        btnReaderViewTR: document.getElementById('btnReaderViewTR'),
+        btnReaderViewOrig: document.getElementById('btnReaderViewOrig'),
+        toggleAutoFullTextReader: document.getElementById('toggleAutoFullTextReader'),
+        readerBtnFetchFull: document.getElementById('readerBtnFetchFull'),
+        readerFetchIcon: document.getElementById('readerFetchIcon'),
+        readerFetchLabel: document.getElementById('readerFetchLabel'),
+        readerFullStatus: document.getElementById('readerFullStatus'),
+        readerFullStatusText: document.getElementById('readerFullStatusText'),
+        readerImageWrap: document.getElementById('readerImageWrap'),
+        readerImage: document.getElementById('readerImage'),
+        readerContent: document.getElementById('readerContent'),
+        readerBtnBookmark: document.getElementById('readerBtnBookmark'),
+        readerBookmarkLabel: document.getElementById('readerBookmarkLabel'),
+        readerBtnCopy: document.getElementById('readerBtnCopy'),
+        readerExternalLink: document.getElementById('readerExternalLink'),
+        // Add RSS
+        btnOpenAddRss: document.getElementById('btnOpenAddRss'),
+        addRssModal: document.getElementById('addRssModal'),
+        btnCloseAddRss: document.getElementById('btnCloseAddRss'),
+        btnCancelAddRss: document.getElementById('btnCancelAddRss'),
+        addRssForm: document.getElementById('addRssForm'),
+        rssNameInput: document.getElementById('rssNameInput'),
+        rssUrlInput: document.getElementById('rssUrlInput'),
+        rssCategoryInput: document.getElementById('rssCategoryInput'),
+        rssLangInput: document.getElementById('rssLangInput'),
+        addRssError: document.getElementById('addRssError'),
+        btnScrollTop: document.getElementById('btnScrollTop'),
+        toast: document.getElementById('toast'),
+      };
+
+      let toastTimer = null;
+      let countdownTimer = null;
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.remove('opacity-0', 'translate-y-2');
+        el.toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('opacity-0', 'translate-y-2');
+          el.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      function getAllSources() {
+        return [...DEFAULT_SOURCES, ...state.customSources];
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function stripHtmlToText(html) {
+        if (!html) return '';
+        try {
+          const doc = new DOMParser().parseFromString(String(html), 'text/html');
+          doc.querySelectorAll('script, style, iframe, noscript').forEach(n => n.remove());
+          return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+        } catch {
+          return String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+      }
+
+      function sanitizeSafeUrl(url) {
+        if (!url) return '';
+        const trimmed = String(url).trim();
+        if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) return trimmed;
+        return '';
+      }
+
+      function extractImageFromHtml(html) {
+        if (!html) return '';
+        try {
+          const doc = new DOMParser().parseFromString(String(html), 'text/html');
+          const img = doc.querySelector('img[src]');
+          if (img) {
+            const src = sanitizeSafeUrl(img.getAttribute('src'));
+            if (src && !src.includes('pixel') && !src.includes('tracking')) return src;
+          }
+        } catch { /* ignore */ }
+        return '';
+      }
+
+      function formatRelativeTime(timestamp) {
+        if (!timestamp) return '';
+        const now = Date.now();
+        const diffSec = Math.floor((now - timestamp) / 1000);
+        if (diffSec < 60 && diffSec >= 0) return 'Az önce';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60 && diffMin > 0) return diffMin + ' dk önce';
+        const diffHour = Math.floor(diffMin / 60);
+        if (diffHour < 24 && diffHour > 0) return diffHour + ' saat önce';
+        const date = new Date(timestamp);
+        if (isNaN(date.getTime())) return '';
+        return date.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function parseDateSafe(dateStr) {
+        if (!dateStr) return Date.now();
+        const t1 = Date.parse(dateStr);
+        if (!isNaN(t1)) return t1;
+        const t2 = Date.parse(String(dateStr).replace(' ', 'T'));
+        if (!isNaN(t2)) return t2;
+        return Date.now();
+      }
+
+      function makeArticleId(sourceId, link, title) {
+        const base = sourceId + '|' + (link || title || '');
+        let hash = 0;
+        for (let i = 0; i < base.length; i++) {
+          hash = ((hash << 5) - hash) + base.charCodeAt(i);
+          hash |= 0;
+        }
+        return 'a_' + Math.abs(hash).toString(36);
+      }
+
+      const systemDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function getEffectiveDark() {
+        if (state.theme === 'dark') return true;
+        if (state.theme === 'light') return false;
+        return Boolean(systemDarkQuery && systemDarkQuery.matches);
+      }
+
+      function applyTheme() {
+        const isDark = getEffectiveDark();
+        el.html.classList.toggle('dark', isDark);
+        el.themeIconSystem.classList.toggle('hidden', state.theme !== 'system');
+        el.themeIconLight.classList.toggle('hidden', state.theme !== 'light');
+        el.themeIconDark.classList.toggle('hidden', state.theme !== 'dark');
+        const labelMap = { system: 'Sistem', light: 'Açık', dark: 'Koyu' };
+        const lbl = labelMap[state.theme] || 'Sistem';
+        el.themeLabel.textContent = 'Görünüm';
+        el.btnTheme.title = 'Tema: ' + lbl + (state.theme === 'system' ? (isDark ? ' (Koyu)' : ' (Açık)') : '') + ' — değiştirmek için tıkla';
+      }
+
+
+      const ACCENT_PRESETS = [
+        { name: 'İndigo', hex: '#4f46e5' },
+        { name: 'Okyanus', hex: '#0284c7' },
+        { name: 'Zümrüt', hex: '#059669' },
+        { name: 'Yakut', hex: '#e11d48' },
+        { name: 'Mor', hex: '#7c3aed' },
+        { name: 'Turuncu', hex: '#ea580c' },
+        { name: 'Teal', hex: '#0d9488' },
+        { name: 'Arduvaz', hex: '#334155' },
+      ];
+
+      function shadeHex(hex, percent) {
+        const clean = String(hex || '#4f46e5').replace('#', '');
+        const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+        const num = parseInt(full, 16);
+        if (isNaN(num)) return '#4338ca';
+        let r = (num >> 16) + Math.round(2.55 * percent);
+        let g = ((num >> 8) & 0x00ff) + Math.round(2.55 * percent);
+        let b = (num & 0x0000ff) + Math.round(2.55 * percent);
+        r = Math.max(0, Math.min(255, r));
+        g = Math.max(0, Math.min(255, g));
+        b = Math.max(0, Math.min(255, b));
+        return '#' + (0x1000000 + (r << 16) + (g << 8) + b).toString(16).slice(1);
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = String(hex || '#4f46e5').replace('#', '');
+        const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+        const num = parseInt(full, 16);
+        if (isNaN(num)) return 'rgba(79, 70, 229, ' + alpha + ')';
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+      }
+
+      function applyAccentColor() {
+        const hex = /^#[0-9a-fA-F]{6}$/.test(state.accentColor) ? state.accentColor : '#4f46e5';
+        const root = document.documentElement.style;
+        root.setProperty('--accent', hex);
+        root.setProperty('--accent-hover', shadeHex(hex, -14));
+        root.setProperty('--accent-soft', hexToRgba(hex, 0.14));
+        root.setProperty('--accent-border', hexToRgba(hex, 0.42));
+        el.accentColorPicker.value = hex;
+        el.accentHexLabel.textContent = hex.toUpperCase();
+        renderAccentPresets();
+      }
+
+      function renderAccentPresets() {
+        const current = (state.accentColor || '').toLowerCase();
+        el.accentPresets.innerHTML = ACCENT_PRESETS.map(p => {
+          const active = p.hex.toLowerCase() === current;
+          return '<button type="button" data-accent-hex="' + p.hex + '" title="' + p.name + '" class="w-8 h-8 rounded-full transition flex items-center justify-center ' + (active ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-slate-900 scale-110' : 'hover:scale-105') + '" style="background-color:' + p.hex + '">' +
+            (active ? '<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '') +
+          '</button>';
+        }).join('');
+      }
+
+      function getFontScaleName(val) {
+        if (val <= 0.85) return 'Çok Küçük';
+        if (val <= 0.95) return 'Küçük';
+        if (val <= 1.05) return 'Orta';
+        if (val <= 1.22) return 'Büyük';
+        return 'Çok Büyük';
+      }
+
+      function applyFontScale() {
+        const scale = Math.max(0.8, Math.min(1.4, Number(state.fontScale) || 1));
+        state.fontScale = scale;
+        document.documentElement.style.setProperty('--news-font-scale', String(scale));
+        el.fontScaleSlider.value = String(scale);
+        el.fontScaleLabel.textContent = getFontScaleName(scale) + ' (%' + Math.round(scale * 100) + ')';
+      }
+
+      function updateAppearanceButtonsUI() {
+        document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+          const active = btn.getAttribute('data-theme-choice') === state.theme;
+          btn.className = active
+            ? 'theme-choice-btn p-3 rounded-xl border-2 text-xs font-semibold flex flex-col items-center gap-1.5 transition accent-soft-bg accent-border'
+            : 'theme-choice-btn p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex flex-col items-center gap-1.5 transition text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800';
+        });
+        document.querySelectorAll('.layout-choice-btn').forEach(btn => {
+          const active = btn.getAttribute('data-layout') === state.layoutMode;
+          btn.className = active
+            ? 'layout-choice-btn p-2.5 rounded-xl border-2 text-left transition accent-soft-bg accent-border'
+            : 'layout-choice-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-left transition text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800';
+        });
+      }
+
+
+      function syncBodyScrollLock() {
+        const anyOpen =
+          !el.appearanceModal.classList.contains('hidden') ||
+          !el.discoverModal.classList.contains('hidden') ||
+          !el.managerModal.classList.contains('hidden') ||
+          !el.readerModal.classList.contains('hidden') ||
+          !el.addRssModal.classList.contains('hidden') ||
+          !el.drawerBackdrop.classList.contains('hidden');
+        document.documentElement.classList.toggle('modal-scroll-locked', anyOpen);
+        document.body.classList.toggle('modal-scroll-locked', anyOpen);
+      }
+
+      function openAppearance() {
+        updateAppearanceButtonsUI();
+        applyFontScale();
+        applyAccentColor();
+      syncBodyScrollLock();
+        el.appearanceModal.classList.remove('hidden');
+        el.appearanceModal.classList.add('flex');
+        syncBodyScrollLock();
+      }
+
+      function closeAppearance() {
+        el.appearanceModal.classList.add('hidden');
+        el.appearanceModal.classList.remove('flex');
+        syncBodyScrollLock();
+      }
+
+      if (systemDarkQuery) {
+        const onSystemThemeChange = () => {
+          if (state.theme === 'system') applyTheme();
+        };
+        if (systemDarkQuery.addEventListener) systemDarkQuery.addEventListener('change', onSystemThemeChange);
+        else if (systemDarkQuery.addListener) systemDarkQuery.addListener(onSystemThemeChange);
+      }
+
+      async function fetchWithTimeout(url, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(url, { signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      // ===== Ücretsiz Otomatik Türkçe Çeviri Motoru =====
+      function hashTextKey(text) {
+        let h = 0;
+        const s = String(text || '').slice(0, 1200);
+        for (let i = 0; i < s.length; i++) {
+          h = ((h << 5) - h) + s.charCodeAt(i);
+          h |= 0;
+        }
+        return 't_' + Math.abs(h).toString(36) + '_' + s.length;
+      }
+
+      function persistTransCache() {
+        const keys = Object.keys(state.transCache);
+        if (keys.length > 600) {
+          keys.slice(0, keys.length - 500).forEach(k => delete state.transCache[k]);
+        }
+        writeStorage(STORAGE_KEYS.transCache, state.transCache);
+      }
+
+      async function translateToTurkish(text) {
+        const clean = String(text || '').trim();
+        if (!clean) return '';
+        const key = hashTextKey(clean);
+        if (state.transCache[key]) return state.transCache[key];
+
+        // 1. Birincil: Google Translate ücretsiz web uç noktası
+        try {
+          const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=' + encodeURIComponent(clean.slice(0, 1500));
+          const res = await fetchWithTimeout(url, 8000);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && Array.isArray(data[0])) {
+              const out = data[0].map(part => part[0] || '').join('').trim();
+              if (out) {
+                state.transCache[key] = out;
+                return out;
+              }
+            }
+          }
+        } catch { /* fallback */ }
+
+        // 2. Yedek: MyMemory ücretsiz API
+        try {
+          const url2 = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(clean.slice(0, 480)) + '&langpair=en|tr';
+          const res2 = await fetchWithTimeout(url2, 8000);
+          if (res2.ok) {
+            const data2 = await res2.json();
+            const out2 = data2?.responseData?.translatedText;
+            if (out2 && !out2.includes('MYMEMORY WARNING')) {
+              state.transCache[key] = out2;
+              return out2;
+            }
+          }
+        } catch { /* keep original */ }
+
+        return '';
+      }
+
+      async function translateFeedHeadlines() {
+        if (!state.autoTranslate || state.isTranslatingFeed) return;
+        const targets = getFilteredArticles().filter(a => a.lang === 'en' && !a.titleTr).slice(0, 24);
+        if (!targets.length) return;
+
+        state.isTranslatingFeed = true;
+        el.translateStatusBadge.classList.remove('hidden');
+        let done = 0;
+
+        for (const a of targets) {
+          if (!state.autoTranslate) break;
+          const trTitle = await translateToTurkish(a.title);
+          if (trTitle) a.titleTr = trTitle;
+          if (a.summary) {
+            const trSum = await translateToTurkish(a.summary);
+            if (trSum) a.summaryTr = trSum;
+          }
+          done++;
+          el.translateStatusBadge.textContent = 'Türkçeye çevriliyor (' + done + '/' + targets.length + ')';
+          if (done % 3 === 0) renderNews();
+        }
+
+        persistTransCache();
+        writeStorage(STORAGE_KEYS.cache, { articles: state.articles.slice(0, 180), lastUpdated: state.lastUpdated });
+        state.isTranslatingFeed = false;
+        el.translateStatusBadge.classList.add('hidden');
+        renderNews();
+      }
+
+      // ===== RSS Ayrıştırıcı =====
+      function parseXmlFeed(xmlText, source) {
+        const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+        if (doc.querySelector('parsererror')) throw new Error('XML okunamadı');
+        let items = Array.from(doc.querySelectorAll('item'));
+        if (!items.length) items = Array.from(doc.querySelectorAll('entry'));
+        return items.slice(0, 16).map(item => {
+          const title = stripHtmlToText(item.querySelector('title')?.textContent || '');
+          let link = '';
+          const linkEl = item.querySelector('link');
+          if (linkEl) link = linkEl.getAttribute('href') || linkEl.textContent || '';
+          link = sanitizeSafeUrl(link);
+          const rawDesc =
+            item.querySelector('content\\:encoded, encoded')?.textContent ||
+            item.querySelector('description')?.textContent ||
+            item.querySelector('summary')?.textContent ||
+            item.querySelector('content')?.textContent || '';
+          const summary = stripHtmlToText(rawDesc);
+          const dateRaw =
+            item.querySelector('pubDate')?.textContent ||
+            item.querySelector('updated')?.textContent ||
+            item.querySelector('published')?.textContent ||
+            item.querySelector('dc\\:date, date')?.textContent || '';
+          let image = '';
+          const enc = item.querySelector('enclosure[url]');
+          if (enc && (!enc.getAttribute('type') || enc.getAttribute('type').startsWith('image'))) {
+            image = sanitizeSafeUrl(enc.getAttribute('url'));
+          }
+          if (!image) {
+            const media = item.querySelector('media\\:content[url], media\\:thumbnail[url]');
+            if (media) image = sanitizeSafeUrl(media.getAttribute('url'));
+          }
+          if (!image) image = extractImageFromHtml(rawDesc);
+
+          return {
+            id: makeArticleId(source.id, link, title),
+            sourceId: source.id,
+            sourceName: source.name,
+            category: source.category,
+            lang: source.lang || 'tr',
+            title: title || '(Başlıksız haber)',
+            link,
+            summary: summary.slice(0, 320),
+            content: summary,
+            image,
+            pubDate: parseDateSafe(dateRaw),
+          };
+        }).filter(a => a.title && a.title !== '(Başlıksız haber)');
+      }
+
+      async function fetchSingleSource(source) {
+        const encoded = encodeURIComponent(source.url);
+        // 1. Birincil: rss2json
+        try {
+          const res = await fetchWithTimeout('https://api.rss2json.com/v1/api.json?rss_url=' + encoded, 12000);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+              return data.items.slice(0, 16).map(item => {
+                const rawBody = item.content || item.description || '';
+                const cleanText = stripHtmlToText(rawBody);
+                const img = sanitizeSafeUrl(item.enclosure?.link || item.thumbnail || extractImageFromHtml(rawBody));
+                return {
+                  id: makeArticleId(source.id, item.link, item.title),
+                  sourceId: source.id,
+                  sourceName: source.name,
+                  category: source.category,
+                  lang: source.lang || 'tr',
+                  title: stripHtmlToText(item.title || ''),
+                  link: sanitizeSafeUrl(item.link),
+                  summary: cleanText.slice(0, 320),
+                  content: cleanText,
+                  image: img,
+                  pubDate: parseDateSafe(item.pubDate),
+                };
+              }).filter(a => a.title);
+            }
+          }
+        } catch { /* fallback */ }
+
+        // 2. Yedek: AllOrigins
+        try {
+          const res2 = await fetchWithTimeout('https://api.allorigins.win/raw?url=' + encoded, 13000);
+          if (res2.ok) {
+            const parsed = parseXmlFeed(await res2.text(), source);
+            if (parsed.length) return parsed;
+          }
+        } catch { /* fallback 3 */ }
+
+        // 3. Yedek: corsproxy.io
+        const res3 = await fetchWithTimeout('https://corsproxy.io/?' + encoded, 13000);
+        if (!res3.ok) throw new Error('HTTP ' + res3.status);
+        const parsed3 = parseXmlFeed(await res3.text(), source);
+        if (!parsed3.length) throw new Error('İçerik bulunamadı');
+        return parsed3;
+      }
+
+      async function refreshAllFeeds() {
+        if (state.isLoading) return;
+        const activeSources = getAllSources().filter(
+          s => state.enabledSourceIds.has(s.id) && !state.hiddenCategories.has(s.category)
+        );
+        if (!activeSources.length) {
+          showToast('Aktif kaynak veya görünür kategori yok.');
+          return;
+        }
+
+        state.isLoading = true;
+        state.errors = [];
+        el.refreshIcon.classList.add('animate-spin-slow');
+        el.btnRefresh.disabled = true;
+        el.statusDot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse';
+        el.statusText.textContent = 'Haberler getiriliyor...';
+        el.progressBarWrap.classList.remove('hidden');
+        el.progressBar.style.width = '5%';
+        el.errorPanel.classList.add('hidden');
+
+        let completed = 0;
+        const collected = [];
+        const concurrency = 4;
+        const existingMap = new Map(state.articles.map(a => [a.link || a.id, a]));
+
+        for (let i = 0; i < activeSources.length; i += concurrency) {
+          const batch = activeSources.slice(i, i + concurrency);
+          const results = await Promise.allSettled(batch.map(src => fetchSingleSource(src)));
+          results.forEach((result, idx) => {
+            completed++;
+            const src = batch[idx];
+            if (result.status === 'fulfilled') {
+              result.value.forEach(item => {
+                const prev = existingMap.get(item.link || item.id);
+                if (prev) {
+                  if (prev.titleTr) item.titleTr = prev.titleTr;
+                  if (prev.summaryTr) item.summaryTr = prev.summaryTr;
+                  if (prev.fullTextParagraphs) item.fullTextParagraphs = prev.fullTextParagraphs;
+                  if (prev.fullTextTrParagraphs) item.fullTextTrParagraphs = prev.fullTextTrParagraphs;
+                }
+                collected.push(item);
+              });
+            } else {
+              const rawReason = result.reason?.message || 'Bağlantı hatası';
+              const niceReason = /abort/i.test(rawReason) ? 'Zaman aşımı (sunucu geç yanıt verdi)' : rawReason;
+              state.errors.push({ name: src.name, reason: niceReason });
+            }
+          });
+          el.progressBar.style.width = Math.round((completed / activeSources.length) * 100) + '%';
+        }
+
+        const map = new Map();
+        collected.forEach(item => {
+          const key = item.link || item.id;
+          if (!map.has(key)) map.set(key, item);
+        });
+        const merged = Array.from(map.values()).sort((a, b) => b.pubDate - a.pubDate);
+
+        if (merged.length > 0) {
+          state.articles = merged;
+          state.lastUpdated = Date.now();
+          writeStorage(STORAGE_KEYS.cache, { articles: state.articles.slice(0, 180), lastUpdated: state.lastUpdated });
+        }
+
+        state.isLoading = false;
+        el.refreshIcon.classList.remove('animate-spin-slow');
+        el.btnRefresh.disabled = false;
+        setTimeout(() => {
+          el.progressBarWrap.classList.add('hidden');
+          el.progressBar.style.width = '0%';
+        }, 350);
+
+        updateStatusUI();
+        renderNews();
+        resetCountdown();
+
+        if (merged.length > 0) {
+          showToast(merged.length + ' haber güncellendi.');
+          translateFeedHeadlines();
+        }
+      }
+
+      // ===== Tam Metin Çıkarma =====
+      function cleanJinaMarkdown(rawText) {
+        if (!rawText) return [];
+        let body = String(rawText);
+        const markerIdx = body.indexOf('Markdown Content:');
+        if (markerIdx !== -1) body = body.slice(markerIdx + 'Markdown Content:'.length);
+        const lines = body.split(/\r?\n/);
+        const cleaned = [];
+        const skipPatterns = [
+          /^\s*(Title|URL Source|Published Time|Author):/i,
+          /^\s*!\[.*\]\(.*\)\s*$/,
+          /^\s*\[\s*(Ana Sayfa|Gündem|Haberler|Son Dakika|Bize Ulaşın|Gizlilik|Çerez|Künye|Reklam|İletişim|Abone Ol|Giriş Yap|Kayıt Ol|Home|News|Subscribe|Sign in|Privacy|Cookie|Terms).*\].*$/i,
+          /^\s*[-*]{3,}\s*$/,
+          /^\s*=+\s*$/,
+        ];
+
+        for (let rawLine of lines) {
+          let line = rawLine.trim();
+          if (!line) continue;
+          if (skipPatterns.some(re => re.test(line))) continue;
+          const linkMatches = line.match(/\[[^\]]+\]\([^)]+\)/g) || [];
+          const strippedLinks = line.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_#>`]/g, '').trim();
+          if (linkMatches.length >= 3 && strippedLinks.length < 140) continue;
+          if ((line.startsWith('* [') || line.startsWith('- [')) && strippedLinks.length < 60) continue;
+          line = line.replace(/!\[[^\]]*\]\([^)]+\)/g, '');
+          line = line.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+          line = line.replace(/^\s*#{1,6}\s+/, '### ');
+          line = line.replace(/\*\*(.*?)\*\*/g, '$1').replace(/__(.*?)__/g, '$1').trim();
+          if (line.length < 2 || line === '### ') continue;
+          if (cleaned.length > 0 && cleaned[cleaned.length - 1] === line) continue;
+          cleaned.push(line);
+        }
+        while (cleaned.length > 2 && cleaned[0].length < 40 && !cleaned[0].startsWith('### ')) cleaned.shift();
+        return cleaned;
+      }
+
+      function extractFullTextFromHtml(htmlText) {
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+        doc.querySelectorAll('script, style, noscript, iframe, nav, header, footer, aside, form, button, svg, .sidebar, .ads, .ad, .advertisement, .cookie, .share, .social, .related, .comments, .breadcrumb, .menu, .tags').forEach(n => n.remove());
+        const selectors = [
+          '[itemprop="articleBody"]', '.news-text', '.news-content', '.haber-metni',
+          '.haber-icerik', '.story-body', '.article-body', '.article-content',
+          '.entry-content', '.post-content', '.content-text', 'article', 'main',
+        ];
+        let bestParagraphs = [];
+        for (const sel of selectors) {
+          doc.querySelectorAll(sel).forEach(node => {
+            const ps = Array.from(node.querySelectorAll('p, h2, h3, blockquote'))
+              .map(n => {
+                const t = (n.textContent || '').replace(/\s+/g, ' ').trim();
+                if (!t || t.length < 30) return '';
+                if (/^(çerez|cookie|abone ol|paylaş|yorum yap|tüm hakları|reklam|ilgili haber|subscribe|sign up|read more)/i.test(t)) return '';
+                return (n.tagName === 'H2' || n.tagName === 'H3') ? '### ' + t : t;
+              })
+              .filter(Boolean);
+            if (ps.join(' ').length > bestParagraphs.join(' ').length) bestParagraphs = ps;
+          });
+          if (bestParagraphs.join(' ').length > 600) break;
+        }
+        if (!bestParagraphs.length) {
+          bestParagraphs = Array.from(doc.querySelectorAll('p'))
+            .map(p => (p.textContent || '').replace(/\s+/g, ' ').trim())
+            .filter(t => t.length >= 45);
+        }
+        return bestParagraphs;
+      }
+
+      function renderParagraphsIntoReader(paragraphs, sourceLabel) {
+        if (!paragraphs || !paragraphs.length) return;
+        el.readerContent.innerHTML = paragraphs.map(p => {
+          if (p.startsWith('### ')) {
+            return '<h3 class="text-base font-bold text-slate-900 dark:text-white pt-2 pb-1">' + escapeHtml(p.slice(4)) + '</h3>';
+          }
+          return '<p>' + escapeHtml(p) + '</p>';
+        }).join('');
+        if (sourceLabel) {
+          el.readerModeBadge.textContent = sourceLabel;
+          if (sourceLabel.startsWith('Tam Metin')) {
+            el.readerModeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
+          } else if (sourceLabel.includes('alınamadı')) {
+            el.readerModeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+          } else {
+            el.readerModeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          }
+        }
+      }
+
+      function updateReaderLangSwitchUI() {
+        const isTr = state.readerLangMode === 'tr';
+        el.btnReaderViewTR.className = isTr
+          ? 'px-2 py-1 rounded-md bg-white dark:bg-slate-900 font-semibold text-emerald-700 dark:text-emerald-300 shadow-xs'
+          : 'px-2 py-1 rounded-md font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+        el.btnReaderViewOrig.className = !isTr
+          ? 'px-2 py-1 rounded-md bg-white dark:bg-slate-900 font-semibold text-slate-900 dark:text-white shadow-xs'
+          : 'px-2 py-1 rounded-md font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+
+        const a = state.activeReaderArticle;
+        if (!a) return;
+        el.readerTitle.textContent = (isTr && a.titleTr) ? a.titleTr : a.title;
+        if (isTr && state.readerTrParagraphs.length) {
+          renderParagraphsIntoReader(state.readerTrParagraphs, 'Tam Metin (Türkçe Çeviri)');
+        } else if (!isTr && state.readerOrigParagraphs.length) {
+          renderParagraphsIntoReader(state.readerOrigParagraphs, 'Tam Metin (Orijinal)');
+        } else if (isTr && a.lang === 'en' && a.summaryTr) {
+          renderParagraphsIntoReader([a.summaryTr], 'RSS Özeti (Türkçe)');
+        } else if (state.readerOrigParagraphs.length) {
+          renderParagraphsIntoReader(state.readerOrigParagraphs, 'Tam Metin (Reklamsız)');
+        }
+      }
+
+      async function translateParagraphList(paragraphs, article, seq) {
+        const limited = paragraphs.slice(0, 26);
+        const translated = [];
+        for (let i = 0; i < limited.length; i++) {
+          if (seq !== state.readerRequestSeq) return [];
+          const p = limited[i];
+          const isHeading = p.startsWith('### ');
+          const raw = isHeading ? p.slice(4) : p;
+          el.readerFullStatusText.textContent = 'Türkçeye çevriliyor (' + (i + 1) + '/' + limited.length + ')...';
+          const tr = await translateToTurkish(raw);
+          translated.push(tr ? (isHeading ? '### ' + tr : tr) : p);
+        }
+        persistTransCache();
+        article.fullTextTrParagraphs = translated;
+        if (state.bookmarks[article.id]) {
+          state.bookmarks[article.id].fullTextTrParagraphs = translated;
+          writeStorage(STORAGE_KEYS.bookmarks, state.bookmarks);
+        }
+        return translated;
+      }
+
+      async function fetchArticleFullText(article, forceRefresh) {
+        if (!article || !article.link) return;
+        const seq = ++state.readerRequestSeq;
+        const cacheKey = article.link;
+
+        if (!forceRefresh && (article.fullTextParagraphs || state.fullTextCache[cacheKey])) {
+          state.readerOrigParagraphs = article.fullTextParagraphs || state.fullTextCache[cacheKey];
+          if (article.lang === 'en' && state.autoTranslate) {
+            if (article.fullTextTrParagraphs) {
+              state.readerTrParagraphs = article.fullTextTrParagraphs;
+              updateReaderLangSwitchUI();
+              el.readerFetchLabel.textContent = 'Yeniden Çek';
+              return;
+            }
+            el.readerFullStatus.classList.remove('hidden');
+            el.readerFetchIcon.classList.add('animate-spin-slow');
+            el.readerBtnFetchFull.disabled = true;
+            state.readerTrParagraphs = await translateParagraphList(state.readerOrigParagraphs, article, seq);
+            if (seq !== state.readerRequestSeq) return;
+            el.readerFullStatus.classList.add('hidden');
+            el.readerFetchIcon.classList.remove('animate-spin-slow');
+            el.readerBtnFetchFull.disabled = false;
+            updateReaderLangSwitchUI();
+            return;
+          }
+          renderParagraphsIntoReader(state.readerOrigParagraphs, 'Tam Metin (Reklamsız)');
+          el.readerFetchLabel.textContent = 'Yeniden Çek';
+          return;
+        }
+
+        el.readerFullStatus.classList.remove('hidden');
+        el.readerFullStatusText.textContent = 'Haberin tam metni getiriliyor...';
+        el.readerFetchIcon.classList.add('animate-spin-slow');
+        el.readerBtnFetchFull.disabled = true;
+
+        let paragraphs = [];
+        try {
+          const res = await fetchWithTimeout('https://r.jina.ai/' + article.link, 12000);
+          if (res.ok) {
+            const parsed = cleanJinaMarkdown(await res.text());
+            if (parsed.join(' ').length > Math.max(250, (article.summary || '').length + 80)) {
+              paragraphs = parsed;
+            }
+          }
+        } catch { /* fallback */ }
+
+        if (!paragraphs.length) {
+          try {
+            if (seq !== state.readerRequestSeq) return;
+            el.readerFullStatusText.textContent = 'Yedek kaynak üzerinden tam metin deneniyor...';
+            const res2 = await fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(article.link), 11000);
+            if (res2.ok) {
+              const parsed = extractFullTextFromHtml(await res2.text());
+              if (parsed.join(' ').length > 220) paragraphs = parsed;
+            }
+          } catch { /* ignore */ }
+        }
+
+        if (seq !== state.readerRequestSeq) return;
+
+        if (paragraphs.length) {
+          state.fullTextCache[cacheKey] = paragraphs;
+          article.fullTextParagraphs = paragraphs;
+          state.readerOrigParagraphs = paragraphs;
+          if (state.bookmarks[article.id]) {
+            state.bookmarks[article.id].fullTextParagraphs = paragraphs;
+            writeStorage(STORAGE_KEYS.bookmarks, state.bookmarks);
+          }
+
+          if (article.lang === 'en' && state.autoTranslate) {
+            if (!article.titleTr) {
+              const trT = await translateToTurkish(article.title);
+              if (trT) article.titleTr = trT;
+            }
+            state.readerTrParagraphs = await translateParagraphList(paragraphs, article, seq);
+            if (seq !== state.readerRequestSeq) return;
+            updateReaderLangSwitchUI();
+          } else {
+            renderParagraphsIntoReader(paragraphs, 'Tam Metin (Reklamsız)');
+          }
+          el.readerFetchLabel.textContent = 'Yeniden Çek';
+        } else {
+          el.readerFetchLabel.textContent = 'Tekrar Dene';
+          el.readerModeBadge.textContent = 'RSS Özeti (Tam metin alınamadı)';
+          el.readerModeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+          showToast('Bu siteden tam metin çekilemedi, RSS özeti gösteriliyor.');
+        }
+
+        el.readerFetchIcon.classList.remove('animate-spin-slow');
+        el.readerBtnFetchFull.disabled = false;
+        el.readerFullStatus.classList.add('hidden');
+      }
+
+      // ===== Arayüz Render =====
+      function updateStatusUI() {
+        if (state.errors.length > 0) {
+          el.statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          el.statusText.textContent = 'Tamamlandı (kısmi hata)';
+          el.btnErrorDetails.classList.remove('hidden');
+          el.btnErrorDetails.textContent = state.errors.length + ' kaynak hatası';
+          el.errorList.innerHTML = state.errors
+            .map(err => '<li><strong>' + escapeHtml(err.name) + ':</strong> ' + escapeHtml(err.reason) + '</li>')
+            .join('');
+        } else {
+          el.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          el.statusText.textContent = 'Güncel';
+          el.btnErrorDetails.classList.add('hidden');
+        }
+        el.lastUpdatedText.textContent = state.lastUpdated
+          ? 'Son: ' + new Date(state.lastUpdated).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+          : 'Henüz yenilenmedi';
+      }
+
+      function getOrderedEditableCategories() {
+        const editableMap = Object.fromEntries(CATEGORIES.filter(c => !c.lock).map(c => [c.id, c]));
+        const valid = (Array.isArray(state.categoryOrder) ? state.categoryOrder : []).filter(id => editableMap[id]);
+        CATEGORIES.filter(c => !c.lock).forEach(c => { if (!valid.includes(c.id)) valid.push(c.id); });
+        state.categoryOrder = valid;
+        return valid.map(id => editableMap[id]);
+      }
+
+      function renderCategoryTabs() {
+        const bookmarkCount = Object.keys(state.bookmarks).length;
+        const orderedEditable = getOrderedEditableCategories().filter(c => !state.hiddenCategories.has(c.id));
+        const visibleCats = [
+          CATEGORIES.find(c => c.id === 'tumu'),
+          ...orderedEditable,
+          CATEGORIES.find(c => c.id === 'kaydedilenler'),
+        ].filter(Boolean);
+        if (!visibleCats.some(c => c.id === state.activeCategory)) {
+          state.activeCategory = 'tumu';
+        }
+        el.categoryTabs.innerHTML = visibleCats.map(cat => {
+          const isActive = state.activeCategory === cat.id;
+          const badge = cat.id === 'kaydedilenler' && bookmarkCount > 0
+            ? '<span class="ml-1.5 px-1.5 rounded-full text-[10px] ' + (isActive ? 'bg-white/25 text-white' : 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300') + '">' + bookmarkCount + '</span>'
+            : '';
+          const shortLabel = cat.label.replace(' Gündemi', '');
+          const classes = isActive
+            ? 'accent-bg shadow-xs font-semibold'
+            : 'bg-slate-50/70 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium';
+          const bmIcon = cat.id === 'kaydedilenler'
+            ? '<svg class="w-3.5 h-3.5 mr-1 shrink-0" fill="' + (isActive ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>'
+            : '';
+          return '<button type="button" data-cat="' + cat.id + '" class="w-full h-9 px-2 rounded-xl text-xs flex items-center justify-center text-center whitespace-nowrap truncate transition ' + classes + '">' + bmIcon + escapeHtml(shortLabel) + badge + '</button>';
+        }).join('');
+      }
+
+      function renderSourcesSidebar() {
+        const all = getAllSources();
+        const activeCount = all.filter(s => state.enabledSourceIds.has(s.id) && !state.hiddenCategories.has(s.category)).length;
+        el.activeSourceSummary.textContent = activeCount + ' / ' + all.length + ' kaynak aktif';
+
+        const groups = {};
+        all.forEach(src => {
+          const g = src.group || 'Özel Kaynaklarım';
+          if (!groups[g]) groups[g] = [];
+          groups[g].push(src);
+        });
+
+        el.sourceGroupsContainer.innerHTML = Object.entries(groups).map(([groupName, list]) => {
+          const rows = list.map(src => {
+            const catHidden = state.hiddenCategories.has(src.category);
+            const checked = state.enabledSourceIds.has(src.id) ? 'checked' : '';
+            const langTag = src.lang === 'en'
+              ? '<span class="text-[9px] px-1 py-0.2 rounded bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 font-bold">EN</span>'
+              : '';
+            const deleteBtn = src.isCustom
+              ? '<button type="button" data-delete-src="' + escapeHtml(src.id) + '" class="text-slate-400 hover:text-rose-500 p-0.5 rounded" title="Kaynağı sil" aria-label="Kaynağı sil">&times;</button>'
+              : '';
+            return '<div class="flex items-center justify-between gap-2 py-1 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/60 ' + (catHidden ? 'opacity-45' : '') + '">' +
+              '<label class="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">' +
+                '<input type="checkbox" data-src-id="' + escapeHtml(src.id) + '" ' + checked + ' class="w-3.5 h-3.5 accent-indigo-600 rounded cursor-pointer shrink-0" />' +
+                '<span class="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">' + escapeHtml(src.name) + '</span>' +
+                langTag +
+              '</label>' +
+              '<div class="flex items-center gap-1 shrink-0">' + deleteBtn + '</div>' +
+            '</div>';
+          }).join('');
+          return '<div class="space-y-0.5"><h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-2 pt-1">' + escapeHtml(groupName) + '</h3>' + rows + '</div>';
+        }).join('');
+      }
+
+      function renderMutedWords() {
+        el.mutedCount.textContent = String(state.mutedWords.length);
+        if (!state.mutedWords.length) {
+          el.mutedChips.innerHTML = '<span class="text-[11px] text-slate-400">Henüz gizlenen kelime yok.</span>';
+          return;
+        }
+        el.mutedChips.innerHTML = state.mutedWords.map(word =>
+          '<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-medium">' +
+            escapeHtml(word) +
+            '<button type="button" data-unmute="' + escapeHtml(word) + '" class="hover:text-rose-900 dark:hover:text-white">&times;</button>' +
+          '</span>'
+        ).join('');
+      }
+
+      function getFilteredArticles() {
+        const isSavedTab = state.activeCategory === 'kaydedilenler';
+        const base = isSavedTab
+          ? Object.values(state.bookmarks).sort((a, b) => (b.pubDate || 0) - (a.pubDate || 0))
+          : state.articles.filter(a => state.enabledSourceIds.has(a.sourceId) && !state.hiddenCategories.has(a.category));
+
+        const q = state.searchQuery.trim().toLocaleLowerCase('tr-TR');
+        const muted = state.mutedWords.map(w => w.toLocaleLowerCase('tr-TR'));
+
+        return base.filter(a => {
+          if (!isSavedTab && state.activeCategory !== 'tumu' && a.category !== state.activeCategory) return false;
+          if (!isSavedTab && state.hideRead && state.readIds.has(a.id)) return false;
+          const haystack = ((a.title || '') + ' ' + (a.titleTr || '') + ' ' + (a.summary || '') + ' ' + (a.summaryTr || '') + ' ' + (a.sourceName || '')).toLocaleLowerCase('tr-TR');
+          if (muted.some(w => w && haystack.includes(w))) return false;
+          if (q && !haystack.includes(q)) return false;
+          return true;
+        });
+      }
+
+      function renderNews() {
+        renderCategoryTabs();
+        const items = getFilteredArticles();
+        el.articleCountBadge.textContent = items.length + ' haber';
+
+        if (!items.length) {
+          el.newsGrid.innerHTML = '';
+          el.emptyState.classList.remove('hidden');
+          if (state.activeCategory === 'kaydedilenler') {
+            el.emptyTitle.textContent = 'Henüz kaydedilmiş haber yok';
+            el.emptyDesc.textContent = 'Beğendiğiniz haber kartlarındaki yer imi simgesine tıklayarak daha sonra okumak üzere saklayabilirsiniz.';
+          } else {
+            el.emptyTitle.textContent = 'Gösterilecek haber bulunamadı';
+            el.emptyDesc.textContent = 'Farklı bir kategori seçebilir, aramayı temizleyebilir veya Yönetim ekranından kaynak/kategori ayarlarını güncelleyebilirsiniz.';
+          }
+          return;
+        }
+
+        el.emptyState.classList.add('hidden');
+        const mode = state.layoutMode || 'cards3';
+        if (mode === 'cards2') {
+          el.newsGrid.className = 'news-layout-cards2';
+        } else if (mode === 'list') {
+          el.newsGrid.className = 'news-layout-list';
+        } else if (mode === 'compact') {
+          el.newsGrid.className = 'news-layout-compact bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden';
+        } else if (mode === 'magazine') {
+          el.newsGrid.className = 'news-layout-magazine';
+        } else {
+          el.newsGrid.className = 'news-layout-cards3';
+        }
+
+        el.newsGrid.innerHTML = items.map((a, idx) => {
+          const isBookmarked = Boolean(state.bookmarks[a.id]);
+          const isRead = state.readIds.has(a.id);
+          const safeImg = sanitizeSafeUrl(a.image);
+          const displayTitle = (state.autoTranslate && a.lang === 'en' && a.titleTr) ? a.titleTr : a.title;
+          const displaySummary = (state.autoTranslate && a.lang === 'en' && a.summaryTr) ? a.summaryTr : a.summary;
+          const langBadge = a.lang === 'en'
+            ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 text-[10px] font-bold shrink-0">' + (a.titleTr && state.autoTranslate ? 'TR Çeviri' : 'EN') + '</span>'
+            : '';
+          const bookmarkBtn = '<button type="button" data-bookmark-id="' + escapeHtml(a.id) + '" class="p-1.5 -m-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition ' + (isBookmarked ? 'accent-text' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200') + '" title="' + (isBookmarked ? 'Kayıttan çıkar' : 'Daha sonra oku') + '" aria-label="Kaydet">' +
+            '<svg class="w-4 h-4" fill="' + (isBookmarked ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>' +
+          '</button>';
+
+          // 1. Kompakt Başlık Düzeni
+          if (mode === 'compact') {
+            return '<article data-open-id="' + escapeHtml(a.id) + '" class="group px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition ' + (isRead ? 'opacity-65' : '') + '">' +
+              '<div class="min-w-0 flex-1 space-y-0.5">' +
+                '<div class="flex items-center gap-2 text-[11px]">' +
+                  '<span class="font-semibold accent-text shrink-0">' + escapeHtml(a.sourceName) + '</span>' +
+                  '<span class="text-slate-400 shrink-0">' + escapeHtml(formatRelativeTime(a.pubDate)) + '</span>' +
+                  '<span class="hidden sm:inline px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px]">' + escapeHtml(CATEGORY_LABELS[a.category] || 'Gündem') + '</span>' +
+                  langBadge +
+                '</div>' +
+                '<h3 class="news-card-title font-semibold leading-snug text-slate-900 dark:text-slate-100 truncate">' + escapeHtml(displayTitle) + '</h3>' +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                (isRead ? '<span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium hidden sm:inline">Okundu</span>' : '') +
+                bookmarkBtn +
+              '</div>' +
+            '</article>';
+          }
+
+          // 2. Liste Düzeni (Solda görsel, sağda başlık + özet)
+          if (mode === 'list') {
+            const thumb = safeImg
+              ? '<div class="w-28 sm:w-44 shrink-0 bg-slate-100 dark:bg-slate-800 overflow-hidden"><img src="' + escapeHtml(safeImg) + '" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" onerror="this.parentElement.style.display=\'none\'" /></div>'
+              : '<div class="w-1.5 shrink-0 accent-bg"></div>';
+            return '<article data-open-id="' + escapeHtml(a.id) + '" class="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden flex cursor-pointer hover:shadow-md transition ' + (isRead ? 'opacity-70' : '') + '">' +
+              thumb +
+              '<div class="p-4 flex-1 min-w-0 flex flex-col justify-between gap-2">' +
+                '<div class="space-y-1.5">' +
+                  '<div class="flex items-center justify-between gap-2 text-[11px]">' +
+                    '<div class="flex items-center gap-1.5 min-w-0">' +
+                      '<span class="font-semibold accent-text truncate">' + escapeHtml(a.sourceName) + '</span>' +
+                      '<span class="text-slate-300 dark:text-slate-700">•</span>' +
+                      '<span class="text-slate-500 dark:text-slate-400 shrink-0">' + escapeHtml(formatRelativeTime(a.pubDate)) + '</span>' +
+                    '</div>' +
+                    bookmarkBtn +
+                  '</div>' +
+                  '<h3 class="news-card-title font-bold leading-snug text-slate-900 dark:text-slate-100 line-clamp-2">' + escapeHtml(displayTitle) + '</h3>' +
+                  (displaySummary ? '<p class="news-card-summary text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">' + escapeHtml(displaySummary) + '</p>' : '') +
+                '</div>' +
+                '<div class="flex items-center justify-between text-[11px] text-slate-400">' +
+                  '<div class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">' + escapeHtml(CATEGORY_LABELS[a.category] || 'Gündem') + '</span>' + langBadge + '</div>' +
+                  (isRead ? '<span class="text-emerald-600 dark:text-emerald-400 font-medium">Okundu</span>' : '<span class="accent-text font-medium">Oku →</span>') +
+                '</div>' +
+              '</div>' +
+            '</article>';
+          }
+
+          // 3. Dergi Düzeni: İlk haber büyük manşet (full-width)
+          const isFeatured = mode === 'magazine' && idx === 0;
+          if (isFeatured) {
+            const heroImg = safeImg
+              ? '<div class="md:w-1/2 aspect-video md:aspect-auto bg-slate-100 dark:bg-slate-800 overflow-hidden"><img src="' + escapeHtml(safeImg) + '" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300" onerror="this.parentElement.style.display=\'none\'" /></div>'
+              : '';
+            return '<article data-open-id="' + escapeHtml(a.id) + '" class="news-featured-span group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col md:flex-row cursor-pointer hover:shadow-lg transition ' + (isRead ? 'opacity-75' : '') + '">' +
+              heroImg +
+              '<div class="p-5 sm:p-7 flex-1 flex flex-col justify-center gap-3">' +
+                '<div class="flex items-center justify-between gap-2 text-xs">' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold accent-soft-bg">MANŞET</span>' +
+                    '<span class="font-semibold accent-text">' + escapeHtml(a.sourceName) + '</span>' +
+                    '<span class="text-slate-400">' + escapeHtml(formatRelativeTime(a.pubDate)) + '</span>' +
+                  '</div>' +
+                  bookmarkBtn +
+                '</div>' +
+                '<h3 class="news-card-featured-title font-extrabold leading-tight text-slate-900 dark:text-white">' + escapeHtml(displayTitle) + '</h3>' +
+                (displaySummary ? '<p class="news-card-summary text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">' + escapeHtml(displaySummary) + '</p>' : '') +
+                '<div class="pt-1 flex items-center gap-2 text-xs">' +
+                  '<span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">' + escapeHtml(CATEGORY_LABELS[a.category] || 'Gündem') + '</span>' +
+                  langBadge +
+                '</div>' +
+              '</div>' +
+            '</article>';
+          }
+
+          // 4. Kart Düzeni (3'lü veya İkili Sütun)
+          const imgBlock = safeImg
+            ? '<div class="aspect-video w-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><img src="' + escapeHtml(safeImg) + '" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300" onerror="this.parentElement.style.display=\'none\'" /></div>'
+            : '<div class="h-1.5 w-full accent-bg opacity-80"></div>';
+
+          return '<article data-open-id="' + escapeHtml(a.id) + '" class="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col cursor-pointer hover:shadow-md transition ' + (isRead ? 'opacity-70' : '') + '">' +
+            imgBlock +
+            '<div class="p-4 flex-1 flex flex-col gap-2">' +
+              '<div class="flex items-center justify-between gap-2 text-[11px]">' +
+                '<div class="flex items-center gap-1.5 min-w-0">' +
+                  '<span class="font-semibold accent-text truncate">' + escapeHtml(a.sourceName) + '</span>' +
+                  '<span class="text-slate-300 dark:text-slate-700">•</span>' +
+                  '<span class="text-slate-500 dark:text-slate-400 shrink-0">' + escapeHtml(formatRelativeTime(a.pubDate)) + '</span>' +
+                '</div>' +
+                bookmarkBtn +
+              '</div>' +
+              '<h3 class="news-card-title font-bold leading-snug text-slate-900 dark:text-slate-100 line-clamp-2">' + escapeHtml(displayTitle) + '</h3>' +
+              (displaySummary ? '<p class="news-card-summary text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3 flex-1">' + escapeHtml(displaySummary) + '</p>' : '<div class="flex-1"></div>') +
+              '<div class="pt-2 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">' + escapeHtml(CATEGORY_LABELS[a.category] || 'Gündem') + '</span>' +
+                  langBadge +
+                '</div>' +
+                (isRead ? '<span class="text-emerald-600 dark:text-emerald-400 font-medium">Okundu</span>' : '<span class="accent-text font-medium">Oku →</span>') +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      // ===== Yönetim Ekranı Render =====
+      function renderManagerSources() {
+        const q = state.mgrSearch.trim().toLocaleLowerCase('tr-TR');
+        const all = getAllSources().filter(s => {
+          if (state.mgrLangFilter !== 'all' && s.lang !== state.mgrLangFilter) return false;
+          if (q && !((s.name + ' ' + s.group + ' ' + (CATEGORY_LABELS[s.category] || '')).toLocaleLowerCase('tr-TR').includes(q))) return false;
+          return true;
+        });
+
+        const groups = {};
+        all.forEach(s => {
+          const g = s.group || 'Özel Kaynaklarım';
+          if (!groups[g]) groups[g] = [];
+          groups[g].push(s);
+        });
+
+        if (!all.length) {
+          el.mgrSourcesList.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">Aramanızla eşleşen kaynak bulunamadı.</div>';
+          return;
+        }
+
+        el.mgrSourcesList.innerHTML = Object.entries(groups).map(([gName, list]) => {
+          const activeInGroup = list.filter(s => state.enabledSourceIds.has(s.id)).length;
+          const cards = list.map(s => {
+            const on = state.enabledSourceIds.has(s.id);
+            const catHidden = state.hiddenCategories.has(s.category);
+            return '<div class="flex items-center justify-between gap-2 p-3 rounded-xl border ' + (on ? 'border-indigo-300 dark:border-indigo-800 bg-indigo-50/40 dark:bg-indigo-950/20' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900') + '">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<span class="text-xs font-semibold truncate">' + escapeHtml(s.name) + '</span>' +
+                  '<span class="text-[9px] px-1.5 py-0.2 rounded font-bold ' + (s.lang === 'en' ? 'bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500') + '">' + (s.lang === 'en' ? 'EN→TR' : 'TR') + '</span>' +
+                '</div>' +
+                '<div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">' + escapeHtml(CATEGORY_LABELS[s.category] || 'Gündem') + (catHidden ? ' • (Kategori gizli)' : '') + '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                (s.isCustom ? '<button type="button" data-delete-src="' + escapeHtml(s.id) + '" class="text-[11px] text-rose-500 hover:underline">Sil</button>' : '') +
+                '<button type="button" data-mgr-toggle-src="' + escapeHtml(s.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ' + (on ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300') + '">' + (on ? 'Aktif' : 'Pasif') + '</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+
+          return '<div class="space-y-2">' +
+            '<div class="flex items-center justify-between">' +
+              '<h4 class="text-xs font-bold text-slate-700 dark:text-slate-200">' + escapeHtml(gName) + ' <span class="text-slate-400 font-normal">(' + activeInGroup + '/' + list.length + ')</span></h4>' +
+              '<div class="flex gap-2 text-[11px]">' +
+                '<button type="button" data-group-on="' + escapeHtml(gName) + '" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Hepsini Aç</button>' +
+                '<button type="button" data-group-off="' + escapeHtml(gName) + '" class="text-slate-500 hover:underline">Kapat</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + cards + '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderManagerCategories() {
+        const editable = getOrderedEditableCategories();
+        const allSources = getAllSources();
+        el.mgrCategoriesList.innerHTML = editable.map((c, idx) => {
+          const isVisible = !state.hiddenCategories.has(c.id);
+          const count = allSources.filter(s => s.category === c.id).length;
+          const disUp = idx === 0 ? 'opacity-30 pointer-events-none' : 'hover:bg-slate-200 dark:hover:bg-slate-700';
+          const disDown = idx === editable.length - 1 ? 'opacity-30 pointer-events-none' : 'hover:bg-slate-200 dark:hover:bg-slate-700';
+          return '<div class="p-3.5 rounded-xl border ' + (isVisible ? 'border-emerald-300 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 opacity-75') + ' flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="text-sm font-bold truncate">' + escapeHtml(c.label) + '</div>' +
+              '<div class="text-[11px] text-slate-500 dark:text-slate-400">' + count + ' kaynak</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" data-move-cat="' + c.id + '" data-dir="-1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-bold transition ' + disUp + '" title="Yukarı taşı" aria-label="Yukarı taşı">↑</button>' +
+              '<button type="button" data-move-cat="' + c.id + '" data-dir="1" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-bold transition ' + disDown + '" title="Aşağı taşı" aria-label="Aşağı taşı">↓</button>' +
+              '<button type="button" data-toggle-cat="' + c.id + '" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ' + (isVisible ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300') + '">' + (isVisible ? 'Görünür' : 'Gizli') + '</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderManagerStats() {
+        el.cacheStatsText.textContent = Object.keys(state.transCache).length + ' çeviri önbellekte saklanıyor.';
+      }
+
+      function openManager(tab) {
+        state.mgrTab = tab || 'sources';
+        document.querySelectorAll('.mgr-tab').forEach(btn => {
+          const active = btn.getAttribute('data-mgr-tab') === state.mgrTab;
+          btn.className = active
+            ? 'mgr-tab px-3.5 py-2 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400'
+            : 'mgr-tab px-3.5 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+        });
+        el.mgrPanelSources.classList.toggle('hidden', state.mgrTab !== 'sources');
+        el.mgrPanelCategories.classList.toggle('hidden', state.mgrTab !== 'categories');
+        el.mgrPanelTranslation.classList.toggle('hidden', state.mgrTab !== 'translation');
+        renderManagerSources();
+        renderManagerCategories();
+        renderManagerStats();
+        el.managerModal.classList.remove('hidden');
+        el.managerModal.classList.add('flex');
+        syncBodyScrollLock();
+      }
+
+      function closeManager() {
+        el.managerModal.classList.add('hidden');
+        el.managerModal.classList.remove('flex');
+        syncBodyScrollLock();
+      }
+
+      function findArticleById(id) {
+        return state.bookmarks[id] || state.articles.find(a => a.id === id) || null;
+      }
+
+      function toggleBookmark(id) {
+        const article = findArticleById(id);
+        if (!article) return;
+        if (state.bookmarks[id]) {
+          delete state.bookmarks[id];
+          showToast('Kayıtlardan çıkarıldı.');
+        } else {
+          state.bookmarks[id] = article;
+          showToast('Daha sonra okumak üzere kaydedildi.');
+        }
+        writeStorage(STORAGE_KEYS.bookmarks, state.bookmarks);
+        if (state.activeReaderArticle && state.activeReaderArticle.id === id) {
+          el.readerBookmarkLabel.textContent = state.bookmarks[id] ? 'Kaydedildi' : 'Kaydet';
+        }
+        renderNews();
+      }
+
+      function openReader(id) {
+        const a = findArticleById(id);
+        if (!a) return;
+        state.activeReaderArticle = a;
+        state.readerOrigParagraphs = (a.fullTextParagraphs || state.fullTextCache[a.link] || (a.content || a.summary || '').split(/\n+/).map(p => p.trim()).filter(Boolean));
+        state.readerTrParagraphs = a.fullTextTrParagraphs || [];
+        state.readerLangMode = (a.lang === 'en' && state.autoTranslate) ? 'tr' : 'orig';
+
+        state.readIds.add(a.id);
+        writeStorage(STORAGE_KEYS.readIds, Array.from(state.readIds).slice(-600));
+
+        el.readerSource.textContent = a.sourceName;
+        el.readerCategory.textContent = CATEGORY_LABELS[a.category] || 'Gündem';
+        el.readerLangBadge.classList.toggle('hidden', a.lang !== 'en');
+        el.readerLangSwitchWrap.classList.toggle('hidden', a.lang !== 'en');
+        el.readerLangSwitchWrap.classList.toggle('inline-flex', a.lang === 'en');
+        el.readerTitle.textContent = (a.lang === 'en' && state.autoTranslate && a.titleTr) ? a.titleTr : a.title;
+        el.readerDate.textContent = formatRelativeTime(a.pubDate);
+
+        const safeImg = sanitizeSafeUrl(a.image);
+        if (safeImg) {
+          el.readerImage.src = safeImg;
+          el.readerImageWrap.classList.remove('hidden');
+        } else {
+          el.readerImageWrap.classList.add('hidden');
+          el.readerImage.src = '';
+        }
+
+        const initialText = (a.lang === 'en' && state.autoTranslate && a.summaryTr)
+          ? [a.summaryTr]
+          : ((a.content || a.summary || 'Bu haber için RSS özet metni paylaşılmamış.').split(/\n+/).map(p => p.trim()).filter(Boolean));
+        renderParagraphsIntoReader(initialText, a.lang === 'en' && state.autoTranslate && a.summaryTr ? 'RSS Özeti (Türkçe)' : 'RSS Özeti');
+        updateReaderLangSwitchUI();
+
+        el.readerFullStatus.classList.add('hidden');
+        el.readerFetchIcon.classList.remove('animate-spin-slow');
+        el.readerBtnFetchFull.disabled = false;
+        el.readerFetchLabel.textContent = 'Tam Metni Çek';
+        el.readerBookmarkLabel.textContent = state.bookmarks[a.id] ? 'Kaydedildi' : 'Kaydet';
+        el.readerExternalLink.href = sanitizeSafeUrl(a.link) || '#';
+
+        el.readerModal.classList.remove('hidden');
+        el.readerModal.classList.add('flex');
+        syncBodyScrollLock();
+        renderNews();
+
+        if (a.fullTextParagraphs || state.fullTextCache[a.link] || (state.autoFullText && a.link)) {
+          fetchArticleFullText(a, false);
+        }
+      }
+
+      function closeReader() {
+        state.readerRequestSeq++;
+        el.readerModal.classList.add('hidden');
+        el.readerModal.classList.remove('flex');
+        el.readerFullStatus.classList.add('hidden');
+        state.activeReaderArticle = null;
+        syncBodyScrollLock();
+      }
+
+      function copyText(text) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Link kopyalandı.')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Link kopyalandı.'); }
+        catch { showToast('Kopyalama başarısız.'); }
+        document.body.removeChild(ta);
+      }
+
+      function formatMMSS(sec) {
+        return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+      }
+
+      function resetCountdown() {
+        clearInterval(countdownTimer);
+        if (!state.autoRefreshSeconds) {
+          el.countdownBadge.classList.add('hidden');
+          return;
+        }
+        state.countdownLeft = state.autoRefreshSeconds;
+        el.countdownBadge.classList.remove('hidden');
+        el.countdownBadge.textContent = formatMMSS(state.countdownLeft);
+        countdownTimer = setInterval(() => {
+          if (state.isLoading) return;
+          state.countdownLeft--;
+          if (state.countdownLeft <= 0) refreshAllFeeds();
+          else el.countdownBadge.textContent = formatMMSS(state.countdownLeft);
+        }, 1000);
+      }
+
+      function setAutoRefresh(val) {
+        state.autoRefreshSeconds = Number(val) || 0;
+        writeStorage(STORAGE_KEYS.autoRefresh, state.autoRefreshSeconds);
+        el.autoRefreshSelect.value = String(state.autoRefreshSeconds);
+        el.autoRefreshSelectMobile.value = String(state.autoRefreshSeconds);
+        resetCountdown();
+      }
+
+      function syncAutoFullText(enabled, notify) {
+        state.autoFullText = Boolean(enabled);
+        el.toggleAutoFullText.checked = state.autoFullText;
+        el.toggleAutoFullTextReader.checked = state.autoFullText;
+        el.mgrToggleAutoFullText.checked = state.autoFullText;
+        writeStorage(STORAGE_KEYS.autoFullText, state.autoFullText);
+        if (notify) showToast(state.autoFullText ? 'Otomatik tam metin çekme aktif.' : 'Otomatik tam metin çekme pasif.');
+      }
+
+      function syncAutoTranslate(enabled, notify) {
+        state.autoTranslate = Boolean(enabled);
+        el.toggleAutoTranslate.checked = state.autoTranslate;
+        el.mgrToggleAutoTranslate.checked = state.autoTranslate;
+        writeStorage(STORAGE_KEYS.autoTranslate, state.autoTranslate);
+        if (notify) showToast(state.autoTranslate ? 'Otomatik Türkçe çeviri aktif.' : 'Otomatik Türkçe çeviri pasif.');
+        renderNews();
+        if (state.autoTranslate) translateFeedHeadlines();
+      }
+
+
+      // ===== Keşfet (Tam Ekran Rastgele Haber Kartları) =====
+      const DISCOVER_ANIM_TYPES = ['slide', 'blur', 'reveal'];
+      const DISCOVER_GRADIENTS = [
+        'from-indigo-900 via-slate-900 to-purple-950',
+        'from-sky-900 via-slate-900 to-indigo-950',
+        'from-emerald-900 via-slate-900 to-teal-950',
+        'from-rose-900 via-slate-900 to-slate-950',
+        'from-amber-900 via-slate-900 to-zinc-950',
+      ];
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function pickDiscoverAnim() {
+        if (DISCOVER_ANIM_TYPES.includes(state.discoverAnim)) return state.discoverAnim;
+        state.discoverAnim = 'slide';
+        return 'slide';
+      }
+
+      function buildDiscoverCardHtml(a) {
+        if (!a) {
+          return '<div class="w-full h-full rounded-3xl bg-slate-900 border border-white/10 p-8 flex flex-col items-center justify-center text-center gap-4">' +
+            '<div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-white/70">' +
+              '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7"/></svg>' +
+            '</div>' +
+            '<h3 class="text-xl font-bold">Keşfetmek için henüz haber yok</h3>' +
+            '<p class="text-sm text-white/65 max-w-sm">Ana ekranda Yenile butonuna basıp haberler yüklendikten sonra Keşfet modunda tam ekran rastgele gezinebilirsin.</p>' +
+            '<button type="button" id="btnDiscoverEmptyClose" class="px-5 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold hover:bg-slate-200 transition">Geri Dön</button>' +
+          '</div>';
+        }
+
+        const safeImg = sanitizeSafeUrl(a.image);
+        const displayTitle = (state.autoTranslate && a.lang === 'en' && a.titleTr) ? a.titleTr : a.title;
+        const displaySummary = (state.autoTranslate && a.lang === 'en' && a.summaryTr) ? a.summaryTr : a.summary;
+        const isBookmarked = Boolean(state.bookmarks[a.id]);
+        const grad = DISCOVER_GRADIENTS[Math.abs(state.discoverIndex) % DISCOVER_GRADIENTS.length];
+        const bgHtml = safeImg
+          ? '<img src="' + escapeHtml(safeImg) + '" alt="" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display=\'none\'" /><div class="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/25"></div>'
+          : '<div class="absolute inset-0 bg-gradient-to-br ' + grad + '"></div>';
+
+        return '<article class="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl border border-white/15 flex flex-col justify-end p-6 sm:p-8">' +
+          bgHtml +
+          '<div class="relative z-10 space-y-3.5">' +
+            '<div class="flex items-center gap-2 flex-wrap text-xs">' +
+              '<span class="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md font-semibold text-white">' + escapeHtml(a.sourceName) + '</span>' +
+              '<span class="px-2.5 py-1 rounded-full accent-bg font-semibold">' + escapeHtml(CATEGORY_LABELS[a.category] || 'Gündem') + '</span>' +
+              (a.lang === 'en' ? '<span class="px-2 py-1 rounded-full bg-sky-500/80 text-white text-[10px] font-bold">' + (a.titleTr && state.autoTranslate ? 'TR Çeviri' : 'EN') + '</span>' : '') +
+              '<span class="text-white/70">' + escapeHtml(formatRelativeTime(a.pubDate)) + '</span>' +
+            '</div>' +
+            '<h2 class="text-2xl sm:text-3xl font-extrabold leading-tight text-white drop-shadow">' + escapeHtml(displayTitle) + '</h2>' +
+            (displaySummary ? '<p class="text-sm sm:text-[15px] text-white/85 leading-relaxed line-clamp-4">' + escapeHtml(displaySummary) + '</p>' : '') +
+            '<div class="pt-2 flex flex-wrap items-center gap-2.5">' +
+              '<button type="button" data-discover-read="' + escapeHtml(a.id) + '" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-slate-950 hover:bg-slate-200 text-xs sm:text-sm font-bold transition shadow-lg">Tam Metni Oku →</button>' +
+              '<button type="button" data-discover-bookmark="' + escapeHtml(a.id) + '" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white text-xs sm:text-sm font-semibold transition">' +
+                '<svg class="w-4 h-4" fill="' + (isBookmarked ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>' +
+                (isBookmarked ? 'Kaydedildi' : 'Kaydet') +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function resetDiscoverSlotsPosition() {
+        const p = el.discoverCardPrev;
+        const c = el.discoverCardWrap;
+        const n = el.discoverCardNext;
+        [p, c, n].forEach(node => {
+          node.style.transition = 'none';
+          node.style.opacity = '1';
+          node.style.filter = '';
+          node.style.clipPath = '';
+        });
+        p.style.transform = 'translateY(-100%)';
+        c.style.transform = 'translateY(0%)';
+        n.style.transform = 'translateY(100%)';
+        c.style.zIndex = '2';
+        p.style.zIndex = '1';
+        n.style.zIndex = '1';
+        p.className = 'absolute inset-0 w-full h-full will-change-[transform,clip-path,opacity]';
+        c.className = 'absolute inset-0 w-full h-full will-change-[transform,clip-path,opacity]';
+        n.className = 'absolute inset-0 w-full h-full will-change-[transform,clip-path,opacity]';
+      }
+
+      function populateDiscoverSlots() {
+        const total = state.discoverQueue.length;
+        el.discoverCounter.textContent = total ? (state.discoverIndex + 1) + ' / ' + total : '0 / 0';
+        if (!total) {
+          el.discoverCardWrap.innerHTML = buildDiscoverCardHtml(null);
+          el.discoverCardPrev.innerHTML = '';
+          el.discoverCardNext.innerHTML = '';
+          const emptyBtn = document.getElementById('btnDiscoverEmptyClose');
+          if (emptyBtn) emptyBtn.addEventListener('click', closeDiscover);
+          return;
+        }
+        const prevIdx = (state.discoverIndex - 1 + total) % total;
+        const nextIdx = (state.discoverIndex + 1) % total;
+        el.discoverCardPrev.innerHTML = buildDiscoverCardHtml(state.discoverQueue[prevIdx]);
+        el.discoverCardWrap.innerHTML = buildDiscoverCardHtml(state.discoverQueue[state.discoverIndex]);
+        el.discoverCardNext.innerHTML = buildDiscoverCardHtml(state.discoverQueue[nextIdx]);
+      }
+
+      function renderDiscoverCard(direction, animType) {
+        populateDiscoverSlots();
+        resetDiscoverSlotsPosition();
+        if (animType && animType !== 'none' && animType !== 'slide') {
+          const inClass = 'd-anim-' + animType + '-in';
+          el.discoverCardWrap.classList.add(inClass);
+        }
+      }
+
+      function finishStackedSwipe(direction, durationMs) {
+        const total = state.discoverQueue.length;
+        if (!total || state.discoverAnimating) return;
+        state.discoverAnimating = true;
+        const dur = durationMs || 300;
+        const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+        const p = el.discoverCardPrev;
+        const c = el.discoverCardWrap;
+        const n = el.discoverCardNext;
+
+        [p, c, n].forEach(node => {
+          node.style.transition = 'transform ' + dur + 'ms ' + ease + ', opacity ' + dur + 'ms ease, filter ' + dur + 'ms ease';
+        });
+
+        if (direction === 'next') {
+          n.style.zIndex = '3';
+          c.style.transform = 'translateY(-100%)';
+          n.style.transform = 'translateY(0%)';
+          n.style.opacity = '1';
+          n.style.filter = 'blur(0px)';
+        } else {
+          p.style.zIndex = '3';
+          c.style.transform = 'translateY(100%)';
+          p.style.transform = 'translateY(0%)';
+          p.style.opacity = '1';
+          p.style.filter = 'blur(0px)';
+        }
+
+        setTimeout(() => {
+          state.discoverIndex = direction === 'prev'
+            ? (state.discoverIndex - 1 + total) % total
+            : (state.discoverIndex + 1) % total;
+          populateDiscoverSlots();
+          resetDiscoverSlotsPosition();
+          state.discoverAnimating = false;
+        }, dur + 20);
+      }
+
+      function stepDiscover(direction) {
+        const total = state.discoverQueue.length;
+        if (!total || state.discoverAnimating) return;
+        const animType = pickDiscoverAnim();
+
+        if (animType === 'slide') {
+          finishStackedSwipe(direction, 320);
+          return;
+        }
+
+        state.discoverAnimating = true;
+        const outClass = 'd-anim-' + animType + '-out';
+        el.discoverCardWrap.classList.add(outClass);
+
+        setTimeout(() => {
+          state.discoverIndex = direction === 'prev'
+            ? (state.discoverIndex - 1 + total) % total
+            : (state.discoverIndex + 1) % total;
+          renderDiscoverCard(direction, animType);
+          setTimeout(() => { state.discoverAnimating = false; }, 340);
+        }, 250);
+      }
+
+      function buildDiscoverQueue() {
+        const useCustomSrc = state.discoverSources.size > 0;
+        const useCustomCat = state.discoverCats.size > 0;
+        let pool = state.articles.filter(a => {
+          if (useCustomSrc) {
+            if (!state.discoverSources.has(a.sourceId)) return false;
+          } else {
+            if (!state.enabledSourceIds.has(a.sourceId)) return false;
+          }
+          if (useCustomCat) {
+            if (!state.discoverCats.has(a.category)) return false;
+          } else {
+            if (state.hiddenCategories.has(a.category)) return false;
+          }
+          return true;
+        });
+        if (!pool.length) pool = state.articles.slice();
+
+        // Her zaman taze haberleri öne çıkarmak için sıralama
+        const sorted = pool.slice().sort((a, b) => (b.pubDate || 0) - (a.pubDate || 0));
+        if (state.discoverOrder === 'newest') {
+          return sorted;
+        }
+        if (state.discoverOrder === 'random') {
+          return shuffleArray(sorted);
+        }
+        // 'latest_mix': En yeni 12 haberi kendi içinde hafif karıştır, kalanları da gruplu ekle
+        const topFresh = shuffleArray(sorted.slice(0, 12));
+        const nextBatch = shuffleArray(sorted.slice(12, 32));
+        const rest = shuffleArray(sorted.slice(32));
+        return [...topFresh, ...nextBatch, ...rest];
+      }
+
+      function renderDiscoverFilterUI() {
+        el.discoverOrderSelect.value = state.discoverOrder || 'latest_mix';
+        const editableCats = CATEGORIES.filter(c => !c.lock);
+        el.discoverFilterCats.innerHTML = editableCats.map(c => {
+          const active = state.discoverCats.has(c.id);
+          return '<button type="button" data-d-cat="' + c.id + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ' + (active ? 'accent-bg border-transparent' : 'bg-white/5 border-white/15 text-white/80 hover:bg-white/10') + '">' + escapeHtml(c.label) + '</button>';
+        }).join('');
+
+        const srcs = getAllSources().filter(s => {
+          if (state.discoverCats.size > 0 && !state.discoverCats.has(s.category)) return false;
+          return true;
+        });
+        el.discoverFilterSources.innerHTML = srcs.map(s => {
+          const checked = state.discoverSources.has(s.id) ? 'checked' : '';
+          return '<label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white/5 cursor-pointer text-xs">' +
+            '<span class="flex items-center gap-2 min-w-0"><input type="checkbox" data-d-src="' + escapeHtml(s.id) + '" ' + checked + ' class="w-3.5 h-3.5 rounded shrink-0" /><span class="truncate text-white/85">' + escapeHtml(s.name) + '</span></span>' +
+            '<span class="text-[10px] text-white/45 shrink-0">' + escapeHtml((CATEGORY_LABELS[s.category] || '').split(' ')[0]) + '</span>' +
+          '</label>';
+        }).join('');
+      }
+
+      function openDiscoverFilter() {
+        renderDiscoverFilterUI();
+        el.discoverFilterDrawer.classList.remove('hidden');
+        el.discoverFilterDrawer.classList.add('flex');
+      }
+
+      function closeDiscoverFilter() {
+        el.discoverFilterDrawer.classList.add('hidden');
+        el.discoverFilterDrawer.classList.remove('flex');
+      }
+
+      function openDiscover() {
+        state.discoverQueue = buildDiscoverQueue();
+        state.discoverIndex = 0;
+        el.discoverAnimSelect.value = DISCOVER_ANIM_TYPES.includes(state.discoverAnim) ? state.discoverAnim : 'slide';
+        el.discoverModal.classList.remove('hidden');
+        el.discoverModal.classList.add('flex');
+        syncBodyScrollLock();
+        renderDiscoverCard('next', pickDiscoverAnim());
+      }
+
+      function closeDiscover() {
+        el.discoverModal.classList.add('hidden');
+        el.discoverModal.classList.remove('flex');
+        syncBodyScrollLock();
+      }
+
+      function openDrawer() {
+        el.sidebar.classList.remove('-translate-x-full');
+        el.drawerBackdrop.classList.remove('hidden');
+        syncBodyScrollLock();
+      }
+      function closeDrawer() {
+        el.sidebar.classList.add('-translate-x-full');
+        el.drawerBackdrop.classList.add('hidden');
+        syncBodyScrollLock();
+      }
+
+      function openAddRss() {
+        el.addRssError.classList.add('hidden');
+        el.addRssModal.classList.remove('hidden');
+        el.addRssModal.classList.add('flex');
+        syncBodyScrollLock();
+      }
+      function closeAddRss() {
+        el.addRssModal.classList.add('hidden');
+        el.addRssModal.classList.remove('flex');
+        el.addRssForm.reset();
+        syncBodyScrollLock();
+      }
+
+      // ===== Olay Dinleyicileri =====
+      el.btnTheme.addEventListener('click', openAppearance);
+      el.btnCloseAppearance.addEventListener('click', closeAppearance);
+      el.btnDoneAppearance.addEventListener('click', closeAppearance);
+      el.appearanceModal.addEventListener('click', e => { if (e.target === el.appearanceModal) closeAppearance(); });
+
+      document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.getAttribute('data-theme-choice');
+          writeStorage(STORAGE_KEYS.theme, state.theme);
+          applyTheme();
+      applyFontScale();
+      applyAccentColor();
+          updateAppearanceButtonsUI();
+        });
+      });
+
+      el.fontScaleSlider.addEventListener('input', e => {
+        state.fontScale = Number(e.target.value) || 1;
+        writeStorage(STORAGE_KEYS.fontScale, state.fontScale);
+        applyFontScale();
+      });
+
+      el.accentPresets.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-accent-hex]');
+        if (!btn) return;
+        state.accentColor = btn.getAttribute('data-accent-hex');
+        writeStorage(STORAGE_KEYS.accentColor, state.accentColor);
+        applyAccentColor();
+      });
+
+      el.accentColorPicker.addEventListener('input', e => {
+        state.accentColor = e.target.value;
+        writeStorage(STORAGE_KEYS.accentColor, state.accentColor);
+        applyAccentColor();
+      });
+
+      const LAYOUT_LABELS = {
+        cards3: "3'lü Kart",
+        cards2: 'İkili Sütun',
+        list: 'Liste',
+        compact: 'Kompakt Başlık',
+        magazine: 'Dergi (Geniş Manşet)',
+      };
+
+      el.layoutChoices.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-layout]');
+        if (!btn) return;
+        state.layoutMode = btn.getAttribute('data-layout');
+        writeStorage(STORAGE_KEYS.layoutMode, state.layoutMode);
+        updateAppearanceButtonsUI();
+        renderNews();
+        showToast('Düzen değiştirildi: ' + (LAYOUT_LABELS[state.layoutMode] || state.layoutMode));
+      });
+
+      el.btnResetAppearance.addEventListener('click', () => {
+        state.theme = 'system';
+        state.fontScale = 1;
+        state.accentColor = '#4f46e5';
+        state.layoutMode = 'magazine';
+        writeStorage(STORAGE_KEYS.theme, state.theme);
+        writeStorage(STORAGE_KEYS.fontScale, state.fontScale);
+        writeStorage(STORAGE_KEYS.accentColor, state.accentColor);
+        writeStorage(STORAGE_KEYS.layoutMode, state.layoutMode);
+        applyTheme();
+        applyFontScale();
+        applyAccentColor();
+        updateAppearanceButtonsUI();
+        renderNews();
+        showToast('Görünüm ayarları varsayılana döndü.');
+      });
+      el.btnRefresh.addEventListener('click', refreshAllFeeds);
+      el.btnEmptyRefresh.addEventListener('click', refreshAllFeeds);
+      el.btnOpenDrawer.addEventListener('click', openDrawer);
+      el.btnCloseDrawer.addEventListener('click', closeDrawer);
+      el.drawerBackdrop.addEventListener('click', closeDrawer);
+      el.btnOpenManager.addEventListener('click', () => openManager('sources'));
+      el.btnOpenManagerSide.addEventListener('click', () => { closeDrawer(); openManager('sources'); });
+      el.btnCloseManager.addEventListener('click', closeManager);
+      el.btnMgrSaveAndRefresh.addEventListener('click', () => { closeManager(); refreshAllFeeds(); });
+      el.managerModal.addEventListener('click', e => { if (e.target === el.managerModal) closeManager(); });
+
+      document.querySelectorAll('.mgr-tab').forEach(btn => {
+        btn.addEventListener('click', () => openManager(btn.getAttribute('data-mgr-tab')));
+      });
+
+      el.mgrSourceSearch.addEventListener('input', e => {
+        state.mgrSearch = e.target.value;
+        renderManagerSources();
+      });
+
+      document.querySelectorAll('.mgr-lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mgrLangFilter = btn.getAttribute('data-lang-filter');
+          document.querySelectorAll('.mgr-lang-btn').forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'mgr-lang-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 font-semibold shadow-xs'
+              : 'mgr-lang-btn px-2.5 py-1 rounded-lg font-medium text-slate-500';
+          });
+          renderManagerSources();
+        });
+      });
+
+      el.mgrSourcesList.addEventListener('click', e => {
+        const tBtn = e.target.closest('button[data-mgr-toggle-src]');
+        if (tBtn) {
+          const id = tBtn.getAttribute('data-mgr-toggle-src');
+          if (state.enabledSourceIds.has(id)) state.enabledSourceIds.delete(id);
+          else state.enabledSourceIds.add(id);
+          writeStorage(STORAGE_KEYS.enabledSources, Array.from(state.enabledSourceIds));
+          renderManagerSources();
+          renderSourcesSidebar();
+          renderNews();
+          return;
+        }
+        const gOn = e.target.closest('button[data-group-on]');
+        if (gOn) {
+          const g = gOn.getAttribute('data-group-on');
+          getAllSources().filter(s => (s.group || 'Özel Kaynaklarım') === g).forEach(s => state.enabledSourceIds.add(s.id));
+          writeStorage(STORAGE_KEYS.enabledSources, Array.from(state.enabledSourceIds));
+          renderManagerSources();
+          renderSourcesSidebar();
+          renderNews();
+          return;
+        }
+        const gOff = e.target.closest('button[data-group-off]');
+        if (gOff) {
+          const g = gOff.getAttribute('data-group-off');
+          getAllSources().filter(s => (s.group || 'Özel Kaynaklarım') === g).forEach(s => state.enabledSourceIds.delete(s.id));
+          writeStorage(STORAGE_KEYS.enabledSources, Array.from(state.enabledSourceIds));
+          renderManagerSources();
+          renderSourcesSidebar();
+          renderNews();
+          return;
+        }
+        const del = e.target.closest('button[data-delete-src]');
+        if (del) {
+          const id = del.getAttribute('data-delete-src');
+          state.customSources = state.customSources.filter(s => s.id !== id);
+          state.enabledSourceIds.delete(id);
+          writeStorage(STORAGE_KEYS.customSources, state.customSources);
+          writeStorage(STORAGE_KEYS.enabledSources, Array.from(state.enabledSourceIds));
+          renderManagerSources();
+          renderSourcesSidebar();
+          renderNews();
+          showToast('Özel kaynak silindi.');
+        }
+      });
+
+      el.mgrCategoriesList.addEventListener('click', e => {
+        const moveBtn = e.target.closest('button[data-move-cat]');
+        if (moveBtn) {
+          const catId = moveBtn.getAttribute('data-move-cat');
+          const dir = Number(moveBtn.getAttribute('data-dir'));
+          const order = getOrderedEditableCategories().map(c => c.id);
+          const idx = order.indexOf(catId);
+          const newIdx = idx + dir;
+          if (idx >= 0 && newIdx >= 0 && newIdx < order.length) {
+            [order[idx], order[newIdx]] = [order[newIdx], order[idx]];
+            state.categoryOrder = order;
+            writeStorage(STORAGE_KEYS.categoryOrder, state.categoryOrder);
+            renderManagerCategories();
+            renderCategoryTabs();
+          }
+          return;
+        }
+        const btn = e.target.closest('button[data-toggle-cat]');
+        if (!btn) return;
+        const catId = btn.getAttribute('data-toggle-cat');
+        if (state.hiddenCategories.has(catId)) {
+          state.hiddenCategories.delete(catId);
+          showToast((CATEGORY_LABELS[catId] || catId) + ' kategorisi tekrar görünür.');
+        } else {
+          state.hiddenCategories.add(catId);
+          showToast((CATEGORY_LABELS[catId] || catId) + ' kategorisi gizlendi.');
+        }
+        writeStorage(STORAGE_KEYS.hiddenCategories, Array.from(state.hiddenCategories));
+        renderManagerCategories();
+        renderSourcesSidebar();
+        renderNews();
+      });
+
+      el.btnMgrAddRss.addEventListener('click', openAddRss);
+      el.btnClearTransCache.addEventListener('click', () => {
+        state.transCache = {};
+        writeStorage(STORAGE_KEYS.transCache, {});
+        state.articles.forEach(a => { delete a.titleTr; delete a.summaryTr; delete a.fullTextTrParagraphs; });
+        renderManagerStats();
+        renderNews();
+        showToast('Çeviri önbelleği temizlendi.');
+      });
+
+      function updateSearchDot() {
+        el.searchActiveDot.classList.toggle('hidden', !state.searchQuery.trim());
+      }
+
+      function openSearchBox() {
+        el.searchExpandBox.classList.add('is-open');
+        // Kullanıcı tıklaması içinde senkron odaklan => mobilde klavye anında açılır
+        el.searchInput.focus();
+        if (el.searchInput.value) {
+          el.searchInput.select();
+          try { el.searchInput.setSelectionRange(0, el.searchInput.value.length); } catch {}
+        }
+      }
+
+      function closeSearchBox() {
+        el.searchExpandBox.classList.remove('is-open');
+        el.searchInput.blur();
+        updateSearchDot();
+      }
+
+      el.btnToggleSearch.addEventListener('click', () => {
+        if (el.searchExpandBox.classList.contains('is-open')) {
+          el.searchInput.focus();
+          if (el.searchInput.value) {
+            el.searchInput.select();
+            try { el.searchInput.setSelectionRange(0, el.searchInput.value.length); } catch {}
+          }
+        } else {
+          openSearchBox();
+        }
+      });
+
+      el.searchInput.addEventListener('focus', () => {
+        if (el.searchInput.value) {
+          setTimeout(() => {
+            try { el.searchInput.select(); } catch {}
+          }, 0);
+        }
+      });
+
+      el.btnCloseSearch.addEventListener('click', () => {
+        if (el.searchInput.value) {
+          el.searchInput.value = '';
+          state.searchQuery = '';
+          updateSearchDot();
+          renderNews();
+        }
+        closeSearchBox();
+      });
+
+      el.searchInput.addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        updateSearchDot();
+        renderNews();
+      });
+
+      el.searchInput.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeSearchBox();
+      });
+
+      el.searchInput.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (document.activeElement !== el.searchInput && document.activeElement !== el.btnCloseSearch && !el.searchInput.value.trim()) {
+            closeSearchBox();
+          }
+        }, 120);
+      });
+      el.autoRefreshSelect.addEventListener('change', e => setAutoRefresh(e.target.value));
+      el.autoRefreshSelectMobile.addEventListener('change', e => setAutoRefresh(e.target.value));
+
+      el.toggleHideRead.checked = state.hideRead;
+      el.toggleHideRead.addEventListener('change', e => {
+        state.hideRead = e.target.checked;
+        writeStorage(STORAGE_KEYS.hideRead, state.hideRead);
+        renderNews();
+      });
+
+      el.toggleAutoFullText.addEventListener('change', e => syncAutoFullText(e.target.checked, true));
+      el.toggleAutoFullTextReader.addEventListener('change', e => syncAutoFullText(e.target.checked, true));
+      el.mgrToggleAutoFullText.addEventListener('change', e => syncAutoFullText(e.target.checked, true));
+      el.toggleAutoTranslate.addEventListener('change', e => syncAutoTranslate(e.target.checked, true));
+      el.mgrToggleAutoTranslate.addEventListener('change', e => syncAutoTranslate(e.target.checked, true));
+
+      el.categoryTabs.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-cat]');
+        if (!btn) return;
+        state.activeCategory = btn.getAttribute('data-cat');
+        renderNews();
+        if (state.autoTranslate) translateFeedHeadlines();
+      });
+
+      el.sourceGroupsContainer.addEventListener('change', e => {
+        const input = e.target.closest('input[data-src-id]');
+        if (!input) return;
+        const id = input.getAttribute('data-src-id');
+        if (input.checked) state.enabledSourceIds.add(id);
+        else state.enabledSourceIds.delete(id);
+        writeStorage(STORAGE_KEYS.enabledSources, Array.from(state.enabledSourceIds));
+        renderSourcesSidebar();
+        renderNews();
+      });
+
+      el.sourceGroupsContainer.addEventListener('click', e => {
+        const delBtn = e.target.closest('button[data-delete-src]');
+        if (!delBtn) return;
+        const id = delBtn.getAttribute('data-delete-src');
+        state.customSources = state.customSources.filter(s => s.id !== id);
+        state.enabledSourceIds.delete(id);
+        writeStorage(STORAGE_KEYS.customSources, state.customSources);
+        writeStorage(STORAGE_KEYS.enabledSources, Array.from(state.enabledSourceIds));
+        renderSourcesSidebar();
+        renderNews();
+        showToast('Özel kaynak silindi.');
+      });
+
+      el.btnSelectStarter.addEventListener('click', () => {
+        state.enabledSourceIds = new Set(DEFAULT_SOURCES.filter(s => s.starter).map(s => s.id));
+        writeStorage(STORAGE_KEYS.enabledSources, Array.from(state.enabledSourceIds));
+        renderSourcesSidebar();
+        renderNews();
+      });
+      el.btnSelectAll.addEventListener('click', () => {
+        state.enabledSourceIds = new Set(getAllSources().map(s => s.id));
+        writeStorage(STORAGE_KEYS.enabledSources, Array.from(state.enabledSourceIds));
+        renderSourcesSidebar();
+        renderNews();
+      });
+      el.btnSelectNone.addEventListener('click', () => {
+        state.enabledSourceIds.clear();
+        writeStorage(STORAGE_KEYS.enabledSources, []);
+        renderSourcesSidebar();
+        renderNews();
+      });
+
+      el.muteForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const raw = el.muteInput.value.trim();
+        if (!raw) return;
+        let added = 0;
+        raw.split(',').map(s => s.trim()).filter(Boolean).forEach(w => {
+          if (!state.mutedWords.some(m => m.toLocaleLowerCase('tr-TR') === w.toLocaleLowerCase('tr-TR'))) {
+            state.mutedWords.push(w);
+            added++;
+          }
+        });
+        el.muteInput.value = '';
+        if (added > 0) {
+          writeStorage(STORAGE_KEYS.mutedWords, state.mutedWords);
+          renderMutedWords();
+          renderNews();
+          showToast(added + ' kelime gizlendi.');
+        }
+      });
+      el.mutedChips.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-unmute]');
+        if (!btn) return;
+        state.mutedWords = state.mutedWords.filter(w => w !== btn.getAttribute('data-unmute'));
+        writeStorage(STORAGE_KEYS.mutedWords, state.mutedWords);
+        renderMutedWords();
+        renderNews();
+      });
+
+      el.newsGrid.addEventListener('click', e => {
+        const bmBtn = e.target.closest('button[data-bookmark-id]');
+        if (bmBtn) { e.stopPropagation(); toggleBookmark(bmBtn.getAttribute('data-bookmark-id')); return; }
+        const card = e.target.closest('article[data-open-id]');
+        if (card) openReader(card.getAttribute('data-open-id'));
+      });
+
+      el.btnClearFilters.addEventListener('click', () => {
+        state.searchQuery = '';
+        el.searchInput.value = '';
+        updateSearchDot();
+        state.activeCategory = 'tumu';
+        state.hideRead = false;
+        el.toggleHideRead.checked = false;
+        writeStorage(STORAGE_KEYS.hideRead, false);
+        renderNews();
+      });
+
+      el.btnErrorDetails.addEventListener('click', () => el.errorPanel.classList.toggle('hidden'));
+      el.btnCloseErrorPanel.addEventListener('click', () => el.errorPanel.classList.add('hidden'));
+
+      el.btnCloseReader.addEventListener('click', closeReader);
+      el.readerModal.addEventListener('click', e => { if (e.target === el.readerModal) closeReader(); });
+      el.readerBtnBookmark.addEventListener('click', () => { if (state.activeReaderArticle) toggleBookmark(state.activeReaderArticle.id); });
+      el.readerBtnCopy.addEventListener('click', () => { if (state.activeReaderArticle) copyText(state.activeReaderArticle.link); });
+      el.readerBtnFetchFull.addEventListener('click', () => { if (state.activeReaderArticle) fetchArticleFullText(state.activeReaderArticle, true); });
+      el.btnReaderViewTR.addEventListener('click', () => {
+        state.readerLangMode = 'tr';
+        updateReaderLangSwitchUI();
+      });
+      el.btnReaderViewOrig.addEventListener('click', () => {
+        state.readerLangMode = 'orig';
+        updateReaderLangSwitchUI();
+      });
+
+      el.btnOpenAddRss.addEventListener('click', openAddRss);
+      el.btnCloseAddRss.addEventListener('click', closeAddRss);
+      el.btnCancelAddRss.addEventListener('click', closeAddRss);
+      el.addRssModal.addEventListener('click', e => { if (e.target === el.addRssModal) closeAddRss(); });
+      el.addRssForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = el.rssNameInput.value.trim();
+        const url = el.rssUrlInput.value.trim();
+        const category = el.rssCategoryInput.value;
+        const lang = el.rssLangInput.value;
+        if (!url.startsWith('https://') && !url.startsWith('http://')) {
+          el.addRssError.textContent = 'Lütfen https:// ile başlayan geçerli bir RSS adresi girin.';
+          el.addRssError.classList.remove('hidden');
+          return;
+        }
+        const id = 'custom-' + Date.now().toString(36);
+        state.customSources.push({ id, name, group: 'Özel Kaynaklarım', category, lang, url, isCustom: true });
+        state.enabledSourceIds.add(id);
+        writeStorage(STORAGE_KEYS.customSources, state.customSources);
+        writeStorage(STORAGE_KEYS.enabledSources, Array.from(state.enabledSourceIds));
+        closeAddRss();
+        renderSourcesSidebar();
+        renderManagerSources();
+        showToast(name + ' eklendi. Yenileniyor...');
+        refreshAllFeeds();
+      });
+
+      // Keşfet Olayları
+      el.btnOpenDiscover.addEventListener('click', openDiscover);
+      el.btnCloseDiscover.addEventListener('click', closeDiscover);
+      el.btnDiscoverNext.addEventListener('click', () => stepDiscover('next'));
+      el.btnDiscoverPrev.addEventListener('click', () => stepDiscover('prev'));
+      el.discoverAnimSelect.addEventListener('change', e => {
+        state.discoverAnim = e.target.value;
+        writeStorage(STORAGE_KEYS.discoverAnim, state.discoverAnim);
+        showToast('Geçiş animasyonu güncellendi.');
+      });
+
+      el.discoverCardWrap.addEventListener('click', e => {
+        const readBtn = e.target.closest('button[data-discover-read]');
+        if (readBtn) {
+          const id = readBtn.getAttribute('data-discover-read');
+          openReader(id);
+          return;
+        }
+        const bmBtn = e.target.closest('button[data-discover-bookmark]');
+        if (bmBtn) {
+          const id = bmBtn.getAttribute('data-discover-bookmark');
+          toggleBookmark(id);
+          renderDiscoverCard('next', 'fade');
+        }
+      });
+
+      let touchStartY = 0;
+      let touchDragging = false;
+      let wheelCooldown = 0;
+
+      el.discoverStage.addEventListener('touchstart', e => {
+        if (state.discoverAnimating || !state.discoverQueue.length || !el.discoverFilterDrawer.classList.contains('hidden')) return;
+        if (e.target.closest('button, a, select, input')) return;
+        touchStartY = e.touches[0].clientY;
+        touchDragging = true;
+        [el.discoverCardPrev, el.discoverCardWrap, el.discoverCardNext].forEach(node => {
+          node.style.transition = 'none';
+        });
+      }, { passive: true });
+
+      el.discoverStage.addEventListener('touchmove', e => {
+        if (!touchDragging || state.discoverAnimating) return;
+        const dy = e.touches[0].clientY - touchStartY;
+        if (Math.abs(dy) > 5) e.preventDefault();
+        const vh = Math.max(260, el.discoverViewport.clientHeight || 520);
+        const progress = Math.min(1, Math.abs(dy) / vh);
+        const mode = state.discoverAnim === 'mixed' ? 'slide' : state.discoverAnim;
+        const p = el.discoverCardPrev;
+        const c = el.discoverCardWrap;
+        const n = el.discoverCardNext;
+        const incoming = dy < 0 ? n : p;
+        const idle = dy < 0 ? p : n;
+
+        idle.style.transform = dy < 0 ? 'translateY(-100%)' : 'translateY(100%)';
+        incoming.style.zIndex = '1';
+        c.style.zIndex = '2';
+
+        if (mode === 'fade') {
+          c.style.transform = 'translateY(0%)';
+          c.style.opacity = String(1 - progress);
+          incoming.style.transform = 'translateY(0%)';
+          incoming.style.opacity = String(progress);
+        } else if (mode === 'zoom') {
+          c.style.transform = 'scale(' + (1 - progress * 0.14) + ')';
+          c.style.opacity = String(1 - progress * 0.9);
+          incoming.style.transform = 'scale(' + (0.88 + progress * 0.12) + ')';
+          incoming.style.opacity = String(progress);
+        } else if (mode === 'blur') {
+          c.style.transform = 'translateY(' + (dy * 0.15) + 'px)';
+          c.style.filter = 'blur(' + (progress * 14) + 'px)';
+          c.style.opacity = String(1 - progress);
+          incoming.style.transform = 'translateY(0%)';
+          incoming.style.filter = 'blur(' + ((1 - progress) * 14) + 'px)';
+          incoming.style.opacity = String(progress);
+        } else if (mode === 'reveal') {
+          // Perde Açılımı: parmak hızına birebir duyarlı anlık perde açılışı
+          const revealProgress = Math.min(1, Math.abs(dy) / (vh * 0.5));
+          c.style.transition = 'none';
+          incoming.style.transition = 'none';
+          c.style.zIndex = '1';
+          c.style.transform = 'scale(' + (1 - revealProgress * 0.05) + ')';
+          c.style.opacity = String(Math.max(0.4, 1 - revealProgress * 0.6));
+          incoming.style.zIndex = '3';
+          incoming.style.transform = 'translateY(0%)';
+          incoming.style.opacity = '1';
+          const pct = Math.max(0, Math.min(100, (1 - revealProgress) * 100));
+          incoming.style.clipPath = dy < 0
+            ? 'inset(' + pct + '% 0 0 0 round 24px)'
+            : 'inset(0 0 ' + pct + '% 0 round 24px)';
+        } else {
+          // Kaydırma: Gerçek Instagram Reels gibi mevcut kart giderken alttaki kart canlı görünür
+          c.style.transform = 'translateY(' + dy + 'px)';
+          c.style.opacity = '1';
+          c.style.clipPath = '';
+          incoming.style.clipPath = '';
+          if (dy < 0) {
+            n.style.transform = 'translateY(calc(100% + ' + dy + 'px))';
+            n.style.opacity = '1';
+          } else {
+            p.style.transform = 'translateY(calc(-100% + ' + dy + 'px))';
+            p.style.opacity = '1';
+          }
+        }
+      }, { passive: false });
+
+      el.discoverStage.addEventListener('touchend', e => {
+        if (!touchDragging) return;
+        touchDragging = false;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        const vh = Math.max(260, el.discoverViewport.clientHeight || 520);
+        const threshold = Math.min(90, vh * 0.16);
+        if (Math.abs(dy) > threshold) {
+          const mode = state.discoverAnim === 'mixed' ? 'slide' : state.discoverAnim;
+          if (mode === 'reveal') {
+            const direction = dy < 0 ? 'next' : 'prev';
+            const total = state.discoverQueue.length;
+            const incoming = direction === 'next' ? el.discoverCardNext : el.discoverCardPrev;
+            state.discoverAnimating = true;
+            incoming.style.transition = 'clip-path 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
+            incoming.style.clipPath = 'inset(0 0 0 0 round 24px)';
+            setTimeout(() => {
+              state.discoverIndex = direction === 'prev'
+                ? (state.discoverIndex - 1 + total) % total
+                : (state.discoverIndex + 1) % total;
+              populateDiscoverSlots();
+              resetDiscoverSlotsPosition();
+              state.discoverAnimating = false;
+            }, 195);
+          } else {
+            finishStackedSwipe(dy < 0 ? 'next' : 'prev', 260);
+          }
+        } else {
+          const p = el.discoverCardPrev;
+          const c = el.discoverCardWrap;
+          const n = el.discoverCardNext;
+          [p, c, n].forEach(node => {
+            node.style.transition = 'transform 0.26s cubic-bezier(0.22,1,0.36,1), opacity 0.24s ease, filter 0.24s ease';
+          });
+          p.style.transform = 'translateY(-100%)';
+          c.style.transform = 'translateY(0%)';
+          n.style.transform = 'translateY(100%)';
+          c.style.opacity = '1';
+          p.style.opacity = '1';
+          n.style.opacity = '1';
+          c.style.filter = '';
+          p.style.filter = '';
+          n.style.filter = '';
+          setTimeout(() => resetDiscoverSlotsPosition(), 280);
+        }
+      }, { passive: true });
+
+      // Keşfet Filtre Paneli Olayları
+      el.btnDiscoverFilters.addEventListener('click', openDiscoverFilter);
+      el.btnCloseDiscoverFilter.addEventListener('click', closeDiscoverFilter);
+      el.discoverFilterDrawer.addEventListener('click', e => { if (e.target === el.discoverFilterDrawer) closeDiscoverFilter(); });
+      el.discoverOrderSelect.addEventListener('change', e => {
+        state.discoverOrder = e.target.value;
+        writeStorage(STORAGE_KEYS.discoverOrder, state.discoverOrder);
+      });
+      el.discoverFilterCats.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-d-cat]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-d-cat');
+        if (state.discoverCats.has(id)) state.discoverCats.delete(id);
+        else state.discoverCats.add(id);
+        writeStorage(STORAGE_KEYS.discoverCats, Array.from(state.discoverCats));
+        renderDiscoverFilterUI();
+      });
+      el.discoverFilterSources.addEventListener('change', e => {
+        const inp = e.target.closest('input[data-d-src]');
+        if (!inp) return;
+        const id = inp.getAttribute('data-d-src');
+        if (inp.checked) state.discoverSources.add(id);
+        else state.discoverSources.delete(id);
+        writeStorage(STORAGE_KEYS.discoverSources, Array.from(state.discoverSources));
+      });
+      el.btnDiscoverCatAll.addEventListener('click', () => {
+        state.discoverCats.clear();
+        writeStorage(STORAGE_KEYS.discoverCats, []);
+        renderDiscoverFilterUI();
+      });
+      el.btnDiscoverSrcAll.addEventListener('click', () => {
+        state.discoverSources = new Set(getAllSources().map(s => s.id));
+        writeStorage(STORAGE_KEYS.discoverSources, Array.from(state.discoverSources));
+        renderDiscoverFilterUI();
+      });
+      el.btnDiscoverSrcClear.addEventListener('click', () => {
+        state.discoverSources.clear();
+        writeStorage(STORAGE_KEYS.discoverSources, []);
+        renderDiscoverFilterUI();
+      });
+      el.btnApplyDiscoverFilter.addEventListener('click', () => {
+        state.discoverQueue = buildDiscoverQueue();
+        state.discoverIndex = 0;
+        closeDiscoverFilter();
+        renderDiscoverCard('next', pickDiscoverAnim());
+        showToast('Keşfet akışı güncellendi.');
+      });
+      el.discoverStage.addEventListener('wheel', e => {
+        e.preventDefault();
+        const now = Date.now();
+        if (now - wheelCooldown < 550) return;
+        if (Math.abs(e.deltaY) > 25) {
+          wheelCooldown = now;
+          stepDiscover(e.deltaY > 0 ? 'next' : 'prev');
+        }
+      }, { passive: false });
+
+      document.addEventListener('keydown', e => {
+        if (!el.discoverModal.classList.contains('hidden') && el.readerModal.classList.contains('hidden')) {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+            e.preventDefault();
+            stepDiscover('next');
+            return;
+          }
+          if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stepDiscover('prev');
+            return;
+          }
+        }
+        if (e.key === 'Escape') {
+          if (!el.readerModal.classList.contains('hidden')) { closeReader(); return; }
+          closeDiscover();
+          closeAddRss();
+          closeManager();
+          closeAppearance();
+          closeDrawer();
+        }
+      });
+
+      // Yukarı Çık Butonu
+      function updateScrollTopBtn() {
+        const show = window.scrollY > 320;
+        el.btnScrollTop.classList.toggle('opacity-0', !show);
+        el.btnScrollTop.classList.toggle('translate-y-3', !show);
+        el.btnScrollTop.classList.toggle('pointer-events-none', !show);
+      }
+      window.addEventListener('scroll', updateScrollTopBtn, { passive: true });
+      el.btnScrollTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Başlangıç
+      applyTheme();
+      syncAutoFullText(state.autoFullText, false);
+      syncAutoTranslate(state.autoTranslate, false);
+      el.autoRefreshSelect.value = String(state.autoRefreshSeconds);
+      el.autoRefreshSelectMobile.value = String(state.autoRefreshSeconds);
+      renderSourcesSidebar();
+      renderMutedWords();
+      updateStatusUI();
+      renderNews();
+      resetCountdown();
+
+      if (!state.articles.length || !state.lastUpdated || (Date.now() - state.lastUpdated > 10 * 60 * 1000)) {
+        refreshAllFeeds();
+      } else if (state.autoTranslate) {
+        translateFeedHeadlines();
+      }
+    })();
+  </script>
+</body>
+</html>

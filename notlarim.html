@@ -457,6 +457,28 @@ html[data-theme="light"] .overlay{background:rgba(15,23,42,0.34)}
   flex:1;min-width:0;border:0;background:transparent;
   color:var(--text);font-size:0.95rem;padding:4px 4px;outline:none;
 }
+.dli-chk{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:34px;min-height:34px;margin:-4px 0 -4px -6px;
+  border:0;background:transparent;font-size:1.15rem;cursor:pointer;
+  border-radius:10px;flex-shrink:0;padding:0;
+}
+.dli-chk:active{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.li-act-stars{display:flex;align-items:center;gap:6px}
+.li-act-stars button{
+  border:1px solid var(--border);background:var(--surface2);
+  border-radius:10px;width:40px;height:38px;font-size:1.25rem;
+  color:var(--text3);cursor:pointer;display:grid;place-items:center;padding:0;
+  transition:transform .1s,color .1s,border-color .1s,background .1s;
+}
+.li-act-stars button.on{
+  color:var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 50%,transparent);
+  background:var(--accent-soft);
+}
+.li-act-stars button:active{transform:scale(0.92)}
+.li-act-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.li-act-grid .btn{padding:0 6px;font-size:0.78rem;height:38px;justify-content:center;gap:4px}
 .detail-li{
   display:flex;align-items:center;gap:9px;
   padding:10px 12px;border-radius:12px;border:1px solid var(--border);
@@ -585,7 +607,7 @@ html[data-theme="light"] .ctx-ov{background:rgba(15,23,42,0.28)}
 </head>
 <body>
 
-<div style="text-align:center;font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--text3);background:var(--bg);padding:calc(6px + env(safe-area-inset-top)) 10px 4px;border-bottom:1px solid var(--border2)">Notlarım v2.5 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div style="text-align:center;font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--text3);background:var(--bg);padding:calc(6px + env(safe-area-inset-top)) 10px 4px;border-bottom:1px solid var(--border2)">Notlarım v2.6 | ©sebasmobil 2026 | AGPL v3.0</div>
 <header class="app-header">
   <div class="header-inner">
     <div class="brand">
@@ -1440,10 +1462,10 @@ async function openDetail(id){
     html += n.listeItems.map((it, i) => {
       if (it.type === 'baslik') return `<div class="detail-sec-hdr"><span>${esc(it.text)}</span><span class="detail-sec-line"></span><button type="button" class="detail-sec-add" data-secadd="${i}" title="Bu bölüme madde ekle" aria-label="Bu bölüme madde ekle">+</button></div>`;
       return `<div class="detail-li ${it.done?'done':''}" data-dli="${i}">
-        <span style="font-size:1.1rem;">${it.done?'✅':'⬜'}</span>
-        <span class="dli-txt" style="flex:1;">${esc(it.text)}</span>
+        <button type="button" class="dli-chk" data-dlchk="${i}" title="Tamamlandı olarak işaretle" aria-label="Durumu değiştir">${it.done?'✅':'⬜'}</button>
+        <span class="dli-txt" style="flex:1;min-width:0;">${esc(it.text)}</span>
         <span class="mini-stars" style="font-size:0.85rem;">${it.rating?'★'.repeat(it.rating):''}</span>
-        <button class="btn btn-sm" data-editli="${i}" title="Düzenle" style="height:28px;padding:0 7px;">✎</button>
+        <button class="btn btn-sm" data-editli="${i}" title="Öğe İşlemleri" style="height:28px;padding:0 7px;">✎</button>
       </div>`;
     }).join('');
   }
@@ -1508,28 +1530,166 @@ async function openDetail(id){
   const ol = sh.querySelector('#openLinkedBtn');
   if (ol) ol.onclick = () => openDetail(n.linkedId);
 
-  sh.querySelectorAll('[data-dli]').forEach(row => row.onclick = (e) => {
-    if (e.target.closest('[data-editli]')) return;
-    const i = Number(row.dataset.dli);
-    n.listeItems[i].done = !n.listeItems[i].done;
-    n.updatedAt = Date.now();
-    const sb = sh.querySelector('.sheet-body');
+  const rerenderDetailKeepScroll = () => {
+    const sb = document.querySelector('#detailSheet .sheet-body');
     const prevScroll = sb ? sb.scrollTop : 0;
     saveNotes(); render(); openDetail(n.id);
     const sb2 = document.querySelector('#detailSheet .sheet-body');
     if (sb2) sb2.scrollTop = prevScroll;
-  });
-  sh.querySelectorAll('[data-editli]').forEach(btn => btn.onclick = (e) => {
-    e.stopPropagation();
-    const i = Number(btn.dataset.editli);
-    showInputDialog('Liste Öğesini Düzenle', n.listeItems[i].text, (val) => {
-      const sb = sh.querySelector('.sheet-body');
-      const prevScroll = sb ? sb.scrollTop : 0;
-      n.listeItems[i].text = val; n.updatedAt = Date.now();
-      saveNotes(); render(); openDetail(n.id);
-      const sb2 = document.querySelector('#detailSheet .sheet-body');
-      if (sb2) sb2.scrollTop = prevScroll;
+  };
+  const openListItemActions = (itemIdx) => {
+    const it = n.listeItems[itemIdx];
+    if (!it || it.type === 'baslik') return;
+    let draftText = it.text || '';
+    let draftDone = !!it.done;
+    let draftRating = Number(it.rating || 0);
+    // Detect current section header index
+    let curSecIdx = -1;
+    const sections = [];
+    n.listeItems.forEach((x, idx) => {
+      if (x.type === 'baslik') sections.push({ idx, text: x.text || 'Bölüm' });
     });
+    for (let k = itemIdx - 1; k >= 0; k--) {
+      if (n.listeItems[k].type === 'baslik') { curSecIdx = k; break; }
+    }
+    const sub = document.getElementById('subSheet');
+    const secSelectHTML = sections.length > 1 ? `
+      <div class="field" style="margin-bottom:10px;">
+        <label>Bölüm</label>
+        <select id="liActSec">
+          ${sections.map(sec => `<option value="${sec.idx}" ${sec.idx===curSecIdx?'selected':''}>${esc(sec.text)}</option>`).join('')}
+        </select>
+      </div>` : '';
+    sub.innerHTML = `<div class="sheet-head">
+        <div class="sheet-title">Liste Öğesi</div>
+        <button class="btn btn-sm" id="liActX" aria-label="Kapat">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="field" style="margin-bottom:10px;">
+          <label>Madde Metni</label>
+          <textarea id="liActTxt" rows="1" placeholder="Madde metni..." style="min-height:0;overflow-y:hidden;line-height:1.4;padding:8px 10px;resize:none;">${esc(draftText)}</textarea>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+          <button type="button" class="btn btn-sm" id="liActDoneBtn" style="${draftDone?'background:rgba(52,199,123,0.16);border-color:rgba(52,199,123,0.45);color:#22a06b;':''}">${draftDone?'✅ Tamamlandı':'⬜ Yapılmadı'}</button>
+          <div class="li-act-stars" id="liActStars">
+            ${[1,2,3,4,5].map(st => `<button type="button" class="${draftRating>=st?'on':''}" data-lstar-act="${st}" aria-label="${st} yıldız">★</button>`).join('')}
+          </div>
+        </div>
+        ${secSelectHTML}
+        <div class="li-act-grid">
+          <button type="button" class="btn" id="liActCopy" title="Kopyala">📋 Kopyala</button>
+          <button type="button" class="btn" id="liActUp" title="Yukarı taşı" ${itemIdx<=0?'disabled style="opacity:.4;"':''}>⬆ Yukarı</button>
+          <button type="button" class="btn" id="liActDown" title="Aşağı taşı" ${itemIdx>=n.listeItems.length-1?'disabled style="opacity:.4;"':''}>⬇ Aşağı</button>
+          <button type="button" class="btn btn-danger" id="liActDel" title="Sil">🗑 Sil</button>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn" id="liActCancel">Vazgeç</button>
+        <button type="button" class="btn btn-primary flex-1" id="liActSave">Kaydet</button>
+      </div>`;
+    showOv('subOverlay');
+
+    const ta = sub.querySelector('#liActTxt');
+    const fitTA = () => {
+      const cs = getComputedStyle(ta);
+      const lh = parseFloat(cs.lineHeight) || ((parseFloat(cs.fontSize) || 16) * 1.4);
+      const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      const bdrV = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+      const minH = Math.ceil(lh + padV + bdrV);
+      const maxH = Math.ceil(lh * 3 + padV + bdrV);
+      ta.style.height = 'auto';
+      const target = Math.max(minH, Math.min(ta.scrollHeight, maxH));
+      ta.style.height = target + 'px';
+      ta.style.overflowY = ta.scrollHeight > maxH + 1 ? 'auto' : 'hidden';
+    };
+    fitTA();
+    requestAnimationFrame(fitTA);
+    ta.oninput = fitTA;
+
+    const doneBtn = sub.querySelector('#liActDoneBtn');
+    const paintDone = () => {
+      doneBtn.textContent = draftDone ? '✅ Tamamlandı' : '⬜ Yapılmadı';
+      doneBtn.style.background = draftDone ? 'rgba(52,199,123,0.16)' : '';
+      doneBtn.style.borderColor = draftDone ? 'rgba(52,199,123,0.45)' : '';
+      doneBtn.style.color = draftDone ? '#22a06b' : '';
+    };
+    doneBtn.onclick = () => { draftDone = !draftDone; paintDone(); };
+
+    const paintStars = () => {
+      sub.querySelectorAll('[data-lstar-act]').forEach(b => {
+        b.classList.toggle('on', Number(b.dataset.lstarAct) <= draftRating);
+      });
+    };
+    sub.querySelectorAll('[data-lstar-act]').forEach(b => b.onclick = () => {
+      const st = Number(b.dataset.lstarAct);
+      draftRating = draftRating === st ? 0 : st;
+      paintStars();
+    });
+
+    sub.querySelector('#liActX').onclick = () => hideOv('subOverlay');
+    sub.querySelector('#liActCancel').onclick = () => hideOv('subOverlay');
+    sub.querySelector('#liActCopy').onclick = () => {
+      copyText(ta.value.trim() || it.text || '');
+    };
+    sub.querySelector('#liActUp').onclick = () => {
+      if (itemIdx <= 0) return;
+      it.text = ta.value.trim(); it.done = draftDone; it.rating = draftRating;
+      const tmp = n.listeItems[itemIdx - 1];
+      n.listeItems[itemIdx - 1] = it;
+      n.listeItems[itemIdx] = tmp;
+      n.updatedAt = Date.now();
+      hideOv('subOverlay');
+      rerenderDetailKeepScroll();
+    };
+    sub.querySelector('#liActDown').onclick = () => {
+      if (itemIdx >= n.listeItems.length - 1) return;
+      it.text = ta.value.trim(); it.done = draftDone; it.rating = draftRating;
+      const tmp = n.listeItems[itemIdx + 1];
+      n.listeItems[itemIdx + 1] = it;
+      n.listeItems[itemIdx] = tmp;
+      n.updatedAt = Date.now();
+      hideOv('subOverlay');
+      rerenderDetailKeepScroll();
+    };
+    sub.querySelector('#liActDel').onclick = () => {
+      n.listeItems.splice(itemIdx, 1);
+      n.updatedAt = Date.now();
+      hideOv('subOverlay');
+      rerenderDetailKeepScroll();
+      toast('Öğe silindi');
+    };
+    sub.querySelector('#liActSave').onclick = () => {
+      const newVal = ta.value.trim();
+      if (!newVal) { ta.focus(); return; }
+      it.text = newVal;
+      it.done = draftDone;
+      it.rating = draftRating;
+      const secSel = sub.querySelector('#liActSec');
+      if (secSel) {
+        const targetSecIdx = Number(secSel.value);
+        if (targetSecIdx !== curSecIdx && targetSecIdx >= 0) {
+          n.listeItems.splice(itemIdx, 1);
+          const adjSecIdx = targetSecIdx > itemIdx ? targetSecIdx - 1 : targetSecIdx;
+          n.listeItems.splice(adjSecIdx + 1, 0, it);
+        }
+      }
+      n.updatedAt = Date.now();
+      hideOv('subOverlay');
+      rerenderDetailKeepScroll();
+      toast('Güncellendi');
+    };
+  };
+
+  sh.querySelectorAll('[data-dlchk]').forEach(btn => btn.onclick = (e) => {
+    e.stopPropagation();
+    const i = Number(btn.dataset.dlchk);
+    n.listeItems[i].done = !n.listeItems[i].done;
+    n.updatedAt = Date.now();
+    rerenderDetailKeepScroll();
+  });
+  sh.querySelectorAll('[data-dli]').forEach(row => row.onclick = (e) => {
+    if (e.target.closest('[data-dlchk]')) return;
+    openListItemActions(Number(row.dataset.dli));
   });
   sh.querySelectorAll('[data-secadd]').forEach(btn => btn.onclick = (e) => {
     e.stopPropagation();

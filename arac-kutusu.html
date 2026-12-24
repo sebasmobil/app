@@ -263,9 +263,35 @@ input[type="date"],input[type="time"],input[type="datetime-local"]{
 .cam-box.open{display:block}
 .cam-box video{width:100%;height:100%;object-fit:cover;display:block}
 
-/* TOOLS GRID (NO SCROLLING TABS) */
-.tools-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(min-width:680px){.tools-grid{grid-template-columns:repeat(3,1fr)}}
+/* TOOLS TOOLBAR & VIEW MODES */
+.tools-bar{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;
+  margin-bottom:10px;
+}
+.tools-bar select{
+  width:100%;min-width:0;padding:8px 10px;border-radius:11px;
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--text);font-weight:700;outline:none;
+}
+.tools-bar select:focus{border-color:var(--accent)}
+.tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tools-grid.view-3col{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tools-grid.view-3col .tool-card{padding:10px 7px;align-items:center;text-align:center;gap:5px}
+.tools-grid.view-3col .tool-ico{width:34px;height:34px;font-size:1.12rem}
+.tools-grid.view-3col .tool-name{font-size:0.74rem;line-height:1.2}
+.tools-grid.view-3col .tool-desc{display:none}
+.tools-grid.view-list{grid-template-columns:1fr;gap:8px}
+.tools-grid.view-list .tool-card{flex-direction:row;align-items:center;gap:12px;padding:11px 13px}
+.tools-grid.view-list .tool-meta{flex:1;min-width:0}
+.tools-grid.view-compact{grid-template-columns:1fr;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.tools-grid.view-compact .tool-card{
+  flex-direction:row;align-items:center;gap:10px;padding:10px 13px;
+  border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;background:transparent;
+}
+.tools-grid.view-compact .tool-card:last-child{border-bottom:0}
+.tools-grid.view-compact .tool-ico{width:30px;height:30px;font-size:1rem;border-radius:9px}
+.tools-grid.view-compact .tool-meta{flex:1;min-width:0}
+.tools-grid.view-compact .tool-desc{display:none}
 .tool-card{
   display:flex;flex-direction:column;align-items:flex-start;gap:6px;
   padding:14px 13px;border-radius:16px;text-align:left;
@@ -422,7 +448,7 @@ html[data-theme="light"] .overlay{background:rgba(15,23,42,0.34)}
 <body>
 
 <div class="top-sticky-wrap" id="sbmTopWrap">
-  <div class="sbm-ver-bar">Araç Kutusu 1.14 | ©sebasmobil 2026 | AGPL v3.0</div>
+  <div class="sbm-ver-bar">Araç Kutusu 1.15 | ©sebasmobil 2026 | AGPL v3.0</div>
   <div class="mem-bar" id="memBar">
     <span id="memLabel" class="mem-date">12.06.2025 · 22:00</span>
     <span id="memTicker" class="mem-time">—</span>
@@ -556,6 +582,20 @@ html[data-theme="light"] .overlay{background:rgba(15,23,42,0.34)}
   <!-- TAB 4: EKSTRA ARAÇLAR -->
   <section class="tab-pane" id="pane-araclar">
     <div id="toolsGridWrap">
+      <div class="tools-bar">
+        <select id="toolsViewSel" aria-label="Görünüm">
+          <option value="2col">▦ 2 Sütun</option>
+          <option value="3col">⊞ 3 Sütun</option>
+          <option value="list">☰ Liste</option>
+          <option value="compact">≡ Kompakt</option>
+        </select>
+        <select id="toolsSortSel" aria-label="Sıralama">
+          <option value="default">↕ Varsayılan</option>
+          <option value="az">↑ A → Z</option>
+          <option value="za">↓ Z → A</option>
+          <option value="recent">🕒 Son Kullanılan</option>
+        </select>
+      </div>
       <div class="tools-grid" id="toolsGrid"></div>
     </div>
     <div id="toolDetailWrap" style="display:none">
@@ -699,7 +739,10 @@ let prefs = {
   memDate: '2025-06-12T22:00',
   memLabel: '',
   navSlots: ['tarih', 'qr', 'cevirici', 'kdv'],
-  dtUseTime: true
+  dtUseTime: true,
+  toolsView: '2col',
+  toolsSort: 'default',
+  toolsRecent: []
 };
 let savedDates = [];
 let qrHistory = [];
@@ -1495,23 +1538,53 @@ const TOOLS = [
   { id:'ekran', ico:'📱', name:'Ekran İnç / cm', desc:'En-boy ölçüsü ve DPI' }
 ];
 const gridEl = document.getElementById('toolsGrid');
-gridEl.innerHTML = TOOLS.map(t => `<button type="button" class="tool-card" data-tool="${t.id}">
-  <div class="tool-ico">${t.ico}</div>
-  <div class="tool-name">${t.name}</div>
-  <div class="tool-desc">${t.desc}</div>
-</button>`).join('');
+function renderToolsGrid(){
+  const v = prefs.toolsView || '2col';
+  const srt = prefs.toolsSort || 'default';
+  const vSel = document.getElementById('toolsViewSel'), sSel = document.getElementById('toolsSortSel');
+  if (vSel) vSel.value = v;
+  if (sSel) sSel.value = srt;
+  gridEl.className = 'tools-grid' + (v === '2col' ? '' : ' view-' + v);
+  const list = TOOLS.slice();
+  if (srt === 'az') list.sort((a,b) => a.name.localeCompare(b.name,'tr'));
+  else if (srt === 'za') list.sort((a,b) => b.name.localeCompare(a.name,'tr'));
+  else if (srt === 'recent') {
+    const rec = Array.isArray(prefs.toolsRecent) ? prefs.toolsRecent : [];
+    list.sort((a,b) => {
+      const ia = rec.indexOf(a.id), ib = rec.indexOf(b.id);
+      if (ia === -1 && ib === -1) return 0;
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+  }
+  gridEl.innerHTML = list.map(t => `<button type="button" class="tool-card" data-tool="${t.id}">
+    <div class="tool-ico">${t.ico}</div>
+    <div class="tool-meta">
+      <div class="tool-name">${t.name}</div>
+      <div class="tool-desc">${t.desc}</div>
+    </div>
+  </button>`).join('');
+  gridEl.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => openTool(b.dataset.tool));
+}
+document.getElementById('toolsViewSel').onchange = e => { prefs.toolsView = e.target.value; savePrefs(); renderToolsGrid(); };
+document.getElementById('toolsSortSel').onchange = e => { prefs.toolsSort = e.target.value; savePrefs(); renderToolsGrid(); };
 let _toolsScrollY = 0;
 document.getElementById('toolBackBtn').onclick = () => {
   if (_swTimer) { clearInterval(_swTimer); _swTimer = null; }
   if (_cdTimer) { clearInterval(_cdTimer); _cdTimer = null; }
   document.getElementById('toolDetailWrap').style.display = 'none';
   document.getElementById('toolsGridWrap').style.display = 'block';
+  renderToolsGrid();
   requestAnimationFrame(() => window.scrollTo({ top: _toolsScrollY, behavior: 'instant' }));
 };
-gridEl.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => openTool(b.dataset.tool));
 
 function openTool(id){
   _toolsScrollY = window.scrollY || window.pageYOffset || 0;
+  const rec = Array.isArray(prefs.toolsRecent) ? prefs.toolsRecent.filter(x => x !== id) : [];
+  rec.unshift(id);
+  prefs.toolsRecent = rec.slice(0, 20);
+  savePrefs();
   const t = TOOLS.find(x => x.id === id);
   document.getElementById('toolsGridWrap').style.display = 'none';
   document.getElementById('toolDetailWrap').style.display = 'block';
@@ -1901,6 +1974,7 @@ function openSettings(){
       prefs.navSlots = cur;
       savePrefs();
       renderBottomNav();
+renderToolsGrid();
     };
   });
   document.getElementById('settingsOv').classList.add('open');
@@ -1933,7 +2007,7 @@ document.getElementById('sgMemToggle').onclick = () => { prefs.memShow = !prefs.
 document.getElementById('sgMemDT').onchange = e => { if (e.target.value) { prefs.memDate = e.target.value; savePrefs(); updateMemBar(); } };
 document.getElementById('sgMemLabel').oninput = e => { prefs.memLabel = e.target.value; savePrefs(); updateMemBar(); };
 document.getElementById('sgExp').onclick = () => {
-  const data = JSON.stringify({ app:'arac-kutusu', version:'1.14', prefs, savedDates, qrHistory, memInputs }, null, 2);
+  const data = JSON.stringify({ app:'arac-kutusu', version:'1.15', prefs, savedDates, qrHistory, memInputs }, null, 2);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type:'application/json' }));
   a.download = `arac-kutusu-yedek-${new Date().toISOString().slice(0,10)}.json`;
@@ -1951,7 +2025,7 @@ document.getElementById('sgImp').onchange = e => {
       if (Array.isArray(obj.qrHistory)) qrHistory = obj.qrHistory;
       if (obj.memInputs && typeof obj.memInputs === 'object') { memInputs = obj.memInputs; saveMemInputs(); }
       savePrefs(); saveDates(); saveQrHist();
-      applyTheme(); renderBottomNav(); renderSavedDates(); renderQrHist(); openSettings();
+      applyTheme(); renderBottomNav(); renderToolsGrid(); renderSavedDates(); renderQrHist(); openSettings();
       toast('Yedek yüklendi');
     } catch(err){ toast('Geçersiz yedek dosyası'); }
   };

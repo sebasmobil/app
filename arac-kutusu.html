@@ -448,7 +448,7 @@ html[data-theme="light"] .overlay{background:rgba(15,23,42,0.34)}
 <body>
 
 <div class="top-sticky-wrap" id="sbmTopWrap">
-  <div class="sbm-ver-bar">Araç Kutusu 1.15 | ©sebasmobil 2026 | AGPL v3.0</div>
+  <div class="sbm-ver-bar">Araç Kutusu 1.16 | ©sebasmobil 2026 | AGPL v3.0</div>
   <div class="mem-bar" id="memBar">
     <span id="memLabel" class="mem-date">12.06.2025 · 22:00</span>
     <span id="memTicker" class="mem-time">—</span>
@@ -912,6 +912,7 @@ function activateNav(id){
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-araclar'));
     document.getElementById('toolDetailWrap').style.display = 'none';
     document.getElementById('toolsGridWrap').style.display = 'block';
+    renderToolsGrid();
     window.scrollTo({ top: 0, behavior: 'instant' });
   } else {
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-araclar'));
@@ -1974,7 +1975,6 @@ function openSettings(){
       prefs.navSlots = cur;
       savePrefs();
       renderBottomNav();
-renderToolsGrid();
     };
   });
   document.getElementById('settingsOv').classList.add('open');
@@ -2007,7 +2007,7 @@ document.getElementById('sgMemToggle').onclick = () => { prefs.memShow = !prefs.
 document.getElementById('sgMemDT').onchange = e => { if (e.target.value) { prefs.memDate = e.target.value; savePrefs(); updateMemBar(); } };
 document.getElementById('sgMemLabel').oninput = e => { prefs.memLabel = e.target.value; savePrefs(); updateMemBar(); };
 document.getElementById('sgExp').onclick = () => {
-  const data = JSON.stringify({ app:'arac-kutusu', version:'1.15', prefs, savedDates, qrHistory, memInputs }, null, 2);
+  const data = JSON.stringify({ app:'arac-kutusu', version:'1.16', prefs, savedDates, qrHistory, memInputs }, null, 2);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type:'application/json' }));
   a.download = `arac-kutusu-yedek-${new Date().toISOString().slice(0,10)}.json`;
@@ -2046,6 +2046,7 @@ try {
 loadState();
 applyTheme();
 renderBottomNav();
+renderToolsGrid();
 setDTInputs('dt1', memInputs.dt1 ? new Date(memInputs.dt1) : new Date(prefs.memDate || '2025-06-12T22:00'));
 setDTInputs('dt2', memInputs.dt2 ? new Date(memInputs.dt2) : new Date());
 applyDTMode();

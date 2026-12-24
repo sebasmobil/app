@@ -158,7 +158,16 @@ body.modal-open{position:fixed !important;left:0;right:0;width:100% !important}
 .field textarea{min-height:84px;resize:vertical}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
 .row-nowrap{display:flex;gap:8px;align-items:center;min-width:0}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.grid-2 > *,.grid-3 > *{min-width:0}
+.dt-pair{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:8px;margin-bottom:11px}
+.dt-pair .field{margin-bottom:0;min-width:0}
+input[type="date"],input[type="time"],input[type="datetime-local"]{
+  -webkit-appearance:none;appearance:none;
+  min-width:0;width:100%;max-width:100%;min-height:44px;
+  padding:9px 8px;display:block;
+}
+@media(max-width:360px){.dt-pair{grid-template-columns:1fr}}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .flex-1{flex:1;min-width:0}
 
@@ -195,12 +204,18 @@ body.modal-open{position:fixed !important;left:0;right:0;width:100% !important}
 }
 
 /* STAT / RESULT BOXES */
-.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .kpi{
   background:var(--surface2);border:1px solid var(--border);
-  border-radius:12px;padding:10px 8px;text-align:center;
+  border-radius:12px;padding:10px 6px;text-align:center;
+  min-width:0;overflow:hidden;
 }
-.kpi-val{font-size:1.28rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.kpi-val{
+  font-size:clamp(0.84rem,3.6vw,1.22rem);font-weight:800;
+  color:var(--accent);font-variant-numeric:tabular-nums;
+  line-height:1.2;overflow-wrap:anywhere;word-break:break-word;
+}
+@media(max-width:420px){#dtKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi-lbl{font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--text3);margin-top:2px}
 .result-box{
   margin-top:10px;padding:12px 13px;border-radius:13px;
@@ -409,7 +424,7 @@ html[data-theme="light"] .overlay{background:rgba(15,23,42,0.34)}
     <span id="memLabel" class="mem-date">12.06.2025 · 22:00</span>
     <span id="memTicker" class="mem-time">—</span>
   </div>
-  <div class="sbm-ver-bar">Araç Kutusu v1.6 | ©sebasmobil 2026 | AGPL v3.0</div>
+  <div class="sbm-ver-bar">Araç Kutusu v1.13 | ©sebasmobil 2026 | AGPL v3.0</div>
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
@@ -430,20 +445,15 @@ html[data-theme="light"] .overlay{background:rgba(15,23,42,0.34)}
     <div class="card">
       <div class="card-title">
         <span>📅 Tarih & Saat Farkı</span>
-        <button type="button" class="btn btn-sm" id="dtSwap">⇄ Değiştir</button>
       </div>
-      <div class="grid-2">
-        <div class="field"><label>Başlangıç Tarihi</label><input type="date" id="dt1Date"></div>
-        <div class="field"><label>Başlangıç Saati</label><input type="time" id="dt1Time"></div>
+      <div class="seg" id="dtModeSeg" style="margin-bottom:10px">
+        <button type="button" data-dtm="date">📅 Sadece Tarih</button>
+        <button type="button" data-dtm="datetime" class="active">🕒 Tarih + Saat</button>
       </div>
-      <div class="grid-2">
-        <div class="field"><label>Bitiş Tarihi</label><input type="date" id="dt2Date"></div>
-        <div class="field"><label>Bitiş Saati</label><input type="time" id="dt2Time"></div>
-      </div>
-      <div class="row" style="margin-top:8px">
-        <button type="button" class="btn btn-sm" id="dtNow1">1. Şimdi</button>
-        <button type="button" class="btn btn-sm" id="dtNow2">2. Şimdi</button>
-        <button type="button" class="btn btn-sm btn-primary flex-1" id="dtSaveBtn">📌 Tarihi Kaydet</button>
+      <div class="field"><label id="dt1Lbl">Başlangıç Tarihi & Saati</label><input type="datetime-local" id="dt1"></div>
+      <div class="field"><label id="dt2Lbl">Bitiş Tarihi & Saati</label><input type="datetime-local" id="dt2"></div>
+      <div style="margin-top:8px">
+        <button type="button" class="btn btn-primary btn-block" id="dtSaveBtn">📌 Tarihi Kaydet</button>
       </div>
       <div class="result-box" id="dtResultMain" style="margin-top:12px">—</div>
       <div class="kpi-grid" id="dtKpis"></div>
@@ -611,10 +621,8 @@ html[data-theme="light"] .overlay{background:rgba(15,23,42,0.34)}
         <div class="row" style="margin-bottom:8px">
           <button type="button" class="btn btn-sm flex-1" id="sgMemToggle">Görünür: Açık</button>
         </div>
-        <div class="grid-2">
-          <div class="field"><label>Başlangıç Tarihi & Saati</label><input type="datetime-local" id="sgMemDT"></div>
-          <div class="field"><label>İsteğe Bağlı Kısa Etiket</label><input type="text" id="sgMemLabel" placeholder="Örn: 12.06.2025 · 22:00"></div>
-        </div>
+        <div class="field"><label>Başlangıç Tarihi & Saati</label><input type="datetime-local" id="sgMemDT"></div>
+        <div class="field"><label>İsteğe Bağlı Kısa Etiket</label><input type="text" id="sgMemLabel" placeholder="Örn: 12.06.2025 · 22:00"></div>
       </div>
       <div class="field" style="border-top:1px solid var(--border);padding-top:12px">
         <label>Yedekleme (JSON)</label>
@@ -627,6 +635,21 @@ html[data-theme="light"] .overlay{background:rgba(15,23,42,0.34)}
   </div>
 </div>
 
+<div class="overlay" id="confirmOv" style="z-index:260">
+  <div class="sheet" style="max-width:380px">
+    <div class="sheet-head">
+      <div class="sheet-title">Silme Onayı</div>
+      <button type="button" class="btn btn-sm" id="cfClose">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p id="cfMsg" style="font-size:0.95rem;color:var(--text2);line-height:1.45"></p>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn flex-1" id="cfNo">Vazgeç</button>
+      <button type="button" class="btn btn-danger flex-1" id="cfYes">🗑 Evet, Sil</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -635,6 +658,27 @@ html[data-theme="light"] .overlay{background:rgba(15,23,42,0.34)}
 const PREF_KEY = 'arackutusu_prefs_v1';
 const DATES_KEY = 'arackutusu_dates_v1';
 const QRH_KEY = 'arackutusu_qr_hist_v1';
+const MEM_KEY = 'arackutusu_inputs_v1';
+let memInputs = {};
+function loadMemInputs(){ try { const m = JSON.parse(localStorage.getItem(MEM_KEY)||'{}'); if (m && typeof m === 'object') memInputs = m; } catch(e){} }
+function saveMemInputs(){ try { localStorage.setItem(MEM_KEY, JSON.stringify(memInputs)); } catch(e){} }
+function bindPersist(ids, prefix=''){
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const key = prefix + id;
+    if (memInputs[key] !== undefined && memInputs[key] !== null) {
+      if (el.type === 'checkbox') el.checked = !!memInputs[key];
+      else el.value = memInputs[key];
+    }
+    const save = () => {
+      memInputs[key] = el.type === 'checkbox' ? el.checked : el.value;
+      saveMemInputs();
+    };
+    el.addEventListener('input', save);
+    el.addEventListener('change', save);
+  });
+}
 
 const ACCENTS = {
   blue:['#5b8eff','#3a6ef5'], rose:['#ff6b9d','#e11d78'], amber:['#f59e0b','#d97706'],
@@ -652,7 +696,8 @@ let prefs = {
   memShow: true,
   memDate: '2025-06-12T22:00',
   memLabel: '',
-  navSlots: ['tarih', 'qr', 'cevirici', 'kdv']
+  navSlots: ['tarih', 'qr', 'cevirici', 'kdv'],
+  dtUseTime: true
 };
 let savedDates = [];
 let qrHistory = [];
@@ -661,6 +706,7 @@ function loadState(){
   try { const p = JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if (p) prefs = Object.assign(prefs, p); } catch(e){}
   try { const d = JSON.parse(localStorage.getItem(DATES_KEY)||'[]'); if (Array.isArray(d)) savedDates = d; } catch(e){}
   try { const h = JSON.parse(localStorage.getItem(QRH_KEY)||'[]'); if (Array.isArray(h)) qrHistory = h; } catch(e){}
+  loadMemInputs();
   // Sync with hub theme keys on first load if user changed them there
   try {
     const ht = localStorage.getItem('sbm_theme'), hc = localStorage.getItem('sbm_color'), hh = localStorage.getItem('sbm_color_custom');
@@ -705,6 +751,22 @@ function toast(msg){
   el.classList.add('show');
   clearTimeout(toast._t);
   toast._t = setTimeout(() => el.classList.remove('show'), 2100);
+}
+function showConfirm(msg, onYes){
+  const ov = document.getElementById('confirmOv');
+  document.getElementById('cfMsg').textContent = msg;
+  const close = () => {
+    ov.classList.remove('open');
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
+  };
+  document.getElementById('cfClose').onclick = close;
+  document.getElementById('cfNo').onclick = close;
+  document.getElementById('cfYes').onclick = () => { close(); onYes(); };
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+  ov.classList.add('open');
+  document.documentElement.classList.add('modal-open');
+  document.body.classList.add('modal-open');
 }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function copyText(txt){
@@ -822,15 +884,32 @@ function renderBottomNav(){
 }
 
 // ── TAB 1: TARİH & SAAT FARKI ──
+function applyDTMode(){
+  const useTime = prefs.dtUseTime !== false;
+  document.querySelectorAll('#dtModeSeg button').forEach(b => {
+    b.classList.toggle('active', (b.dataset.dtm === 'datetime') === useTime);
+  });
+  ['dt1','dt2'].forEach(id => {
+    const el = document.getElementById(id);
+    const lbl = document.getElementById(id + 'Lbl');
+    const cur = getDTFromInputs(id) || (id === 'dt1' ? new Date(prefs.memDate || '2025-06-12T22:00') : new Date());
+    el.type = useTime ? 'datetime-local' : 'date';
+    if (lbl) lbl.textContent = (id === 'dt1' ? 'Başlangıç Tarihi' : 'Bitiş Tarihi') + (useTime ? ' & Saati' : '');
+    setDTInputs(id, cur);
+  });
+  calcDateTab();
+}
 function setDTInputs(prefix, d){
-  document.getElementById(prefix + 'Date').value = `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
-  document.getElementById(prefix + 'Time').value = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const el = document.getElementById(prefix);
+  if (!el || !d || isNaN(d)) return;
+  const datePart = `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+  el.value = (el.type === 'date') ? datePart : `${datePart}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 function getDTFromInputs(prefix){
-  const dv = document.getElementById(prefix + 'Date').value;
-  const tv = document.getElementById(prefix + 'Time').value || '00:00';
-  if (!dv) return null;
-  return new Date(dv + 'T' + tv);
+  const el = document.getElementById(prefix);
+  if (!el || !el.value) return null;
+  if (el.type === 'date') return new Date(el.value + 'T00:00:00');
+  return new Date(el.value);
 }
 function countWeekdays(s, e){
   let a = new Date(s.getFullYear(), s.getMonth(), s.getDate());
@@ -852,23 +931,40 @@ function calcDateTab(){
   const parts = [];
   if (diff.years) parts.push(`<b>${diff.years}</b> yıl`);
   if (diff.months || diff.years) parts.push(`<b>${diff.months}</b> ay`);
+  const useTime = prefs.dtUseTime !== false;
   parts.push(`<b>${diff.days}</b> gün`);
-  parts.push(`<b>${diff.hours}</b> saat`);
-  parts.push(`<b>${diff.mins}</b> dk`);
-  parts.push(`<b>${diff.secs}</b> sn`);
-  main.innerHTML = `<div class="sub-muted" style="margin-bottom:4px">Toplam Fark</div><div class="result-big">${parts.join(', ')}</div>`;
+  if (useTime) {
+    parts.push(`<b>${diff.hours}</b> saat`);
+    parts.push(`<b>${diff.mins}</b> dk`);
+    parts.push(`<b>${diff.secs}</b> sn`);
+  }
+  main.innerHTML = `<div class="sub-muted" style="margin-bottom:4px">${useTime ? 'Toplam Fark' : 'Toplam Gün Farkı (Saat Hariç)'}</div><div class="result-big">${parts.join(', ')}</div>`;
   const totMins = Math.floor(diff.totalMs / 60000);
   const totHrs = Math.floor(diff.totalMs / 3600000);
-  const totDays = Math.floor(diff.totalMs / 86400000);
+  const totDays = Math.round(diff.totalMs / 86400000);
+  const totDaysShow = useTime ? Math.floor(diff.totalMs / 86400000) : totDays;
   const totWeeks = (diff.totalMs / (86400000 * 7)).toFixed(1).replace('.', ',');
   const wd = countWeekdays(d1, d2);
   kpis.innerHTML = `
-    <div class="kpi"><div class="kpi-val">${totDays.toLocaleString('tr-TR')}</div><div class="kpi-lbl">Toplam Gün</div></div>
+    <div class="kpi"><div class="kpi-val">${totDaysShow.toLocaleString('tr-TR')}</div><div class="kpi-lbl">Toplam Gün</div></div>
     <div class="kpi"><div class="kpi-val">${totWeeks}</div><div class="kpi-lbl">Hafta</div></div>
-    <div class="kpi"><div class="kpi-val">${wd.toLocaleString('tr-TR')}</div><div class="kpi-lbl">İş Günü</div></div>
+    <div class="kpi"><div class="kpi-val">${wd.toLocaleString('tr-TR')}</div><div class="kpi-lbl">İş Günü</div></div>`
+    + (useTime ? `
     <div class="kpi"><div class="kpi-val">${totHrs.toLocaleString('tr-TR')}</div><div class="kpi-lbl">Toplam Saat</div></div>
     <div class="kpi"><div class="kpi-val">${totMins.toLocaleString('tr-TR')}</div><div class="kpi-lbl">Toplam Dk</div></div>
-    <div class="kpi"><div class="kpi-val">${Math.floor(diff.totalMs/1000).toLocaleString('tr-TR')}</div><div class="kpi-lbl">Saniye</div></div>`;
+    <div class="kpi"><div class="kpi-val">${Math.floor(diff.totalMs/1000).toLocaleString('tr-TR')}</div><div class="kpi-lbl">Saniye</div></div>` : '');
+}
+function formatSDSummary(sd, now){
+  const d = new Date(sd.iso);
+  const diff = calcExactDiff(d, now);
+  return `${fmtDTShort(sd.iso)} · ${diff.years?diff.years+' yıl ':''}${diff.months?diff.months+' ay ':''}${diff.days} gün ${pad2(diff.hours)}:${pad2(diff.mins)}:${pad2(diff.secs)} ${diff.future?'kaldı':'geçti'}`;
+}
+function tickSavedDates(){
+  const now = new Date();
+  savedDates.forEach((sd, i) => {
+    const sub = document.querySelector(`[data-sd-sub="${i}"]`);
+    if (sub) sub.textContent = formatSDSummary(sd, now);
+  });
 }
 function renderSavedDates(){
   const box = document.getElementById('savedDatesList');
@@ -879,36 +975,47 @@ function renderSavedDates(){
   }
   const now = new Date();
   box.innerHTML = savedDates.map((sd, i) => {
-    const d = new Date(sd.iso);
-    const diff = calcExactDiff(d, now);
-    const summary = `${diff.years?diff.years+' yıl ':''}${diff.months?diff.months+' ay ':''}${diff.days} gün ${pad2(diff.hours)}:${pad2(diff.mins)}:${pad2(diff.secs)} ${diff.future?'kaldı':'geçti'}`;
     return `<div class="list-item">
       <div class="li-meta" data-loadsd="${i}" style="cursor:pointer">
         <div class="li-title">${esc(sd.label)}</div>
-        <div class="li-sub">${fmtDTShort(sd.iso)} · ${summary}</div>
+        <div class="li-sub" data-sd-sub="${i}">${formatSDSummary(sd, now)}</div>
       </div>
-      <button type="button" class="btn btn-sm btn-danger" data-delsd="${i}">🗑</button>
+      <button type="button" class="btn btn-sm btn-danger" data-delsd="${i}" aria-label="Sil">🗑</button>
     </div>`;
   }).join('');
-  box.querySelectorAll('[data-loadsd]').forEach(el => el.onclick = () => {
-    const sd = savedDates[Number(el.dataset.loadsd)];
+}
+document.getElementById('savedDatesList').addEventListener('click', (e) => {
+  const delBtn = e.target.closest('[data-delsd]');
+  if (delBtn) {
+    e.stopPropagation();
+    const idx = Number(delBtn.dataset.delsd);
+    const sd = savedDates[idx];
+    const name = sd ? `"${sd.label}"` : 'Bu kayıtlı tarih';
+    showConfirm(`${name} silinsin mi?`, () => {
+      savedDates.splice(idx, 1);
+      saveDates(); renderSavedDates(); toast('Silindi');
+    });
+    return;
+  }
+  const loadEl = e.target.closest('[data-loadsd]');
+  if (loadEl) {
+    const sd = savedDates[Number(loadEl.dataset.loadsd)];
+    if (!sd) return;
     setDTInputs('dt1', new Date(sd.iso));
     setDTInputs('dt2', new Date());
+    memInputs.dt1 = document.getElementById('dt1').value;
+    memInputs.dt2 = document.getElementById('dt2').value;
+    saveMemInputs();
     calcDateTab();
     toast('Tarih yüklendi');
-  });
-  box.querySelectorAll('[data-delsd]').forEach(b => b.onclick = () => {
-    savedDates.splice(Number(b.dataset.delsd), 1);
-    saveDates(); renderSavedDates(); toast('Silindi');
-  });
-}
-['dt1Date','dt1Time','dt2Date','dt2Time'].forEach(id => document.getElementById(id).oninput = calcDateTab);
-document.getElementById('dtNow1').onclick = () => { setDTInputs('dt1', new Date()); calcDateTab(); };
-document.getElementById('dtNow2').onclick = () => { setDTInputs('dt2', new Date()); calcDateTab(); };
-document.getElementById('dtSwap').onclick = () => {
-  const a = getDTFromInputs('dt1'), b = getDTFromInputs('dt2');
-  if (a && b) { setDTInputs('dt1', b); setDTInputs('dt2', a); calcDateTab(); }
-};
+  }
+});
+['dt1','dt2'].forEach(id => { const el = document.getElementById(id); el.oninput = calcDateTab; el.onchange = calcDateTab; });
+document.querySelectorAll('#dtModeSeg button').forEach(btn => btn.onclick = () => {
+  prefs.dtUseTime = btn.dataset.dtm === 'datetime';
+  savePrefs();
+  applyDTMode();
+});
 document.getElementById('dtSaveBtn').onclick = () => {
   const d1 = getDTFromInputs('dt1');
   if (!d1 || isNaN(d1)) return toast('Önce başlangıç tarihi seç');
@@ -1135,7 +1242,12 @@ document.getElementById('qrDlBtn').onclick = () => {
   a.download = 'qr-kod.png'; a.href = c.toDataURL('image/png'); a.click();
   toast('PNG indirildi');
 };
-document.getElementById('qrHistClear').onclick = () => { qrHistory = []; saveQrHist(); renderQrHist(); toast('Geçmiş temizlendi'); };
+document.getElementById('qrHistClear').onclick = () => {
+  if (!qrHistory.length) return toast('Geçmiş zaten boş');
+  showConfirm(`Tüm QR geçmişi (${qrHistory.length} kayıt) silinsin mi?`, () => {
+    qrHistory = []; saveQrHist(); renderQrHist(); toast('Geçmiş temizlendi');
+  });
+};
 document.querySelectorAll('#qrModeSeg button').forEach(btn => btn.onclick = () => {
   document.querySelectorAll('#qrModeSeg button').forEach(b => b.classList.toggle('active', b === btn));
   const isGen = btn.dataset.qrm === 'gen';
@@ -1331,7 +1443,7 @@ function openTool(id){
       const add = a*(1+r/100), incNet = a/(1+r/100), disc = a*(1-r/100);
       kOut.innerHTML = `KDV/Zam Eklendi: <b>${fmtNum(add)} ₺</b> (Fark: ${fmtNum(add-a)} ₺)<br>KDV Hariç (Dahilse): <b>${fmtNum(incNet)} ₺</b> (KDV: ${fmtNum(a-incNet)} ₺)<br>İndirimli Fiyat (-%${r}): <b>${fmtNum(disc)} ₺</b>`;
     };
-    kAmt.oninput = kRate.oninput = calc; calc();
+    bindPersist(['kAmt','kRate'],'kdv_'); kAmt.oninput = kRate.oninput = calc; calc();
   }
   else if (id === 'birim') {
     body.innerHTML = `<div class="sub-muted" style="margin-bottom:6px">1. Ürün</div><div class="grid-2"><div class="field"><label>Fiyat (₺)</label><input type="number" id="bp1" inputmode="decimal" value="85"></div><div class="field"><label>Miktar (g / mL)</label><input type="number" id="bq1" inputmode="decimal" value="500"></div></div>
@@ -1344,7 +1456,7 @@ function openTool(id){
       const pct = Math.max(u1,u2)>0 ? ((Math.abs(u1-u2)/Math.max(u1,u2))*100).toFixed(1).replace('.',',') : '0';
       bOut.innerHTML = `1. Ürün (1000 birim): <b>${fmtNum(u1)} ₺</b><br>2. Ürün (1000 birim): <b>${fmtNum(u2)} ₺</b><br><span style="color:var(--ok)">✔ ${win} (%${pct} daha ucuz)</span>`;
     };
-    ['bp1','bq1','bp2','bq2'].forEach(k => document.getElementById(k).oninput = calc); calc();
+    bindPersist(['bp1','bq1','bp2','bq2'],'birim_'); ['bp1','bq1','bp2','bq2'].forEach(k => document.getElementById(k).oninput = calc); calc();
   }
   else if (id === 'yakit') {
     body.innerHTML = `<div class="grid-2"><div class="field"><label>Mesafe (km)</label><input type="number" id="yDist" inputmode="decimal" value="200"></div><div class="field"><label>Tüketim (L/100km)</label><input type="number" id="yCons" inputmode="decimal" value="7"></div></div>
@@ -1355,7 +1467,7 @@ function openTool(id){
       const lt = d * c / 100, cost = lt * p;
       yOut.innerHTML = `Tek Yön: <b>${fmtNum(lt)} L</b> → <b>${fmtNum(cost)} ₺</b> (Kişi başı: ${fmtNum(cost/ppl)} ₺)<br>Gidiş-Dönüş: <b>${fmtNum(lt*2)} L</b> → <b>${fmtNum(cost*2)} ₺</b> (Kişi başı: ${fmtNum(cost*2/ppl)} ₺)`;
     };
-    ['yDist','yCons','yPrice','yPpl'].forEach(k => document.getElementById(k).oninput = calc); calc();
+    bindPersist(['yDist','yCons','yPrice','yPpl'],'yakit_'); ['yDist','yCons','yPrice','yPpl'].forEach(k => document.getElementById(k).oninput = calc); calc();
   }
   else if (id === 'sifre') {
     body.innerHTML = `<div class="field"><label>Uzunluk: <span id="pwLenLbl">16</span></label><input type="range" id="pwLen" min="6" max="48" value="16" style="width:100%"></div>
@@ -1401,7 +1513,7 @@ function openTool(id){
         <div class="kpi"><div class="kpi-val">${chars}</div><div class="kpi-lbl">Karakter</div></div>
         <div class="kpi"><div class="kpi-val">${noSp}</div><div class="kpi-lbl">Boşluksuz</div></div>`;
     };
-    txIn.oninput = stat; stat();
+    bindPersist(['txIn'],'metin_'); txIn.oninput = stat; stat();
     txUp.onclick = () => { txIn.value = txIn.value.toLocaleUpperCase('tr-TR'); stat(); };
     txLo.onclick = () => { txIn.value = txIn.value.toLocaleLowerCase('tr-TR'); stat(); };
     txTitle.onclick = () => { txIn.value = txIn.value.toLocaleLowerCase('tr-TR').replace(/(^|[\s\n])(\S)/g, (m,p,c) => p + c.toLocaleUpperCase('tr-TR')); stat(); };
@@ -1423,7 +1535,7 @@ function openTool(id){
       let mod = 0; for (let i=0;i<numStr.length;i++) mod = (mod*10 + Number(numStr[i])) % 97;
       ibOut.innerHTML = `Biçim: <b>${esc(fmt)}</b><br>${mod===1 ? '<span style="color:var(--ok)">✔ Geçerli TR IBAN (MOD-97 OK)</span>' : '<span style="color:var(--danger)">✖ Geçersiz IBAN (kontrol hanesi hatalı)</span>'}`;
     };
-    ibIn.oninput = check;
+    bindPersist(['ibIn'],'iban_'); ibIn.oninput = check; check();
     ibCp.onclick = () => copyText(ibIn.value.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(.{4})/g,'$1 ').trim());
   }
   else if (id === 'yazi') {
@@ -1458,7 +1570,7 @@ function openTool(id){
       const kurus = Math.round((num - lira) * 100);
       yzOut.textContent = `${numTr(lira)} Lira` + (kurus > 0 ? ` ${numTr(kurus)} Kuruş` : '');
     };
-    yzIn.oninput = calc; yzCp.onclick = () => copyText(yzOut.textContent);
+    bindPersist(['yzIn'],'yazi_'); yzIn.oninput = calc; calc(); yzCp.onclick = () => copyText(yzOut.textContent);
   }
   else if (id === 'kredi') {
     body.innerHTML = `<div class="field"><label>Kredi Tutarı (₺)</label><input type="number" id="krAmt" inputmode="decimal" value="100000"></div>
@@ -1470,7 +1582,7 @@ function openTool(id){
       const tot = pmt * n;
       krOut.innerHTML = `Aylık Taksit: <b>${fmtNum(pmt)} ₺</b><br>Toplam Geri Ödeme: <b>${fmtNum(tot)} ₺</b><br>Toplam Faiz Farkı: <b>${fmtNum(tot-P)} ₺</b>`;
     };
-    ['krAmt','krMon','krRate'].forEach(k => document.getElementById(k).oninput = calc); calc();
+    bindPersist(['krAmt','krMon','krRate'],'kredi_'); ['krAmt','krMon','krRate'].forEach(k => document.getElementById(k).oninput = calc); calc();
   }
   else if (id === 'yas') {
     body.innerHTML = `<div class="field"><label>Doğum Tarihi</label><input type="date" id="ysDate" value="1990-01-01"></div>
@@ -1489,7 +1601,7 @@ function openTool(id){
       const left = Math.ceil((nextB - now) / 86400000);
       ysOut.innerHTML = `Tam Yaş: <b>${diff.years} yıl, ${diff.months} ay, ${diff.days} gün</b><br>Doğduğun Gün: <b>${DAYS[b.getDay()]}</b> · Burç: <b>${zodiac(b.getDate(), b.getMonth()+1)}</b><br>Sonraki Doğum Günü: <b>${left} gün sonra</b><br>Toplam Yaşanan Gün: <b>${Math.floor(diff.totalMs/86400000).toLocaleString('tr-TR')}</b>`;
     };
-    ysDate.oninput = calc; calc();
+    bindPersist(['ysDate'],'yas_'); ysDate.oninput = calc; calc();
   }
   else if (id === 'sayac') {
     body.innerHTML = `<div class="sub-muted">Kronometre</div>
@@ -1572,7 +1684,7 @@ function openTool(id){
       <div class="grid-2"><button type="button" class="btn btn-primary btn-sm" id="krPick">🎯 1 Kişi Seç</button><button type="button" class="btn btn-sm" id="krGroup">👥 2 Gruba Böl</button><button type="button" class="btn btn-sm" id="krDice">🎲 Zar At</button><button type="button" class="btn btn-sm" id="krCoin">🪙 Yazı-Tura At</button></div>
       <div class="fun-stage" id="funStage" style="display:none"></div>
       <div class="result-box" id="krRes">Seçim yapın.</div>`;
-    const list = () => krNames.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    bindPersist(['krNames'],'kura_'); const list = () => krNames.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const PIP_MAP = {
       1: [4],
       2: [0, 8],
@@ -1674,7 +1786,7 @@ function openTool(id){
       const ppi = diag > 0 && pw > 0 && ph > 0 ? Math.hypot(pw,ph)/diag : 0;
       ekOut.innerHTML = `Genişlik × Yükseklik: <b>${wCm.toFixed(1).replace('.',',')} × ${hCm.toFixed(1).replace('.',',')} cm</b><br>Köşegen: <b>${(diag*2.54).toFixed(1).replace('.',',')} cm</b>` + (ppi ? `<br>Piksel Yoğunluğu: <b>${Math.round(ppi)} PPI</b>` : '');
     };
-    ['ekIn','ekRatio','ekW','ekH'].forEach(k => document.getElementById(k).oninput = calc); calc();
+    bindPersist(['ekIn','ekRatio','ekW','ekH'],'ekran_'); ['ekIn','ekRatio','ekW','ekH'].forEach(k => document.getElementById(k).oninput = calc); calc();
   }
 }
 
@@ -1737,7 +1849,7 @@ document.getElementById('sgMemToggle').onclick = () => { prefs.memShow = !prefs.
 document.getElementById('sgMemDT').onchange = e => { if (e.target.value) { prefs.memDate = e.target.value; savePrefs(); updateMemBar(); } };
 document.getElementById('sgMemLabel').oninput = e => { prefs.memLabel = e.target.value; savePrefs(); updateMemBar(); };
 document.getElementById('sgExp').onclick = () => {
-  const data = JSON.stringify({ app:'arac-kutusu', version:'1.6', prefs, savedDates, qrHistory }, null, 2);
+  const data = JSON.stringify({ app:'arac-kutusu', version:'1.13', prefs, savedDates, qrHistory, memInputs }, null, 2);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type:'application/json' }));
   a.download = `arac-kutusu-yedek-${new Date().toISOString().slice(0,10)}.json`;
@@ -1753,6 +1865,7 @@ document.getElementById('sgImp').onchange = e => {
       if (obj.prefs) prefs = Object.assign(prefs, obj.prefs);
       if (Array.isArray(obj.savedDates)) savedDates = obj.savedDates;
       if (Array.isArray(obj.qrHistory)) qrHistory = obj.qrHistory;
+      if (obj.memInputs && typeof obj.memInputs === 'object') { memInputs = obj.memInputs; saveMemInputs(); }
       savePrefs(); saveDates(); saveQrHist();
       applyTheme(); renderBottomNav(); renderSavedDates(); renderQrHist(); openSettings();
       toast('Yedek yüklendi');
@@ -1775,18 +1888,29 @@ try {
 loadState();
 applyTheme();
 renderBottomNav();
-setDTInputs('dt1', new Date(prefs.memDate || '2025-06-12T22:00'));
-setDTInputs('dt2', new Date());
-calcDateTab();
+setDTInputs('dt1', memInputs.dt1 ? new Date(memInputs.dt1) : new Date(prefs.memDate || '2025-06-12T22:00'));
+setDTInputs('dt2', memInputs.dt2 ? new Date(memInputs.dt2) : new Date());
+applyDTMode();
+bindPersist(['dt1','dt2']);
 renderSavedDates();
 renderQrFields();
 generateQr(false);
 renderQrHist();
+if (memInputs.cvCat && UNIT_CATS[memInputs.cvCat]) document.getElementById('cvCat').value = memInputs.cvCat;
+if (memInputs.cvVal !== undefined) document.getElementById('cvVal').value = memInputs.cvVal;
 populateCvUnits();
+if (memInputs.cvFrom && UNIT_CATS[document.getElementById('cvCat').value].units[memInputs.cvFrom]) document.getElementById('cvFrom').value = memInputs.cvFrom;
+if (memInputs.cvTo && UNIT_CATS[document.getElementById('cvCat').value].units[memInputs.cvTo]) document.getElementById('cvTo').value = memInputs.cvTo;
+runConvert();
+['cvCat','cvVal','cvFrom','cvTo'].forEach(id => {
+  const el = document.getElementById(id);
+  const save = () => { memInputs[id] = el.value; saveMemInputs(); };
+  el.addEventListener('input', save); el.addEventListener('change', save);
+});
 setInterval(() => {
   updateMemBar();
   if (document.getElementById('pane-tarih').classList.contains('active') && savedDates.length) {
-    renderSavedDates();
+    tickSavedDates();
   }
 }, 1000);
 })();

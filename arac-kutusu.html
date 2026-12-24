@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr" data-theme="dark">
 <head>
+<!-- Araç Kutusu — sebasmobil — AGPL v3.0 (https://www.gnu.org/licenses/agpl-3.0.html) -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -98,7 +99,8 @@ body.modal-open{position:fixed !important;left:0;right:0;width:100% !important}
 .mem-time{font-variant-numeric:tabular-nums;color:var(--text);font-weight:700}
 .sbm-ver-bar{
   text-align:center;font-size:10.5px;font-weight:600;letter-spacing:.03em;
-  color:var(--text3);padding:3px 10px 2px;border-bottom:1px solid var(--border2);
+  color:var(--text3);padding:4px 10px 3px;border-bottom:1px solid var(--border2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .app-header{
   padding:8px 14px 9px;
@@ -420,11 +422,11 @@ html[data-theme="light"] .overlay{background:rgba(15,23,42,0.34)}
 <body>
 
 <div class="top-sticky-wrap" id="sbmTopWrap">
+  <div class="sbm-ver-bar">Araç Kutusu 1.14 | ©sebasmobil 2026 | AGPL v3.0</div>
   <div class="mem-bar" id="memBar">
     <span id="memLabel" class="mem-date">12.06.2025 · 22:00</span>
     <span id="memTicker" class="mem-time">—</span>
   </div>
-  <div class="sbm-ver-bar">Araç Kutusu v1.13 | ©sebasmobil 2026 | AGPL v3.0</div>
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
@@ -1280,10 +1282,53 @@ function stopCam(){
 }
 _stopCamFn = stopCam;
 document.getElementById('qrCamStop').onclick = stopCam;
+let _jsQrLoading = null;
+function loadJsQR(){
+  if (typeof window.jsQR === 'function') return Promise.resolve(window.jsQR);
+  if (_jsQrLoading) return _jsQrLoading;
+  _jsQrLoading = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+    sc.async = true;
+    sc.onload = () => typeof window.jsQR === 'function' ? resolve(window.jsQR) : reject(new Error('jsQR yüklenemedi'));
+    sc.onerror = () => { _jsQrLoading = null; reject(new Error('offline')); };
+    document.head.appendChild(sc);
+  });
+  return _jsQrLoading;
+}
+function decodeCanvasWithJsQR(src, w, h){
+  if (typeof window.jsQR !== 'function') return null;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(src, 0, 0, w, h);
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const code = window.jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+  return code && code.data ? code.data : null;
+}
+function loadFileAsImage(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('img')); };
+    img.src = url;
+  });
+}
 document.getElementById('qrCamStart').onclick = async () => {
-  if (!('BarcodeDetector' in window)) {
-    document.getElementById('qrScanHint').textContent = 'Bu tarayıcıda yerleşik QR okuyucu (BarcodeDetector) kapalı. iOS Safari’de Ayarlar → Safari → İleri Düzey → Özellik Bayrakları altından açabilir veya Chrome kullanabilirsin.';
-    return toast('Yerleşik QR okuyucu desteklenmiyor');
+  const hint = document.getElementById('qrScanHint');
+  let det = null;
+  if ('BarcodeDetector' in window) {
+    try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch(e){ det = null; }
+  }
+  if (!det) {
+    try {
+      hint.textContent = 'QR okuyucu hazırlanıyor...';
+      await loadJsQR();
+    } catch(e) {
+      hint.textContent = 'Kamera ile QR okumak için internet bağlantısı veya destekleyen bir tarayıcı gerekir.';
+      return toast('İnternet bağlantısı gerekli');
+    }
   }
   try {
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
@@ -1291,29 +1336,68 @@ document.getElementById('qrCamStart').onclick = async () => {
     v.srcObject = camStream; await v.play();
     document.getElementById('camBox').classList.add('open');
     document.getElementById('qrCamStop').style.display = 'flex';
-    const det = new BarcodeDetector({ formats: ['qr_code'] });
+    hint.textContent = 'QR kodu kameraya doğru tut...';
     camTimer = setInterval(async () => {
       try {
-        const res = await det.detect(v);
-        if (res && res.length && res[0].rawValue) { stopCam(); showScanned(res[0].rawValue); }
+        if (v.readyState < 2) return;
+        if (det) {
+          const res = await det.detect(v);
+          if (res && res.length && res[0].rawValue) { stopCam(); showScanned(res[0].rawValue); return; }
+        } else {
+          const maxW = 640;
+          const sc = v.videoWidth > maxW ? maxW / v.videoWidth : 1;
+          const val = decodeCanvasWithJsQR(v, Math.max(1, Math.round(v.videoWidth*sc)), Math.max(1, Math.round(v.videoHeight*sc)));
+          if (val) { stopCam(); showScanned(val); }
+        }
       } catch(e){}
-    }, 320);
+    }, 300);
   } catch(e) { toast('Kamera açılamadı (izin veya HTTPS gerekir)'); }
 };
 document.getElementById('qrFileIn').onchange = async (e) => {
   const f = e.target.files && e.target.files[0]; e.target.value = '';
   if (!f) return;
-  if (!('BarcodeDetector' in window)) {
-    document.getElementById('qrScanHint').textContent = 'Görselden QR okuma için tarayıcı BarcodeDetector desteği gerekir (Chrome/Edge veya güncel Safari özellik bayrağı).';
-    return toast('Yerleşik QR okuyucu desteklenmiyor');
-  }
+  const hint = document.getElementById('qrScanHint');
   try {
-    const bmp = await createImageBitmap(f);
-    const det = new BarcodeDetector({ formats: ['qr_code'] });
-    const res = await det.detect(bmp);
-    if (res && res.length && res[0].rawValue) showScanned(res[0].rawValue);
-    else toast('Görselde QR kod bulunamadı');
-  } catch(err) { toast('Görsel okunamadı'); }
+    // 1. Try native BarcodeDetector first if available
+    if ('BarcodeDetector' in window) {
+      try {
+        const bmp = await createImageBitmap(f);
+        const det = new BarcodeDetector({ formats: ['qr_code'] });
+        const res = await det.detect(bmp);
+        if (res && res.length && res[0].rawValue) {
+          showScanned(res[0].rawValue);
+          return;
+        }
+      } catch(e){}
+    }
+    // 2. Fallback to jsQR (works smoothly on iPhone Safari!)
+    hint.textContent = 'Görsel taranıyor...';
+    await loadJsQR();
+    const img = await loadFileAsImage(f);
+    const ow = img.naturalWidth || img.width, oh = img.naturalHeight || img.height;
+    let found = null;
+    for (const maxSide of [1200, 800, 1600, ow]) {
+      const sc = ow > maxSide || oh > maxSide ? maxSide / Math.max(ow, oh) : 1;
+      const w = Math.max(1, Math.round(ow * sc)), h = Math.max(1, Math.round(oh * sc));
+      found = decodeCanvasWithJsQR(img, w, h);
+      if (found) break;
+    }
+    if (found) {
+      hint.textContent = 'QR kod başarıyla okundu.';
+      showScanned(found);
+    } else {
+      hint.textContent = 'Bu görselde net bir QR kod bulunamadı. Görseli biraz kırpıp tekrar deneyebilirsin.';
+      toast('Görselde QR kod bulunamadı');
+    }
+  } catch(err) {
+    if (err && err.message === 'offline') {
+      hint.textContent = 'Görselden QR okumak için bu cihazda bir kez internet bağlantısı gerekir.';
+      toast('İnternet bağlantısı gerekli');
+    } else {
+      hint.textContent = 'Görsel okunamadı, farklı bir ekran görüntüsü deneyebilirsin.';
+      toast('Görsel okunamadı');
+    }
+  }
 };
 
 // ── TAB 3: GELİŞMİŞ BİRİM ÇEVİRİCİ (13 Categories) ──
@@ -1849,7 +1933,7 @@ document.getElementById('sgMemToggle').onclick = () => { prefs.memShow = !prefs.
 document.getElementById('sgMemDT').onchange = e => { if (e.target.value) { prefs.memDate = e.target.value; savePrefs(); updateMemBar(); } };
 document.getElementById('sgMemLabel').oninput = e => { prefs.memLabel = e.target.value; savePrefs(); updateMemBar(); };
 document.getElementById('sgExp').onclick = () => {
-  const data = JSON.stringify({ app:'arac-kutusu', version:'1.13', prefs, savedDates, qrHistory, memInputs }, null, 2);
+  const data = JSON.stringify({ app:'arac-kutusu', version:'1.14', prefs, savedDates, qrHistory, memInputs }, null, 2);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type:'application/json' }));
   a.download = `arac-kutusu-yedek-${new Date().toISOString().slice(0,10)}.json`;

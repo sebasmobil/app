@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<!-- Matematik Macerası — sebasmobil — AGPL v3.0 (https://www.gnu.org/licenses/agpl-3.0.html) -->
+<!-- Matematik Macerası — sebasmobil — AGPL v3.1 (https://www.gnu.org/licenses/agpl-3.0.html) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0ea5e9">
@@ -15,25 +15,25 @@
 <title>Matematik Macerası</title>
 <style>
 :root {
-  --bg: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 45%, #e0f2fe 100%);
-  --card: rgba(255, 255, 255, 0.94);
+  --g-bg: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 45%, #e0f2fe 100%);
+  --g-card: rgba(255, 255, 255, 0.94);
   --card-border: rgba(14, 165, 233, 0.35);
-  --text: #0f172a;
-  --muted: #475569;
+  --g-text: #0f172a;
+  --g-muted: #475569;
   --panel: rgba(255, 255, 255, 0.86);
-  --accent: #f59e0b;
-  --accent-text: #1c1009;
+  --g-accent: #f59e0b;
+  --g-accent-text: #1c1009;
   --q-bg: #ffffff;
   --btn-bg: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
   --btn-border: #bae6fd;
   --btn-text: #0f172a;
 }
 body[data-theme="space"] {
-  --bg: radial-gradient(circle at 50% 0%, #312e81 0%, #0f172a 60%, #020617 100%);
-  --card: rgba(30, 41, 59, 0.94);
+  --g-bg: radial-gradient(circle at 50% 0%, #312e81 0%, #0f172a 60%, #020617 100%);
+  --g-card: rgba(30, 41, 59, 0.94);
   --card-border: rgba(129, 140, 248, 0.4);
-  --text: #f8fafc;
-  --muted: #cbd5e1;
+  --g-text: #f8fafc;
+  --g-muted: #cbd5e1;
   --panel: rgba(15, 23, 42, 0.84);
   --q-bg: rgba(15, 23, 42, 0.9);
   --btn-bg: linear-gradient(180deg, #334155 0%, #1e293b 100%);
@@ -51,8 +51,8 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100dvh;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--g-bg);
+  color: var(--g-text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   overflow: hidden;
   overflow-x: clip;
@@ -104,12 +104,12 @@ canvas#fx {
 }
 .title-grp { display: flex; flex-direction: column; min-width: 0; }
 .title-grp strong { font-size: 15px; font-weight: 900; }
-.title-grp span { font-size: 11px; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-grp span { font-size: 11px; color: var(--g-muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-btns { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
 .pill-btn {
   background: rgba(14, 165, 233, 0.14);
   border: 1.5px solid var(--card-border);
-  color: var(--text);
+  color: var(--g-text);
   border-radius: 11px;
   padding: 5px 9px;
   font-size: 12px;
@@ -129,7 +129,7 @@ canvas#fx {
 .op-chip {
   border: 2px solid var(--card-border);
   background: var(--panel);
-  color: var(--text);
+  color: var(--g-text);
   border-radius: 13px;
   padding: 7px 2px;
   font-size: 12px;
@@ -203,14 +203,14 @@ canvas#fx {
   padding: 5px 4px;
   text-align: center;
 }
-.st-box span { display: block; font-size: 9.5px; color: var(--muted); font-weight: 800; text-transform: uppercase; }
+.st-box span { display: block; font-size: 9.5px; color: var(--g-muted); font-weight: 800; text-transform: uppercase; }
 .st-box strong { display: block; font-size: 15px; font-weight: 900; line-height: 1.2; }
 
 /* Question Card */
 .q-card {
   flex: 1 1 auto;
   min-height: 140px;
-  background: var(--card);
+  background: var(--g-card);
   border: 2.5px solid var(--card-border);
   border-radius: 24px;
   padding: 14px 12px;
@@ -312,7 +312,7 @@ body[data-theme="space"] .fb-line.no { color: #fb7185; }
   border-radius: 13px;
   border: 1.5px solid var(--card-border);
   background: var(--panel);
-  color: var(--text);
+  color: var(--g-text);
   font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
@@ -421,10 +421,13 @@ body[data-theme="space"] .fb-line.no { color: #fb7185; }
   background: rgba(250, 204, 21, 0.14);
 }
 .bdg i { font-style: normal; font-size: 24px; display: block; margin-bottom: 2px; }
+
+button, input, select, textarea { font-family: inherit; }
+button { font-size: inherit; }
 </style>
 </head>
 <body data-theme="sky">
-<div class="app-credit-bar">Matematik Macerası 1.1 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div class="app-credit-bar">Matematik Macerası 1.2 | ©sebasmobil 2026 | AGPL v3.1</div>
 <canvas id="fx"></canvas>
 
 <div class="wrap">

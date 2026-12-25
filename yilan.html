@@ -67,19 +67,21 @@ html, body {
   text-overflow: ellipsis;
 }
 .stage {
-  min-height: calc(100dvh - 28px);
+  height: calc(100dvh - 25px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 10px 10px max(14px, env(safe-area-inset-bottom));
+  padding: 8px 10px max(10px, env(safe-area-inset-bottom));
 }
 .nokia-shell {
   width: 100%;
   max-width: 390px;
+  height: 100%;
+  max-height: 780px;
   border-radius: 38px 38px 48px 48px;
   background: linear-gradient(160deg, var(--body-top) 0%, var(--body-mid) 45%, var(--body-bot) 100%);
-  padding: 14px 16px 20px;
+  padding: 14px 16px 16px;
   border: 2px solid rgba(148, 163, 184, 0.35);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.2), inset 0 -4px 12px rgba(0, 0, 0, 0.55);
   display: flex;
@@ -224,8 +226,11 @@ canvas#game {
 
 /* Classic 3x4 Nokia Keypad */
 .keypad {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
   gap: 8px 10px;
   padding: 4px 4px 2px;
 }
@@ -235,7 +240,9 @@ canvas#game {
   border-radius: 14px 14px 18px 18px;
   background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bg) 100%);
   color: var(--key-fg);
-  height: 52px;
+  height: 100%;
+  min-height: 40px;
+  max-height: 76px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -353,48 +360,48 @@ canvas#game {
   margin-top: 2px;
 }
 
-/* Compact responsive layout for small/short phone screens */
+/* Compact responsive layout for small/short phone screens (zero dead space) */
 @media (max-height: 760px) {
   .stage {
     padding: 6px 8px max(8px, env(safe-area-inset-bottom));
-    justify-content: flex-start;
+    justify-content: center;
   }
   .nokia-shell {
     padding: 10px 12px 12px;
-    gap: 7px;
-    border-radius: 30px 30px 36px 36px;
+    gap: 8px;
+    border-radius: 30px 30px 38px 38px;
   }
   .bezel { padding: 7px; border-radius: 15px 15px 20px 20px; }
   .lcd-frame { padding: 5px 5px 3px; }
   .lcd-hud { font-size: 11.5px; margin-bottom: 3px; padding-bottom: 2px; }
   .lcd-canvas-wrap {
-    width: min(100%, calc(31dvh * 20 / 13));
+    width: min(100%, calc(36dvh * 20 / 13));
     margin: 0 auto;
   }
-  .soft-btn { padding: 6px 6px; font-size: 11px; }
-  .soft-btn.center { padding: 7px 6px; font-size: 11.5px; }
-  .keypad { gap: 6px 8px; padding: 2px 2px 0; }
-  .nkey { height: 44px; border-radius: 12px 12px 15px 15px; }
-  .nkey .kn { font-size: 17px; }
-  .nkey .ks { font-size: 8.5px; margin-top: 1px; }
-  .nkey.special .kn { font-size: 18px; }
-  .nkey.special .ks { font-size: 8.5px; }
-  .hint { font-size: 9.5px; margin-top: 0; }
+  .soft-btn { padding: 7px 6px; font-size: 11.5px; }
+  .soft-btn.center { padding: 8px 6px; font-size: 12px; }
+  .keypad { gap: 7px 8px; padding: 2px 2px 0; }
+  .nkey { min-height: 42px; border-radius: 13px 13px 16px 16px; }
+  .nkey .kn { font-size: 18px; }
+  .nkey .ks { font-size: 9px; margin-top: 2px; }
+  .nkey.special .kn { font-size: 19px; }
+  .nkey.special .ks { font-size: 9px; }
+  .hint { font-size: 10px; margin-top: 0; }
 }
 @media (max-height: 640px) {
   .app-credit-bar { font-size: 10px; padding: max(2px, env(safe-area-inset-top)) 6px 2px; }
-  .stage { min-height: calc(100dvh - 22px); padding: 4px 6px max(6px, env(safe-area-inset-bottom)); }
-  .nokia-shell { padding: 8px 10px 10px; gap: 5px; border-radius: 24px 24px 28px 28px; }
+  .stage { height: calc(100dvh - 20px); padding: 4px 6px max(6px, env(safe-area-inset-bottom)); }
+  .nokia-shell { padding: 8px 10px 10px; gap: 6px; border-radius: 24px 24px 28px 28px; }
   .speaker { display: none; }
   .bezel { padding: 5px; }
   .lcd-frame { padding: 4px 4px 2px; }
   .lcd-hud { font-size: 11px; }
-  .lcd-canvas-wrap { width: min(100%, calc(29dvh * 20 / 13)); }
+  .lcd-canvas-wrap { width: min(100%, calc(31dvh * 20 / 13)); }
   .soft-row { gap: 6px; padding: 0 2px; }
   .soft-btn { padding: 5px 4px; font-size: 10.5px; box-shadow: 0 3px 0 #1e293b; }
   .soft-btn.center { padding: 6px 4px; font-size: 11px; }
   .keypad { gap: 5px 6px; padding: 0; }
-  .nkey { height: 38px; border-radius: 10px 10px 13px 13px; box-shadow: 0 3px 0 #0f172a; }
+  .nkey { min-height: 36px; border-radius: 10px 10px 13px 13px; box-shadow: 0 3px 0 #0f172a; }
   .nkey .kn { font-size: 15.5px; }
   .nkey .ks { font-size: 8px; }
   .nkey.dir .ks { font-size: 9.5px; }
@@ -411,7 +418,7 @@ canvas#game {
 </style>
 </head>
 <body data-lcd="classic">
-<div class="app-credit-bar">Nokia Yılan 1.5 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div class="app-credit-bar">Nokia Yılan 1.6 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div class="stage">
   <div class="nokia-shell">

@@ -424,7 +424,7 @@ body[data-theme="space"] .fb-line.no { color: #fb7185; }
 </style>
 </head>
 <body data-theme="sky">
-<div class="app-credit-bar">Matematik Macerası 1.0 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div class="app-credit-bar">Matematik Macerası 1.1 | ©sebasmobil 2026 | AGPL v3.0</div>
 <canvas id="fx"></canvas>
 
 <div class="wrap">
@@ -503,8 +503,9 @@ body[data-theme="space"] .fb-line.no { color: #fb7185; }
     <div class="m-row">
       <label for="selTheme">Görünüm</label>
       <select id="selTheme" onchange="setTheme(this.value)">
-        <option value="sky">Gökkuşağı Gökyüzü</option>
-        <option value="space">Gece Uzayı</option>
+        <option value="auto">Otomatik (Sistem / Ana Uygulama)</option>
+        <option value="sky">Açık (Gökkuşağı Gökyüzü)</option>
+        <option value="space">Koyu (Gece Uzayı)</option>
       </select>
     </div>
     <div class="m-row">
@@ -556,7 +557,7 @@ body[data-theme="space"] .fb-line.no { color: #fb7185; }
 <script>
 const STORE_KEY = 'matematik_v1';
 const defaultPrefs = {
-  op: 'mix', level: 'easy', mode: 'relax', theme: 'sky',
+  op: 'mix', level: 'easy', mode: 'relax', theme: 'auto',
   sound: true, vibe: true,
   totalStars: 0, totalCorrect: 0, mulCorrect: 0, divCorrect: 0,
   bestRace: 0, bestStreak: 0, badges: {}
@@ -800,12 +801,49 @@ function setOp(op) {
   nextQ();
   updateUI();
 }
+function resolveAutoMode() {
+  try {
+    if (window.SBMBridge && typeof window.SBMBridge.getTheme === 'function') {
+      const cfg = window.SBMBridge.getTheme();
+      if (cfg && (cfg.theme === 'dark' || cfg.theme === 'light')) return cfg.theme;
+    }
+  } catch (e) {}
+  try {
+    const sv = localStorage.getItem('sbm_theme');
+    if (sv === 'dark' || sv === 'light') return sv;
+  } catch (e) {}
+  try {
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  } catch (e) { return 'light'; }
+}
+function applyEffectiveTheme(overrideMode) {
+  let mode = overrideMode;
+  if (!mode) {
+    if (prefs.theme === 'space') mode = 'dark';
+    else if (prefs.theme === 'sky') mode = 'light';
+    else mode = resolveAutoMode();
+  }
+  document.body.setAttribute('data-theme', mode === 'dark' ? 'space' : 'sky');
+}
 function setTheme(t) {
-  prefs.theme = t === 'space' ? 'space' : 'sky';
-  document.body.setAttribute('data-theme', prefs.theme);
+  prefs.theme = (t === 'space' || t === 'sky') ? t : 'auto';
   savePrefs();
+  applyEffectiveTheme();
   updateUI();
 }
+// Ana uygulama (sbm-bridge.js) tema değişikliği canlı senkronizasyonu
+window.onSBMThemeChange = function(info) {
+  if (prefs.theme === 'auto') {
+    applyEffectiveTheme(info && (info.resolved === 'dark' || info.resolved === 'light') ? info.resolved : undefined);
+  }
+};
+// Cihaz sistem teması (açık/koyu) değişikliği canlı senkronizasyonu
+try {
+  const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq && mq.addEventListener) {
+    mq.addEventListener('change', () => { if (prefs.theme === 'auto') applyEffectiveTheme(); });
+  }
+} catch (e) {}
 function toggleSound() { prefs.sound = !prefs.sound; savePrefs(); updateUI(); if (prefs.sound) beep(620, 0.05); }
 function toggleVibe() { prefs.vibe = !prefs.vibe; savePrefs(); updateUI(); }
 function toggleMode() {
@@ -869,7 +907,7 @@ function updateUI() {
 
   document.getElementById('selLevel').value = prefs.level;
   document.getElementById('selMode').value = prefs.mode;
-  document.getElementById('selTheme').value = prefs.theme;
+  document.getElementById('selTheme').value = (prefs.theme === 'space' || prefs.theme === 'sky') ? prefs.theme : 'auto';
   document.getElementById('mBtnVibe').textContent = prefs.vibe ? 'Açık' : 'Kapalı';
   document.getElementById('mBtnSound').textContent = prefs.sound ? 'Açık' : 'Kapalı';
   document.querySelectorAll('.op-chip').forEach(c => c.classList.toggle('active', c.dataset.op === prefs.op));

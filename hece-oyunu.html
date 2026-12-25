@@ -633,6 +633,22 @@ button:active { transform: scale(0.96); }
   flex-shrink: 0;
   opacity: 0.85;
 }
+
+.deck-toast {
+  position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(15, 23, 42, 0.94); color: #fff;
+  padding: 10px 16px; border-radius: 999px; font-size: 0.84em; font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.28); z-index: 999;
+  opacity: 0; pointer-events: none; transition: opacity .22s ease, transform .22s ease;
+  max-width: calc(100vw - 28px); text-align: center;
+}
+.deck-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.brand-title { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; font-size: 0.92em !important; line-height: 1.15 !important; }
+.topbar { padding: 8px 11px 6px !important; gap: 6px !important; }
+.topbar .brand { min-width: 0; flex: 1; }
+.topbar .brand-icon, .topbar .icon-btn { width: 36px; height: 36px; flex-shrink: 0; }
+
 </style>
 </head>
 <body data-theme="light">
@@ -739,7 +755,7 @@ button:active { transform: scale(0.96); }
     </div>
   </main>
 
-  <footer class="sbm-footer">v1.0 | ©sebasmobil 2026 | AGPL v3.0</footer>
+  <footer class="sbm-footer">v1.1 | ©sebasmobil 2026 | AGPL v3.0</footer>
 </div>
 
 <!-- CONFIRM MODAL -->
@@ -985,7 +1001,8 @@ button:active { transform: scale(0.96); }
     buildOk: 0,
     countOk: 0,
     missOk: 0,
-    badges: []
+    badges: [],
+    deck: {}
   });
 
   function loadState() {
@@ -1016,6 +1033,77 @@ button:active { transform: scale(0.96); }
   let lastRoundBadges = [];
   let confirmCallback = null;
   let audioCtx = null;
+
+  /* ---------- PERSISTENT DECK (no repeat until pool completes + wrong retry) ---------- */
+  let roundWrongUsed = 0;
+  let lastDeckKey = '';
+  let lastDeckId = '';
+  function ensureDeck(dKey) {
+    if (!state.deck || typeof state.deck !== 'object') state.deck = {};
+    if (!state.deck[dKey] || typeof state.deck[dKey] !== 'object') {
+      state.deck[dKey] = { seen: [], wrong: [], cycle: 1 };
+    }
+    const d = state.deck[dKey];
+    if (!Array.isArray(d.seen)) d.seen = [];
+    if (!Array.isArray(d.wrong)) d.wrong = [];
+    if (!d.cycle) d.cycle = 1;
+    return d;
+  }
+  function showDeckToast(msg) {
+    let el = document.getElementById('deckToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'deckToast';
+      el.className = 'deck-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function deckPick(dKey, pool, idFn) {
+    const d = ensureDeck(dKey);
+    const validIds = new Set(pool.map(idFn));
+    d.seen = d.seen.filter(id => validIds.has(id));
+    d.wrong = d.wrong.filter(id => validIds.has(id));
+    if (roundWrongUsed < 2 && d.wrong.length) {
+      const retryPool = pool.filter(x => d.wrong.includes(idFn(x)) && idFn(x) !== lastDeckId);
+      if (retryPool.length) {
+        const picked = retryPool[Math.floor(Math.random() * retryPool.length)];
+        roundWrongUsed++;
+        lastDeckKey = dKey;
+        lastDeckId = idFn(picked);
+        saveState();
+        return picked;
+      }
+    }
+    let unseen = pool.filter(x => !d.seen.includes(idFn(x)));
+    if (!unseen.length) {
+      d.seen = [];
+      d.cycle = (d.cycle || 1) + 1;
+      unseen = pool.slice();
+      showDeckToast('Tüm havuz tamamlandı! Yeni karışık tur başladı.');
+    }
+    const picked = unseen[Math.floor(Math.random() * unseen.length)];
+    const pid = idFn(picked);
+    if (!d.seen.includes(pid)) d.seen.push(pid);
+    lastDeckKey = dKey;
+    lastDeckId = pid;
+    saveState();
+    return picked;
+  }
+  function deckRecord(isOk) {
+    if (!lastDeckKey || !lastDeckId) return;
+    const d = ensureDeck(lastDeckKey);
+    if (isOk) {
+      d.wrong = d.wrong.filter(id => id !== lastDeckId);
+    } else {
+      if (!d.wrong.includes(lastDeckId)) d.wrong.push(lastDeckId);
+    }
+    saveState();
+  }
+
 
   /* ---------- THEME SYNC (sbm-bridge.js) ---------- */
   function resolveTheme(info) {
@@ -1137,7 +1225,7 @@ button:active { transform: scale(0.96); }
     }
     const fresh = pool.filter(x => !usedWords.has(x.w));
     if (!fresh.length) {
-      usedWords.clear();
+      usedWords.clear(); roundWrongUsed = 0;
       return pool;
     }
     return fresh;
@@ -1181,7 +1269,7 @@ button:active { transform: scale(0.96); }
     roundStars = 0;
     streak = 0;
     lastRoundBadges = [];
-    usedWords.clear();
+    usedWords.clear(); roundWrongUsed = 0;
     showScreen('play');
     document.getElementById('brandSub').textContent =
       mode === 'build' ? 'Hece Kur' : mode === 'count' ? 'Kaç Hece?' : mode === 'missing' ? 'Eksik Harf' : 'Karışık Tur';
@@ -1203,8 +1291,15 @@ button:active { transform: scale(0.96); }
     const modes = ['build', 'count', 'missing'];
     currentSubMode = mode === 'mix' ? modes[(qIndex - 1) % 3] : mode;
 
-    const pool = getPool(state.diff, currentSubMode);
-    curItem = pool[Math.floor(Math.random() * pool.length)];
+    const basePool = WORDS.filter(w => {
+      const len = w.s.length;
+      if (state.diff === 'easy' && len > 2) return false;
+      if (state.diff === 'med' && len > 3) return false;
+      if (currentSubMode === 'build' && len < 2) return false;
+      return true;
+    });
+    const pickPool = basePool.length ? basePool : getPool(state.diff, currentSubMode);
+    curItem = deckPick(currentSubMode + '_' + state.diff, pickPool, w => w.w);
     usedWords.add(curItem.w);
 
     document.getElementById('wordEmoji').textContent = curItem.e;
@@ -1480,6 +1575,7 @@ button:active { transform: scale(0.96); }
   }
 
   function recordResult(isOk, sub) {
+    deckRecord(isOk);
     state.totalAnswered++;
     if (isOk) {
       state.totalCorrect++;

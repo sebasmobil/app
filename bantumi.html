@@ -14,32 +14,32 @@
 <title>Nokia Bantumi</title>
 <style>
 :root {
-  --bg: radial-gradient(circle at 50% 0%, #3e2517 0%, #1a0f09 100%);
-  --board: linear-gradient(145deg, #7c4d2d 0%, #5c371f 50%, #432613 100%);
+  --g-bg: radial-gradient(circle at 50% 0%, #3e2517 0%, #1a0f09 100%);
+  --g-board: linear-gradient(145deg, #7c4d2d 0%, #5c371f 50%, #432613 100%);
   --board-border: #a67147;
   --pit: radial-gradient(circle at 35% 30%, #3f2212 0%, #24130a 75%, #160b05 100%);
   --pit-active: #facc15;
   --pit-text: #fef3c7;
-  --text: #fef3c7;
-  --muted: #d6b595;
+  --g-text: #fef3c7;
+  --g-muted: #d6b595;
   --panel: rgba(28, 16, 9, 0.82);
   --panel-border: rgba(214, 181, 149, 0.28);
-  --accent: #f59e0b;
-  --accent-text: #1c1009;
+  --g-accent: #f59e0b;
+  --g-accent-text: #1c1009;
 }
 body[data-theme="lcd"] {
-  --bg: radial-gradient(circle at 50% 0%, #2a3441 0%, #090e1a 100%);
-  --board: linear-gradient(180deg, #9bba5a 0%, #8fad4e 100%);
+  --g-bg: radial-gradient(circle at 50% 0%, #2a3441 0%, #090e1a 100%);
+  --g-board: linear-gradient(180deg, #9bba5a 0%, #8fad4e 100%);
   --board-border: #1b2a0c;
   --pit: radial-gradient(circle at 50% 45%, #84a145 0%, #718c38 100%);
   --pit-active: #1b2a0c;
   --pit-text: #1b2a0c;
-  --text: #e2e8f0;
-  --muted: #cbd5e1;
+  --g-text: #e2e8f0;
+  --g-muted: #cbd5e1;
   --panel: rgba(15, 23, 42, 0.88);
   --panel-border: rgba(148, 163, 184, 0.3);
-  --accent: #9bba5a;
-  --accent-text: #1b2a0c;
+  --g-accent: #9bba5a;
+  --g-accent-text: #1b2a0c;
 }
 * {
   box-sizing: border-box;
@@ -51,8 +51,8 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100dvh;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--g-bg);
+  color: var(--g-text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   overflow: hidden;
   overflow-x: clip;
@@ -100,7 +100,7 @@ html, body {
   min-width: 0;
 }
 .title-grp strong { font-size: 15px; letter-spacing: .02em; }
-.title-grp span { font-size: 11px; color: var(--muted); font-weight: 600; }
+.title-grp span { font-size: 11px; color: var(--g-muted); font-weight: 600; }
 .top-btns {
   display: flex;
   gap: 6px;
@@ -109,7 +109,7 @@ html, body {
 .pill-btn {
   background: rgba(255,255,255,0.09);
   border: 1px solid var(--panel-border);
-  color: var(--text);
+  color: var(--g-text);
   border-radius: 10px;
   padding: 6px 9px;
   font-size: 12px;
@@ -167,7 +167,7 @@ body[data-theme="lcd"] .toast-inline { color: #bef264; }
   max-height: 360px;
   min-width: 0;
   min-height: 0;
-  background: var(--board);
+  background: var(--g-board);
   border: 3px solid var(--board-border);
   border-radius: 26px;
   padding: 12px;
@@ -353,7 +353,7 @@ body[data-theme="lcd"] .seed.s3 {
   border-radius: 14px;
   border: 1px solid var(--panel-border);
   background: var(--panel);
-  color: var(--text);
+  color: var(--g-text);
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
@@ -361,8 +361,8 @@ body[data-theme="lcd"] .seed.s3 {
 .act-btn:active { transform: scale(0.96); }
 .act-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .act-btn.primary {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--g-accent);
+  color: var(--g-accent-text);
   border-color: transparent;
 }
 
@@ -551,7 +551,7 @@ body[data-theme="lcd"] .seed.s3 {
 </style>
 </head>
 <body data-theme="wood">
-<div class="app-credit-bar">Nokia Bantumi 1.2 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div class="app-credit-bar">Nokia Bantumi 1.3 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div class="wrap">
   <div class="topbar">

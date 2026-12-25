@@ -554,6 +554,22 @@ button:active { transform: scale(0.96); }
   flex-shrink: 0;
   opacity: 0.85;
 }
+
+.deck-toast {
+  position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(15, 23, 42, 0.94); color: #fff;
+  padding: 10px 16px; border-radius: 999px; font-size: 0.84em; font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.28); z-index: 999;
+  opacity: 0; pointer-events: none; transition: opacity .22s ease, transform .22s ease;
+  max-width: calc(100vw - 28px); text-align: center;
+}
+.deck-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.brand-title { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; font-size: 0.92em !important; line-height: 1.15 !important; }
+.topbar { padding: 8px 11px 6px !important; gap: 6px !important; }
+.topbar .brand { min-width: 0; flex: 1; }
+.topbar .brand-icon, .topbar .icon-btn { width: 36px; height: 36px; flex-shrink: 0; }
+
 </style>
 </head>
 <body data-theme="light">
@@ -649,7 +665,7 @@ button:active { transform: scale(0.96); }
     </div>
   </main>
 
-  <footer class="sbm-footer">v1.0 | ©sebasmobil 2026 | AGPL v3.0</footer>
+  <footer class="sbm-footer">v1.1 | ©sebasmobil 2026 | AGPL v3.0</footer>
 </div>
 
 <!-- CONFIRM MODAL -->
@@ -855,7 +871,8 @@ button:active { transform: scale(0.96); }
     flagOk: 0,
     plateOk: 0,
     capOk: 0,
-    badges: []
+    badges: [],
+    deck: {}
   });
 
   function loadState() {
@@ -884,6 +901,77 @@ button:active { transform: scale(0.96); }
   let lastRoundBadges = [];
   let confirmCallback = null;
   let audioCtx = null;
+
+  /* ---------- PERSISTENT DECK (no repeat until pool completes + wrong retry) ---------- */
+  let roundWrongUsed = 0;
+  let lastDeckKey = '';
+  let lastDeckId = '';
+  function ensureDeck(dKey) {
+    if (!state.deck || typeof state.deck !== 'object') state.deck = {};
+    if (!state.deck[dKey] || typeof state.deck[dKey] !== 'object') {
+      state.deck[dKey] = { seen: [], wrong: [], cycle: 1 };
+    }
+    const d = state.deck[dKey];
+    if (!Array.isArray(d.seen)) d.seen = [];
+    if (!Array.isArray(d.wrong)) d.wrong = [];
+    if (!d.cycle) d.cycle = 1;
+    return d;
+  }
+  function showDeckToast(msg) {
+    let el = document.getElementById('deckToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'deckToast';
+      el.className = 'deck-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function deckPick(dKey, pool, idFn) {
+    const d = ensureDeck(dKey);
+    const validIds = new Set(pool.map(idFn));
+    d.seen = d.seen.filter(id => validIds.has(id));
+    d.wrong = d.wrong.filter(id => validIds.has(id));
+    if (roundWrongUsed < 2 && d.wrong.length) {
+      const retryPool = pool.filter(x => d.wrong.includes(idFn(x)) && idFn(x) !== lastDeckId);
+      if (retryPool.length) {
+        const picked = retryPool[Math.floor(Math.random() * retryPool.length)];
+        roundWrongUsed++;
+        lastDeckKey = dKey;
+        lastDeckId = idFn(picked);
+        saveState();
+        return picked;
+      }
+    }
+    let unseen = pool.filter(x => !d.seen.includes(idFn(x)));
+    if (!unseen.length) {
+      d.seen = [];
+      d.cycle = (d.cycle || 1) + 1;
+      unseen = pool.slice();
+      showDeckToast('Tüm havuz tamamlandı! Yeni karışık tur başladı.');
+    }
+    const picked = unseen[Math.floor(Math.random() * unseen.length)];
+    const pid = idFn(picked);
+    if (!d.seen.includes(pid)) d.seen.push(pid);
+    lastDeckKey = dKey;
+    lastDeckId = pid;
+    saveState();
+    return picked;
+  }
+  function deckRecord(isOk) {
+    if (!lastDeckKey || !lastDeckId) return;
+    const d = ensureDeck(lastDeckKey);
+    if (isOk) {
+      d.wrong = d.wrong.filter(id => id !== lastDeckId);
+    } else {
+      if (!d.wrong.includes(lastDeckId)) d.wrong.push(lastDeckId);
+    }
+    saveState();
+  }
+
 
   /* ---------- THEME SYNC (sbm-bridge.js) ---------- */
   function resolveTheme(info) {
@@ -1032,7 +1120,7 @@ button:active { transform: scale(0.96); }
     roundStars = 0;
     streak = 0;
     lastRoundBadges = [];
-    usedKeys.clear();
+    usedKeys.clear(); roundWrongUsed = 0;
     showScreen('play');
     document.getElementById('brandSub').textContent =
       mode === 'flag' ? 'Ülke Bayrakları' : mode === 'plate' ? 'Plaka & Şehir' : mode === 'capital' ? 'Başkent Kâşifi' : 'Karışık Tur';
@@ -1064,10 +1152,8 @@ button:active { transform: scale(0.96); }
 
     if (currentSubMode === 'flag') {
       const ml = maxLevel();
-      let pool = COUNTRIES.filter(c => c.l <= ml && !usedKeys.has('f_' + c.n));
-      if (!pool.length) pool = COUNTRIES.filter(c => c.l <= ml);
-      const item = pool[Math.floor(Math.random() * pool.length)];
-      usedKeys.add('f_' + item.n);
+      const pool = COUNTRIES.filter(c => c.l <= ml);
+      const item = deckPick('flag_' + state.diff, pool, c => 'f_' + c.n);
 
       document.getElementById('promptTitle').textContent = 'Bu bayrak hangi ülkenin?';
       vis.innerHTML = `<div class="flag-big">${item.f}</div>`;
@@ -1084,10 +1170,8 @@ button:active { transform: scale(0.96); }
       speak(curSpeakPrompt);
     } else if (currentSubMode === 'plate') {
       const ml = maxLevel();
-      let pool = PROVINCES.filter(p => p.l <= ml && !usedKeys.has('p_' + p.code));
-      if (!pool.length) pool = PROVINCES.filter(p => p.l <= ml);
-      const item = pool[Math.floor(Math.random() * pool.length)];
-      usedKeys.add('p_' + item.code);
+      const pool = PROVINCES.filter(p => p.l <= ml);
+      const item = deckPick('plate_' + state.diff, pool, x => 'p_' + x.code);
 
       const askCity = Math.random() < 0.7;
       if (askCity) {
@@ -1113,10 +1197,8 @@ button:active { transform: scale(0.96); }
       speak(curSpeakPrompt);
     } else {
       const ml = maxLevel();
-      let pool = COUNTRIES.filter(c => c.l <= ml && !usedKeys.has('c_' + c.n));
-      if (!pool.length) pool = COUNTRIES.filter(c => c.l <= ml);
-      const item = pool[Math.floor(Math.random() * pool.length)];
-      usedKeys.add('c_' + item.n);
+      const pool = COUNTRIES.filter(c => c.l <= ml);
+      const item = deckPick('capital_' + state.diff, pool, c => 'c_' + c.n);
 
       document.getElementById('promptTitle').textContent = 'Bu ülkenin başkenti neresi?';
       vis.innerHTML = `<div class="flag-big">${item.f}</div>`;
@@ -1169,6 +1251,7 @@ button:active { transform: scale(0.96); }
       speak(`Doğrusu ${curAnswerText}`);
     }
 
+    deckRecord(isOk);
     state.totalAnswered++;
     if (isOk) {
       state.totalCorrect++;

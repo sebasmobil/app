@@ -15,17 +15,17 @@
 <script src="./sbm-bridge.js" defer></script>
 <style>
 :root {
-  --accent: #0f766e;
+  --g-accent: #0f766e;
   --accent-dark: #0d5d56;
-  --accent-soft: rgba(15, 118, 110, 0.14);
-  --font-scale: 1;
-  --bg: #f0f9f8;
+  --g-accent-soft: rgba(15, 118, 110, 0.14);
+  --g-font-scale: 1;
+  --g-bg: #f0f9f8;
   --bg-grad: radial-gradient(circle at 12% 8%, rgba(20,184,166,.16), transparent 44%), radial-gradient(circle at 90% 92%, rgba(245,158,11,.14), transparent 45%);
-  --surface: #ffffff;
-  --surface-2: #e6f4f2;
-  --text: #102a2a;
-  --muted: #4b6b6b;
-  --border: rgba(15, 118, 110, 0.16);
+  --g-surface: #ffffff;
+  --g-surface-2: #e6f4f2;
+  --g-text: #102a2a;
+  --g-muted: #4b6b6b;
+  --g-border: rgba(15, 118, 110, 0.16);
   --ok: #15803d;
   --ok-bg: #dcfce7;
   --bad: #b91c1c;
@@ -36,13 +36,13 @@
   --radius: 20px;
 }
 body[data-theme="dark"] {
-  --bg: #0b1819;
+  --g-bg: #0b1819;
   --bg-grad: radial-gradient(circle at 14% 10%, rgba(20,184,166,.18), transparent 46%), radial-gradient(circle at 88% 88%, rgba(245,158,11,.12), transparent 46%);
-  --surface: #122628;
-  --surface-2: #193437;
-  --text: #eef7f6;
-  --muted: #98b8b6;
-  --border: rgba(148, 210, 204, 0.18);
+  --g-surface: #122628;
+  --g-surface-2: #193437;
+  --g-text: #eef7f6;
+  --g-muted: #98b8b6;
+  --g-border: rgba(148, 210, 204, 0.18);
   --ok: #4ade80;
   --ok-bg: rgba(22, 101, 52, 0.42);
   --bad: #f87171;
@@ -55,11 +55,11 @@ body[data-theme="dark"] {
 html, body {
   margin: 0; padding: 0; width: 100%; min-height: 100dvh;
   overflow-x: clip;
-  background: var(--bg);
+  background: var(--g-bg);
   background-image: var(--bg-grad);
-  color: var(--text);
+  color: var(--g-text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: calc(15px * var(--font-scale));
+  font-size: calc(15px * var(--g-font-scale));
   line-height: 1.45;
   display: flex; flex-direction: column;
 }
@@ -78,53 +78,53 @@ button:active { transform: scale(0.97); }
 }
 .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  background: var(--surface); border: 1px solid var(--border);
+  background: var(--g-surface); border: 1px solid var(--g-border);
   border-radius: 18px; padding: 10px 12px; box-shadow: var(--shadow);
 }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-badge {
   width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
   display: grid; place-items: center; font-size: 22px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  background: linear-gradient(135deg, var(--g-accent), var(--accent-dark));
   color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.15);
 }
-.brand-title { font-weight: 800; font-size: 1.08em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brand-sub { font-size: 0.78em; color: var(--muted); white-space: nowrap; }
+.brand-title { font-weight: 800; font-size: 0.96em; line-height: 1.15; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.brand-sub { font-size: 0.78em; color: var(--g-muted); white-space: nowrap; }
 .top-actions { display: flex; align-items: center; gap: 6px; }
 .icon-btn {
   width: 38px; height: 38px; border-radius: 12px;
-  background: var(--surface-2); border: 1px solid var(--border);
+  background: var(--g-surface-2); border: 1px solid var(--g-border);
   display: grid; place-items: center; font-size: 17px;
   transition: background .15s, border-color .15s;
 }
-.icon-btn:hover { border-color: var(--accent); }
+.icon-btn:hover { border-color: var(--g-accent); }
 .stats-strip {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
 }
 .stat-pill {
-  background: var(--surface); border: 1px solid var(--border);
+  background: var(--g-surface); border: 1px solid var(--g-border);
   border-radius: 14px; padding: 8px 6px; text-align: center;
 }
-.stat-val { font-weight: 800; font-size: 1.08em; color: var(--accent); }
-.stat-lbl { font-size: 0.72em; color: var(--muted); margin-top: 1px; }
+.stat-val { font-weight: 800; font-size: 1.08em; color: var(--g-accent); }
+.stat-lbl { font-size: 0.72em; color: var(--g-muted); margin-top: 1px; }
 
 .card {
-  background: var(--surface); border: 1px solid var(--border);
+  background: var(--g-surface); border: 1px solid var(--g-border);
   border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
 }
 .section-title {
-  font-size: 0.85em; font-weight: 700; color: var(--muted);
+  font-size: 0.85em; font-weight: 700; color: var(--g-muted);
   text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 8px;
 }
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .chip {
   flex: 1 1 auto; min-width: 72px; padding: 9px 10px; border-radius: 12px;
-  background: var(--surface-2); border: 1.5px solid transparent;
+  background: var(--g-surface-2); border: 1.5px solid transparent;
   font-weight: 700; font-size: 0.9em; text-align: center;
   transition: all .15s;
 }
 .chip.active {
-  background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+  background: var(--g-accent-soft); border-color: var(--g-accent); color: var(--g-accent);
 }
 .chip small { display: block; font-size: 0.74em; font-weight: 600; opacity: 0.8; margin-top: 2px; }
 .hero {
@@ -140,17 +140,17 @@ button:active { transform: scale(0.97); }
 @keyframes pop { 0%,100%{transform:scale(1)} 40%{transform:scale(1.22) rotate(-6deg)} 70%{transform:scale(1.1) rotate(5deg)} }
 @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
 .hero h1 { margin: 8px 0 4px; font-size: 1.4em; font-weight: 800; }
-.hero p { margin: 0; color: var(--muted); font-size: 0.92em; }
+.hero p { margin: 0; color: var(--g-muted); font-size: 0.92em; }
 
 .primary-btn {
   width: 100%; padding: 14px 16px; border-radius: 16px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  background: linear-gradient(135deg, var(--g-accent), var(--accent-dark));
   color: #fff; font-weight: 800; font-size: 1.05em;
   box-shadow: 0 8px 20px rgba(0,0,0,.16);
 }
 .secondary-btn {
   padding: 10px 14px; border-radius: 12px;
-  background: var(--surface-2); border: 1px solid var(--border);
+  background: var(--g-surface-2); border: 1px solid var(--g-border);
   font-weight: 700; font-size: 0.92em;
 }
 .danger-btn {
@@ -164,27 +164,27 @@ button:active { transform: scale(0.97); }
 /* Quiz view */
 .hidden { display: none !important; }
 .progress-bar {
-  height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-bottom: 10px;
+  height: 8px; border-radius: 99px; background: var(--g-surface-2); overflow: hidden; margin-bottom: 10px;
 }
 .progress-fill {
-  height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #f59e0b);
+  height: 100%; width: 0%; background: linear-gradient(90deg, var(--g-accent), #f59e0b);
   transition: width .28s ease;
 }
 .quiz-meta {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  font-size: 0.84em; font-weight: 700; color: var(--muted); margin-bottom: 8px;
+  font-size: 0.84em; font-weight: 700; color: var(--g-muted); margin-bottom: 8px;
 }
 .cat-tag {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 4px 10px; border-radius: 99px;
-  background: var(--accent-soft); color: var(--accent); font-size: 0.82em; font-weight: 700;
+  background: var(--g-accent-soft); color: var(--g-accent); font-size: 0.82em; font-weight: 700;
 }
 .q-box {
-  background: var(--surface-2); border: 1px solid var(--border);
+  background: var(--g-surface-2); border: 1px solid var(--g-border);
   border-radius: 18px; padding: 16px 14px; text-align: center; margin-bottom: 12px;
 }
-.q-prompt-lbl { font-size: 0.78em; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
-.q-main { font-size: 1.25em; font-weight: 800; line-height: 1.38; color: var(--text); }
+.q-prompt-lbl { font-size: 0.78em; font-weight: 700; color: var(--g-accent); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.q-main { font-size: 1.25em; font-weight: 800; line-height: 1.38; color: var(--g-text); }
 .q-main.def-mode { font-size: 1.06em; font-weight: 700; }
 .hint-box {
   margin-top: 10px; padding: 8px 12px; border-radius: 12px;
@@ -194,16 +194,16 @@ button:active { transform: scale(0.97); }
 .options { display: grid; gap: 9px; }
 .opt-btn {
   width: 100%; text-align: left; padding: 13px 14px; border-radius: 14px;
-  background: var(--surface); border: 2px solid var(--border);
+  background: var(--g-surface); border: 2px solid var(--g-border);
   display: flex; align-items: center; gap: 10px;
   font-weight: 700; font-size: 0.96em; line-height: 1.32;
   transition: border-color .15s, background .15s, transform .1s;
 }
-.opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.opt-btn:hover:not(:disabled) { border-color: var(--g-accent); background: var(--g-accent-soft); }
 .opt-btn .opt-key {
   width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
-  display: grid; place-items: center; background: var(--surface-2);
-  color: var(--accent); font-size: 0.84em; font-weight: 800;
+  display: grid; place-items: center; background: var(--g-surface-2);
+  color: var(--g-accent); font-size: 0.84em; font-weight: 800;
 }
 .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
 .opt-btn.correct .opt-key { background: var(--ok); color: #fff; }
@@ -222,16 +222,16 @@ button:active { transform: scale(0.97); }
 
 /* Summary */
 .summary-score {
-  font-size: 2.3em; font-weight: 900; color: var(--accent); margin: 4px 0;
+  font-size: 2.3em; font-weight: 900; color: var(--g-accent); margin: 4px 0;
 }
 .badge-grid {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
 }
 .badge-card {
   border-radius: 14px; padding: 10px 6px; text-align: center;
-  background: var(--surface-2); border: 1px solid var(--border); opacity: 0.45;
+  background: var(--g-surface-2); border: 1px solid var(--g-border); opacity: 0.45;
 }
-.badge-card.earned { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
+.badge-card.earned { opacity: 1; border-color: var(--g-accent); background: var(--g-accent-soft); }
 .badge-card .b-ico { font-size: 24px; }
 .badge-card .b-name { font-size: 0.74em; font-weight: 800; margin-top: 3px; }
 
@@ -243,8 +243,8 @@ button:active { transform: scale(0.97); }
 }
 .modal {
   width: 100%; max-width: 440px; max-height: 86dvh; overflow-y: auto;
-  background: var(--surface); color: var(--text);
-  border: 1px solid var(--border); border-radius: 22px; padding: 18px;
+  background: var(--g-surface); color: var(--g-text);
+  border: 1px solid var(--g-border); border-radius: 22px; padding: 18px;
   box-shadow: 0 20px 50px rgba(0,0,0,.35);
 }
 .modal-head {
@@ -253,24 +253,24 @@ button:active { transform: scale(0.97); }
 .modal-head h2 { margin: 0; font-size: 1.15em; font-weight: 800; }
 .search-input {
   width: 100%; padding: 10px 12px; border-radius: 12px;
-  background: var(--surface-2); color: var(--text);
-  border: 1px solid var(--border); margin-bottom: 10px;
+  background: var(--g-surface-2); color: var(--g-text);
+  border: 1px solid var(--g-border); margin-bottom: 10px;
 }
 .nb-list { display: grid; gap: 8px; max-height: 50dvh; overflow-y: auto; }
 .nb-item {
-  background: var(--surface-2); border: 1px solid var(--border);
+  background: var(--g-surface-2); border: 1px solid var(--g-border);
   border-radius: 14px; padding: 10px 12px;
 }
-.nb-word { font-weight: 800; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
-.nb-def { font-size: 0.88em; color: var(--text); margin-top: 3px; }
-.nb-meta { font-size: 0.74em; color: var(--muted); margin-top: 4px; }
+.nb-word { font-weight: 800; color: var(--g-accent); display: flex; justify-content: space-between; align-items: center; }
+.nb-def { font-size: 0.88em; color: var(--g-text); margin-top: 3px; }
+.nb-meta { font-size: 0.74em; color: var(--g-muted); margin-top: 4px; }
 
 /* Sticky AGPL footer */
 .sbm-footer {
   margin-top: auto;
   padding: 8px 12px max(8px, env(safe-area-inset-bottom));
-  text-align: center; font-size: 11px; color: var(--muted);
-  border-top: 1px solid var(--border); background: var(--surface);
+  text-align: center; font-size: 11px; color: var(--g-muted);
+  border-top: 1px solid var(--g-border); background: var(--g-surface);
 }
 
 /* === v1.1 SINGLE-SCREEN FIT & ZERO-JUMP QUIZ LAYOUT === */
@@ -465,7 +465,7 @@ body.in-quiz .sbm-footer {
     <div class="mascot" id="resMascot">🏆</div>
     <h2 style="margin:6px 0 2px;">Tur Tamamlandı!</h2>
     <div class="summary-score" id="resScore">0 Puan</div>
-    <p id="resSub" style="color:var(--muted);margin:0 0 12px;"></p>
+    <p id="resSub" style="color:var(--g-muted);margin:0 0 12px;"></p>
     <div class="stats-strip" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px;">
       <div class="stat-pill"><div class="stat-val" id="resCorrect">0</div><div class="stat-lbl">Doğru</div></div>
       <div class="stat-pill"><div class="stat-val" id="resWrong">0</div><div class="stat-lbl">Yanlış</div></div>
@@ -479,7 +479,7 @@ body.in-quiz .sbm-footer {
   </section>
 </div>
 
-<footer class="sbm-footer">v1.2 | ©sebasmobil 2026 | AGPL v3.0</footer>
+<footer class="sbm-footer">v1.4 | ©sebasmobil 2026 | AGPL v3.0</footer>
 
 <!-- SETTINGS MODAL -->
 <div class="modal-bg hidden" id="modalSettings">
@@ -526,7 +526,7 @@ body.in-quiz .sbm-footer {
 <div class="modal-bg hidden" id="modalConfirm">
   <div class="modal" style="max-width:360px;text-align:center;">
     <h2 id="cfTitle" style="margin:0 0 8px;">Emin misin?</h2>
-    <p id="cfMsg" style="margin:0 0 14px;color:var(--muted);font-size:0.94em;"></p>
+    <p id="cfMsg" style="margin:0 0 14px;color:var(--g-muted);font-size:0.94em;"></p>
     <div class="btn-row">
       <button class="secondary-btn" id="cfCancel">Vazgeç</button>
       <button class="danger-btn" id="cfOk">Onayla</button>
@@ -618,13 +618,13 @@ function applyBridgeStyles(bridgeInfo) {
     } catch {}
   }
   if (accent) {
-    root.style.setProperty('--accent', accent);
+    root.style.setProperty('--g-accent', accent);
     root.style.setProperty('--accent-dark', accent);
-    root.style.setProperty('--accent-soft', hexAlpha(accent, 0.14));
+    root.style.setProperty('--g-accent-soft', hexAlpha(accent, 0.14));
   }
   try {
     const f = localStorage.getItem('sbm_font');
-    if (f && FONT_MAP[f]) root.style.setProperty('--font-scale', FONT_MAP[f]);
+    if (f && FONT_MAP[f]) root.style.setProperty('--g-font-scale', FONT_MAP[f]);
   } catch {}
 }
 
@@ -798,7 +798,7 @@ function renderNotebook(filter = '') {
   const list = state.notebook.filter(x => !q || x.w.toLowerCase().includes(q) || x.d.toLowerCase().includes(q) || x.c.toLowerCase().includes(q));
   const box = $('nbList');
   if (!list.length) {
-    box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px 8px;">${q ? 'Eşleşen kelime bulunamadı.' : 'Henüz defterinde kelime yok. Yıldızla ekleyebilir ya da yanlış bildiğin kelimeleri burada tekrar edebilirsin.'}</div>`;
+    box.innerHTML = `<div style="text-align:center;color:var(--g-muted);padding:20px 8px;">${q ? 'Eşleşen kelime bulunamadı.' : 'Henüz defterinde kelime yok. Yıldızla ekleyebilir ya da yanlış bildiğin kelimeleri burada tekrar edebilirsin.'}</div>`;
     return;
   }
   box.innerHTML = list.map(x => `
@@ -835,7 +835,7 @@ function awardBadge(id) {
 function renderBadges() {
   $('badgeGrid').innerHTML = BADGES.map(b => {
     const ok = state.badges.includes(b.id);
-    return `<div class="badge-card ${ok ? 'earned' : ''}"><div class="b-ico">${b.ico}</div><div class="b-name">${b.name}</div><div style="font-size:0.68em;color:var(--muted);margin-top:2px;">${b.desc}</div></div>`;
+    return `<div class="badge-card ${ok ? 'earned' : ''}"><div class="b-ico">${b.ico}</div><div class="b-name">${b.name}</div><div style="font-size:0.68em;color:var(--g-muted);margin-top:2px;">${b.desc}</div></div>`;
   }).join('');
 }
 $('btnBadges').onclick = () => { renderBadges(); $('modalBadges').classList.remove('hidden'); };

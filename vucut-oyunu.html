@@ -138,7 +138,7 @@
     flex: 1 1 auto; min-height: 140px; width: 100%; height: clamp(155px, 32dvh, 255px);
     display: flex; align-items: center; justify-content: center; margin: 2px 0 8px;
   }
-  .q-visual svg { width: 100%; height: 100%; max-width: 220px; max-height: 220px; }
+  .q-visual svg { width: 100%; height: 100%; max-width: 260px; max-height: 260px; }
   .q-emoji { font-size: clamp(4.6rem, 18dvh, 7.0rem); line-height: 1.05; }
   .q-title { font-size: clamp(1.04rem, 3.0dvh, 1.28rem); font-weight: 900; line-height: 1.28; max-width: 96%; }
   .q-hint { font-size: 0.78em; color: var(--g-muted); font-weight: 600; margin-top: 6px; }
@@ -192,8 +192,8 @@
   .g-tab.active { border-color: var(--g-accent); background: var(--g-accent); color: var(--g-accent-text); }
   .guide-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; }
   .guide-item { background: var(--g-surface); border: 1.5px solid var(--g-border); border-radius: 16px; padding: 12px 13px; display: flex; align-items: center; gap: 12px; }
-  .guide-vis { width: 64px; height: 64px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 2.3em; }
-  .guide-vis svg { width: 64px; height: 64px; }
+  .guide-vis { width: 84px; height: 84px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 2.3em; }
+  .guide-vis svg { width: 84px; height: 84px; }
   .guide-body h3 { margin: 0 0 3px; font-size: 0.94em; font-weight: 900; }
   .guide-body p { margin: 0; font-size: 0.78em; color: var(--g-muted); line-height: 1.32; }
 
@@ -357,7 +357,7 @@
     </div>
   </main>
 
-  <footer class="sbm-footer">v1.0 | ©sebasmobil 2026 | AGPL v3.0</footer>
+  <footer class="sbm-footer">v1.1 | ©sebasmobil 2026 | AGPL v3.0</footer>
 </div>
 
 <div class="modal-backdrop" id="modalSettings">
@@ -398,14 +398,377 @@
 (() => {
   'use strict';
 
+  let _svgUid = 0;
   function organSvg(id) {
+    const u = 'og' + (++_svgUid);
     switch (id) {
-      case 'kalp': return '<svg viewBox="0 0 100 100"><path d="M50 86C50 86 14 62 14 35C14 21 25 12 37 12C44 12 48 16 50 21C52 16 56 12 63 12C75 12 86 21 86 35C86 62 50 86 50 86Z" fill="#e11d48"/><path d="M27 32C27 25 32 21 38 21" stroke="#fecdd3" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
-      case 'beyin': return '<svg viewBox="0 0 100 100"><path d="M48 20C32 16 18 28 20 44C14 52 18 68 30 72C34 80 44 82 48 76Z" fill="#f472b6"/><path d="M52 20C68 16 82 28 80 44C86 52 82 68 70 72C66 80 56 82 52 76Z" fill="#ec4899"/><path d="M30 40Q40 34 45 44M28 56Q38 50 44 60M70 40Q60 34 55 44M72 56Q62 50 56 60" stroke="#fdf2f8" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
-      case 'akciger': return '<svg viewBox="0 0 100 100"><rect x="46" y="14" width="8" height="28" rx="4" fill="#94a3b8"/><path d="M46 38C28 32 16 46 16 66C16 78 24 84 36 82C44 80 46 72 46 60Z" fill="#fb7185"/><path d="M54 38C72 32 84 46 84 66C84 78 76 84 64 82C56 80 54 72 54 60Z" fill="#f43f5e"/></svg>';
-      case 'mide': return '<svg viewBox="0 0 100 100"><path d="M42 14V34C42 38 30 42 26 56C22 72 34 84 54 82C72 80 82 64 74 48C68 36 56 36 52 44C50 48 48 56 40 56" fill="#f59e0b" stroke="#b45309" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      case 'kemik': return '<svg viewBox="0 0 100 100"><g fill="#f1f5f9" stroke="#94a3b8" stroke-width="4"><circle cx="24" cy="36" r="11"/><circle cx="34" cy="26" r="11"/><circle cx="76" cy="64" r="11"/><circle cx="66" cy="74" r="11"/><rect x="26" y="42" width="48" height="16" rx="6" transform="rotate(45 50 50)" stroke="none"/></g><path d="M31 31L69 69" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/></svg>';
-      case 'kas': return '<svg viewBox="0 0 100 100"><path d="M22 72C22 50 38 32 58 32C70 32 76 42 74 52C68 48 56 46 46 56C56 54 70 58 76 68C70 78 50 82 32 80Z" fill="#f97316"/><path d="M40 48C48 40 60 40 66 46" stroke="#fed7aa" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
+      case 'kalp':
+        return `<svg viewBox="0 0 160 160" aria-label="Kalp">
+          <defs>
+            <radialGradient id="${u}b" cx="42%" cy="38%" r="62%">
+              <stop offset="0%" stop-color="#ff5a6e"/>
+              <stop offset="48%" stop-color="#d62839"/>
+              <stop offset="100%" stop-color="#7c1020"/>
+            </radialGradient>
+            <linearGradient id="${u}ao" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#991b1b"/>
+            </linearGradient>
+            <linearGradient id="${u}vc" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="55%" stop-color="#2563eb"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </linearGradient>
+            <linearGradient id="${u}pa" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+            <filter id="${u}sh" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#450a0a" flood-opacity="0.28"/>
+            </filter>
+          </defs>
+          <g filter="url(#${u}sh)">
+            <!-- Inferior vena cava -->
+            <path d="M52 104 L52 134 C52 138 66 138 66 134 L66 106 Z" fill="url(#${u}vc)" stroke="#172554" stroke-width="2"/>
+            <!-- Superior vena cava -->
+            <path d="M46 22 C46 18 62 18 62 22 L62 66 L46 66 Z" fill="url(#${u}vc)" stroke="#172554" stroke-width="2.2"/>
+            <ellipse cx="54" cy="22" rx="8" ry="3.2" fill="#93c5fd" stroke="#172554" stroke-width="1.8"/>
+            <!-- Aortic arch & 3 branches -->
+            <path d="M68 18 L68 32 M78 13 L78 28 M89 15 L89 31" stroke="#b91c1c" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M68 18 L68 32 M78 13 L78 28 M89 15 L89 31" stroke="#f87171" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+            <path d="M66 64 C66 36 74 25 87 26 C100 27 105 40 105 56 L105 68 L87 68 C87 50 85 43 81 43 C77 43 79 52 79 66 Z" fill="url(#${u}ao)" stroke="#5c0d16" stroke-width="2.2"/>
+            <!-- Descending aorta tip behind heart -->
+            <path d="M88 124 L88 140 C88 144 102 144 102 140 L102 120 Z" fill="url(#${u}ao)" stroke="#5c0d16" stroke-width="2"/>
+            <!-- Right & left pulmonary veins -->
+            <path d="M112 62 C122 60 126 65 124 72 L108 75 Z" fill="#dc2626" stroke="#5c0d16" stroke-width="1.8"/>
+            <path d="M112 75 C124 75 126 82 122 87 L106 86 Z" fill="#dc2626" stroke="#5c0d16" stroke-width="1.8"/>
+            <!-- Main heart body (anatomical pear/cone angled down-right) -->
+            <path d="M48 64 C35 68 30 85 38 102 C46 119 66 136 86 142 C96 145 104 139 109 127 C118 107 120 82 108 66 C100 56 84 56 76 62 C68 57 56 59 48 64 Z" fill="url(#${u}b)" stroke="#5c0d16" stroke-width="2.6" stroke-linejoin="round"/>
+            <!-- Pulmonary artery trunk crossing front -->
+            <path d="M62 66 C66 53 79 44 108 45 C113 45 113 56 108 56 C89 56 78 60 76 74 Z" fill="url(#${u}pa)" stroke="#172554" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M56 52 C49 48 42 49 41 55 C41 60 49 60 63 59" fill="url(#${u}pa)" stroke="#172554" stroke-width="2"/>
+            <!-- Right auricle shadow -->
+            <path d="M47 68 C40 74 39 85 45 92 C52 86 58 80 62 72" fill="#9f1239" opacity="0.5"/>
+            <!-- Left ventricle highlight -->
+            <path d="M84 79 C98 84 104 101 99 121 C95 130 89 135 84 136" fill="none" stroke="#fda4af" stroke-width="6.5" stroke-linecap="round" opacity="0.42"/>
+            <path d="M90 85 C98 92 101 104 97 117" fill="none" stroke="#fff1f2" stroke-width="2.6" stroke-linecap="round" opacity="0.55"/>
+            <!-- Septum groove -->
+            <path d="M62 72 C66 90 74 114 87 136" fill="none" stroke="#7c1020" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/>
+            <!-- Coronary arteries (red) & veins (blue) -->
+            <path d="M74 75 C70 92 78 109 86 128 M75 95 C85 96 96 92 105 97 M76 108 C86 111 94 110 100 116" fill="none" stroke="#fecaca" stroke-width="2.1" stroke-linecap="round" opacity="0.9"/>
+            <path d="M64 81 C58 93 52 104 54 117 M63 97 C55 98 48 101 44 106" fill="none" stroke="#93c5fd" stroke-width="1.9" stroke-linecap="round" opacity="0.82"/>
+            <!-- Glossy specular dot -->
+            <ellipse cx="99" cy="83" rx="4.5" ry="9" transform="rotate(-14 99 83)" fill="#ffffff" opacity="0.28"/>
+          </g>
+        </svg>`;
+
+      case 'beyin':
+        return `<svg viewBox="0 0 160 160" aria-label="Beyin">
+          <defs>
+            <radialGradient id="${u}br" cx="42%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#ffd1dc"/>
+              <stop offset="55%" stop-color="#f48fb1"/>
+              <stop offset="100%" stop-color="#c24972"/>
+            </radialGradient>
+            <radialGradient id="${u}cb" cx="40%" cy="40%" r="65%">
+              <stop offset="0%" stop-color="#f5a6be"/>
+              <stop offset="100%" stop-color="#9e3b5c"/>
+            </radialGradient>
+            <linearGradient id="${u}st" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f8cbd8"/>
+              <stop offset="100%" stop-color="#d4849c"/>
+            </linearGradient>
+            <filter id="${u}sh" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#500724" flood-opacity="0.24"/>
+            </filter>
+          </defs>
+          <g filter="url(#${u}sh)">
+            <!-- Brainstem (pons + medulla) -->
+            <path d="M77 95 C75 108 79 124 84 140 C86 144 96 143 96 138 C93 122 93 108 92 96 Z" fill="url(#${u}st)" stroke="#7a2142" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M79 102 C82 106 89 106 92 101" fill="none" stroke="#9d3058" stroke-width="1.8" opacity="0.65"/>
+            <!-- Cerebellum tucked under occipital lobe -->
+            <path d="M90 95 C92 110 104 120 118 117 C130 114 134 103 128 93 C118 89 100 90 90 95 Z" fill="url(#${u}cb)" stroke="#6d1c3a" stroke-width="2.3"/>
+            <g stroke="#6d1c3a" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.72">
+              <path d="M94 99 C104 97 118 96 127 98"/>
+              <path d="M95 104 C105 102 119 101 128 103"/>
+              <path d="M98 109 C107 107 118 107 125 108"/>
+              <path d="M104 114 C111 113 117 112 121 112"/>
+            </g>
+            <!-- Main cerebrum lateral silhouette -->
+            <path d="M22 76
+              C18 62 24 44 38 34
+              C50 25 68 20 88 22
+              C108 24 126 34 136 50
+              C144 63 144 81 134 91
+              C126 98 112 97 100 94
+              C92 98 78 100 66 96
+              C54 98 40 94 31 86
+              C25 82 23 79 22 76 Z"
+              fill="url(#${u}br)" stroke="#7a2142" stroke-width="2.6" stroke-linejoin="round"/>
+            <!-- Subtle lobe tint accents (highlight sheen) -->
+            <path d="M36 42 C52 28 76 24 102 28" fill="none" stroke="#fff1f5" stroke-width="5" stroke-linecap="round" opacity="0.52"/>
+            <path d="M118 36 C130 46 135 60 134 72" fill="none" stroke="#fff1f5" stroke-width="3.2" stroke-linecap="round" opacity="0.38"/>
+            <!-- Deep realistic sulci & gyri folds -->
+            <g fill="none" stroke="#8f294d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Lateral (Sylvian) fissure -->
+              <path d="M40 76 C56 71 76 66 99 68"/>
+              <!-- Central sulcus -->
+              <path d="M84 23 C81 36 86 48 81 62"/>
+              <!-- Frontal lobe folds -->
+              <path d="M30 56 C40 50 48 56 54 47 C60 39 68 41 72 30"/>
+              <path d="M26 68 C36 62 46 66 56 58 C65 51 74 54 78 44"/>
+              <path d="M42 36 C48 42 42 48 48 52"/>
+              <path d="M58 28 C62 34 55 38 62 44"/>
+              <path d="M62 68 C67 60 76 58 80 65"/>
+              <!-- Parietal lobe folds -->
+              <path d="M98 25 C94 37 104 44 96 56 C92 61 95 66 99 68"/>
+              <path d="M112 31 C106 42 114 50 107 62"/>
+              <path d="M88 40 C95 36 104 40 108 35"/>
+              <!-- Occipital lobe folds -->
+              <path d="M124 46 C116 54 126 64 118 72 C113 77 120 85 112 90"/>
+              <path d="M136 62 C127 65 130 76 123 82"/>
+              <!-- Temporal lobe folds -->
+              <path d="M42 84 C56 78 72 79 86 74 C96 72 106 75 110 82"/>
+              <path d="M52 91 C68 86 84 89 98 83"/>
+              <path d="M66 78 C64 84 70 88 70 94"/>
+              <path d="M90 75 C88 81 94 84 94 90"/>
+            </g>
+            <!-- Soft rim highlights on gyri -->
+            <g fill="none" stroke="#ffe4ec" stroke-width="2" stroke-linecap="round" opacity="0.65">
+              <path d="M35 52 C43 47 47 50 51 44"/>
+              <path d="M55 42 C63 36 66 36 70 29"/>
+              <path d="M88 33 C92 31 95 33 97 29"/>
+              <path d="M104 43 C110 39 113 43 115 37"/>
+              <path d="M52 72 C64 67 74 66 86 64"/>
+              <path d="M56 85 C68 81 78 82 88 78"/>
+            </g>
+          </g>
+        </svg>`;
+
+      case 'akciger':
+        return `<svg viewBox="0 0 160 160" aria-label="Akciğerler">
+          <defs>
+            <radialGradient id="${u}lr" cx="55%" cy="38%" r="68%">
+              <stop offset="0%" stop-color="#ffc1cc"/>
+              <stop offset="55%" stop-color="#f27a8c"/>
+              <stop offset="100%" stop-color="#be3f58"/>
+            </radialGradient>
+            <radialGradient id="${u}ll" cx="45%" cy="38%" r="68%">
+              <stop offset="0%" stop-color="#ffc1cc"/>
+              <stop offset="55%" stop-color="#ee6d82"/>
+              <stop offset="100%" stop-color="#b63751"/>
+            </radialGradient>
+            <linearGradient id="${u}tr" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#cbd5e1"/>
+              <stop offset="45%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+            <filter id="${u}sh" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#500724" flood-opacity="0.22"/>
+            </filter>
+          </defs>
+          <g filter="url(#${u}sh)">
+            <!-- Trachea with cartilage rings -->
+            <rect x="72" y="14" width="16" height="44" rx="6" fill="url(#${u}tr)" stroke="#475569" stroke-width="2.2"/>
+            <g stroke="#64748b" stroke-width="2.2" stroke-linecap="round">
+              <line x1="74" y1="22" x2="86" y2="22"/>
+              <line x1="74" y1="29" x2="86" y2="29"/>
+              <line x1="74" y1="36" x2="86" y2="36"/>
+              <line x1="74" y1="43" x2="86" y2="43"/>
+              <line x1="74" y1="50" x2="86" y2="50"/>
+            </g>
+            <!-- Right lung (viewer's left, 3 lobes) -->
+            <path d="M68 46 C50 40 31 54 24 80 C18 102 18 126 28 134 C38 141 58 134 69 124 C73 119 73 98 71 76 C70 60 71 49 68 46 Z"
+              fill="url(#${u}lr)" stroke="#881337" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Left lung (viewer's right, 2 lobes + cardiac notch) -->
+            <path d="M92 46 C110 40 129 54 136 80 C142 102 142 126 132 134 C122 141 102 135 91 124 C86 119 88 108 93 99 C98 90 92 80 90 66 C89 55 89 49 92 46 Z"
+              fill="url(#${u}ll)" stroke="#881337" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Main bronchi branching down -->
+            <path d="M77 54 L60 72 M83 54 L101 72" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M77 54 L60 72 M83 54 L101 72" stroke="#64748b" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <!-- Subtle bronchial tree inside lobes -->
+            <g stroke="#fff1f2" stroke-width="2.1" stroke-linecap="round" fill="none" opacity="0.58">
+              <path d="M58 74 C49 78 40 82 34 88"/>
+              <path d="M58 74 C53 89 46 102 36 114"/>
+              <path d="M46 96 C40 99 34 102 30 107"/>
+              <path d="M52 104 C54 114 53 121 48 127"/>
+              <path d="M102 74 C112 78 120 82 126 88"/>
+              <path d="M102 74 C107 89 114 102 124 114"/>
+              <path d="M114 96 C120 99 126 102 130 107"/>
+              <path d="M108 104 C106 114 107 121 112 127"/>
+            </g>
+            <!-- Anatomical fissures (3 right lobes, 2 left lobes) -->
+            <path d="M23 93 C39 95 54 90 69 78" fill="none" stroke="#9f1239" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+            <path d="M22 117 C38 116 53 107 69 93" fill="none" stroke="#9f1239" stroke-width="2" stroke-linecap="round" opacity="0.48"/>
+            <path d="M137 104 C121 102 106 95 92 84" fill="none" stroke="#9f1239" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+            <!-- Spongy highlight sheen -->
+            <path d="M45 55 C36 63 30 75 28 89" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.34"/>
+            <path d="M115 55 C124 63 130 75 132 89" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.32"/>
+          </g>
+        </svg>`;
+
+      case 'mide':
+        return `<svg viewBox="0 0 160 160" aria-label="Mide">
+          <defs>
+            <radialGradient id="${u}st" cx="44%" cy="42%" r="62%">
+              <stop offset="0%" stop-color="#ffd5cc"/>
+              <stop offset="50%" stop-color="#f2847d"/>
+              <stop offset="100%" stop-color="#b83b44"/>
+            </radialGradient>
+            <linearGradient id="${u}es" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#d96b6b"/>
+              <stop offset="50%" stop-color="#fbb6b2"/>
+              <stop offset="100%" stop-color="#b83b44"/>
+            </linearGradient>
+            <filter id="${u}sh" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#450a0a" flood-opacity="0.22"/>
+            </filter>
+          </defs>
+          <g filter="url(#${u}sh)">
+            <!-- Esophagus entering cardia -->
+            <path d="M72 15 L88 15 L86 50 L70 50 Z" fill="url(#${u}es)" stroke="#7f1d1d" stroke-width="2.4" stroke-linejoin="round"/>
+            <ellipse cx="80" cy="15" rx="8" ry="3.2" fill="#fda4af" stroke="#7f1d1d" stroke-width="1.8"/>
+            <!-- Duodenum exit curve on viewer's left -->
+            <path d="M46 105 C31 102 22 110 24 128 C25 138 38 140 39 130 C39 120 43 118 52 120 Z" fill="url(#${u}es)" stroke="#7f1d1d" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- Classic J-shaped anatomical stomach -->
+            <path d="M70 46
+              C78 30 105 26 121 44
+              C139 64 139 102 116 124
+              C98 141 66 144 48 124
+              C43 118 42 110 46 104
+              C58 106 72 103 80 91
+              C88 79 84 62 79 54
+              C76 50 72 48 70 46 Z"
+              fill="url(#${u}st)" stroke="#7f1d1d" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Fundus dome highlight -->
+            <path d="M90 36 C106 36 120 47 126 67" fill="none" stroke="#fff1f2" stroke-width="5.5" stroke-linecap="round" opacity="0.48"/>
+            <path d="M123 86 C120 105 107 120 88 127" fill="none" stroke="#fecdd3" stroke-width="4" stroke-linecap="round" opacity="0.38"/>
+            <!-- Soft inner mucosal rugae folds -->
+            <g fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" opacity="0.36">
+              <path d="M93 52 C106 60 112 78 108 98 C105 110 95 118 82 120"/>
+              <path d="M88 64 C96 72 100 84 96 98 C93 107 84 113 72 114"/>
+              <path d="M107 52 C117 64 121 82 117 98"/>
+            </g>
+            <!-- Pyloric sphincter ring hint -->
+            <path d="M48 104 C50 111 49 118 47 123" fill="none" stroke="#7f1d1d" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+            <!-- Glossy highlight spot -->
+            <ellipse cx="110" cy="54" rx="5.5" ry="10" transform="rotate(-28 110 54)" fill="#ffffff" opacity="0.32"/>
+          </g>
+        </svg>`;
+
+      case 'kemik':
+        return `<svg viewBox="0 0 160 160" aria-label="Kemikler">
+          <defs>
+            <linearGradient id="${u}bn" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="45%" stop-color="#f5f0e6"/>
+              <stop offset="100%" stop-color="#d6cbb8"/>
+            </linearGradient>
+            <radialGradient id="${u}hd" cx="35%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="65%" stop-color="#efe8da"/>
+              <stop offset="100%" stop-color="#c4b59c"/>
+            </radialGradient>
+            <filter id="${u}sh" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#334155" flood-opacity="0.22"/>
+            </filter>
+          </defs>
+          <g filter="url(#${u}sh)" transform="rotate(-38 80 80)">
+            <!-- Femur / classic anatomical long bone -->
+            <path d="M62 28
+              C50 26 42 35 45 47
+              C47 54 55 57 62 56
+              C66 56 69 62 69 72
+              L69 102
+              C69 112 65 117 59 118
+              C49 120 44 129 48 139
+              C52 148 64 150 72 143
+              C76 140 84 140 88 143
+              C96 150 108 148 112 139
+              C116 129 111 120 101 118
+              C95 117 91 112 91 102
+              L91 72
+              C91 62 94 56 98 56
+              C105 57 113 54 115 47
+              C118 35 110 26 98 28
+              C92 29 88 33 84 31
+              C81 30 79 30 76 31
+              C72 33 68 29 62 28 Z"
+              fill="url(#${u}bn)" stroke="#64748b" stroke-width="2.6" stroke-linejoin="round"/>
+            <!-- Soft epiphysis shading -->
+            <circle cx="57" cy="41" r="10" fill="url(#${u}hd)" opacity="0.7"/>
+            <circle cx="103" cy="41" r="10" fill="url(#${u}hd)" opacity="0.7"/>
+            <circle cx="61" cy="133" r="10" fill="url(#${u}hd)" opacity="0.7"/>
+            <circle cx="99" cy="133" r="10" fill="url(#${u}hd)" opacity="0.7"/>
+            <!-- Shaft specular highlight -->
+            <path d="M75 60 L75 112" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.82"/>
+            <!-- Shaft contour shadow -->
+            <path d="M87 62 L87 112" stroke="#b8ab95" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+            <!-- Subtle bone texture dots in joints -->
+            <g fill="#a89882" opacity="0.45">
+              <circle cx="58" cy="39" r="1.4"/><circle cx="63" cy="44" r="1.2"/><circle cx="54" cy="45" r="1.3"/>
+              <circle cx="101" cy="38" r="1.3"/><circle cx="106" cy="43" r="1.4"/><circle cx="97" cy="44" r="1.1"/>
+              <circle cx="62" cy="131" r="1.3"/><circle cx="57" cy="136" r="1.2"/>
+              <circle cx="98" cy="131" r="1.3"/><circle cx="103" cy="136" r="1.2"/>
+            </g>
+          </g>
+        </svg>`;
+
+      case 'kas':
+        return `<svg viewBox="0 0 160 160" aria-label="Kaslar">
+          <defs>
+            <linearGradient id="${u}m1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f87171"/>
+              <stop offset="48%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </linearGradient>
+            <linearGradient id="${u}m2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#991b1b"/>
+            </linearGradient>
+            <linearGradient id="${u}td" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+            <filter id="${u}sh" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#450a0a" flood-opacity="0.25"/>
+            </filter>
+          </defs>
+          <g filter="url(#${u}sh)">
+            <!-- Forearm bone/tendon stub & hand fist -->
+            <path d="M98 34 C104 24 116 20 124 26 C131 31 129 44 120 50 L110 56 Z" fill="url(#${u}td)" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M108 32 C113 30 119 32 121 37" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Forearm muscle (brachioradialis) -->
+            <path d="M103 44 C118 52 126 70 122 96 C119 109 108 118 96 118 C92 104 94 78 103 44 Z" fill="url(#${u}m2)" stroke="#5c0d16" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- White tendon joining elbow -->
+            <path d="M92 106 C100 110 104 118 99 124 C90 126 84 122 82 114 Z" fill="url(#${u}td)" stroke="#475569" stroke-width="2"/>
+            <!-- Upper arm lower triceps -->
+            <path d="M36 106 C38 122 58 134 86 130 C95 128 101 122 98 115 C84 112 62 110 36 106 Z" fill="#991b1b" stroke="#5c0d16" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- Main bulging biceps brachii muscle belly -->
+            <path d="M32 94
+              C42 74 62 66 80 74
+              C92 80 99 95 95 108
+              C80 117 56 119 36 111
+              C30 108 29 100 32 94 Z"
+              fill="url(#${u}m1)" stroke="#5c0d16" stroke-width="2.6" stroke-linejoin="round"/>
+            <!-- Shoulder tendon / deltoid cap -->
+            <path d="M22 90 C22 72 34 62 46 66 C52 74 48 88 38 102 C28 108 22 100 22 90 Z" fill="url(#${u}td)" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- Crisp striated muscle fibers on biceps -->
+            <g fill="none" stroke="#fecaca" stroke-width="1.9" stroke-linecap="round" opacity="0.72">
+              <path d="M40 94 C54 78 72 76 86 85"/>
+              <path d="M38 101 C55 88 73 86 90 94"/>
+              <path d="M42 108 C58 98 75 97 90 104"/>
+            </g>
+            <!-- Forearm muscle fibers -->
+            <g fill="none" stroke="#fecaca" stroke-width="1.7" stroke-linecap="round" opacity="0.62">
+              <path d="M107 54 C114 68 117 82 114 98"/>
+              <path d="M101 64 C106 78 107 92 104 106"/>
+            </g>
+            <!-- Biceps highlight sheen -->
+            <path d="M48 81 C60 73 74 73 83 80" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" opacity="0.42"/>
+          </g>
+        </svg>`;
+
       default: return '';
     }
   }

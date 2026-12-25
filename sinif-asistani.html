@@ -2139,7 +2139,7 @@ body.tab-mgmt .multi-cls-strip { display: none !important; }
 }
 
 /* ── Araçlar Hub & Sınıf Başkanlık Seçimi (v5.8) ── */
-.bottom-nav { grid-template-columns: repeat(7, 1fr) !important; }
+.bottom-nav { grid-template-columns: repeat(6, 1fr) !important; }
 @media (max-width: 480px) {
   .bnav-btn { font-size: .62rem !important; padding: 5px 1px !important; gap: 1px !important; }
   .bnav-btn svg { width: 20px !important; height: 20px !important; }
@@ -2492,6 +2492,74 @@ body.tab-mgmt .multi-cls-strip { display: none !important; }
 .el-setup-grid select,
 .el-setup-grid input { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 
+
+/* ── Hızlı Anket & Konuşma Sırası (v7.7) ── */
+.q-speaker-card {
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.q-speaker-name { font-size: 1.5rem; font-weight: 900; color: var(--ink); line-height: 1.2; }
+.q-timer-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface); border: 1px solid var(--accent-border);
+  border-radius: 99px; padding: 4px 12px;
+  font-size: 1.05rem; font-weight: 900; font-variant-numeric: tabular-nums;
+}
+.q-wait-row {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 9px 11px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.q-stu-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 7px;
+}
+.q-stu-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  cursor: pointer; text-align: left; transition: border-color .12s, background .12s;
+}
+.q-stu-btn.in-q { border-color: var(--accent); background: var(--accent-soft); }
+
+
+/* ── Araçlar Görünüm & Sıralama (v8.0) ── */
+.tools-ctrl-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin: 2px 0 10px;
+}
+.tools-grid.view-list { grid-template-columns: minmax(0, 1fr) !important; gap: 8px; }
+.tools-grid.view-list .tool-card { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; }
+.tools-grid.view-list .tool-card .tool-body { flex: 1; min-width: 0; }
+.tools-grid.view-list .tool-meta { margin-top: 4px; }
+.tools-grid.view-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px; }
+.tools-grid.view-grid2 .tool-card { padding: 12px; gap: 7px; }
+.tools-grid.view-grid2 .tool-title { font-size: .92rem; }
+.tools-grid.view-grid2 .tool-desc { font-size: .76rem; }
+.tools-grid.view-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 7px; }
+.tools-grid.view-grid3 .tool-card { padding: 10px 7px; gap: 5px; align-items: center; text-align: center; }
+.tools-grid.view-grid3 .tool-icon { width: 38px; height: 38px; }
+.tools-grid.view-grid3 .tool-title { font-size: .79rem; line-height: 1.2; }
+.tools-grid.view-grid3 .tool-desc,
+.tools-grid.view-grid3 .tool-arch-row { display: none; }
+.tools-grid.view-grid3 .tool-meta { justify-content: center; margin-top: 2px; }
+.tools-grid.view-compact { grid-template-columns: minmax(0, 1fr) !important; gap: 6px; }
+.tools-grid.view-compact .tool-card { flex-direction: row; align-items: center; gap: 10px; padding: 8px 11px; }
+.tools-grid.view-compact .tool-icon { width: 34px; height: 34px; border-radius: 9px; }
+.tools-grid.view-compact .tool-icon svg { width: 19px; height: 19px; }
+.tools-grid.view-compact .tool-desc,
+.tools-grid.view-compact .tool-arch-row { display: none; }
+.tools-grid.view-compact .tool-card .tool-body { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.tools-grid.view-compact .tool-meta { margin-top: 0; }
+.tool-reorder-btns { display: flex; gap: 4px; margin-top: 4px; }
+.tool-reorder-btns button { padding: 2px 7px; font-size: .75rem; }
+
 </style>
 
 <!-- SBM-THEME:BEGIN v2 (sebasmobil ortak tema köprüsü) -->
@@ -2546,7 +2614,7 @@ body.tab-mgmt .multi-cls-strip { display: none !important; }
 
   <!-- Narrow Topbar (< 880px) -->
   <div class="top-sticky-wrap">
-    <div class="app-credit-bar">Sınıf Asistanı 7.6 | ©sebasmobil 2026 | AGPL v3.0</div>
+    <div class="app-credit-bar">Sınıf Asistanı 8.2 | ©sebasmobil 2026 | AGPL v3.0</div>
     <header class="topbar">
     <div class="brand">
       <div class="brand-mark" style="background:transparent;padding:0;overflow:hidden"><img src="data:image/png;base64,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" alt="Sınıf Asistanı" style="width:100%;height:100%;object-fit:cover;display:block"></div>
@@ -2654,7 +2722,9 @@ const ICONS = {
   sys:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>`,
   tools:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>`,
   ballot:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"/><path d="M9 15l2 2 4-4"/></svg>`,
-  club:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15 20a4.5 4.5 0 0 1 6-4"/></svg>`
+  club:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15 20a4.5 4.5 0 0 1 6-4"/></svg>`,
+  poll:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16"/><rect x="6" y="10" width="3" height="10" rx="1"/><rect x="10.5" y="5" width="3" height="15" rx="1"/><rect x="15" y="13" width="3" height="7" rx="1"/></svg>`,
+  queue:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v3M8 21h8"/></svg>`
 };
 
 const WHEEL_PALETTE = ['#0f766e','#2563eb','#d97706','#dc2626','#7c3aed','#059669','#ea580c','#0284c7','#db2777','#4f46e5','#65a30d','#0891b2'];
@@ -2947,6 +3017,19 @@ let UI = {
   clbNewName: '',
   clbNewQuota: 5,
   clbNewTeacher: '',
+  pollId: null,
+  pollSub: 'active',    // 'active' | 'history'
+  pollSecretStep: 'ballot',
+  pollPending: null,
+  pollDraftTitle: '',
+  pollDraftDate: '',
+  pollDraftClassId: '',
+  pollDraftMode: 'open',
+  pollDraftAllowBlank: true,
+  pollDraftOpts: ['Evet', 'Hayır'],
+  grpSub: 'active',      // 'active' | 'archive'
+  qSub: 'live',         // 'live' | 'stats'
+  qSearch: '',
   attDate: todayISO(),
   attPinMode: false,
   attSearch: '',
@@ -3984,7 +4067,6 @@ const NAV_ITEMS = [
   { id:'pick', label:'Seç',     icon:ICONS.pick },
   { id:'att',  label:'Yoklama', icon:ICONS.att  },
   { id:'hw',   label:'Ödev',    icon:ICONS.hw   },
-  { id:'grp',  label:'Gruplar', icon:ICONS.grp  },
   { id:'hist', label:'Geçmiş',  icon:ICONS.hist },
   { id:'tools', label:'Araçlar', icon:ICONS.tools },
   { id:'mgmt', label:'Yönetim', icon:ICONS.mgmt }
@@ -5197,7 +5279,7 @@ function render() {
   if (UI.tab === 'pick') mv.innerHTML = viewPick();
   else if (UI.tab === 'att') mv.innerHTML = viewAtt();
   else if (UI.tab === 'hw') mv.innerHTML = viewHw();
-  else if (UI.tab === 'grp') mv.innerHTML = viewGrp();
+  else if (UI.tab === 'grp') { UI.tab = 'tools'; UI.activeTool = 'grp'; mv.innerHTML = viewTools(); }
   else if (UI.tab === 'hist') mv.innerHTML = viewHist();
   else if (UI.tab === 'mgmt') mv.innerHTML = viewMgmt();
   else if (UI.tab === 'tools') mv.innerHTML = viewTools();
@@ -5205,7 +5287,7 @@ function render() {
 
   if (UI.tab === 'pick' && STATE.settings.animStyle === 'wheel') drawWheel();
   if (UI.tab === 'timer' || UI.timerAccOpen) updateTimerDOM();
-  if (UI.tab === 'tools' && UI.activeTool === 'clubs') document.querySelectorAll('.clb-autogrow').forEach(clbAutoGrow);
+  if (UI.tab === 'tools' && (UI.activeTool === 'clubs' || UI.activeTool === 'poll')) document.querySelectorAll('.clb-autogrow').forEach(clbAutoGrow);
 }
 
 /* ── View 1: SEÇ (Picker + Quick Score) ── */
@@ -5976,9 +6058,7 @@ function viewGrp() {
         <div class="page-title">Grup Oluşturucu</div>
         <div class="page-desc">Üyelere dokunarak seçebilir, gruba veya seçili üyelere etiketli +1 / −1 / Not verebilirsin.</div>
       </div>
-      <div class="row">
-        ${UI.currentGroups.length ? `<button class="btn btn-sm" onclick="openSaveGroupModal()">Çalışmayı Kaydet</button>` : ''}
-      </div>
+
     </div>
 
     <div class="card mb-2">
@@ -6037,21 +6117,38 @@ function viewGrp() {
 
 
 
-    ${saved.length ? `
-      <div class="card mt-3">
-        <div class="card-title mb-2">Kayıtlı Grup Çalışmaları</div>
-        <div class="chip-row">
-          ${saved.map(sg => `
-            <span class="chip soft" style="padding-right:6px">
-              <button onclick="loadSavedGroup('${sg.id}')" style="font-weight:700">${esc(sg.name)} (${sg.groups.length} grup)</button>
-              <button onclick="confirmDelete('Grup kaydını sil','${escJs(sg.name)} silinecek.',()=>delSavedGroup('${sg.id}'))" style="color:var(--err);font-weight:800;padding-left:4px">×</button>
-            </span>
-          `).join('')}
-        </div>
-      </div>
-    ` : ''}
+
   `;
 }
+
+function viewGrpArchive(saved) {
+  const head = `<div class="page-head" style="margin-bottom:10px"><div class="page-title">Grup Çalışmaları Arşivi</div></div>`;
+  if (!saved.length) {
+    return head + `<div class="card" style="padding:24px;text-align:center"><div class="text-muted">Arşivde henüz kayıtlı grup çalışması yok. <strong>Gruplar</strong> sekmesinden oluşturduğunuz grupları <strong>Çalışmayı Kaydet</strong> ile burada saklayabilirsiniz.</div></div>`;
+  }
+  return head + `<div style="display:flex;flex-direction:column;gap:8px">
+    ${saved.map(sg => {
+      const grpCnt = Array.isArray(sg.groups) ? sg.groups.length : 0;
+      const stuCnt = Array.isArray(sg.groups) ? sg.groups.reduce((s, g) => s + (Array.isArray(g) ? g.length : 0), 0) : 0;
+      const dStr = sg.ts ? (typeof fmtDateTime === 'function' ? fmtDateTime(sg.ts) : new Date(sg.ts).toLocaleDateString('tr-TR')) : '';
+      return `
+        <div class="el-hist-card">
+          <div style="min-width:180px;flex:1">
+            <strong>${esc(sg.name)}</strong>
+            <div class="text-muted" style="font-size:.82rem;margin-top:2px">
+              ${dStr ? esc(dStr) + ' · ' : ''}${grpCnt} grup · ${stuCnt} öğrenci
+            </div>
+          </div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm" onclick="loadSavedGroup('${sg.id}')">Aç / Yükle</button>
+            <button type="button" class="btn btn-sm" style="color:var(--err)" onclick="confirmDelete('Grup kaydını sil','${escJs(sg.name)} silinecek.',()=>delSavedGroup('${sg.id}'))">🗑</button>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  </div>`;
+}
+
 function toggleGrpMember(stuId) {
   UI.grpSelected.has(stuId) ? UI.grpSelected.delete(stuId) : UI.grpSelected.add(stuId);
   render();
@@ -6205,7 +6302,7 @@ function applyGrpScoreModal() {
 }
 function loadSavedGroup(id) {
   const sg = P().savedGroups.find(x => x.id === id);
-  if (sg) { UI.currentGroups = sg.groups.map(g => [...g]); UI.grpSelected.clear(); render(); toast(`${sg.name} yüklendi`); }
+  if (sg) { UI.grpSub = 'active'; UI.currentGroups = sg.groups.map(g => [...g]); UI.grpSelected.clear(); render(); toast(`${sg.name} yüklendi`); }
 }
 function delSavedGroup(id) {
   P().savedGroups = P().savedGroups.filter(x => x.id !== id);
@@ -6479,6 +6576,22 @@ function openTool(toolId, sub) {
   } else if (toolId === 'clubs') {
     UI.clbSub = sub || 'assign';
     clbEnsureActive();
+  } else if (toolId === 'poll') {
+    UI.pollSub = sub || 'active';
+    const allP = ensurePolls();
+    const actP = allP.find(x => x.status === 'voting');
+    if (actP && UI.pollSub !== 'history') { UI.pollId = actP.id; UI.pollSecretStep = 'ballot'; }
+    else if (UI.pollId === '__NEW__') { pollInitDraft(false); }
+    else {
+      const lastD = allP.filter(x => x.status === 'done').sort((a, b) => (b.finishedAt || b.createdAt || 0) - (a.finishedAt || a.createdAt || 0))[0];
+      if (lastD) UI.pollId = lastD.id;
+      else { UI.pollId = '__NEW__'; pollInitDraft(false); }
+    }
+  } else if (toolId === 'queue') {
+    UI.qSub = sub || 'live';
+    qEnsure();
+  } else if (toolId === 'grp') {
+    UI.grpSub = sub || 'active';
   }
   render();
 }
@@ -6486,58 +6599,199 @@ function closeTool() {
   UI.activeTool = '';
   render();
 }
+const TOOLS_PREFS_KEY = 'sinifasistani_tools_prefs_v1';
+const TOOLS_DEFAULT_ORDER = ['grp', 'election', 'clubs', 'poll', 'queue'];
+function _toolsLoadPrefs() {
+  try {
+    const raw = localStorage.getItem(TOOLS_PREFS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        const ord = Array.isArray(p.order) ? p.order.filter(x => TOOLS_DEFAULT_ORDER.includes(x)) : [];
+        TOOLS_DEFAULT_ORDER.forEach(x => { if (!ord.includes(x)) ord.push(x); });
+        return { view: p.view || 'grid2', sort: p.sort || 'default', order: ord };
+      }
+    }
+  } catch (e) {}
+  return { view: 'grid2', sort: 'default', order: TOOLS_DEFAULT_ORDER.slice() };
+}
+function _toolsSavePrefs(pr) {
+  try { localStorage.setItem(TOOLS_PREFS_KEY, JSON.stringify(pr)); } catch (e) {}
+}
+function toolsSetView(v) {
+  const pr = _toolsLoadPrefs(); pr.view = v; _toolsSavePrefs(pr); render();
+}
+function toolsSetSort(s) {
+  const pr = _toolsLoadPrefs(); pr.sort = s; _toolsSavePrefs(pr); render();
+}
+function toolsMove(id, dir) {
+  const pr = _toolsLoadPrefs();
+  pr.sort = 'custom';
+  const i = pr.order.indexOf(id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= pr.order.length) return;
+  const tmp = pr.order[i]; pr.order[i] = pr.order[j]; pr.order[j] = tmp;
+  _toolsSavePrefs(pr);
+  render();
+}
 function viewTools() {
   if (UI.activeTool === 'election') return viewElection();
   if (UI.activeTool === 'clubs') return viewClubs();
-  const list = ensureElections();
-  const activeCnt = list.filter(e => e.status === 'voting').length;
-  const doneCnt = list.filter(e => e.status === 'done').length;
-  const lastDone = list.filter(e => e.status === 'done').sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0))[0];
-  let lastBadge = '';
-  if (activeCnt > 0) lastBadge = `<span class="badge" style="background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-border)">⏳ Oylama Devam Ediyor</span>`;
-  else if (doneCnt > 0) lastBadge = `<span class="badge">${doneCnt} kayıtlı seçim</span>`;
-  if (lastDone && lastDone.winnerId) {
-    const w = (lastDone.candidates || []).find(c => c.id === lastDone.winnerId);
-    if (w) lastBadge += `<span class="badge">👑 ${esc(lastDone.className)}: ${esc(w.name)}</span>`;
+  if (UI.activeTool === 'poll') return viewPolls();
+  if (UI.activeTool === 'queue') return viewQueue();
+  if (UI.activeTool === 'grp') {
+    const savedList = P().savedGroups || [];
+    const gHead = `
+      <div class="tool-sticky-bar">
+        <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="btn-back-tools" onclick="closeTool()">← Araçlar</button>
+          <span class="el-subtabs">
+            <button type="button" class="el-subtab ${UI.grpSub!=='archive'?'active':''}" onclick="UI.grpSub='active';render()">Gruplar</button>
+            <button type="button" class="el-subtab ${UI.grpSub==='archive'?'active':''}" onclick="UI.grpSub='archive';render()">Arşiv (${savedList.length})</button>
+          </span>
+        </div>
+        ${UI.grpSub!=='archive' && UI.currentGroups.length ? `<button type="button" class="btn btn-primary btn-sm" style="font-weight:800;white-space:nowrap;box-shadow:var(--shadow-sm)" onclick="openSaveGroupModal()">💾 Çalışmayı Kaydet</button>` : ''}
+      </div>
+    `;
+    if (UI.grpSub === 'archive') return gHead + viewGrpArchive(savedList);
+    return gHead + viewGrp();
   }
+
+  const pr = _toolsLoadPrefs();
+
+  // Build 5 tool card descriptors
+  const elList = ensureElections();
+  const elAct = elList.filter(e => e.status === 'voting').length;
+  const elDone = elList.filter(e => e.status === 'done').length;
+  const elLast = elList.filter(e => e.status === 'done').sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0))[0];
+  let elMeta = elAct ? `<span class="badge" style="background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-border)">⏳ Oylama</span>`
+    : (elDone ? `<span class="badge">${elDone} seçim</span>` : `<span class="badge">Hazır</span>`);
+  if (elLast && elLast.winnerId) {
+    const w = (elLast.candidates || []).find(c => c.id === elLast.winnerId);
+    if (w) elMeta += `<span class="badge">👑 ${esc(w.name)}</span>`;
+  }
+
+  const sc = clbStore();
+  const clbAct = clbGetActive();
+  const clbArch = (sc.archives || []).length;
+  const clbStus = clbAct ? elClassStudents(clbAct.classId) : [];
+  const clbPlaced = clbAct ? clbStus.filter(s => (clbAct.assignments[s.id] || []).length > 0).length : 0;
+  const clbMeta = clbAct && clbStus.length
+    ? `<span class="badge">${clbPlaced}/${clbStus.length} yerleşti</span>`
+    : `<span class="badge">Hazır</span>`;
+
+  const pList = ensurePolls();
+  const pAct = pList.filter(x => x.status === 'voting').length;
+  const pDone = pList.filter(x => x.status === 'done').length;
+  const pMeta = pAct ? `<span class="badge" style="background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-border)">⏳ Açık</span>`
+    : (pDone ? `<span class="badge">${pDone} anket</span>` : `<span class="badge">Hazır</span>`);
+
+  const qs = qEnsure();
+  const qWait = (qs.queue || []).length;
+  const qSpoken = Object.values(qs.spoken || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+  const qMeta = qWait ? `<span class="badge" style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)">${qWait} sırada</span>`
+    : `<span class="badge">${qSpoken ? `${qSpoken} söz` : 'Hazır'}</span>`;
+
+  const grpSaved = ((P().savedGroups || []).length);
+  const grpMeta = grpSaved ? `<span class="badge">${grpSaved} kayıtlı grup</span>` : `<span class="badge">Hazır</span>`;
+
+  const defs = [
+    {
+      id: 'grp', title: 'Gruplar', icon: ICONS.grp,
+      iconStyle: 'background:var(--accent-soft);color:var(--accent);border-color:var(--accent-border)',
+      desc: 'Sınıfı dengeli veya rastgele takımlara bölün, grup puanı verin ve kaydedin.',
+      meta: grpMeta,
+      extra: grpSaved > 0 ? `<div class="tool-arch-row" style="margin-top:4px"><span class="badge" style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)" onclick="event.stopPropagation();openTool('grp','archive')">🗂 Arşiv (${grpSaved})</span></div>` : '',
+      open: `openTool('grp')`
+    },
+    {
+      id: 'election', title: 'Sınıf Başkanlık Seçimi', icon: ICONS.ballot,
+      iconStyle: '',
+      desc: 'Gizli oy veya tahtadan açık sayım, boş oy, canlı sonuç, eşitlikte 2. tur, arşiv ve PDF.',
+      meta: elMeta,
+      extra: elDone > 0 ? `<div class="tool-arch-row" style="margin-top:4px"><span class="badge" style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)" onclick="event.stopPropagation();openTool('election','history')">🗂 Arşiv (${elDone})</span></div>` : '',
+      open: `openTool('election')`
+    },
+    {
+      id: 'clubs', title: 'Sosyal Kulüpler', icon: ICONS.club,
+      iconStyle: 'background:var(--ok-soft);color:var(--ok);border-color:var(--ok-border)',
+      desc: '2026-2027 MEB 48 kulüp listesi, tekli/çoklu seçim, kontenjan, otomatik dağıtım ve PDF.',
+      meta: clbMeta,
+      extra: clbArch > 0 ? `<div class="tool-arch-row" style="margin-top:4px"><span class="badge" style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)" onclick="event.stopPropagation();openTool('clubs','archive')">🗂 Arşiv (${clbArch})</span></div>` : '',
+      open: `openTool('clubs')`
+    },
+    {
+      id: 'poll', title: 'Hızlı Anket / Oylama', icon: ICONS.poll,
+      iconStyle: 'background:#eff6ff;color:#2563eb;border-color:#bfdbfe',
+      desc: 'Tek soruluk hızlı oylama; gizli oy veya açık sayım, grafik, kalıcı arşiv ve PDF.',
+      meta: pMeta,
+      extra: pDone > 0 ? `<div class="tool-arch-row" style="margin-top:4px"><span class="badge" style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)" onclick="event.stopPropagation();openTool('poll','history')">🗂 Arşiv (${pDone})</span></div>` : '',
+      open: `openTool('poll')`
+    },
+    {
+      id: 'queue', title: 'Konuşma Sırası & Söz Hakkı', icon: ICONS.queue,
+      iconStyle: 'background:#fdf4ff;color:#9333ea;border-color:#e9d5ff',
+      desc: 'Parmak kaldıranları sıraya alın, süre tutup adil söz hakkı dağıtın ve sayım yapın.',
+      meta: qMeta, extra: '', open: `openTool('queue')`
+    }
+  ];
+
+  // Apply sorting
+  let sorted = defs.slice();
+  if (pr.sort === 'az') sorted.sort((a, b) => a.title.localeCompare(b.title, 'tr'));
+  else if (pr.sort === 'za') sorted.sort((a, b) => b.title.localeCompare(a.title, 'tr'));
+  else if (pr.sort === 'custom') sorted.sort((a, b) => pr.order.indexOf(a.id) - pr.order.indexOf(b.id));
+  else sorted.sort((a, b) => TOOLS_DEFAULT_ORDER.indexOf(a.id) - TOOLS_DEFAULT_ORDER.indexOf(b.id));
+
+  const viewCls = pr.view === 'list' ? 'view-list'
+    : (pr.view === 'grid3' ? 'view-grid3'
+    : (pr.view === 'compact' ? 'view-compact' : 'view-grid2'));
+
   return `
-    <div class="page-head">
+    <div class="page-head" style="margin-bottom:6px">
       <div>
         <div class="page-title">Araçlar</div>
-        <div class="page-desc">Sınıf içi yardımcı araçların tamamı bu çatı altında toplanır.</div>
+        <div class="page-desc">Sınıf içi yardımcı araçların tamamı tek yerde.</div>
       </div>
     </div>
-    <div class="tools-grid">
-      <button type="button" class="tool-card" onclick="openTool('election')">
-        <div class="tool-icon">${ICONS.ballot}</div>
-        <div class="tool-title">Sınıf Başkanlık Seçimi</div>
-        <div class="tool-desc">Gizli oy veya tahtadan açık sayım, yoklama bağlantısı, canlı sonuç grafiği, eşitlikte 2. tur/kura, geçmiş ve yazdırılabilir tutanak.</div>
-        <div class="tool-meta">${lastBadge || '<span class="badge">Hazır</span>'}</div>
-        ${doneCnt > 0 ? `<div style="margin-top:4px"><span class="badge" style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)" onclick="event.stopPropagation();openTool('election','history')">🗂 Seçim Arşivini Aç (${doneCnt})</span></div>` : ''}
-      </button>
-      ${(() => {
-        const sc = clbStore();
-        const act = clbGetActive();
-        const archCnt = (sc.archives || []).length;
-        const stus = act ? elClassStudents(act.classId) : [];
-        const assignedCnt = act ? stus.filter(s => (act.assignments[s.id] || []).length > 0).length : 0;
-        const meta = act && stus.length
-          ? `<span class="badge">${esc(act.className)}: ${assignedCnt}/${stus.length} yerleşti</span><span class="badge">${act.multiClub?'Çoklu':'Tekli'}</span>`
-          : `<span class="badge">Hazır</span>`;
-        return `
-        <button type="button" class="tool-card" onclick="openTool('clubs')">
-          <div class="tool-icon" style="background:var(--ok-soft);color:var(--ok);border-color:var(--ok-border)">${ICONS.club}</div>
-          <div class="tool-title">Sosyal Kulüpler</div>
-          <div class="tool-desc">MEB hazır kulüp şablonları, kontenjan yönetimi, tekli veya çoklu kulüp seçimi, otomatik kura dağıtımı, sıralı öğrenci seçimi ve arşiv.</div>
-          <div class="tool-meta">${meta}</div>
-          ${archCnt > 0 ? `<div style="margin-top:4px"><span class="badge" style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)" onclick="event.stopPropagation();openTool('clubs','archive')">🗂 Kulüp Arşivini Aç (${archCnt})</span></div>` : ''}
-        </button>`;
-      })()}
-      <div class="tool-card tool-soon">
-        <div class="tool-icon" style="background:var(--surface-3);color:var(--ink-3);border-color:var(--border)">＋</div>
-        <div class="tool-title" style="color:var(--ink-2)">Yeni Araçlar İçin Hazır</div>
-        <div class="tool-desc">İleride ekleyeceğiniz tüm sınıf araçları ana menüyü kalabalıklaştırmadan doğrudan bu ekrana kart olarak eklenecek.</div>
+    <div class="tools-ctrl-bar">
+      <div class="row" style="gap:5px;align-items:center;flex-wrap:wrap">
+        <span class="text-muted" style="font-size:.76rem;font-weight:700">Görünüm:</span>
+        <span class="el-subtabs">
+          <button type="button" class="el-subtab ${pr.view==='list'?'active':''}" onclick="toolsSetView('list')" title="Liste">Liste</button>
+          <button type="button" class="el-subtab ${pr.view==='grid2'?'active':''}" onclick="toolsSetView('grid2')" title="2 Sütun">2'li</button>
+          <button type="button" class="el-subtab ${pr.view==='grid3'?'active':''}" onclick="toolsSetView('grid3')" title="3 Sütun">3'lü</button>
+          <button type="button" class="el-subtab ${pr.view==='compact'?'active':''}" onclick="toolsSetView('compact')" title="Kompakt">Kompakt</button>
+        </span>
       </div>
+      <div class="row" style="gap:5px;align-items:center">
+        <span class="text-muted" style="font-size:.76rem;font-weight:700">Sıra:</span>
+        <select class="input el-input-safe" style="width:auto;padding:5px 8px;font-size:.82rem" onchange="toolsSetSort(this.value)">
+          <option value="default" ${pr.sort==='default'?'selected':''}>Varsayılan</option>
+          <option value="az" ${pr.sort==='az'?'selected':''}>A → Z</option>
+          <option value="za" ${pr.sort==='za'?'selected':''}>Z → A</option>
+          <option value="custom" ${pr.sort==='custom'?'selected':''}>Özel Sıra</option>
+        </select>
+      </div>
+    </div>
+    <div class="tools-grid ${viewCls}">
+      ${sorted.map((t, idx) => `
+        <button type="button" class="tool-card" onclick="${t.open}">
+          <div class="tool-icon" style="${t.iconStyle}">${t.icon}</div>
+          <div class="tool-body">
+            <div class="tool-title">${esc(t.title)}</div>
+            <div class="tool-desc">${esc(t.desc)}</div>
+            <div class="tool-meta">${t.meta}</div>
+            ${t.extra}
+            ${pr.sort === 'custom' ? `
+              <div class="tool-reorder-btns" onclick="event.stopPropagation()">
+                <button type="button" class="btn btn-sm" ${idx===0?'disabled':''} onclick="toolsMove('${t.id}',-1)">← Yukarı</button>
+                <button type="button" class="btn btn-sm" ${idx===sorted.length-1?'disabled':''} onclick="toolsMove('${t.id}',1)">Aşağı →</button>
+              </div>
+            ` : ''}
+          </div>
+        </button>
+      `).join('')}
     </div>
   `;
 }
@@ -8523,6 +8777,764 @@ function clbPrintReport(id) {
   const fname = `sosyal-kulup-listesi-${(sess.className || 'sinif').replace(/\s+/g, '-')}-${sess.date}.pdf`;
   sbmExportHtmlToPdf(body, fname);
 }
+
+
+/* ═══════════════════════════════════════════════════════════
+   SINIF İÇİ HIZLI ANKET / OYLAMA (v7.7)
+   ═══════════════════════════════════════════════════════════ */
+const POLL_ARCHIVE_KEY = 'sinifasistani_polls_v1';
+function _pollLoadMap() {
+  try {
+    const raw = localStorage.getItem(POLL_ARCHIVE_KEY);
+    if (!raw) return {};
+    const p = JSON.parse(raw);
+    return (p && typeof p === 'object' && !Array.isArray(p)) ? p : {};
+  } catch (e) { return {}; }
+}
+function pollSaveAll() {
+  try {
+    const p = P();
+    if (!p) return;
+    const map = _pollLoadMap();
+    map[p.id || 'default'] = Array.isArray(p.polls) ? p.polls : [];
+    localStorage.setItem(POLL_ARCHIVE_KEY, JSON.stringify(map));
+  } catch (e) {}
+  saveState();
+}
+function ensurePolls() {
+  const p = P();
+  if (!Array.isArray(p.polls)) p.polls = [];
+  try {
+    const arch = _pollLoadMap()[p.id || 'default'];
+    if (Array.isArray(arch) && arch.length) {
+      const ids = new Set(p.polls.map(x => x && x.id).filter(Boolean));
+      let merged = false;
+      arch.forEach(item => {
+        if (item && item.id && !ids.has(item.id)) { p.polls.push(item); ids.add(item.id); merged = true; }
+      });
+      if (merged) p.polls.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+  } catch (e) {}
+  return p.polls;
+}
+function pollInitDraft(force) {
+  if (!force && UI.pollDraftDate) return;
+  UI.pollDraftClassId = elCurrentClassId();
+  UI.pollDraftDate = todayISO();
+  UI.pollDraftTitle = '';
+  UI.pollDraftMode = 'open';
+  UI.pollDraftAllowBlank = true;
+  UI.pollDraftOpts = ['Evet', 'Hayır'];
+}
+function pollGetActive() {
+  const all = ensurePolls();
+  if (UI.pollId === '__NEW__') return null;
+  if (UI.pollId) {
+    const f = all.find(x => x.id === UI.pollId);
+    if (f) return f;
+  }
+  const act = all.find(x => x.status === 'voting');
+  if (act) { UI.pollId = act.id; return act; }
+  const lastD = all.filter(x => x.status === 'done').sort((a, b) => (b.finishedAt || b.createdAt || 0) - (a.finishedAt || a.createdAt || 0))[0];
+  if (lastD) { UI.pollId = lastD.id; return lastD; }
+  return null;
+}
+function viewPolls() {
+  const all = ensurePolls();
+  const doneCnt = all.filter(x => x.status === 'done').length;
+  const header = `
+    <div class="tool-sticky-bar">
+      <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn-back-tools" onclick="closeTool()">← Araçlar</button>
+        <span class="el-subtabs">
+          <button type="button" class="el-subtab ${UI.pollSub==='active'?'active':''}" onclick="UI.pollSub='active';render()">Aktif Anket</button>
+          <button type="button" class="el-subtab ${UI.pollSub==='history'?'active':''}" onclick="UI.pollSub='history';render()">Arşiv (${doneCnt})</button>
+        </span>
+      </div>
+      ${UI.pollSub==='active' && pollGetActive() ? `<button type="button" class="btn btn-sm" onclick="pollNewSetup()">＋ Yeni Anket</button>` : ''}
+    </div>
+    <div class="page-head" style="margin-bottom:10px">
+      <div class="page-title">Hızlı Anket / Oylama</div>
+    </div>
+  `;
+  if (UI.pollSub === 'history') return header + viewPollsHistory(all);
+  const pl = pollGetActive();
+  if (!pl) return header + viewPollSetup();
+  if (pl.status === 'done') return header + viewPollResults(pl);
+  return header + (pl.mode === 'secret' ? viewPollSecret(pl) : viewPollOpen(pl));
+}
+function viewPollSetup() {
+  pollInitDraft(false);
+  const classes = elClassList();
+  const clsId = UI.pollDraftClassId || elCurrentClassId();
+  UI.pollDraftClassId = clsId;
+  const opts = Array.isArray(UI.pollDraftOpts) ? UI.pollDraftOpts : ['Evet', 'Hayır'];
+  return `
+    <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:12px">
+      <label style="display:flex;flex-direction:column;gap:4px">
+        <span class="text-muted" style="font-size:.78rem;font-weight:700">Anket Sorusu</span>
+        <textarea rows="1" class="input el-input-safe clb-autogrow" placeholder="Örn. Dönem sonu gezisi nereye olsun?" oninput="UI.pollDraftTitle=this.value;clbAutoGrow(this)">${esc(UI.pollDraftTitle)}</textarea>
+      </label>
+      <div class="clb-row-2col">
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span class="text-muted" style="font-size:.78rem;font-weight:700">Sınıf</span>
+          <select class="input el-input-safe" onchange="UI.pollDraftClassId=this.value">
+            ${classes.map(c => `<option value="${esc(c.id)}" ${c.id===clsId?'selected':''}>${esc(c.name)}</option>`).join('')}
+          </select>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span class="text-muted" style="font-size:.78rem;font-weight:700">Tarih</span>
+          <input class="input el-input-safe" type="date" value="${esc(UI.pollDraftDate)}" onchange="UI.pollDraftDate=this.value">
+        </label>
+      </div>
+      <div>
+        <div class="text-muted" style="font-size:.78rem;font-weight:700;margin-bottom:6px">Oylama Modu</div>
+        <div class="el-mode-grid">
+          <button type="button" class="el-mode-card ${UI.pollDraftMode==='open'?'active':''}" onclick="UI.pollDraftMode='open';render()">
+            <strong style="color:var(--ink)">✋ Açık / El Kaldırma</strong>
+            <span class="text-muted" style="font-size:.8rem">Hızlı +1 / −1 ile anında sayım ve canlı sonuç.</span>
+          </button>
+          <button type="button" class="el-mode-card ${UI.pollDraftMode==='secret'?'active':''}" onclick="UI.pollDraftMode='secret';render()">
+            <strong style="color:var(--ink)">🔒 Gizli Oy (Cihaz / Tahta)</strong>
+            <span class="text-muted" style="font-size:.8rem">Her öğrenci gizlice dokunur, ekran sıfırlanır.</span>
+          </button>
+        </div>
+      </div>
+      <label class="row" style="gap:6px;cursor:pointer;font-size:.86rem;font-weight:600">
+        <input type="checkbox" ${UI.pollDraftAllowBlank?'checked':''} onchange="UI.pollDraftAllowBlank=this.checked">
+        <span>Boş / Kararsız seçeneği olsun</span>
+      </label>
+      <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <strong>Seçenekler (${opts.length})</strong>
+          <button type="button" class="btn btn-sm" onclick="UI.pollDraftOpts.push('');render()">＋ Seçenek Ekle</button>
+        </div>
+        ${opts.map((o, i) => `
+          <div class="row" style="gap:6px;align-items:center">
+            <span class="el-ballot-no" style="background:${elPaletteColor(i)}">${i+1}</span>
+            <input class="input el-input-safe" style="flex:1" type="text" placeholder="Seçenek ${i+1}…" value="${esc(o)}" oninput="UI.pollDraftOpts[${i}]=this.value">
+            ${opts.length > 2 ? `<button type="button" class="btn btn-sm" style="color:var(--err)" onclick="UI.pollDraftOpts.splice(${i},1);render()">✕</button>` : ''}
+          </div>
+        `).join('')}
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button type="button" class="btn btn-primary" style="padding:11px 22px;font-weight:800" onclick="pollStart()">📊 Anketi Başlat</button>
+      </div>
+    </div>
+  `;
+}
+function pollStart() {
+  const title = (UI.pollDraftTitle || '').trim() || 'Sınıf İçi Anket';
+  const cleanOpts = (UI.pollDraftOpts || []).map(x => String(x || '').trim()).filter(Boolean);
+  if (cleanOpts.length < 2) { toast('En az 2 seçenek girin', 'err'); return; }
+  const clsId = UI.pollDraftClassId || elCurrentClassId();
+  const cls = elClassList().find(c => c.id === clsId);
+  const pl = {
+    id: 'pl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    classId: clsId,
+    className: cls ? cls.name : '',
+    title,
+    date: UI.pollDraftDate || todayISO(),
+    mode: UI.pollDraftMode === 'secret' ? 'secret' : 'open',
+    allowBlank: !!UI.pollDraftAllowBlank,
+    status: 'voting',
+    options: cleanOpts.map((label, i) => ({ id: 'o_' + i, label, votes: 0, color: elPaletteColor(i) })),
+    blankVotes: 0,
+    totalVotes: 0,
+    history: [],
+    createdAt: Date.now(),
+    finishedAt: null
+  };
+  ensurePolls().unshift(pl);
+  UI.pollId = pl.id;
+  UI.pollSecretStep = 'ballot';
+  UI.pollPending = null;
+  pollSaveAll();
+  elPlayChime('tap');
+  toast('Anket başladı');
+  render();
+}
+function pollNewSetup() {
+  const pl = pollGetActive();
+  if (pl && pl.status === 'voting') {
+    showModal(`
+      <div class="modal">
+        <div class="modal-title">Yeni Anket Başlat?</div>
+        <p class="text-muted mt-2">Devam eden "${esc(pl.title)}" anketi arşivde saklanacak. Yeni anket hazırlamak istiyor musunuz?</p>
+        <div class="modal-actions">
+          <button type="button" class="btn" onclick="closeModal()">Vazgeç</button>
+          <button type="button" class="btn btn-primary" onclick="closeModal();UI.pollId='__NEW__';UI.pollSub='active';pollInitDraft(true);render()">Evet, Yeni Anket</button>
+        </div>
+      </div>
+    `);
+    return;
+  }
+  UI.pollId = '__NEW__';
+  UI.pollSub = 'active';
+  pollInitDraft(true);
+  render();
+}
+function viewPollOpen(pl) {
+  return `
+    <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <strong style="font-size:1.05rem">${esc(pl.title)}</strong>
+          <div class="text-muted" style="font-size:.82rem">${esc(pl.className)} · ${esc(pl.date)} · ✋ Açık sayım</div>
+        </div>
+        <strong style="font-variant-numeric:tabular-nums">Toplam: ${pl.totalVotes || 0} oy</strong>
+      </div>
+      ${pl.options.map((o, i) => `
+        <div class="el-open-row">
+          <span class="el-ballot-no" style="background:${o.color};width:34px;height:34px">${i+1}</span>
+          <strong style="flex:1;min-width:120px">${esc(o.label)}</strong>
+          <button type="button" class="el-tally-btn" onclick="pollAdj('${pl.id}','opt','${o.id}',-1)">−1</button>
+          <div class="el-open-count">${o.votes || 0}</div>
+          <button type="button" class="el-tally-btn plus" onclick="pollAdj('${pl.id}','opt','${o.id}',1)">+1</button>
+        </div>
+      `).join('')}
+      ${pl.allowBlank ? `
+        <div class="el-open-row" style="background:var(--surface-2)">
+          <span class="el-ballot-no" style="background:#64748b;width:34px;height:34px">⬜</span>
+          <strong style="flex:1;min-width:120px">Boş / Kararsız</strong>
+          <button type="button" class="el-tally-btn" onclick="pollAdj('${pl.id}','blank',null,-1)">−1</button>
+          <div class="el-open-count">${pl.blankVotes || 0}</div>
+          <button type="button" class="el-tally-btn plus" style="background:#64748b;border-color:#64748b" onclick="pollAdj('${pl.id}','blank',null,1)">+1</button>
+        </div>
+      ` : ''}
+      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:10px">
+        <button type="button" class="btn btn-sm" ${!(pl.history && pl.history.length)?'disabled':''} onclick="pollUndo('${pl.id}')">↩ Geri Al</button>
+        <button type="button" class="btn btn-primary" onclick="pollAskFinish('${pl.id}')">📊 Bitir ve Sonuçları Aç</button>
+      </div>
+    </div>
+  `;
+}
+function viewPollSecret(pl) {
+  if (UI.pollSecretStep === 'done') {
+    return `
+      <div class="el-privacy-box">
+        <div class="el-privacy-ico">✓</div>
+        <div style="font-size:1.35rem;font-weight:900">Oyunuz Kaydedildi</div>
+        <p class="text-muted" style="margin:0">Cihazı bir sonraki öğrenciye teslim edebilirsiniz.</p>
+        <button type="button" class="btn btn-primary" style="padding:13px 24px;font-weight:800" onclick="UI.pollSecretStep='ballot';render()">Sıradaki Öğrenci →</button>
+        <div class="text-muted" style="font-size:.82rem">Verilen toplam oy: <strong>${pl.totalVotes || 0}</strong></div>
+      </div>
+    `;
+  }
+  if (UI.pollSecretStep === 'confirm' && UI.pollPending) {
+    const ch = UI.pollPending;
+    const opt = ch.type === 'opt' ? pl.options.find(x => x.id === ch.id) : null;
+    const label = opt ? opt.label : 'Boş / Kararsız';
+    const col = opt ? opt.color : '#64748b';
+    return `
+      <div class="card" style="padding:24px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">
+        <div class="text-muted" style="font-size:.84rem;font-weight:700">SEÇİMİNİZİ ONAYLAYIN</div>
+        <div class="el-ballot-avatar" style="background:${col}">✓</div>
+        <div style="font-size:1.35rem;font-weight:900">${esc(label)}</div>
+        <div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center">
+          <button type="button" class="btn" onclick="UI.pollPending=null;UI.pollSecretStep='ballot';render()">← Değiştir</button>
+          <button type="button" class="btn btn-primary" onclick="pollConfirmSecret()">✓ Oyumu Kullan</button>
+        </div>
+      </div>
+    `;
+  }
+  return `
+    <div class="card" style="padding:14px">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <strong style="font-size:1.05rem">${esc(pl.title)}</strong>
+          <div class="text-muted" style="font-size:.82rem">🔒 Gizli oy aktif · Verilen oy: <strong>${pl.totalVotes || 0}</strong></div>
+        </div>
+      </div>
+      <div class="el-ballot-grid">
+        ${pl.options.map((o, i) => `
+          <button type="button" class="el-ballot-btn" onclick="UI.pollPending={type:'opt',id:'${o.id}'};UI.pollSecretStep='confirm';elPlayChime('tap');render()">
+            <div class="el-ballot-avatar" style="background:${o.color}">${i+1}</div>
+            <div class="el-ballot-name">${esc(o.label)}</div>
+          </button>
+        `).join('')}
+        ${pl.allowBlank ? `
+          <button type="button" class="el-ballot-btn" style="border-style:dashed;background:var(--surface-2)" onclick="UI.pollPending={type:'blank',id:null};UI.pollSecretStep='confirm';elPlayChime('tap');render()">
+            <div class="el-ballot-avatar" style="background:#64748b">⬜</div>
+            <div class="el-ballot-name" style="color:var(--ink-2)">Boş / Kararsız</div>
+          </button>
+        ` : ''}
+      </div>
+      <div class="row" style="justify-content:flex-end;border-top:1px solid var(--border);margin-top:14px;padding-top:12px">
+        <button type="button" class="btn btn-primary" onclick="pollAskFinish('${pl.id}')">📊 Bitir ve Sonuçları Aç</button>
+      </div>
+    </div>
+  `;
+}
+function pollConfirmSecret() {
+  const pl = pollGetActive();
+  if (!pl || !UI.pollPending) return;
+  const ch = UI.pollPending;
+  if (ch.type === 'opt') {
+    const o = pl.options.find(x => x.id === ch.id);
+    if (o) { o.votes = (o.votes || 0) + 1; pl.history.push({ type:'opt', id:o.id }); }
+  } else {
+    pl.blankVotes = (pl.blankVotes || 0) + 1;
+    pl.history.push({ type:'blank', id:null });
+  }
+  pl.totalVotes = pl.options.reduce((s, x) => s + (x.votes || 0), 0) + (pl.blankVotes || 0);
+  UI.pollPending = null;
+  UI.pollSecretStep = 'done';
+  pollSaveAll();
+  elPlayChime('vote');
+  render();
+}
+function pollAdj(id, type, optId, delta) {
+  const pl = ensurePolls().find(x => x.id === id);
+  if (!pl || pl.status !== 'voting') return;
+  if (type === 'opt') {
+    const o = pl.options.find(x => x.id === optId);
+    if (!o) return;
+    const nxt = (o.votes || 0) + delta;
+    if (nxt < 0) return;
+    o.votes = nxt;
+    if (delta > 0) pl.history.push({ type:'opt', id:optId });
+  } else {
+    const nxt = (pl.blankVotes || 0) + delta;
+    if (nxt < 0) return;
+    pl.blankVotes = nxt;
+    if (delta > 0) pl.history.push({ type:'blank', id:null });
+  }
+  pl.totalVotes = pl.options.reduce((s, x) => s + (x.votes || 0), 0) + (pl.blankVotes || 0);
+  pollSaveAll();
+  elPlayChime('tap');
+  render();
+}
+function pollUndo(id) {
+  const pl = ensurePolls().find(x => x.id === id);
+  if (!pl || !pl.history || !pl.history.length) return;
+  const last = pl.history.pop();
+  if (last.type === 'opt') {
+    const o = pl.options.find(x => x.id === last.id);
+    if (o && o.votes > 0) o.votes--;
+  } else if (pl.blankVotes > 0) pl.blankVotes--;
+  pl.totalVotes = pl.options.reduce((s, x) => s + (x.votes || 0), 0) + (pl.blankVotes || 0);
+  pollSaveAll();
+  toast('Son oy geri alındı');
+  render();
+}
+function pollAskFinish(id) {
+  const pl = ensurePolls().find(x => x.id === id);
+  if (!pl) return;
+  showModal(`
+    <div class="modal">
+      <div class="modal-title">Anketi Bitir?</div>
+      <p class="text-muted mt-2">Toplam <strong>${pl.totalVotes || 0} oy</strong> sayıldı. Bitirdiğinizde sonuçlar arşive kaydedilir.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Vazgeç</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal();pollFinish('${pl.id}')">Evet, Sonuçları Aç</button>
+      </div>
+    </div>
+  `);
+}
+function pollFinish(id) {
+  const pl = ensurePolls().find(x => x.id === id);
+  if (!pl) return;
+  pl.status = 'done';
+  pl.finishedAt = Date.now();
+  pollSaveAll();
+  elPlayChime('win');
+  toast('Anket sonuçları arşive kaydedildi');
+  render();
+}
+function viewPollResults(pl) {
+  const sorted = pl.options.slice().sort((a, b) => (b.votes || 0) - (a.votes || 0));
+  const valid = sorted.reduce((s, x) => s + (x.votes || 0), 0);
+  const maxV = Math.max(1, ...sorted.map(x => x.votes || 0));
+  return `
+    <div class="card" style="padding:16px">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+        <div>
+          <strong style="font-size:1.12rem">${esc(pl.title)}</strong>
+          <div class="text-muted" style="font-size:.82rem">${esc(pl.className)} · ${esc(pl.date)}</div>
+        </div>
+        <div class="row" style="gap:6px">
+          <button type="button" class="btn btn-sm" onclick="pollDownloadPDF('${pl.id}')">📄 PDF</button>
+          <button type="button" class="btn btn-sm" onclick="pollExportCSV('${pl.id}')">⬇ CSV</button>
+        </div>
+      </div>
+      <div class="el-kpi-row">
+        <div class="el-kpi"><strong>${pl.totalVotes || 0}</strong><span>Toplam Oy</span></div>
+        <div class="el-kpi"><strong>${valid}</strong><span>Geçerli</span></div>
+        <div class="el-kpi"><strong>${pl.blankVotes || 0}</strong><span>Boş / Kararsız</span></div>
+      </div>
+      <div>
+        ${sorted.map((o, i) => {
+          const pct = valid > 0 ? Math.round((o.votes || 0) / valid * 100) : 0;
+          const w = Math.round((o.votes || 0) / maxV * 100);
+          return `
+            <div class="el-res-row">
+              <div class="row" style="justify-content:space-between;align-items:center">
+                <span><strong>${i+1}. ${esc(o.label)}</strong></span>
+                <strong style="font-variant-numeric:tabular-nums">${o.votes || 0} oy · %${pct}</strong>
+              </div>
+              <div class="el-res-bar-bg"><div class="el-res-bar-fill" style="width:${w}%;background:${o.color}"></div></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);margin-top:12px;padding-top:12px">
+        <button type="button" class="btn btn-sm" style="color:var(--err)" onclick="pollDelete('${pl.id}')">🗑 Sil</button>
+        <div class="row" style="gap:6px">
+          <button type="button" class="btn btn-sm" onclick="UI.pollSub='history';render()">🗂 Arşiv</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="UI.pollId='__NEW__';UI.pollSub='active';pollInitDraft(true);render()">＋ Yeni Anket</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function viewPollsHistory(all) {
+  if (!all.length) return `<div class="card" style="padding:22px;text-align:center"><div class="text-muted">Arşivde henüz anket yok.</div></div>`;
+  return `<div style="display:flex;flex-direction:column;gap:8px">
+    ${all.map(pl => {
+      const top = pl.options.slice().sort((a, b) => (b.votes || 0) - (a.votes || 0))[0];
+      return `
+        <div class="el-hist-card">
+          <div style="min-width:180px;flex:1">
+            <strong>${esc(pl.title)}</strong>
+            <div class="text-muted" style="font-size:.8rem">${esc(pl.className)} · ${esc(pl.date)} · ${pl.totalVotes || 0} oy${top && top.votes ? ` · Önde: ${esc(top.label)}` : ''}</div>
+          </div>
+          <div class="row" style="gap:6px">
+            <button type="button" class="btn btn-sm" onclick="UI.pollId='${pl.id}';UI.pollSub='active';UI.pollSecretStep='ballot';render()">${pl.status==='voting'?'Devam':'Aç'}</button>
+            ${pl.status==='done'?`<button type="button" class="btn btn-sm" onclick="pollDownloadPDF('${pl.id}')" title="PDF İndir">📄</button>`:''}
+            <button type="button" class="btn btn-sm" style="color:var(--err)" onclick="pollDelete('${pl.id}')">🗑</button>
+          </div>
+        </div>`;
+    }).join('')}
+  </div>`;
+}
+function pollDelete(id) {
+  const pl = ensurePolls().find(x => x.id === id);
+  if (!pl) return;
+  confirmDelete('Anketi Sil', `"${pl.title}" kaydı kalıcı olarak silinecek. Onaylıyor musunuz?`, () => {
+    P().polls = ensurePolls().filter(x => x.id !== id);
+    if (UI.pollId === id) UI.pollId = '__NEW__';
+    pollSaveAll();
+    toast('Anket silindi');
+    render();
+  });
+}
+function pollExportCSV(id) {
+  if (STATE.settings?.lockExports && !isUnlocked()) { toast('Rapor indirmek için önce kilidi aç','err'); openPinModal(() => pollExportCSV(id)); return; }
+  const pl = ensurePolls().find(x => x.id === id);
+  if (!pl) return;
+  const sorted = pl.options.slice().sort((a, b) => (b.votes || 0) - (a.votes || 0));
+  const valid = sorted.reduce((s, x) => s + (x.votes || 0), 0);
+  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['Sınıf', 'Soru', 'Tarih', 'Seçenek', 'Oy', 'Yüzde'],
+    ...sorted.map(o => [pl.className, pl.title, pl.date, o.label, o.votes || 0, (valid ? Math.round((o.votes || 0) / valid * 100) : 0) + '%']),
+    [pl.className, pl.title, pl.date, 'Boş / Kararsız', pl.blankVotes || 0, '']];
+  const blob = new Blob(['\uFEFF' + rows.map(r => r.map(q).join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `anket-${(pl.className || 'sinif').replace(/\s+/g, '-')}-${pl.date}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Anket CSV indirildi');
+}
+function pollDownloadPDF(id) {
+  if (STATE.settings?.lockExports && !isUnlocked()) { toast('PDF indirmek için önce kilidi aç','err'); openPinModal(() => pollDownloadPDF(id)); return; }
+  const pl = ensurePolls().find(x => x.id === id);
+  if (!pl) return;
+  const sorted = pl.options.slice().sort((a, b) => (b.votes || 0) - (a.votes || 0));
+  const valid = sorted.reduce((s, x) => s + (x.votes || 0), 0);
+  const body = `
+    <div style="color:#111;background:#fff">
+      <h1 style="font-size:15px;margin:0 0 2px;text-align:center">SINIF İÇİ ANKET SONUÇLARI</h1>
+      <div style="text-align:center;color:#475569;font-size:10.5px;margin-bottom:8px">${esc(pl.className)} — ${esc(pl.date)}</div>
+      <div style="font-size:11.5px;font-weight:700;padding:5px 8px;background:#f8fafc;border:1px solid #cbd5e1;margin-bottom:8px">${esc(pl.title)}</div>
+      <table style="width:100%;border-collapse:collapse;font-size:10px">
+        <thead><tr style="background:#e2e8f0"><th style="border:1px solid #94a3b8;padding:3px 5px;width:36px">Sıra</th><th style="border:1px solid #94a3b8;padding:3px 5px;text-align:left">Seçenek</th><th style="border:1px solid #94a3b8;padding:3px 5px;width:56px">Oy</th><th style="border:1px solid #94a3b8;padding:3px 5px;width:50px">Oran</th></tr></thead>
+        <tbody>
+          ${sorted.map((o, i) => `<tr><td style="border:1px solid #cbd5e1;padding:2.5px 5px;text-align:center">${i+1}</td><td style="border:1px solid #cbd5e1;padding:2.5px 5px">${esc(o.label)}</td><td style="border:1px solid #cbd5e1;padding:2.5px 5px;text-align:center">${o.votes||0}</td><td style="border:1px solid #cbd5e1;padding:2.5px 5px;text-align:center">%${valid?Math.round((o.votes||0)/valid*100):0}</td></tr>`).join('')}
+          <tr style="background:#f8fafc"><td colspan="2" style="border:1px solid #cbd5e1;padding:2.5px 5px"><strong>Boş / Kararsız</strong></td><td style="border:1px solid #cbd5e1;padding:2.5px 5px;text-align:center">${pl.blankVotes||0}</td><td style="border:1px solid #cbd5e1;padding:2.5px 5px"></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:8px;font-size:10px"><strong>Toplam Kullanılan Oy:</strong> ${pl.totalVotes || 0}</div>
+    </div>`;
+  sbmExportHtmlToPdf(body, `anket-${(pl.className || 'sinif').replace(/\s+/g, '-')}-${pl.date}.pdf`);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   KONUŞMA SIRASI & SÖZ HAKKI LİSTESİ (v7.7)
+   ═══════════════════════════════════════════════════════════ */
+const QUEUE_STORE_KEY = 'sinifasistani_queue_v1';
+let _qTimerInt = null, _qTimerSec = 0, _qTimerOn = false;
+function _qSave(obj) {
+  try {
+    const p = P();
+    if (!p) return;
+    let map = {};
+    try { map = JSON.parse(localStorage.getItem(QUEUE_STORE_KEY) || '{}') || {}; } catch (e) {}
+    map[p.id || 'default'] = obj;
+    localStorage.setItem(QUEUE_STORE_KEY, JSON.stringify(map));
+  } catch (e) {}
+  saveState();
+}
+function qEnsure() {
+  const p = P();
+  if (!p.speakQueue || typeof p.speakQueue !== 'object') {
+    let saved = null;
+    try { saved = (JSON.parse(localStorage.getItem(QUEUE_STORE_KEY) || '{}') || {})[p.id || 'default']; } catch (e) {}
+    p.speakQueue = saved || { classId: elCurrentClassId(), queue: [], spoken: {} };
+  }
+  if (!Array.isArray(p.speakQueue.queue)) p.speakQueue.queue = [];
+  if (!p.speakQueue.spoken || typeof p.speakQueue.spoken !== 'object') p.speakQueue.spoken = {};
+  if (!p.speakQueue.classId) p.speakQueue.classId = elCurrentClassId();
+  return p.speakQueue;
+}
+function qFmt(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function qToggleTimer() {
+  if (_qTimerOn) {
+    clearInterval(_qTimerInt); _qTimerInt = null; _qTimerOn = false;
+  } else {
+    _qTimerOn = true;
+    _qTimerInt = setInterval(() => {
+      _qTimerSec++;
+      const el = document.getElementById('qTimerVal');
+      if (el) el.textContent = qFmt(_qTimerSec);
+    }, 1000);
+  }
+  render();
+}
+function qResetTimer() {
+  clearInterval(_qTimerInt); _qTimerInt = null; _qTimerOn = false; _qTimerSec = 0;
+  const el = document.getElementById('qTimerVal'); if (el) el.textContent = '00:00';
+}
+function viewQueue() {
+  const qs = qEnsure();
+  const classes = elClassList();
+  const stus = elClassStudents(qs.classId);
+  const head = `
+    <div class="tool-sticky-bar">
+      <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn-back-tools" onclick="qResetTimer();closeTool()">← Araçlar</button>
+        <span class="el-subtabs">
+          <button type="button" class="el-subtab ${UI.qSub==='live'?'active':''}" onclick="UI.qSub='live';render()">Söz Sırası (${qs.queue.length})</button>
+          <button type="button" class="el-subtab ${UI.qSub==='stats'?'active':''}" onclick="UI.qSub='stats';render()">Özet & Sayım</button>
+        </span>
+      </div>
+      <select class="input el-input-safe" style="width:auto;padding:6px 10px" onchange="qChangeClass(this.value)">
+        ${classes.map(c => `<option value="${esc(c.id)}" ${c.id===qs.classId?'selected':''}>${esc(c.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="page-head" style="margin-bottom:10px">
+      <div class="page-title">Konuşma Sırası & Söz Hakkı</div>
+      <button type="button" class="btn btn-sm" style="color:var(--err)" onclick="qAskReset()">↺ Yeni Ders / Sıfırla</button>
+    </div>
+  `;
+  if (UI.qSub === 'stats') {
+    const sorted = stus.slice().sort((a, b) => (qs.spoken[a.id] || 0) - (qs.spoken[b.id] || 0));
+    const total = sorted.reduce((s, x) => s + (qs.spoken[x.id] || 0), 0);
+    return head + `
+      <div class="card" style="padding:14px">
+        <div class="el-kpi-row" style="margin-top:0">
+          <div class="el-kpi"><strong>${stus.length}</strong><span>Öğrenci</span></div>
+          <div class="el-kpi"><strong>${total}</strong><span>Toplam Söz</span></div>
+          <div class="el-kpi"><strong>${sorted.filter(x => !(qs.spoken[x.id]||0)).length}</strong><span>Hiç Konuşmayan</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+          ${sorted.map(s => {
+            const cnt = qs.spoken[s.id] || 0;
+            return `<div class="q-wait-row"><span><strong>${s.no?esc(s.no)+' · ':''}${esc(s.name)}</strong></span><span class="badge" style="${cnt===0?'background:var(--warn-soft);color:var(--warn)':''}">${cnt} kez</span></div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+  const curId = qs.queue[0];
+  const curStu = curId ? stus.find(s => s.id === curId) : null;
+  const waiting = qs.queue.slice(1).map(id => stus.find(s => s.id === id)).filter(Boolean);
+  const filtered = stus.filter(s => !UI.qSearch || trMatch(`${s.name} ${s.no || ''}`, UI.qSearch));
+
+  return head + `
+    ${curStu ? `
+      <div class="q-speaker-card" style="margin-bottom:12px">
+        <div class="text-muted" style="font-size:.78rem;font-weight:800;letter-spacing:.06em">ŞU AN KONUŞAN</div>
+        <div class="q-speaker-name">${curStu.no?esc(curStu.no)+' · ':''}${esc(curStu.name)}</div>
+        <div class="q-timer-pill">
+          <span id="qTimerVal">${qFmt(_qTimerSec)}</span>
+          <button type="button" class="btn btn-sm" style="padding:2px 8px" onclick="qToggleTimer()">${_qTimerOn?'⏸':'▶'}</button>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px">
+          <button type="button" class="btn btn-primary" onclick="qDoneCurrent()">✓ Tamamlandı → Sıradaki</button>
+          <button type="button" class="btn btn-sm" onclick="qSendToEnd()">⏭ Sona At</button>
+          <button type="button" class="btn btn-sm" onclick="qPickNext(true, true)">🎲 Başka</button>
+          <button type="button" class="btn btn-sm" style="color:var(--err)" onclick="qRemove('${esc(curStu.id)}')">✕ Çıkar</button>
+        </div>
+      </div>
+    ` : `<div class="card" style="padding:18px;text-align:center;margin-bottom:12px;display:flex;flex-direction:column;gap:10px;align-items:center">
+      <div class="text-muted">Sırada bekleyen öğrenci yok. Aşağıdan parmak kaldıranları ekleyebilir ya da doğrudan sıradakini çağırabilirsiniz.</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">
+        <button type="button" class="btn btn-primary btn-sm" onclick="qPickNext(false)">🎯 Sıradakini Çağır (En Az Konuşan)</button>
+        <button type="button" class="btn btn-sm" onclick="qPickNext(true)">🎲 Rastgele Seç</button>
+      </div>
+    </div>`}
+
+    ${waiting.length ? `
+      <div class="card" style="padding:12px;margin-bottom:12px">
+        <strong style="font-size:.9rem;display:block;margin-bottom:6px">Bekleyenler (${waiting.length})</strong>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${waiting.map((s, idx) => `
+            <div class="q-wait-row">
+              <span class="row" style="gap:8px;align-items:center">
+                <span class="el-ballot-no" style="background:var(--accent);width:26px;height:26px;font-size:.78rem">${idx+2}</span>
+                <strong>${esc(s.name)}</strong>
+              </span>
+              <div class="row" style="gap:4px">
+                <button type="button" class="btn btn-sm" onclick="qMove('${esc(s.id)}',-1)">↑</button>
+                <button type="button" class="btn btn-sm" ${idx===waiting.length-1?'disabled':''} onclick="qMove('${esc(s.id)}',1)">↓</button>
+                <button type="button" class="btn btn-sm" style="color:var(--err)" onclick="qRemove('${esc(s.id)}')">✕</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="card" style="padding:12px">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <strong style="font-size:.92rem">Sıraya Öğrenci Ekle</strong>
+        <input id="qSearchInp" class="input el-input-safe" style="width:170px;padding:6px 10px" type="search" placeholder="Öğrenci ara…" value="${esc(UI.qSearch)}" oninput="UI.qSearch=this.value;const p=this.selectionStart;render();const el=document.getElementById('qSearchInp');if(el){el.focus();try{el.setSelectionRange(p,p);}catch(e){}}">
+      </div>
+      <div class="q-stu-grid">
+        ${filtered.map(s => {
+          const qPos = qs.queue.indexOf(s.id);
+          const cnt = qs.spoken[s.id] || 0;
+          return `
+            <button type="button" class="q-stu-btn ${qPos>=0?'in-q':''}" onclick="qToggle('${esc(s.id)}')">
+              <span class="el-ballot-no" style="background:${qPos>=0?'var(--accent)':'var(--surface-3)'};color:${qPos>=0?'#fff':'var(--ink-3)'};width:26px;height:26px;font-size:.76rem">${qPos>=0?(qPos+1):'+'}</span>
+              <span style="min-width:0;flex:1">
+                <strong style="display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.name)}</strong>
+                <span class="text-muted" style="font-size:.72rem">${cnt ? `${cnt} kez konuştu` : 'Henüz konuşmadı'}</span>
+              </span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+function qChangeClass(clsId) {
+  const qs = qEnsure();
+  qResetTimer();
+  qs.classId = clsId;
+  qs.queue = [];
+  qs.spoken = {};
+  _qSave(qs);
+  render();
+}
+function qToggle(stuId) {
+  const y = window.scrollY || document.documentElement.scrollTop || 0;
+  const qs = qEnsure();
+  const i = qs.queue.indexOf(stuId);
+  if (i >= 0) qs.queue.splice(i, 1);
+  else qs.queue.push(stuId);
+  _qSave(qs);
+  elPlayChime('tap');
+  render();
+  requestAnimationFrame(() => window.scrollTo(0, y));
+}
+function _qPickCandidate(qs, excludeId, pureRandom) {
+  const stus = elClassStudents(qs.classId);
+  if (!stus.length) return null;
+  let pool = stus.filter(s => s.id !== excludeId && !qs.queue.includes(s.id));
+  if (!pool.length) pool = stus.filter(s => !qs.queue.includes(s.id));
+  if (!pool.length) return null;
+  if (!pureRandom) {
+    const minCnt = Math.min(...pool.map(s => qs.spoken[s.id] || 0));
+    pool = pool.filter(s => (qs.spoken[s.id] || 0) === minCnt);
+  }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function qPickNext(pureRandom, replaceCurrent) {
+  const qs = qEnsure();
+  const prevId = replaceCurrent ? qs.queue[0] : null;
+  const picked = _qPickCandidate(qs, prevId, !!pureRandom);
+  if (!picked) { toast('Sınıfta uygun öğrenci bulunamadı', 'err'); return; }
+  if (replaceCurrent && qs.queue.length) qs.queue[0] = picked.id;
+  else qs.queue.unshift(picked.id);
+  qResetTimer();
+  _qSave(qs);
+  elPlayChime('tap');
+  toast(`Sıradaki: ${picked.name}`);
+  render();
+}
+function qDoneCurrent() {
+  const qs = qEnsure();
+  if (!qs.queue.length) { qPickNext(false, false); return; }
+  const id = qs.queue.shift();
+  qs.spoken[id] = (qs.spoken[id] || 0) + 1;
+  qResetTimer();
+  // If queue ran empty, automatically bring up the next least-spoken student so the card stays active
+  if (!qs.queue.length) {
+    const nextStu = _qPickCandidate(qs, id, false);
+    if (nextStu) {
+      qs.queue.push(nextStu.id);
+      toast(`Sıradaki: ${nextStu.name}`);
+    }
+  } else {
+    const ns = elClassStudents(qs.classId).find(s => s.id === qs.queue[0]);
+    if (ns) toast(`Sıradaki: ${ns.name}`);
+  }
+  _qSave(qs);
+  elPlayChime('vote');
+  render();
+}
+function qSendToEnd() {
+  const qs = qEnsure();
+  if (!qs.queue.length) return;
+  const stus = elClassStudents(qs.classId);
+  const movedId = qs.queue[0];
+  const movedName = (stus.find(s => s.id === movedId) || {}).name || 'Öğrenci';
+  if (qs.queue.length >= 2) {
+    qs.queue.push(qs.queue.shift());
+    const nextName = (stus.find(s => s.id === qs.queue[0]) || {}).name || '';
+    toast(`${movedName} sona alındı${nextName ? ' · Sıradaki: ' + nextName : ''}`);
+  } else {
+    const nextStu = _qPickCandidate(qs, movedId, false);
+    if (!nextStu) { toast('Sırada geçilecek başka öğrenci yok'); return; }
+    qs.queue = [nextStu.id, movedId];
+    toast(`${movedName} sona alındı · Sıradaki: ${nextStu.name}`);
+  }
+  qResetTimer();
+  _qSave(qs);
+  elPlayChime('tap');
+  render();
+}
+function qMove(stuId, dir) {
+  const qs = qEnsure();
+  const i = qs.queue.indexOf(stuId);
+  const j = i + dir;
+  if (i < 1 || j < 1 || j >= qs.queue.length) return;
+  const tmp = qs.queue[i]; qs.queue[i] = qs.queue[j]; qs.queue[j] = tmp;
+  _qSave(qs);
+  render();
+}
+function qRemove(stuId) {
+  const qs = qEnsure();
+  qs.queue = qs.queue.filter(id => id !== stuId);
+  if (!qs.queue.length) qResetTimer();
+  _qSave(qs);
+  render();
+}
+function qAskReset() {
+  confirmDelete('Yeni Ders / Sıfırla', 'Bekleyen konuşma sırası ve bu dersteki söz sayımları temizlenecek. Onaylıyor musunuz?', () => {
+    const qs = qEnsure();
+    qResetTimer();
+    qs.queue = [];
+    qs.spoken = {};
+    _qSave(qs);
+    toast('Söz sırası sıfırlandı');
+    render();
+  });
+}
+
 
 function viewTimer() {
   return `

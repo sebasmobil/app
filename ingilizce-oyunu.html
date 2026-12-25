@@ -615,6 +615,21 @@
     border-top: 1px solid var(--g-border);
     background: var(--g-surface);
   }
+
+.play-actions { display: flex; gap: 6px; justify-content: flex-end; flex-shrink: 0; margin: -2px 0 2px; }
+.play-act-btn {
+  border: 1px solid var(--g-line, var(--g-border, rgba(0,0,0,0.12)));
+  background: var(--g-surface, #fff);
+  color: var(--g-muted, var(--g-text-2, #555));
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78em;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform .12s, background .15s;
+}
+.play-act-btn:active { transform: scale(0.96); }
 </style>
 </head>
 <body>
@@ -695,6 +710,10 @@
       </div>
       <div class="stat-pill">🔥 <span id="lblStreak">0</span></div>
     </div>
+    <div class="play-actions">
+      <button class="play-act-btn" id="btnFinishEarly" type="button">✓ Turu Bitir</button>
+      <button class="play-act-btn" id="btnRestartRound" type="button">↻ Yeni Tur</button>
+    </div>
 
     <div class="flashcard" id="flashcard">
       <span class="fc-cat" id="fcCat">Hayvanlar</span>
@@ -746,7 +765,7 @@
     </div>
   </main>
 
-  <footer class="sbm-footer">v1.2 | ©sebasmobil 2026 | AGPL v3.0</footer>
+  <footer class="sbm-footer">v1.3 | ©sebasmobil 2026 | AGPL v3.0</footer>
 </div>
 
 <!-- SETTINGS MODAL -->
@@ -1403,6 +1422,31 @@
     $('fcPhon').style.display = 'inline-block';
     $('btnHintToggle').style.display = 'none';
   };
+
+  
+  function finishRoundEarly() {
+    if (!round) return;
+    const answeredCount = Math.min(round.items.length, Math.max(0, round.answered ? round.index + 1 : round.index));
+    if (answeredCount === 0) {
+      round = null;
+      toast('Henüz soru çözülmedi — ana ekrana dönülüyor.');
+      showScreen('screenHome');
+      return;
+    }
+    state.rounds++; checkBadges(); saveState(); renderHome();
+    const pct = Math.round((round.correct / answeredCount) * 100);
+    $('sumEmoji').textContent = pct >= 90 ? '🏆' : pct >= 60 ? '🎯' : '💪';
+    $('sumTitle').textContent = pct >= 90 ? 'Harika!' : pct >= 60 ? 'Çok İyi!' : 'İyi Deneme!';
+    $('sumSub').textContent = MODE_NAMES[round.mode] + ' turu erken bitirildi (' + answeredCount + '/' + round.items.length + ' soru, %' + pct + ' başarı).';
+    $('sumCorrect').textContent = round.correct + '/' + answeredCount;
+    $('sumStars').textContent = '+' + round.starsEarned;
+    $('sumStreak').textContent = round.bestStreak;
+    showScreen('screenSummary');
+  }
+  const _btnFin = $('btnFinishEarly');
+  if (_btnFin) _btnFin.onclick = () => askConfirm('Turu bitirmek ister misin?', 'Şimdiye kadarki skorunla sonuç ekranına geçilecek. Kazandığın yıldızlar ve deste korunur.', finishRoundEarly);
+  const _btnRes = $('btnRestartRound');
+  if (_btnRes) _btnRes.onclick = () => askConfirm('Yeni tur başlatılsın mı?', 'Mevcut tur kapatılıp aynı modda yeni sorularla başlanacak. Yıldızların ve deste korunur.', () => { const m = round ? round.mode : Object.keys(MODE_NAMES)[0]; startRound(m); });
 
   $('btnQuitRound').onclick = () => {
     askConfirm('Turdan çıkılsın mı?', 'Mevcut tur ilerlemesi kapanacak, kazandığın yıldızlar korunur.', () => {

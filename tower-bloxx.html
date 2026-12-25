@@ -15,19 +15,19 @@
 <title>Nokia Tower Bloxx</title>
 <style>
 :root {
-  --bg: #0f172a;
+  --g-bg: #0f172a;
   --panel: rgba(15, 23, 42, 0.86);
   --panel-border: rgba(251, 191, 36, 0.28);
-  --text: #f8fafc;
-  --muted: #cbd5e1;
-  --accent: #f59e0b;
-  --accent-text: #1c1009;
+  --g-text: #f8fafc;
+  --g-muted: #cbd5e1;
+  --g-accent: #f59e0b;
+  --g-accent-text: #1c1009;
 }
 body[data-theme="lcd"] {
   --panel: rgba(15, 23, 42, 0.92);
   --panel-border: rgba(148, 163, 184, 0.3);
-  --accent: #9bba5a;
-  --accent-text: #1b2a0c;
+  --g-accent: #9bba5a;
+  --g-accent-text: #1b2a0c;
 }
 * {
   box-sizing: border-box;
@@ -39,8 +39,8 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100dvh;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--g-bg);
+  color: var(--g-text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   overflow: hidden;
   overflow-x: clip;
@@ -83,12 +83,12 @@ html, body {
 }
 .title-grp { display: flex; flex-direction: column; min-width: 0; }
 .title-grp strong { font-size: 15px; letter-spacing: .02em; }
-.title-grp span { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-grp span { font-size: 11px; color: var(--g-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-btns { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
 .pill-btn {
   background: rgba(255,255,255,0.09);
   border: 1px solid var(--panel-border);
-  color: var(--text);
+  color: var(--g-text);
   border-radius: 10px;
   padding: 5px 9px;
   font-size: 12px;
@@ -111,7 +111,7 @@ html, body {
   padding: 4px 6px;
   text-align: center;
 }
-.hud-box span { display: block; font-size: 9.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.hud-box span { display: block; font-size: 9.5px; color: var(--g-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .hud-box strong { display: block; font-size: 14.5px; font-weight: 900; line-height: 1.2; }
 
 .stage {
@@ -160,8 +160,8 @@ body[data-theme="lcd"] .overlay-msg {
   padding: 11px 24px;
   border-radius: 13px;
   border: none;
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--g-accent);
+  color: var(--g-accent-text);
   font-size: 15px;
   font-weight: 900;
   cursor: pointer;
@@ -179,14 +179,14 @@ body[data-theme="lcd"] .overlay-msg {
   border-radius: 14px;
   border: 1px solid var(--panel-border);
   background: var(--panel);
-  color: var(--text);
+  color: var(--g-text);
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
 }
 .act-btn.drop {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--g-accent);
+  color: var(--g-accent-text);
   border-color: transparent;
   font-size: 15px;
   letter-spacing: .05em;
@@ -270,7 +270,7 @@ body[data-theme="lcd"] .act-btn.drop {
   color: #f8fafc;
   cursor: pointer;
 }
-.m-btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+.m-btn.primary { background: var(--g-accent); color: var(--g-accent-text); border-color: transparent; }
 .m-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -286,7 +286,7 @@ body[data-theme="lcd"] .act-btn.drop {
 </style>
 </head>
 <body data-theme="city">
-<div class="app-credit-bar">Nokia Tower Bloxx 1.0 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div class="app-credit-bar">Nokia Tower Bloxx 1.1 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div class="wrap">
   <div class="topbar">

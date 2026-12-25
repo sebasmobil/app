@@ -15,19 +15,19 @@
 <title>Nokia Rapid Roll</title>
 <style>
 :root {
-  --bg: radial-gradient(circle at 50% 0%, #1e293b 0%, #090e1a 100%);
+  --g-bg: radial-gradient(circle at 50% 0%, #1e293b 0%, #090e1a 100%);
   --panel: rgba(15, 23, 42, 0.9);
   --panel-border: rgba(56, 189, 248, 0.28);
-  --text: #f8fafc;
-  --muted: #cbd5e1;
-  --accent: #34d399;
-  --accent-text: #06281e;
+  --g-text: #f8fafc;
+  --g-muted: #cbd5e1;
+  --g-accent: #34d399;
+  --g-accent-text: #06281e;
 }
 body[data-theme="lcd"] {
   --panel: rgba(15, 23, 42, 0.92);
   --panel-border: rgba(148, 163, 184, 0.3);
-  --accent: #9bba5a;
-  --accent-text: #1b2a0c;
+  --g-accent: #9bba5a;
+  --g-accent-text: #1b2a0c;
 }
 * {
   box-sizing: border-box;
@@ -40,8 +40,8 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100dvh;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--g-bg);
+  color: var(--g-text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   overflow: hidden;
   overflow-x: clip;
@@ -84,12 +84,12 @@ html, body {
 }
 .title-grp { display: flex; flex-direction: column; min-width: 0; }
 .title-grp strong { font-size: 15px; letter-spacing: .02em; }
-.title-grp span { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-grp span { font-size: 11px; color: var(--g-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-btns { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
 .pill-btn {
   background: rgba(255,255,255,0.09);
   border: 1px solid var(--panel-border);
-  color: var(--text);
+  color: var(--g-text);
   border-radius: 10px;
   padding: 5px 9px;
   font-size: 12px;
@@ -112,7 +112,7 @@ html, body {
   padding: 4px 6px;
   text-align: center;
 }
-.hud-box span { display: block; font-size: 9.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.hud-box span { display: block; font-size: 9.5px; color: var(--g-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .hud-box strong { display: block; font-size: 15px; font-weight: 900; line-height: 1.2; }
 
 .stage {
@@ -156,8 +156,8 @@ body[data-theme="lcd"] .overlay-msg {
   padding: 11px 24px;
   border-radius: 13px;
   border: none;
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--g-accent);
+  color: var(--g-accent-text);
   font-size: 15px;
   font-weight: 900;
   cursor: pointer;
@@ -175,7 +175,7 @@ body[data-theme="lcd"] .overlay-msg {
   border-radius: 16px;
   border: 1.5px solid var(--panel-border);
   background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-  color: var(--text);
+  color: var(--g-text);
   font-size: 18px;
   font-weight: 900;
   letter-spacing: .04em;
@@ -185,7 +185,7 @@ body[data-theme="lcd"] .overlay-msg {
 }
 .move-btn.active, .move-btn:active {
   transform: scale(0.95);
-  border-color: var(--accent);
+  border-color: var(--g-accent);
   filter: brightness(1.18);
 }
 .mid-btn {
@@ -193,7 +193,7 @@ body[data-theme="lcd"] .overlay-msg {
   border-radius: 14px;
   border: 1px solid var(--panel-border);
   background: var(--panel);
-  color: var(--text);
+  color: var(--g-text);
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
@@ -273,12 +273,12 @@ body[data-theme="lcd"] .overlay-msg {
   color: #f8fafc;
   cursor: pointer;
 }
-.m-btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+.m-btn.primary { background: var(--g-accent); color: var(--g-accent-text); border-color: transparent; }
 .m-btn.danger { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
 </style>
 </head>
 <body data-theme="neon">
-<div class="app-credit-bar">Nokia Rapid Roll 1.2 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div class="app-credit-bar">Nokia Rapid Roll 1.3 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div class="wrap">
   <div class="topbar">

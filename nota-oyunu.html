@@ -117,7 +117,7 @@ button:active { transform: scale(0.95); }
   flex-shrink: 0;
 }
 .brand-icon img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.brand-title { font-weight: 800; font-size: 1.06em; line-height: 1.1; }
+.brand-title { font-weight: 800; font-size: 0.90em; letter-spacing: -0.02em; line-height: 1.15; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
 .brand-sub { font-size: 0.78em; color: var(--g-muted); font-weight: 600; }
 
 .top-actions { display: flex; align-items: center; gap: 6px; }
@@ -533,6 +533,7 @@ button:active { transform: scale(0.95); }
       <div class="hud-controls">
         <button class="chip-btn" id="btnBack">← Geri</button>
         <button class="chip-btn" id="btnRestart">↻ Yenile</button>
+        <button class="chip-btn danger" id="btnFinish">⏹ Bitir</button>
       </div>
       <div class="hud-info">
         <span id="hudInfoText">Serbest</span>
@@ -564,7 +565,7 @@ button:active { transform: scale(0.95); }
     <div class="xylo-wrap" id="xyloWrap"></div>
   </main>
 
-  <footer class="sbm-footer">v1.1 | ©sebasmobil 2026 | AGPL v3.0</footer>
+  <footer class="sbm-footer">v1.3 | ©sebasmobil 2026 | AGPL v3.0</footer>
 </div>
 
 <!-- CONFIRM MODAL -->
@@ -1193,6 +1194,15 @@ button:active { transform: scale(0.95); }
   }
   document.getElementById('btnBack').addEventListener('click', goHomeSafe);
   document.getElementById('btnBrand').addEventListener('click', goHomeSafe);
+  const _bf = document.getElementById('btnFinish');
+  if (_bf) _bf.addEventListener('click', () => {
+    openConfirm('Oturumu Bitir', 'Mevcut çalışmayı bitirip ana ekrana dönmek istiyor musun? Yıldızların ve ilerlemen korunur.', () => {
+      document.getElementById('screenPlay').classList.remove('active');
+      document.getElementById('screenHome').classList.add('active');
+      if (typeof renderHome === 'function') renderHome();
+    }, 'Bitir');
+  });
+
   document.getElementById('btnRestart').addEventListener('click', () => {
     if (mode === 'free') { songStep = 0; updateSongGuide(); setStatus('Başa alındı!'); }
     else openConfirm('Yeniden Başlat', 'Bu modu baştan başlatmak istiyor musun?', () => startMode(mode), false);

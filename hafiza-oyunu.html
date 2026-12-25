@@ -87,7 +87,7 @@ body[data-theme="dark"] .bubbles span { background: rgba(167,139,250,0.12); }
   background: var(--g-card-back); color: #fff;
   display: grid; place-items: center; font-size: 19px;
 }
-.brand-title { font-weight: 800; font-size: 1.03em; line-height: 1.1; }
+.brand-title { font-weight: 800; font-size: 0.90em; letter-spacing: -0.02em; line-height: 1.15; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
 .brand-sub { font-size: 0.72em; color: var(--g-muted); }
 .top-acts { display: flex; gap: 5px; }
 .icon-btn {
@@ -309,11 +309,12 @@ body[data-theme="dark"] .bad-btn { background: rgba(127,29,29,.45); color: #fca5
       <button class="sec-btn" id="btnBack">← Geri</button>
       <button class="sec-btn" id="btnPeek">👀 Göster</button>
       <button class="sec-btn" id="btnRestart">↻ Yeni</button>
+        <button class="chip-btn" id="btnFinish" style="color:#b91c1c;">⏹ Bitir</button>
     </nav>
   </section>
 </div>
 
-<footer class="sbm-footer">v1.0 | ©sebasmobil 2026 | AGPL v3.0</footer>
+<footer class="sbm-footer">v1.2 | ©sebasmobil 2026 | AGPL v3.0</footer>
 
 <!-- WIN MODAL -->
 <div class="modal-bg hidden" id="modalWin">
@@ -516,7 +517,22 @@ function updateHUD() {
 function startGame() {
   clearInterval(timer);
   const lv = LEVELS[prefs.lvl];
-  const icons = shuf(PACKS[prefs.pack]).slice(0, lv.pairs);
+  let _hDeck = {};
+  try { _hDeck = JSON.parse(localStorage.getItem('hafiza_deck_v1') || '{}'); } catch (e) {}
+  const _fullPack = PACKS[prefs.pack];
+  let _seenPack = Array.isArray(_hDeck[prefs.pack]) ? _hDeck[prefs.pack].filter(x => _fullPack.includes(x)) : [];
+  let _unseen = _fullPack.filter(x => !_seenPack.includes(x));
+  if (_unseen.length < lv.pairs) {
+    const _picked = [...shuf(_unseen)];
+    const _rest = shuf(_fullPack.filter(x => !_picked.includes(x))).slice(0, lv.pairs - _picked.length);
+    var icons = shuf([..._picked, ..._rest]);
+    _seenPack = [..._rest];
+  } else {
+    var icons = shuf(_unseen).slice(0, lv.pairs);
+    _seenPack = [..._seenPack, ...icons];
+  }
+  _hDeck[prefs.pack] = _seenPack;
+  try { localStorage.setItem('hafiza_deck_v1', JSON.stringify(_hDeck)); } catch (e) {}
   const deck = shuf([...icons, ...icons]);
   g = { deck, open: [], matched: 0, moves: 0, secs: 0, lock: false, p1: 0, p2: 0, turn: 1, peekLeft: 2 };
 
@@ -621,6 +637,9 @@ function goHome() {
 $('btnStart').onclick = startGame;
 $('btnWinAgain').onclick = startGame;
 $('btnWinHome').onclick = goHome;
+
+const _bfH = $('btnFinish');
+if (_bfH) _bfH.onclick = () => openConfirm('Oyunu Bitir', 'Mevcut oyunu bitirip ana ekrana dönmek istiyor musun? Skorların ve ilerlemen korunur.', 'Bitir', () => { goHome(); });
 $('btnBack').onclick = () => {
   if (g && g.matched < LEVELS[prefs.lvl].pairs) openConfirm('Ana Ekrana Dön', 'Mevcut oyun kapatılıp ana ekrana dönülsün mü?', 'Dön', goHome);
   else goHome();

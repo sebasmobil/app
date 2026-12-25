@@ -15,22 +15,22 @@
 <title>Nokia Space Impact</title>
 <style>
 :root {
-  --bg: radial-gradient(circle at 50% 0%, #1e293b 0%, #090e1a 100%);
+  --g-bg: radial-gradient(circle at 50% 0%, #1e293b 0%, #090e1a 100%);
   --panel: rgba(15, 23, 42, 0.9);
   --panel-border: rgba(148, 163, 184, 0.28);
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --accent: #9bba5a;
-  --accent-text: #142008;
+  --g-text: #e2e8f0;
+  --g-muted: #94a3b8;
+  --g-accent: #9bba5a;
+  --g-accent-text: #142008;
   --bezel: linear-gradient(160deg, #334155 0%, #1e293b 50%, #0f172a 100%);
   --lcd-border: #1b2a0c;
   --btn-bg: linear-gradient(180deg, #334155 0%, #1e293b 100%);
   --btn-fg: #f8fafc;
 }
 body[data-theme="neon"] {
-  --bg: radial-gradient(circle at 50% 0%, #111834 0%, #04060f 100%);
-  --accent: #38bdf8;
-  --accent-text: #062133;
+  --g-bg: radial-gradient(circle at 50% 0%, #111834 0%, #04060f 100%);
+  --g-accent: #38bdf8;
+  --g-accent-text: #062133;
   --bezel: linear-gradient(160deg, #1e293b 0%, #0f172a 60%, #090d1a 100%);
   --lcd-border: #38bdf8;
 }
@@ -45,8 +45,8 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100dvh;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--g-bg);
+  color: var(--g-text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   overflow: hidden;
   overflow-x: clip;
@@ -108,7 +108,7 @@ html, body {
 }
 .brand span {
   font-size: 10.5px;
-  color: var(--muted);
+  color: var(--g-muted);
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -267,8 +267,8 @@ body[data-theme="neon"] .ov-btn {
   cursor: pointer;
 }
 .mini-btn.play {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--g-accent);
+  color: var(--g-accent-text);
   border-color: transparent;
 }
 .mini-btn:active { transform: scale(0.96); }
@@ -305,7 +305,7 @@ body[data-theme="neon"] .ov-btn {
 }
 .pad-btn.active, .pad-btn:active {
   transform: translateY(1px) scale(0.95);
-  border-color: var(--accent);
+  border-color: var(--g-accent);
   filter: brightness(1.18);
 }
 .fire-col {
@@ -343,7 +343,7 @@ body[data-theme="neon"] .ov-btn {
 .hint-line {
   text-align: center;
   font-size: 10.5px;
-  color: var(--muted);
+  color: var(--g-muted);
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -422,8 +422,8 @@ body[data-theme="neon"] .ov-btn {
   cursor: pointer;
 }
 .m-btn.primary {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--g-accent);
+  color: var(--g-accent-text);
   border-color: transparent;
 }
 .m-btn.danger {
@@ -440,7 +440,7 @@ body[data-theme="neon"] .ov-btn {
 </style>
 </head>
 <body data-theme="lcd">
-<div class="app-credit-bar">Nokia Space Impact 1.0 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div class="app-credit-bar">Nokia Space Impact 1.1 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div class="wrap">
   <div class="shell">

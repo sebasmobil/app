@@ -85,12 +85,12 @@ button:active { transform: scale(0.95); }
 
 .app {
   width: 100%;
-  max-width: 580px;
+  max-width: 680px;
   min-height: 100dvh;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  padding: env(safe-area-inset-top) 10px 0;
+  padding: env(safe-area-inset-top) 6px 0;
 }
 
 .topbar {
@@ -263,7 +263,7 @@ button:active { transform: scale(0.95); }
   background: var(--g-surface);
   border: 1.5px solid var(--g-border);
   border-radius: 13px;
-  padding: 9px 4px;
+  padding: 7px 3px;
   text-align: center;
   font-size: 0.76em;
   font-weight: 800;
@@ -272,6 +272,16 @@ button:active { transform: scale(0.95); }
 .tool-btn .ti { display: block; font-size: 1.25em; line-height: 1.1; }
 .tool-btn:disabled { opacity: 0.42; cursor: default; }
 
+.board-hint {
+  position: absolute;
+  left: 0; right: 0; bottom: 6px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--g-muted);
+  pointer-events: none;
+  opacity: 0.78;
+}
 .piece-poly {
   cursor: grab;
   stroke: rgba(255,255,255,0.75);
@@ -439,11 +449,13 @@ button:active { transform: scale(0.95); }
     </div>
 
     <div class="board-card" id="boardCard">
-      <svg class="board-svg" id="boardSvg" viewBox="-6.4 -5.8 12.8 14.6" preserveAspectRatio="xMidYMid meet">
+      <svg class="board-svg" id="boardSvg" viewBox="-4.9 -4.4 9.8 11.4" preserveAspectRatio="xMidYMin meet">
+        <g id="trayLayer"></g>
         <g id="targetLayer"></g>
         <g id="hintLayer"></g>
         <g id="pieceLayer"></g>
       </svg>
+      <div class="board-hint">Dokun: seç · Çift dokun: döndür · Gölgeye sürükle</div>
     </div>
 
     <div class="tool-dock">
@@ -455,7 +467,7 @@ button:active { transform: scale(0.95); }
     </div>
   </main>
 
-  <footer class="sbm-footer">v1.0 | ©sebasmobil 2026 | AGPL v3.0</footer>
+  <footer class="sbm-footer">v1.2 | ©sebasmobil 2026 | AGPL v3.0</footer>
 </div>
 
 <!-- CONFIRM MODAL -->
@@ -641,6 +653,7 @@ button:active { transform: scale(0.95); }
   let confirmCallback = null;
 
   const svg = document.getElementById('boardSvg');
+  const trayLayer = document.getElementById('trayLayer');
   const targetLayer = document.getElementById('targetLayer');
   const hintLayer = document.getElementById('hintLayer');
   const pieceLayer = document.getElementById('pieceLayer');
@@ -698,13 +711,13 @@ button:active { transform: scale(0.95); }
   function scatterPieces() {
     // Neat tray positions at the bottom of the board
     const tray = {
-      L1: { tx: -4.2, ty: 5.5, rot: 45,  flip: false },
-      L2: { tx: -1.6, ty: 5.8, rot: 135, flip: false },
-      M:  { tx:  1.4, ty: 5.6, rot: 0,   flip: false },
-      SQ: { tx:  4.0, ty: 5.5, rot: 45,  flip: false },
-      S1: { tx: -3.2, ty: 7.4, rot: 90,  flip: false },
-      S2: { tx: -0.4, ty: 7.4, rot: 225, flip: false },
-      PA: { tx:  2.8, ty: 7.4, rot: 0,   flip: false },
+      L1: { tx: -2.9, ty: 3.10, rot: 45,  flip: false },
+      M:  { tx:  0.0, ty: 3.25, rot: 180, flip: false },
+      L2: { tx:  2.9, ty: 3.10, rot: 135, flip: false },
+      S1: { tx: -3.2, ty: 5.55, rot: 90,  flip: false },
+      SQ: { tx: -1.1, ty: 5.55, rot: 45,  flip: false },
+      S2: { tx:  1.0, ty: 5.55, rot: 225, flip: false },
+      PA: { tx:  3.1, ty: 5.55, rot: 0,   flip: false },
     };
     pieces = {};
     PIECE_IDS.forEach(id => {
@@ -724,6 +737,14 @@ button:active { transform: scale(0.95); }
     document.getElementById('btnHint').disabled = isFree;
     document.getElementById('btnNextPuz').disabled = isFree;
     document.getElementById('brandSub').textContent = isFree ? 'Serbest Atölye' : pz.title;
+    if (!isFree && pz) {
+      const halfW = Math.max(4.75, pz.w / 2 + 0.65);
+      const topY = -1.45 - pz.h / 2 - 0.55;
+      const botY = 6.95;
+      svg.setAttribute('viewBox', `${(-halfW).toFixed(2)} ${topY.toFixed(2)} ${(halfW*2).toFixed(2)} ${(botY - topY).toFixed(2)}`);
+    } else {
+      svg.setAttribute('viewBox', '-4.9 -4.4 9.8 11.4');
+    }
     showScreen('play');
     renderBoard();
     updateHud();
@@ -739,10 +760,22 @@ button:active { transform: scale(0.95); }
   }
 
   function renderBoard() {
+    // 0. Subtle tray divider line so top target & bottom piece shelf are clear
+    trayLayer.innerHTML = '';
+    if (!isFree) {
+      const sep = document.createElementNS(NS, 'line');
+      sep.setAttribute('x1', '-4.3'); sep.setAttribute('x2', '4.3');
+      sep.setAttribute('y1', '1.45'); sep.setAttribute('y2', '1.45');
+      sep.setAttribute('stroke', 'var(--g-guide)');
+      sep.setAttribute('stroke-width', '0.04');
+      sep.setAttribute('stroke-dasharray', '0.22 0.2');
+      sep.setAttribute('opacity', '0.55');
+      trayLayer.appendChild(sep);
+    }
     // 1. Target silhouette
     targetLayer.innerHTML = '';
     if (!isFree && curPuzzle) {
-      const shiftY = -1.3;
+      const shiftY = -1.45;
       curPuzzle.pieces.forEach(pl => {
         const pts = xform(LOCAL_SHAPES[pl.id], pl.tx, pl.ty + shiftY, pl.rot, pl.flip);
         const poly = document.createElementNS(NS, 'polygon');
@@ -777,12 +810,12 @@ button:active { transform: scale(0.95); }
 
   function trySnap(id) {
     if (isFree || !curPuzzle || pieces[id].locked) return false;
-    const shiftY = -1.3;
+    const shiftY = -1.45;
     const st = pieces[id];
     const target = curPuzzle.pieces.find(p => p.id === id);
     if (!target) return false;
     const dist = Math.hypot(st.tx - target.tx, st.ty - (target.ty + shiftY));
-    if (dist < 0.72 && shapesMatch(id, st.rot, st.flip, target.rot, target.flip)) {
+    if (dist < 0.80 && shapesMatch(id, st.rot, st.flip, target.rot, target.flip)) {
       st.tx = target.tx;
       st.ty = target.ty + shiftY;
       st.rot = target.rot;
@@ -804,7 +837,7 @@ button:active { transform: scale(0.95); }
       const twinOccupied = Object.values(pieces).some(o => o.locked && Math.hypot(o.tx - twinTarget.tx, o.ty - (twinTarget.ty + shiftY)) < 0.1);
       if (!twinOccupied) {
         const tdist = Math.hypot(st.tx - twinTarget.tx, st.ty - (twinTarget.ty + shiftY));
-        if (tdist < 0.72 && shapesMatch(id, st.rot, st.flip, twinTarget.rot, twinTarget.flip)) {
+        if (tdist < 0.80 && shapesMatch(id, st.rot, st.flip, twinTarget.rot, twinTarget.flip)) {
           st.tx = twinTarget.tx;
           st.ty = twinTarget.ty + shiftY;
           st.rot = twinTarget.rot;
@@ -848,9 +881,24 @@ button:active { transform: scale(0.95); }
   /* ---------- POINTER INTERACTION ---------- */
   svg.addEventListener('pointerdown', e => {
     const id = e.target && e.target.getAttribute && e.target.getAttribute('data-id');
-    if (!id || !pieces[id] || pieces[id].locked) {
+    if (!id || !pieces[id]) {
       selectedId = null;
       renderBoard();
+      return;
+    }
+    if (pieces[id].locked) {
+      const tNow = Date.now();
+      if (lastTapId === id && tNow - lastTapTime < 350) {
+        pieces[id].locked = false;
+        selectedId = id;
+        playTone('rot');
+        renderBoard();
+        updateHud();
+        lastTapId = null;
+      } else {
+        lastTapId = id;
+        lastTapTime = tNow;
+      }
       return;
     }
     const now = Date.now();
@@ -878,8 +926,8 @@ button:active { transform: scale(0.95); }
   svg.addEventListener('pointermove', e => {
     if (!dragId || !pieces[dragId]) return;
     const p = svgPoint(e);
-    pieces[dragId].tx = Math.max(-5.6, Math.min(5.6, p.x + dragOffX));
-    pieces[dragId].ty = Math.max(-5.0, Math.min(8.0, p.y + dragOffY));
+    pieces[dragId].tx = Math.max(-4.5, Math.min(4.5, p.x + dragOffX));
+    pieces[dragId].ty = Math.max(-4.2, Math.min(6.4, p.y + dragOffY));
     renderBoard();
   });
 
@@ -916,7 +964,7 @@ button:active { transform: scale(0.95); }
     const open = PIECE_IDS.find(id => !pieces[id].locked);
     if (!open) return;
     const target = curPuzzle.pieces.find(p => p.id === open);
-    const shiftY = -1.3;
+    const shiftY = -1.45;
     hintLayer.innerHTML = '';
     const pts = xform(LOCAL_SHAPES[open], target.tx, target.ty + shiftY, target.rot, target.flip);
     const poly = document.createElementNS(NS, 'polygon');

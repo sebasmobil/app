@@ -445,6 +445,26 @@ button:active { transform: scale(0.95); }
   flex-shrink: 0;
   opacity: 0.85;
 }
+
+/* v-deck: non-clipping 2-line header */
+.topbar { padding: 8px 11px 6px !important; gap: 6px !important; }
+.brand-title {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere;
+  font-size: 0.92em !important;
+  line-height: 1.15 !important;
+}
+.sbm-toast {
+  position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%) translateY(16px);
+  background: rgba(15, 23, 42, 0.92); color: #fff; font-weight: 700; font-size: 0.88em;
+  padding: 10px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  opacity: 0; pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 9999; max-width: calc(100vw - 32px); text-align: center;
+}
+.sbm-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
 </style>
 </head>
 <body data-theme="light">
@@ -544,7 +564,7 @@ button:active { transform: scale(0.95); }
     <div class="xylo-wrap" id="xyloWrap"></div>
   </main>
 
-  <footer class="sbm-footer">v1.0 | ©sebasmobil 2026 | AGPL v3.0</footer>
+  <footer class="sbm-footer">v1.1 | ©sebasmobil 2026 | AGPL v3.0</footer>
 </div>
 
 <!-- CONFIRM MODAL -->
@@ -643,7 +663,8 @@ button:active { transform: scale(0.95); }
     staffOk: 0,
     bestSeq: 0,
     songsDone: 0,
-    badges: []
+    badges: [],
+    deck: {}
   });
   let state = (() => {
     try {
@@ -651,6 +672,62 @@ button:active { transform: scale(0.95); }
       return r ? Object.assign(defaultState(), JSON.parse(r)) : defaultState();
     } catch (e) { return defaultState(); }
   })();
+
+  /* ---------- PERSISTENT DECK + WRONG-ITEM RETRY ---------- */
+  function showToast(msg) {
+    let el = document.getElementById('sbmToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'sbmToast';
+      el.className = 'sbm-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function getDeck(key) {
+    if (!state.deck || typeof state.deck !== 'object') state.deck = {};
+    if (!state.deck[key]) state.deck[key] = { seen: [], wrong: [], cycle: 1 };
+    const d = state.deck[key];
+    if (!Array.isArray(d.seen)) d.seen = [];
+    if (!Array.isArray(d.wrong)) d.wrong = [];
+    if (!d.cycle) d.cycle = 1;
+    return d;
+  }
+  let roundWrongUsed = 0;
+  function deckPickId(key, allIds) {
+    const d = getDeck(key);
+    const valid = new Set(allIds);
+    d.seen = d.seen.filter(x => valid.has(x));
+    d.wrong = d.wrong.filter(x => valid.has(x));
+    if (d.wrong.length > 0 && roundWrongUsed < 2 && Math.random() < 0.35) {
+      roundWrongUsed++;
+      return d.wrong[Math.floor(Math.random() * d.wrong.length)];
+    }
+    let unseen = allIds.filter(id => !d.seen.includes(id));
+    if (unseen.length === 0) {
+      d.seen = [];
+      d.cycle = (d.cycle || 1) + 1;
+      saveState();
+      showToast('Tüm havuz tamamlandı! Yeni karışık tur başladı.');
+      unseen = allIds.slice();
+    }
+    return unseen[Math.floor(Math.random() * unseen.length)];
+  }
+  function deckMark(key, id, isOk) {
+    const d = getDeck(key);
+    if (!d.seen.includes(id)) d.seen.push(id);
+    if (isOk) {
+      d.wrong = d.wrong.filter(x => x !== id);
+    } else if (!d.wrong.includes(id)) {
+      d.wrong.push(id);
+    }
+    saveState();
+  }
+
+  let curDeckKey = '', curDeckId = '';
   const saveState = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} };
 
   /* ---------- THEME SYNC ---------- */
@@ -964,7 +1041,10 @@ button:active { transform: scale(0.95); }
   function newEarQuestion() {
     waitingNext = false;
     document.getElementById('btnNext').classList.add('hidden');
-    targetNote = Math.floor(Math.random() * noteCount());
+    curDeckKey = 'ear_' + state.diff;
+    const _eid = deckPickId(curDeckKey, Array.from({length: noteCount()}, (_, i) => String(i)));
+    curDeckId = _eid;
+    targetNote = Number(_eid);
     document.getElementById('hudInfoText').textContent = 'Kulak Oyunu';
     setStatus('Dinlemek için "Tekrar Dinle" veya tuşlara bas!');
     setTimeout(() => playNote(targetNote, 0.7), 260);
@@ -973,7 +1053,10 @@ button:active { transform: scale(0.95); }
   function newStaffQuestion() {
     waitingNext = false;
     document.getElementById('btnNext').classList.add('hidden');
-    targetNote = Math.floor(Math.random() * noteCount());
+    curDeckKey = 'staff_' + state.diff;
+    const _sid = deckPickId(curDeckKey, Array.from({length: noteCount()}, (_, i) => String(i)));
+    curDeckId = _sid;
+    targetNote = Number(_sid);
     document.getElementById('hudInfoText').textContent = 'Nota Okuma';
     setStatus('Dizekteki notaya karşılık gelen tuşa bas.');
     renderStaff(targetNote);
@@ -1036,6 +1119,7 @@ button:active { transform: scale(0.95); }
 
     if (mode === 'ear') {
       waitingNext = true;
+      if (curDeckKey && curDeckId) deckMark(curDeckKey, curDeckId, id === targetNote);
       if (id === targetNote) {
         roundScore++; state.stars++; state.earOk++;
         checkBadges(); saveState();
@@ -1053,6 +1137,7 @@ button:active { transform: scale(0.95); }
 
     if (mode === 'staff') {
       waitingNext = true;
+      if (curDeckKey && curDeckId) deckMark(curDeckKey, curDeckId, id === targetNote);
       if (id === targetNote) {
         roundScore++; state.stars++; state.staffOk++;
         checkBadges(); saveState();

@@ -278,7 +278,7 @@ body[data-theme="lcd"] .overlay-msg {
 </style>
 </head>
 <body data-theme="neon">
-<div class="app-credit-bar">Nokia Rapid Roll 1.1 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div class="app-credit-bar">Nokia Rapid Roll 1.2 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div class="wrap">
   <div class="topbar">
@@ -338,6 +338,13 @@ body[data-theme="lcd"] .overlay-msg {
       </select>
     </div>
     <div class="m-row">
+      <label for="selCtrl">Kontrol Modu</label>
+      <select id="selCtrl" onchange="prefs.ctrlMode=this.value; savePrefs();">
+        <option value="nudge">Kaydır-Bırak (Önerilen)</option>
+        <option value="drag">1:1 Parmak Takip</option>
+      </select>
+    </div>
+    <div class="m-row">
       <label for="selSens">Dokunmatik Hassasiyet</label>
       <select id="selSens" onchange="prefs.sens=this.value; savePrefs();">
         <option value="low">Düşük</option>
@@ -372,7 +379,7 @@ body[data-theme="lcd"] .overlay-msg {
 
 <script>
 const STORE_KEY = 'rapidroll_v1';
-const defaultPrefs = { theme: 'neon', diff: 'normal', sens: 'normal', sound: true, vibe: true, best: 0 };
+const defaultPrefs = { theme: 'neon', diff: 'normal', sens: 'normal', ctrlMode: 'nudge', sound: true, vibe: true, best: 0 };
 let prefs = Object.assign({}, defaultPrefs);
 try {
   const s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
@@ -431,7 +438,7 @@ let scrollSpd = 88;
 let nextPlatY = 0;
 let hurtFlash = 0;
 const input = { left: false, right: false };
-let dragId = null, dragStartX = 0, dragBallStartX = 0, dragTargetX = null;
+let dragId = null, dragStartX = 0, dragLastX = 0, dragBallStartX = 0, dragTargetX = null, swipeDir = 0, swipeIdleTimer = null;
 function sensMult() { return prefs.sens === 'low' ? 0.9 : prefs.sens === 'high' ? 1.55 : 1.2; }
 
 function baseSpeed() {
@@ -480,6 +487,7 @@ function updateUI() {
   document.getElementById('selTheme').value = prefs.theme;
   document.getElementById('selDiff').value = prefs.diff;
   const ss = document.getElementById('selSens'); if (ss) ss.value = prefs.sens || 'normal';
+  const sc = document.getElementById('selCtrl'); if (sc) sc.value = prefs.ctrlMode || 'nudge';
 }
 
 function spawnPlat(y, forceSafe = false) {
@@ -564,16 +572,18 @@ function update(dt) {
   if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt * 1.8);
   if (ball.invuln > 0) ball.invuln -= dt;
 
-  // Move ball horizontally (butter-smooth 1:1 drag or snappy button/key control)
-  if (dragTargetX !== null) {
+  // Move ball horizontally:
+  // 'nudge' mode releases the instant your finger pauses/stops moving (zero sticky glue!)
+  if ((prefs.ctrlMode || 'nudge') === 'drag' && dragTargetX !== null) {
     const clampedTarget = Math.max(BALL_R + 2, Math.min(W - BALL_R - 2, dragTargetX));
-    ball.x += (clampedTarget - ball.x) * Math.min(1, dt * 36);
+    ball.x += (clampedTarget - ball.x) * Math.min(1, dt * 34);
   } else {
-    const moveSpd = Math.min(365, W * 0.98) * (prefs.sens === 'high' ? 1.18 : prefs.sens === 'low' ? 0.85 : 1.0);
-    let vx = 0;
-    if (input.left) vx -= moveSpd;
-    if (input.right) vx += moveSpd;
-    ball.x += vx * dt;
+    const moveSpd = Math.min(370, W * 0.98) * (prefs.sens === 'high' ? 1.2 : prefs.sens === 'low' ? 0.82 : 1.0);
+    let dir = 0;
+    if (input.left) dir = -1;
+    else if (input.right) dir = 1;
+    else if (swipeDir !== 0) dir = swipeDir;
+    ball.x += dir * moveSpd * dt;
   }
   ball.x = Math.max(BALL_R + 2, Math.min(W - BALL_R - 2, ball.x));
 
@@ -757,28 +767,50 @@ function bindHold(el, key) {
 bindHold(document.getElementById('btnLeft'), 'left');
 bindHold(document.getElementById('btnRight'), 'right');
 
-// Direct 1:1 finger-drag steering anywhere on the game stage (zero lag, thumb never blocks ball)
+// Touch controls: default 'nudge' (Kaydır-Bırak) only steers while sliding left/right, then lets go cleanly!
 const stEl = document.getElementById('stage');
+function clearSwipe() {
+  swipeDir = 0;
+  if (swipeIdleTimer) { clearTimeout(swipeIdleTimer); swipeIdleTimer = null; }
+}
 stEl.addEventListener('pointerdown', e => {
   if (state !== 'playing' || pausedByModal || e.target.closest('button')) return;
   e.preventDefault();
   dragId = e.pointerId;
   dragStartX = e.clientX;
+  dragLastX = e.clientX;
   dragBallStartX = ball.x;
-  dragTargetX = ball.x;
+  clearSwipe();
+  if ((prefs.ctrlMode || 'nudge') === 'drag') {
+    dragTargetX = ball.x;
+  } else {
+    dragTargetX = null;
+  }
   try { stEl.setPointerCapture(e.pointerId); } catch (_) {}
 });
 stEl.addEventListener('pointermove', e => {
   if (dragId === null || e.pointerId !== dragId) return;
   e.preventDefault();
-  const dx = (e.clientX - dragStartX) * sensMult();
-  dragTargetX = Math.max(BALL_R + 2, Math.min(W - BALL_R - 2, dragBallStartX + dx));
+  if ((prefs.ctrlMode || 'nudge') === 'drag') {
+    const dx = (e.clientX - dragStartX) * sensMult();
+    dragTargetX = Math.max(BALL_R + 2, Math.min(W - BALL_R - 2, dragBallStartX + dx));
+  } else {
+    const stepDx = e.clientX - dragLastX;
+    if (Math.abs(stepDx) >= 2.5) {
+      swipeDir = stepDx > 0 ? 1 : -1;
+      dragLastX = e.clientX;
+      if (swipeIdleTimer) clearTimeout(swipeIdleTimer);
+      // Release automatically the moment finger stops sliding!
+      swipeIdleTimer = setTimeout(() => { swipeDir = 0; }, 75);
+    }
+  }
 });
 function endDrag(e) {
   if (dragId === null) return;
   if (!e || e.pointerId === dragId) {
     dragId = null;
     dragTargetX = null;
+    clearSwipe();
   }
 }
 stEl.addEventListener('pointerup', endDrag);

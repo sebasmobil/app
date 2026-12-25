@@ -235,6 +235,22 @@ button:active { transform: scale(0.96); }
 @keyframes shakeBad { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
 .sbm-footer { text-align: center; font-size: 11px; color: var(--g-muted); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); flex-shrink: 0; opacity: 0.85; }
+
+.deck-toast {
+  position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(15, 23, 42, 0.94); color: #fff;
+  padding: 10px 16px; border-radius: 999px; font-size: 0.84em; font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.28); z-index: 999;
+  opacity: 0; pointer-events: none; transition: opacity .22s ease, transform .22s ease;
+  max-width: calc(100vw - 28px); text-align: center;
+}
+.deck-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.brand-title { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; font-size: 0.92em !important; line-height: 1.15 !important; }
+.topbar { padding: 8px 11px 6px !important; gap: 6px !important; }
+.topbar .brand { min-width: 0; flex: 1; }
+.topbar .brand-icon, .topbar .icon-btn { width: 36px; height: 36px; flex-shrink: 0; }
+
 </style>
 </head>
 <body data-theme="light">
@@ -326,7 +342,7 @@ button:active { transform: scale(0.96); }
     </div>
   </main>
 
-  <footer class="sbm-footer">v1.0 | ©sebasmobil 2026 | AGPL v3.0</footer>
+  <footer class="sbm-footer">v1.1 | ©sebasmobil 2026 | AGPL v3.0</footer>
 </div>
 
 <!-- CONFIRM MODAL -->
@@ -455,12 +471,83 @@ button:active { transform: scale(0.96); }
   const defaultState = () => ({
     theme: 'auto', voice: true, sfx: true, diff: 'easy',
     stars: 0, totalCorrect: 0, totalAnswered: 0, bestStreak: 0,
-    mixOk: 0, shapeOk: 0, patOk: 0, badges: []
+    mixOk: 0, shapeOk: 0, patOk: 0, badges: [], deck: {}
   });
   let state = (() => {
     try { const r = localStorage.getItem(LS_KEY); return r ? Object.assign(defaultState(), JSON.parse(r)) : defaultState(); }
     catch (e) { return defaultState(); }
   })();
+  
+  /* ---------- PERSISTENT DECK (no repeat until pool completes + wrong retry) ---------- */
+  let roundWrongUsed = 0;
+  let lastDeckKey = '';
+  let lastDeckId = '';
+  function ensureDeck(dKey) {
+    if (!state.deck || typeof state.deck !== 'object') state.deck = {};
+    if (!state.deck[dKey] || typeof state.deck[dKey] !== 'object') {
+      state.deck[dKey] = { seen: [], wrong: [], cycle: 1 };
+    }
+    const d = state.deck[dKey];
+    if (!Array.isArray(d.seen)) d.seen = [];
+    if (!Array.isArray(d.wrong)) d.wrong = [];
+    if (!d.cycle) d.cycle = 1;
+    return d;
+  }
+  function showDeckToast(msg) {
+    let el = document.getElementById('deckToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'deckToast';
+      el.className = 'deck-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function deckPick(dKey, pool, idFn) {
+    const d = ensureDeck(dKey);
+    const validIds = new Set(pool.map(idFn));
+    d.seen = d.seen.filter(id => validIds.has(id));
+    d.wrong = d.wrong.filter(id => validIds.has(id));
+    if (roundWrongUsed < 2 && d.wrong.length) {
+      const retryPool = pool.filter(x => d.wrong.includes(idFn(x)) && idFn(x) !== lastDeckId);
+      if (retryPool.length) {
+        const picked = retryPool[Math.floor(Math.random() * retryPool.length)];
+        roundWrongUsed++;
+        lastDeckKey = dKey;
+        lastDeckId = idFn(picked);
+        saveState();
+        return picked;
+      }
+    }
+    let unseen = pool.filter(x => !d.seen.includes(idFn(x)));
+    if (!unseen.length) {
+      d.seen = [];
+      d.cycle = (d.cycle || 1) + 1;
+      unseen = pool.slice();
+      showDeckToast('Tüm havuz tamamlandı! Yeni karışık tur başladı.');
+    }
+    const picked = unseen[Math.floor(Math.random() * unseen.length)];
+    const pid = idFn(picked);
+    if (!d.seen.includes(pid)) d.seen.push(pid);
+    lastDeckKey = dKey;
+    lastDeckId = pid;
+    saveState();
+    return picked;
+  }
+  function deckRecord(isOk) {
+    if (!lastDeckKey || !lastDeckId) return;
+    const d = ensureDeck(lastDeckKey);
+    if (isOk) {
+      d.wrong = d.wrong.filter(id => id !== lastDeckId);
+    } else {
+      if (!d.wrong.includes(lastDeckId)) d.wrong.push(lastDeckId);
+    }
+    saveState();
+  }
+
   const saveState = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} };
 
   let mode = 'mixc', subMode = 'mixc', qIndex = 0, roundCorrect = 0, roundStars = 0, streak = 0, answered = false;
@@ -578,7 +665,7 @@ button:active { transform: scale(0.96); }
 
     if (subMode === 'mixc') {
       const pool = MIXES.filter(x => x.l <= maxL());
-      const q = pool[Math.floor(Math.random() * pool.length)];
+      const q = deckPick('mixc_' + state.diff, pool, x => x.a + '+' + x.b);
       document.getElementById('promptTitle').textContent = 'Bu iki renk karışınca ne olur?';
       vis.innerHTML = `<div class="mix-row">
         <div class="blob-wrap"><div class="blob" style="background:${COLORS[q.a]}"></div>${q.a}</div>
@@ -602,9 +689,9 @@ button:active { transform: scale(0.96); }
       });
     } else if (subMode === 'shape') {
       const pool = SHAPES.filter(x => x.l <= maxL());
-      const q = pool[Math.floor(Math.random() * pool.length)];
+      const q = deckPick('shape_' + state.diff, pool, x => x.n);
       document.getElementById('promptTitle').textContent = 'Bu şeklin adı nedir?';
-      vis.innerHTML = `<svg width="160" height="120" viewBox="0 0 160 120" style="display:block;margin:0 auto;">${q.svg}</svg>`;
+      vis.innerHTML = `<svg width="210" height="158" viewBox="0 0 160 120" style="display:block;margin:0 auto;">${q.svg}</svg>`;
       curAnswer = q.n;
       curInfo = `Bu şekil: ${q.n}`;
       curSpeak = 'Bu şeklin adı nedir?';
@@ -672,6 +759,7 @@ button:active { transform: scale(0.96); }
       speak(subMode === 'pattern' ? 'Tekrar inceleyelim!' : `Doğrusu ${curAnswer}`);
     }
 
+    deckRecord(isOk);
     state.totalAnswered++;
     if (isOk) {
       state.totalCorrect++; roundCorrect++; streak++;

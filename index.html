@@ -1968,9 +1968,40 @@ html[data-layout="home"][data-home-label="scroll"] #sec-fav #favGrid .card-name 
   display: none !important;
 }
 </style>
+
+<style id="sbmSubcatStyle">
+.subcat-bar {
+  display: flex; gap: 6px; flex-wrap: nowrap;
+  overflow-x: auto; padding: 0 0 14px; margin-top: -6px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.subcat-bar::-webkit-scrollbar { display: none; }
+.subcat-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  flex: 0 0 auto; white-space: nowrap;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface); color: var(--text2);
+  cursor: pointer; transition: all .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.subcat-btn:hover { border-color: var(--accent); color: var(--text); }
+.subcat-btn.active {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.subcat-btn .sc-n {
+  font-family: 'DM Mono', monospace; font-size: 10.5px;
+  padding: 1px 6px; border-radius: 999px;
+  background: rgba(148,163,184,0.18); color: inherit;
+}
+.subcat-btn.active .sc-n { background: rgba(255,255,255,0.22); color: #fff; }
+.app-card.sub-hide { display: none !important; }
+</style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner">v1.94 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div id="sbmTopBar" role="banner">v1.95 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -2191,6 +2222,14 @@ html[data-layout="home"][data-home-label="scroll"] #sec-fav #favGrid .card-name 
     <span class="cat-title" style="color:var(--accent)">Oyunlar</span>
     <div class="cat-rule"></div>
     <span class="cat-count">38 uygulama</span>
+  </div>
+  <div class="subcat-bar" id="gameSubcats" role="tablist" aria-label="Oyun alt kategorileri">
+    <button type="button" class="subcat-btn active" data-subcat="all" onclick="setGameSubcat('all',this)"><span>Tümü</span><span class="sc-n">38</span></button>
+    <button type="button" class="subcat-btn" data-subcat="klasik" onclick="setGameSubcat('klasik',this)"><span>🕹️</span><span>Klasik & Nokia</span><span class="sc-n">10</span></button>
+    <button type="button" class="subcat-btn" data-subcat="zeka" onclick="setGameSubcat('zeka',this)"><span>♟️</span><span>Zeka & Masa</span><span class="sc-n">4</span></button>
+    <button type="button" class="subcat-btn" data-subcat="matdil" onclick="setGameSubcat('matdil',this)"><span>🔢</span><span>Matematik & Dil</span><span class="sc-n">9</span></button>
+    <button type="button" class="subcat-btn" data-subcat="bilim" onclick="setGameSubcat('bilim',this)"><span>🔬</span><span>Bilim & Doğa</span><span class="sc-n">8</span></button>
+    <button type="button" class="subcat-btn" data-subcat="yasam" onclick="setGameSubcat('yasam',this)"><span>🎨</span><span>Yaşam & Sanat</span><span class="sc-n">7</span></button>
   </div>
   <div class="apps-grid">
     <div class="app-card" onclick="openModal('yilan')">
@@ -5403,6 +5442,70 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   setTimeout(init, 250);
+})();
+</script>
+
+<script id="sbmSubcatScript">
+(function() {
+  var GAME_SUBCAT_MAP = {"yilan": "klasik", "bounce": "klasik", "bantumi": "klasik", "spaceimpact": "klasik", "pairs": "klasik", "towerbloxx": "klasik", "rapidroll": "klasik", "diamondrush": "klasik", "beachrally": "klasik", "minigolf": "klasik", "satranc": "zeka", "dama": "zeka", "sudoku": "zeka", "hafiza": "zeka", "matematikoyunu": "matdil", "sayimacerasi": "matdil", "carpimoyunu": "matdil", "saatoyunu": "matdil", "marketoyunu": "matdil", "kelimeavcisi": "matdil", "heceoyunu": "matdil", "anlamoyunu": "matdil", "ingilizceoyunu": "matdil", "cografya": "bilim", "dogaoyunu": "bilim", "uzayoyunu": "bilim", "havadurumu": "bilim", "geridonusum": "bilim", "vucutoyunu": "bilim", "icatoyunu": "bilim", "afetoyunu": "bilim", "trafikoyunu": "yasam", "meslekoyunu": "yasam", "duyguoyunu": "yasam", "sporoyunu": "yasam", "renkoyunu": "yasam", "tangram": "yasam", "notaoyunu": "yasam"};
+  var _curSubcat = 'all';
+  try {
+    var saved = localStorage.getItem('sbm_game_subcat');
+    if (saved && (saved === 'all' || Object.values(GAME_SUBCAT_MAP).indexOf(saved) !== -1)) _curSubcat = saved;
+  } catch (e) {}
+
+  function _getSearchVal() {
+    var hm = document.getElementById('hmSearch');
+    var pn = document.getElementById('pnSearch');
+    return ((hm && hm.value) || (pn && pn.value) || '').trim();
+  }
+
+  function _applyGameSubcat() {
+    var sec = document.getElementById('sec-game');
+    if (!sec) return;
+    var searching = _getSearchVal().length > 0;
+    var cards = sec.querySelectorAll('.app-card');
+    var total = cards.length, shown = 0;
+    cards.forEach(function(c) {
+      var m = /(?:openModal|openFav)\('([^']+)'\)/.exec(c.getAttribute('onclick') || '');
+      var id = m ? m[1] : '';
+      var sc = GAME_SUBCAT_MAP[id] || '';
+      if (sc) c.dataset.subcat = sc;
+      var hide = !searching && _curSubcat !== 'all' && sc !== _curSubcat;
+      c.classList.toggle('sub-hide', hide);
+      if (!hide) shown++;
+    });
+    var bar = document.getElementById('gameSubcats');
+    if (bar) {
+      bar.querySelectorAll('.subcat-btn').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-subcat') === _curSubcat);
+      });
+    }
+    var cnt = sec.querySelector('.cat-count');
+    if (cnt) {
+      cnt.textContent = (_curSubcat === 'all' || searching) ? (total + ' uygulama') : (shown + ' / ' + total + ' uygulama');
+    }
+  }
+
+  window.setGameSubcat = function(cat, btn) {
+    _curSubcat = cat || 'all';
+    try { localStorage.setItem('sbm_game_subcat', _curSubcat); } catch (e) {}
+    _applyGameSubcat();
+    if (btn && btn.scrollIntoView) {
+      try { btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+    }
+  };
+
+  ['hmSearch', 'pnSearch'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', function() { setTimeout(_applyGameSubcat, 0); });
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _applyGameSubcat);
+  } else {
+    _applyGameSubcat();
+  }
 })();
 </script>
 </body>

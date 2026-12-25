@@ -746,7 +746,7 @@
     </div>
   </main>
 
-  <footer class="sbm-footer">v1.1 | ©sebasmobil 2026 | AGPL v3.0</footer>
+  <footer class="sbm-footer">v1.2 | ©sebasmobil 2026 | AGPL v3.0</footer>
 </div>
 
 <!-- SETTINGS MODAL -->
@@ -953,7 +953,7 @@
     rounds: 0,
     bestStreak: 0,
     learned: [],
-    badges: [],
+    badges: [], deck: {},
     level: 1,
     settings: { theme: 'auto', sfx: true, autoEn: true, showPhon: true }
   });
@@ -1154,11 +1154,74 @@
     return lvl === 1 ? 8 : lvl === 2 ? 10 : 12;
   }
 
+  
+  // --- PERSISTENT DECK (turlar arası tekrarsız deste + yanlış pekiştirme) ---
+  function getDeck(key) {
+    if (!state.deck || typeof state.deck !== 'object') state.deck = {};
+    if (!state.deck[key] || typeof state.deck[key] !== 'object') {
+      state.deck[key] = { seen: [], wrong: [], cycle: 1 };
+    }
+    if (!Array.isArray(state.deck[key].seen)) state.deck[key].seen = [];
+    if (!Array.isArray(state.deck[key].wrong)) state.deck[key].wrong = [];
+    return state.deck[key];
+  }
+  function pickFromDeck(key, allKeys, count, buildFn) {
+    const dk = getDeck(key);
+    const allSet = new Set(allKeys);
+    dk.seen = dk.seen.filter(k => allSet.has(k));
+    dk.wrong = dk.wrong.filter(k => allSet.has(k));
+    let unseen = shuffle(allKeys.filter(k => !dk.seen.includes(k)));
+    let restarted = false;
+    if (unseen.length === 0 && allKeys.length > 0) {
+      dk.seen = [];
+      dk.cycle = (dk.cycle || 1) + 1;
+      unseen = shuffle(allKeys.slice());
+      restarted = true;
+    }
+    const chosen = [];
+    const chosenSet = new Set();
+    // En fazla 2 önceki yanlış soruyu pekiştirme için ekle
+    const retryList = shuffle(dk.wrong.slice()).slice(0, Math.min(2, Math.floor(count / 4)));
+    for (const rk of retryList) {
+      if (!chosenSet.has(rk)) { chosen.push(rk); chosenSet.add(rk); }
+    }
+    for (const uk of unseen) {
+      if (chosen.length >= count) break;
+      if (!chosenSet.has(uk)) { chosen.push(uk); chosenSet.add(uk); }
+    }
+    // Eğer kalan havuz tur sayısından azsa yeni döngüyü karıştırıp tamamla
+    if (chosen.length < Math.min(count, allKeys.length)) {
+      dk.seen = [];
+      dk.cycle = (dk.cycle || 1) + 1;
+      restarted = true;
+      for (const uk of shuffle(allKeys.slice())) {
+        if (chosen.length >= Math.min(count, allKeys.length)) break;
+        if (!chosenSet.has(uk)) { chosen.push(uk); chosenSet.add(uk); }
+      }
+    }
+    if (restarted) toast('Tüm havuz tamamlandı! Yeni karışık tur başladı.');
+    saveState();
+    return shuffle(chosen).map(buildFn);
+  }
+  function markDeck(deckKey, itemKey, ok) {
+    const dk = getDeck(deckKey);
+    if (!dk.seen.includes(itemKey)) dk.seen.push(itemKey);
+    const wi = dk.wrong.indexOf(itemKey);
+    if (ok) {
+      if (wi >= 0) dk.wrong.splice(wi, 1);
+    } else {
+      if (wi < 0) dk.wrong.push(itemKey);
+    }
+  }
+
   function startRound(mode) {
-    const pool = shuffle(poolForLevel(state.level));
+    const pool = poolForLevel(state.level);
     const count = totalQuestionsForLevel(state.level);
-    const items = pool.slice(0, Math.min(count, pool.length));
+    const dKey = 'en_' + mode + '_' + state.level;
+    const byEn = Object.fromEntries(pool.map(w => [w.en, w]));
+    const items = pickFromDeck(dKey, pool.map(w => w.en), count, k => byEn[k]);
     round = {
+      deckKey: dKey,
       mode,
       items,
       index: 0,
@@ -1287,6 +1350,7 @@
       state.totalCorrect++;
       if (round.currentKind === 'listen') state.listenCorrect++;
       if (!state.learned.includes(w.en)) state.learned.push(w.en);
+      if (round && round.deckKey) markDeck(round.deckKey, w.en, true);
       const gain = (round.mode === 'mix' ? 2 : 1) + (round.streak >= 3 ? 1 : 0);
       round.starsEarned += gain;
       state.stars += gain;
@@ -1295,6 +1359,7 @@
       $('feedbackBar').className = 'feedback-bar show ok';
     } else {
       round.streak = 0;
+      if (round && round.deckKey) markDeck(round.deckKey, w.en, false);
       playSfx(false);
       $('fbTitle').textContent = 'Neredeyse!';
       $('feedbackBar').className = 'feedback-bar show bad';

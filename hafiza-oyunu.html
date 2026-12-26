@@ -314,7 +314,7 @@ body[data-theme="dark"] .bad-btn { background: rgba(127,29,29,.45); color: #fca5
   </section>
 </div>
 
-<footer class="sbm-footer">v1.2 | ©sebasmobil 2026 | AGPL v3.0</footer>
+<footer class="sbm-footer">v1.3 | ©sebasmobil 2026 | AGPL v3.0</footer>
 
 <!-- WIN MODAL -->
 <div class="modal-bg hidden" id="modalWin">
@@ -380,7 +380,7 @@ const ACCENT_MAP = {
   indigo:'#4f46e5', teal:'#0f766e', emerald:'#059669', crimson:'#be123c',
   violet:'#7c3aed', slate:'#475569'
 };
-const FONT_MAP = { sm: 0.92, md: 1, lg: 1.08, xl: 1.16 };
+const FONT_MAP = { xs: 0.85, sm: 0.925, md: 1, lg: 1.1, xl: 1.2, xxl: 1.32 };
 
 const defaultPrefs = () => ({ theme:'auto', sound:true, lvl:'easy', pack:'animals', mode:'1p', bestMoves:{} });
 let prefs = loadPrefs();
@@ -409,13 +409,13 @@ function applyTheme(bridgeInfo) {
   const t = prefs.theme === 'auto' ? resolveTheme(info) : prefs.theme;
   document.body.setAttribute('data-theme', t);
   const root = document.documentElement;
-  let accent = (info && info.colorCustom) || (info && ACCENT_MAP[info.color]);
+  let accent = (info && info.color === 'custom' && info.colorCustom) ? info.colorCustom : (info && ACCENT_MAP[info.color]);
   if (!accent) { try { const c = localStorage.getItem('sbm_color'); if (c && ACCENT_MAP[c]) accent = ACCENT_MAP[c]; } catch {} }
   if (accent) {
     root.style.setProperty('--g-accent', accent);
     root.style.setProperty('--g-accent-soft', hexAlpha(accent, 0.15));
   }
-  try { const f = localStorage.getItem('sbm_font'); if (f && FONT_MAP[f]) root.style.setProperty('--g-font-scale', FONT_MAP[f]); } catch {}
+  try { const f = (info && info.font) || localStorage.getItem('sbm_font') || 'md'; if (FONT_MAP[f]) root.style.setProperty('--g-font-scale', FONT_MAP[f]); } catch {}
   document.querySelectorAll('#themeChips .chip').forEach(b => b.classList.toggle('active', b.dataset.theme === prefs.theme));
 }
 window.onSBMThemeChange = info => applyTheme(info);

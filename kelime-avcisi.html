@@ -479,7 +479,7 @@ body.in-quiz .sbm-footer {
   </section>
 </div>
 
-<footer class="sbm-footer">v1.4 | ©sebasmobil 2026 | AGPL v3.0</footer>
+<footer class="sbm-footer">v1.5 | ©sebasmobil 2026 | AGPL v3.0</footer>
 
 <!-- SETTINGS MODAL -->
 <div class="modal-bg hidden" id="modalSettings">
@@ -545,7 +545,7 @@ const ACCENT_MAP = {
   indigo:'#4f46e5', teal:'#0f766e', emerald:'#059669', crimson:'#be123c',
   violet:'#7c3aed', slate:'#475569'
 };
-const FONT_MAP = { sm: 0.92, md: 1, lg: 1.08, xl: 1.16 };
+const FONT_MAP = { xs: 0.85, sm: 0.925, md: 1, lg: 1.1, xl: 1.2, xxl: 1.32 };
 
 const BADGES = [
   { id: 'first', ico: '🌱', name: 'İlk Adım', desc: 'İlk doğru cevap' },
@@ -608,7 +608,7 @@ function resolveAutoTheme(bridgeInfo) {
 function applyBridgeStyles(bridgeInfo) {
   const root = document.documentElement;
   let accent = null;
-  if (bridgeInfo && bridgeInfo.colorCustom) accent = bridgeInfo.colorCustom;
+  if (bridgeInfo && bridgeInfo.color === 'custom' && bridgeInfo.colorCustom) accent = bridgeInfo.colorCustom;
   else if (bridgeInfo && bridgeInfo.color && ACCENT_MAP[bridgeInfo.color]) accent = ACCENT_MAP[bridgeInfo.color];
   if (!accent) {
     try {

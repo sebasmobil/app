@@ -301,7 +301,7 @@ body[data-theme="dark"] .btn-bad { background: rgba(127,29,29,.45); color: #fca5
   </nav>
 </div>
 
-<footer class="sbm-footer">v1.2 | ©sebasmobil 2026 | AGPL v3.0</footer>
+<footer class="sbm-footer">v1.3 | ©sebasmobil 2026 | AGPL v3.0</footer>
 
 <!-- SETTINGS MODAL -->
 <div class="modal-bg hidden" id="modalSettings">
@@ -395,7 +395,7 @@ const ACCENT_MAP = {
   indigo:'#4f46e5', teal:'#0f766e', emerald:'#059669', crimson:'#be123c',
   violet:'#7c3aed', slate:'#475569'
 };
-const FONT_MAP = { sm: 0.92, md: 1, lg: 1.08, xl: 1.16 };
+const FONT_MAP = { xs: 0.85, sm: 0.925, md: 1, lg: 1.1, xl: 1.2, xxl: 1.32 };
 
 // Crisp Staunton inline SVG pieces (w = ivory, b = walnut/ebony)
 function pieceSVG(code) {
@@ -509,7 +509,7 @@ function applyTheme(bridgeInfo) {
   document.body.setAttribute('data-board', prefs.board || 'wood');
   const root = document.documentElement;
   let accent = null;
-  if (info && info.colorCustom) accent = info.colorCustom;
+  if (info && info.color === 'custom' && info.colorCustom) accent = info.colorCustom;
   else if (info && info.color && ACCENT_MAP[info.color]) accent = ACCENT_MAP[info.color];
   if (!accent) {
     try {

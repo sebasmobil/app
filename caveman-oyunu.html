@@ -443,7 +443,7 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
 </head>
 <body>
 <div class="app-shell">
-  <div class="lic-top">v2.5 | ©sebasmobil 2026 | AGPL v3.0</div>
+  <div class="lic-top">v2.7 | ©sebasmobil 2026 | AGPL v3.0</div>
 
   <header class="topbar">
     <div class="brand">
@@ -1268,6 +1268,20 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
     const ny = player.y + d.dy;
     if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID) return;
     const b = boulderAt(nx, ny);
+    // Hareketli / düşen taşın içine yürüme engeli (asla içinden geçmesin!)
+    const hitFalling = boulders.some(fb => {
+      if (!fb.falling) return false;
+      const dx = Math.abs(fb.rx - nx);
+      const dy = fb.ry - ny;
+      return dx < 0.72 && dy > -1.05 && dy < 0.72;
+    });
+    if (hitFalling) {
+      if (hurtTimer <= 0) hurtPlayer();
+      return;
+    }
+    if (b && b.sliding) {
+      return;
+    }
     if (b && !b.sliding) {
       // Push boulder 1 tile (or slide if ice!)
       const bx = nx + d.dx;
@@ -1373,6 +1387,7 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
     player.rx = player.sx; player.ry = player.sy;
     player.moving = false;
     player.progress = 0;
+    queuedDir = null;
   }
 
   function checkLevelClear() {
@@ -1470,8 +1485,10 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
       if (timeLeft <= 0) {
         addPopup(player.rx, player.ry, 'SÜRE BİTTİ!', '#f87171');
         hurtPlayer();
-        timeLeft = 60;
-        updateHUD();
+        if (mode === 'play') {
+          timeLeft = 60;
+          updateHUD();
+        }
       }
     }
 
@@ -1516,6 +1533,8 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
                   b.wobble = 0;
                   b.x = bx + rollDir;
                   b.rx = bx + rollDir;
+                  b.y = by;
+                  b.ry = by;
                   b.sliding = true;
                   b.falling = true;
                   b.vx = 0; b.vy = 1;
@@ -1546,7 +1565,8 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
         const pdNow = Math.hypot(player.rx - b.rx, player.ry - b.ry);
         const pdMid = Math.hypot(player.rx - midRx, player.ry - midRy);
         const pdPrev = Math.hypot(player.rx - prevRx, player.ry - prevRy);
-        if (Math.min(pdNow, pdMid, pdPrev) < 0.72) {
+        const crossedY = (Math.abs(player.rx - b.rx) < 0.68) && (prevRy - 0.55 <= player.ry && b.ry + 0.55 >= player.ry);
+        if (Math.min(pdNow, pdMid, pdPrev) < 0.78 || crossedY) {
           hurtPlayer();
         }
       }
@@ -1576,6 +1596,9 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
         // Oyuncuyla aynı karede üst üste binmeyi kesin olarak önle!
         const ptx = Math.round(player.rx), pty = Math.round(player.ry);
         if (sx === ptx && sy === pty) {
+          if (b.falling && hurtTimer <= 0) {
+            hurtPlayer();
+          }
           const backX = sx - b.vx, backY = sy - b.vy;
           if (!isBlocked(backX, backY, true) && !boulderAt(backX, backY, b)) {
             sx = backX; sy = backY;
@@ -1605,6 +1628,7 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
 
     // Player movement
     if (player.moving) {
+      const prevPx = player.rx, prevPy = player.ry;
       player.progress += dt * player.speed;
       if (player.progress >= 1) {
         player.x = player.tx; player.y = player.ty;
@@ -1645,6 +1669,21 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
       } else {
         player.rx = player.x + (player.tx - player.x) * player.progress;
         player.ry = player.y + (player.ty - player.y) * player.progress;
+        if (hurtTimer <= 0) {
+          for (let bi = 0; bi < boulders.length; bi++) {
+            const fb = boulders[bi];
+            if (!fb.falling) continue;
+            const dNow = Math.hypot(player.rx - fb.rx, player.ry - fb.ry);
+            const dPrev = Math.hypot(prevPx - fb.rx, prevPy - fb.ry);
+            const cross = Math.abs(player.rx - fb.rx) < 0.68 &&
+              ((prevPy >= fb.ry - 0.15 && player.ry <= fb.ry + 0.65) ||
+               (player.ry >= fb.ry - 0.65 && prevPy <= fb.ry + 0.15));
+            if (Math.min(dNow, dPrev) < 0.78 || cross) {
+              hurtPlayer();
+              break;
+            }
+          }
+        }
       }
     }
     if (!player.moving && (queuedDir || (holdActive && holdDir))) {

@@ -301,7 +301,7 @@ body[data-theme="dark"] .btn-bad { background: rgba(127,29,29,.45); color: #fca5
   </nav>
 </div>
 
-<footer class="sbm-footer">v1.1 | ©sebasmobil 2026 | AGPL v3.0</footer>
+<footer class="sbm-footer">v1.2 | ©sebasmobil 2026 | AGPL v3.0</footer>
 
 <!-- SETTINGS MODAL -->
 <div class="modal-bg hidden" id="modalSettings">
@@ -1234,8 +1234,10 @@ function syncSettingsUI() {
 }
 
 $('btnNew').onclick = () => {
-  if (game.san.length === 0 || game.over) { startFreshGame(); return; }
-  openConfirm('Yeni Oyun', 'Mevcut satranç oyunu sıfırlanıp yeni oyun başlatılsın mı?', 'Başlat', startFreshGame);
+  openConfirm('Yeni Oyun', 'Oyun yenilensin mi? Mevcut satranç oyunu sıfırlanıp yeni oyun başlatılacak.', 'Onayla', () => {
+    if (isAnimating) { animToken++; isAnimating = false; }
+    startFreshGame();
+  });
 };
 $('btnUndo').onclick = undoMove;
 $('btnHint').onclick = () => {

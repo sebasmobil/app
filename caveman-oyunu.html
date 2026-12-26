@@ -443,7 +443,7 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
 </head>
 <body>
 <div class="app-shell">
-  <div class="lic-top">v2.7 | ©sebasmobil 2026 | AGPL v3.0</div>
+  <div class="lic-top">v2.8 | ©sebasmobil 2026 | AGPL v3.0</div>
 
   <header class="topbar">
     <div class="brand">
@@ -1283,6 +1283,8 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
       return;
     }
     if (b && !b.sliding) {
+      // Klasik CaveMan / Boulder Dash kuralı: taş yukarı veya aşağı itilemez, sadece sağa-sola itilir!
+      if (d.dy !== 0) return;
       // Push boulder 1 tile (or slide if ice!)
       const bx = nx + d.dx;
       const by = ny + d.dy;
@@ -1322,6 +1324,7 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
     // 1. Launch boulder fast across corridor!
     const b = boulderAt(tx, ty);
     if (b && !b.sliding) {
+      if (d.dy === -1) return; // Taş sopayla bile yukarı fırlatılamaz!
       const bx = tx + d.dx;
       const by = ty + d.dy;
       if (!isBlocked(bx, by, true) && !boulderAt(bx, by, b)) {
@@ -1567,6 +1570,7 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
         const pdPrev = Math.hypot(player.rx - prevRx, player.ry - prevRy);
         const crossedY = (Math.abs(player.rx - b.rx) < 0.68) && (prevRy - 0.55 <= player.ry && b.ry + 0.55 >= player.ry);
         if (Math.min(pdNow, pdMid, pdPrev) < 0.78 || crossedY) {
+          addPopup(player.rx, player.ry - 0.3, 'EZİLDİN! -1 ❤️', '#f87171');
           hurtPlayer();
         }
       }

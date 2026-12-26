@@ -5069,8 +5069,12 @@
       const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.56\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
-      window.location.href = mailtoUrl;
-      showToast('E-posta uygulaması açılıyor...');
+      if (window.SBMBridge && window.SBMBridge.openMail) {
+        window.SBMBridge.openMail(mailtoUrl);
+      } else {
+        const a = document.createElement('a'); a.href = mailtoUrl; a.target = '_top'; a.click();
+      }
+      showToast('E-posta seçenekleri açıldı.');
     });
 
     function openBackupModal() {

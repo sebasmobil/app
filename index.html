@@ -1025,6 +1025,8 @@ html[data-layout] .filter-btn { border-radius: 999px; }
 html[data-layout] .cat-block, html[data-layout] .about-section { scroll-margin-top: calc(60px + env(safe-area-inset-top, 0px)); }
 .app-card.sr-hide { display: none !important; }
 .cat-block.sr-empty { display: none !important; }
+html.is-searching #sec-fav { display: none !important; }
+
 #srEmpty { text-align: center; padding: 40px 16px; color: var(--text3); font-size: 14px; }
 html.sr-none #srEmpty { display: block; }
 html[data-layout] .cat-title { text-transform: none; }
@@ -1615,6 +1617,13 @@ html:not([data-layout="home"]) #topSearchBtn { display: none !important; }
 html[data-layout="home"][data-home-tab="all"] #hakkinda,
 html[data-layout="home"][data-home-tab="all"] #hmTop { display: none !important; }
 html[data-layout="home"][data-home-tab="all"] #sec-fav:not(.hidden) { display: block !important; }
+html.is-searching #sec-fav,
+html.is-searching[data-layout="home"] #sec-fav,
+html.is-searching[data-layout="home"][data-home-tab="all"] #sec-fav:not(.hidden),
+html[data-layout] #sec-fav.sr-empty,
+html[data-layout="home"][data-home-tab="all"] #sec-fav.sr-empty {
+  display: none !important;
+}
 
 html[data-layout="home"][data-home-tab="data"] #hmTop,
 html[data-layout="home"][data-home-tab="data"] .controls-bar,
@@ -1850,9 +1859,9 @@ html[data-layout="home"][data-home-label="none"] .app-card {
 <style id="sbm-fav-pill-v151">
 /* Favori Uygulamalar — Tema Uyumlu Çerçeveli Panel + Kompakt Yatay Kart/Hap Görünümü */
 #sec-fav:not(.hidden) {
-  padding: 13px 13px 14px !important;
-  margin-bottom: 22px !important;
-  border-radius: 22px !important;
+  padding: 9px 10px 10px !important;
+  margin-bottom: 14px !important;
+  border-radius: 16px !important;
   background: linear-gradient(
     145deg,
     color-mix(in srgb, var(--accent, #5b8eff) 13%, var(--surface, rgba(255, 255, 255, 0.04))),
@@ -1876,7 +1885,7 @@ html[data-theme="light"] #sec-fav:not(.hidden) {
     inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 #sec-fav .cat-header {
-  margin-bottom: 11px !important;
+  margin-bottom: 7px !important;
 }
 #sec-fav .cat-rule {
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent, #5b8eff) 40%, transparent), transparent) !important;
@@ -1888,9 +1897,12 @@ html[data-theme="light"] #sec-fav:not(.hidden) {
 #sec-fav #favGrid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 9px !important;
+  gap: 6px !important;
   padding: 0 !important;
-  overflow: visible !important;
+  max-height: 152px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
 }
 @media (min-width: 640px) {
   #sec-fav #favGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
@@ -1905,8 +1917,8 @@ html[data-view] #sec-fav #favGrid .app-card {
   flex-direction: row !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 10px !important;
-  padding: 8px 11px 8px 8px !important;
+  gap: 7px !important;
+  padding: 5px 8px 5px 6px !important;
   min-height: 0 !important;
   height: auto !important;
   width: 100% !important;
@@ -1942,18 +1954,18 @@ html[data-view] #sec-fav #favGrid .card-top {
 #sec-fav #favGrid .card-icon,
 html[data-layout] #sec-fav #favGrid .card-icon,
 html[data-view] #sec-fav #favGrid .card-icon {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  min-height: 36px !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
   border-radius: 10px !important;
   margin: 0 !important;
   padding: 0 !important;
   font-size: 18px !important;
 }
 #sec-fav #favGrid .card-icon svg {
-  width: 20px !important;
-  height: 20px !important;
+  width: 16px !important;
+  height: 16px !important;
 }
 #sec-fav #favGrid .app-card.is-fav .card-icon::after {
   display: none !important;
@@ -2154,7 +2166,7 @@ html[data-layout="panel"] .card-short {
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.21 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.23 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -3069,7 +3081,7 @@ function _updateFavVisibility() {
   const sec = document.getElementById('sec-fav');
   if (!sec) return;
   const has = _getFavs().length > 0;
-  sec.classList.toggle('hidden', !(has && _curCat === 'all'));
+  sec.classList.toggle('hidden', !(has && _curCat === 'all' && !document.documentElement.classList.contains('is-searching')));
   if (has) { const h = sec.querySelector('.cat-header'); if (h) h.classList.add('visible'); }
 }
 
@@ -4070,7 +4082,12 @@ window.fc = function(cat, btn) {
       c.classList.toggle('sr-hide', !t.includes(query));
     });
     let any = false;
+    root.classList.toggle('is-searching', !!query);
     $$('.cat-block').forEach(b => {
+      if (b.id === 'sec-fav' && !!query) {
+        b.classList.add('sr-empty');
+        return;
+      }
       const has = $$('.app-card:not(.sr-hide)', b).length > 0;
       b.classList.toggle('sr-empty', !!query && !has);
       if (has && !b.classList.contains('hidden')) any = true;

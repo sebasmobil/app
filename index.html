@@ -2289,9 +2289,45 @@ html[data-theme="dark"] .pc-pal-pill.on{color:#34d399;}
 .pc-note{font-size:12.5px;color:var(--muted);line-height:1.45;margin:10px 0 0;}
 /* === /SBM-PC-V1 === */
 </style>
+<style id="sbmPalScrollFix">
+/* === SBM-PALETTE-SCROLL-FIX-V2 === */
+#palettePanel {
+  max-height: calc(100dvh - 165px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+  padding-bottom: 18px !important;
+  z-index: 460 !important;
+}
+#palettePanel .pc-pal-row,
+#pcPalRow,
+#sbmUpdPalRow {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-height: 44px !important;
+  padding: 10px 12px !important;
+  margin-top: 6px !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+#palettePanel .pc-pal-row span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#palettePanel .pc-pal-pill {
+  flex: 0 0 auto !important;
+}
+/* === /SBM-PALETTE-SCROLL-FIX-V2 === */
+</style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.34 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.38 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -3412,8 +3448,11 @@ function openApp(id) {
     fr.title = a.n;
     fr.dataset.id = id;
     fr.setAttribute('allow', 'fullscreen; clipboard-write');
-    const url = a.u.replace(/^http:\/\//, 'https://');
-    fr.dataset.sbmUrl = url;                    // iç içe katalog açılırsa buraya geri yönlendirilir
+    const baseUrl = a.u.replace(/^http:\/\//, 'https://');
+    let cacheV = '';
+    try { cacheV = localStorage.getItem('sbm_cache_v') || ''; } catch (e) {}
+    const url = cacheV ? (baseUrl + (baseUrl.indexOf('?') === -1 ? '?v=' : '&v=') + encodeURIComponent(cacheV)) : baseUrl;
+    fr.dataset.sbmUrl = baseUrl;                // iç içe katalog açılırsa buraya geri yönlendirilir
     fr.src = url;
     document.getElementById('appFrameBody').appendChild(fr);
     _running.push({ id, fr });
@@ -6828,6 +6867,183 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
 })();
 </script>
 <!-- === /SBM-PC-V1 === -->
+
+
+<!-- === SBM-UPDATER-V1: Verileri Silmeden Tek Tık Güncelleme === -->
+<div class="pc-ov" id="sbmUpdModal" role="dialog" aria-modal="true" aria-label="Uygulamaları Güncelle">
+  <div class="pc-sheet sm">
+    <div class="pc-hd">
+      <h3>🔄 Uygulamaları Güncelle</h3>
+      <button class="pc-x" type="button" onclick="SBM_UPD.close()" aria-label="Kapat">✕</button>
+    </div>
+    <div class="pc-bd">
+      <p style="margin:0 0 10px;font-size:15px;line-height:1.5;">
+        Ana uygulama ve tüm alt uygulamalar (<b>71 uygulama</b>) için önbellek temizlenip en güncel sürüm yüklenecek.
+      </p>
+      <p style="margin:0 0 14px;font-size:14px;line-height:1.45;color:#059669;font-weight:700;">
+        ✅ Favorileriniz, öğrenci havuzunuz, ebeveyn PIN’iniz ve oyun ilerlemeleriniz dahil <u>hiçbir veriniz silinmez</u>.
+      </p>
+      <div id="sbmUpdMsg" style="font-size:13.5px;color:var(--muted);min-height:18px;margin-bottom:8px;text-align:center;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="pc-btn sec" onclick="SBM_UPD.close()">Vazgeç</button>
+        <button type="button" class="pc-btn pri" id="sbmUpdGo">Güncelle</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script id="sbmUpdaterScript">
+(function(){
+  function ensureBtn(){
+    var panel = document.getElementById('palettePanel');
+    if (!panel || document.getElementById('sbmUpdPalRow')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'sbmUpdPalRow';
+    btn.className = 'pc-pal-row';
+    btn.innerHTML = '<span>🔄 Uygulamaları Güncelle</span><span class="pc-pal-pill">Yenile</span>';
+    btn.addEventListener('click', function(){
+      panel.classList.remove('open');
+      open();
+    });
+    panel.appendChild(btn);
+  }
+  function open(){
+    var ov = document.getElementById('sbmUpdModal');
+    if (!ov) return;
+    var msg = document.getElementById('sbmUpdMsg');
+    if (msg) msg.textContent = '';
+    var go = document.getElementById('sbmUpdGo');
+    if (go) { go.disabled = false; go.textContent = 'Güncelle'; }
+    ov.classList.add('open');
+  }
+  function close(){
+    var ov = document.getElementById('sbmUpdModal');
+    if (ov) ov.classList.remove('open');
+  }
+  async function runUpdate(){
+    var go = document.getElementById('sbmUpdGo');
+    var msg = document.getElementById('sbmUpdMsg');
+    if (go) { go.disabled = true; go.textContent = 'Yenileniyor...'; }
+    if (msg) msg.textContent = 'Önbellek temizleniyor (verilere dokunulmadan)...';
+    try {
+      // 1. Yeni sürüm zaman damgası (tüm 71 uygulama iframe URL'sine ?v=... eklenir)
+      var ts = String(Date.now());
+      try { localStorage.setItem('sbm_cache_v', ts); } catch (e) {}
+
+      // 2. Açık duran eski iframe uygulamalarını kapat (yeniden açınca güncel dosyayı çeksin)
+      if (typeof _running !== 'undefined' && Array.isArray(_running) && typeof killApp === 'function') {
+        _running.slice().forEach(function(r){ try { killApp(r.id); } catch (e) {} });
+      }
+
+      // 3. Service Worker HTTP dosya önbelleğini temizle (localStorage / IndexedDB ASLA silinmez!)
+      if ('caches' in window) {
+        var keys = await caches.keys();
+        await Promise.all(keys.map(function(k){ return caches.delete(k); }));
+      }
+
+      // 4. Service Worker güncellemesini tetikle
+      if ('serviceWorker' in navigator) {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(function(r){ return r.update().catch(function(){}); }));
+      }
+
+      if (msg) msg.textContent = '✅ Tamamlandı! En güncel sürüm yükleniyor...';
+      setTimeout(function(){
+        var base = window.location.href.split('?')[0].split('#')[0];
+        window.location.replace(base + '?v=' + ts);
+      }, 350);
+    } catch (e) {
+      if (msg) msg.textContent = 'Yenileniyor...';
+      setTimeout(function(){ window.location.reload(); }, 300);
+    }
+  }
+  function init(){
+    ensureBtn();
+    var ov = document.getElementById('sbmUpdModal');
+    if (ov && !ov.dataset.bound){
+      ov.dataset.bound = '1';
+      ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
+    }
+    var go = document.getElementById('sbmUpdGo');
+    if (go && !go.dataset.bound){
+      go.dataset.bound = '1';
+      go.addEventListener('click', runUpdate);
+    }
+  }
+  window.SBM_UPD = { open: open, close: close, runUpdate: runUpdate };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setTimeout(init, 300);
+  setTimeout(init, 950);
+})();
+</script>
+<!-- === /SBM-UPDATER-V1 === -->
+
+
+<script id="sbmPalLockScript">
+(function(){
+  var _palScrollY = null;
+  function lockBg(){
+    if (_palScrollY !== null) return;
+    _palScrollY = window.scrollY || window.pageYOffset || 0;
+    document.documentElement.style.overflow = 'hidden';
+    document.documentElement.style.overscrollBehavior = 'none';
+    document.body.style.position = 'fixed';
+    document.body.style.top = (-_palScrollY) + 'px';
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+  }
+  function unlockBg(){
+    if (_palScrollY === null) return;
+    // Başka bir pencere (Ebeveyn Kontrolü / Uygulama / Modal) açıksa kilidi bırakma!
+    var otherOpen = ['pcModal','pcPinModal','sbmUpdModal','modalBg','appFrame'].some(function(id){
+      var el = document.getElementById(id);
+      return el && el.classList.contains('open');
+    });
+    var y = _palScrollY;
+    _palScrollY = null;
+    if (otherOpen) return;
+    document.documentElement.style.overflow = '';
+    document.documentElement.style.overscrollBehavior = '';
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.width = '';
+    document.body.style.overflow = '';
+    document.body.style.overscrollBehavior = '';
+    window.scrollTo(0, y);
+  }
+  function syncPalLock(){
+    var panel = document.getElementById('palettePanel');
+    if (panel && panel.classList.contains('open')) lockBg();
+    else unlockBg();
+  }
+  // Dokunmatik kaydırma yalnızca #palettePanel içinde izinli
+  document.addEventListener('touchmove', function(e){
+    var panel = document.getElementById('palettePanel');
+    if (!panel || !panel.classList.contains('open')) return;
+    if (!e.target.closest || !e.target.closest('#palettePanel')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  function attachObserver(){
+    var panel = document.getElementById('palettePanel');
+    if (!panel || panel.dataset.lockObs) return;
+    panel.dataset.lockObs = '1';
+    var mo = new MutationObserver(syncPalLock);
+    mo.observe(panel, { attributes: true, attributeFilter: ['class'] });
+    syncPalLock();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachObserver);
+  else attachObserver();
+  setTimeout(attachObserver, 300);
+})();
+</script>
 
 </body>
 </html>

@@ -237,6 +237,25 @@ body[data-theme="dark"] .btn-bad { background: rgba(127,29,29,.45); color: #fca5
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em;
   max-height: 46dvh; overflow-y: auto; padding: 6px; background: var(--g-surface-2); border-radius: 12px;
 }
+
+/* === Geçiş Animasyonu === */
+.board { position: relative; }
+.anim-piece {
+  position: absolute;
+  z-index: 25;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  will-change: transform, left, top;
+  filter: drop-shadow(0 8px 14px rgba(0,0,0,0.42));
+}
+.sq .piece.anim-hide { opacity: 0 !important; }
+.sq .piece.anim-cap-pop {
+  transition: transform .19s ease-in, opacity .19s ease-in !important;
+  transform: scale(0.15) !important;
+  opacity: 0 !important;
+}
+
 </style>
 </head>
 <body data-board="wood">
@@ -282,7 +301,7 @@ body[data-theme="dark"] .btn-bad { background: rgba(127,29,29,.45); color: #fca5
   </nav>
 </div>
 
-<footer class="sbm-footer">v1.0 | ©sebasmobil 2026 | AGPL v3.0</footer>
+<footer class="sbm-footer">v1.1 | ©sebasmobil 2026 | AGPL v3.0</footer>
 
 <!-- SETTINGS MODAL -->
 <div class="modal-bg hidden" id="modalSettings">
@@ -322,6 +341,11 @@ body[data-theme="dark"] .btn-bad { background: rgba(127,29,29,.45); color: #fca5
     <div class="chip-row" id="soundChips">
       <button class="chip active" data-sound="on">🔊 Açık</button>
       <button class="chip" data-sound="off">🔇 Kapalı</button>
+    </div>
+    <div class="sec-lbl">Geçiş Animasyonu</div>
+    <div class="chip-row" id="animChips">
+      <button class="chip active" data-anim="on">✨ Açık</button>
+      <button class="chip" data-anim="off">⚡ Anlık</button>
     </div>
     <div class="btn-row">
       <button class="btn-bad" id="btnResetStats">İstatistiği Sıfırla</button>
@@ -430,6 +454,7 @@ const defaultPrefs = () => ({
   aiLevel: 2,
   playerSide: 'w',
   sound: true,
+  moveAnim: true,
   wins: 0,
   losses: 0,
   draws: 0,
@@ -443,6 +468,8 @@ let legalForSel = [];
 let hintMove = null;
 let flipped = false;
 let aiThinking = false;
+let isAnimating = false;
+let animToken = 0;
 let pendingPromo = null;
 let confirmCb = null;
 
@@ -979,7 +1006,115 @@ function openPromoModal(candidates) {
   $('modalPromo').classList.remove('hidden');
 }
 
-function commitMove(m) {
+function getSqEl(r, c) {
+  const vr = flipped ? 7 - r : r;
+  const vc = flipped ? 7 - c : c;
+  return $('board').children[vr * 8 + vc] || null;
+}
+
+function makeFloaterFromSq(sqEl, boardEl) {
+  const pEl = sqEl ? sqEl.querySelector('.piece') : null;
+  if (!pEl) return null;
+  const bRect = boardEl.getBoundingClientRect();
+  const sRect = sqEl.getBoundingClientRect();
+  const f = pEl.cloneNode(true);
+  f.classList.add('anim-piece');
+  f.style.width = sRect.width + 'px';
+  f.style.height = sRect.height + 'px';
+  f.style.left = (sRect.left - bRect.left) + 'px';
+  f.style.top = (sRect.top - bRect.top) + 'px';
+  pEl.classList.add('anim-hide');
+  boardEl.appendChild(f);
+  return { el: f, fromX: sRect.left - bRect.left, fromY: sRect.top - bRect.top, h: sRect.height };
+}
+
+function animateMove(m, onDone) {
+  const boardEl = $('board');
+  if (!boardEl || !m) { onDone(false); return; }
+  const movingCode = game.board[m.fr][m.fc];
+  if (!movingCode) { onDone(false); return; }
+
+  const myToken = ++animToken;
+  isAnimating = true;
+  selected = null; legalForSel = []; hintMove = null;
+  render();
+
+  const bRect = boardEl.getBoundingClientRect();
+  const fromSq = getSqEl(m.fr, m.fc);
+  const toSq = getSqEl(m.tr, m.tc);
+  const mainF = makeFloaterFromSq(fromSq, boardEl);
+  if (!mainF || !toSq) { if (mainF) mainF.el.remove(); isAnimating = false; onDone(false); return; }
+
+  const tRect = toSq.getBoundingClientRect();
+  const toX = tRect.left - bRect.left;
+  const toY = tRect.top - bRect.top;
+
+  // Rok (castling): kaleyi de aynı anda kaydır!
+  let rookAnim = null;
+  if (m.castle === 'K' || m.castle === 'Q') {
+    const rFromC = m.castle === 'K' ? 7 : 0;
+    const rToC = m.castle === 'K' ? 5 : 3;
+    const rSq = getSqEl(m.tr, rFromC);
+    const rToSq = getSqEl(m.tr, rToC);
+    const rf = makeFloaterFromSq(rSq, boardEl);
+    if (rf && rToSq) {
+      const rr = rToSq.getBoundingClientRect();
+      rookAnim = { f: rf, toX: rr.left - bRect.left, toY: rr.top - bRect.top };
+    }
+  }
+
+  const capR = m.ep ? m.fr : m.tr;
+  const capC = m.tc;
+  const isCap = !!(m.ep ? game.board[m.fr][m.tc] : game.board[m.tr][m.tc]);
+  const isKnight = movingCode[1] === 'N';
+  const dur = isKnight ? 290 : (m.castle ? 300 : 240);
+  const arcLift = isKnight ? Math.max(18, mainF.h * 0.42) : (isCap ? Math.max(8, mainF.h * 0.16) : 0);
+  let popped = false;
+  const t0 = performance.now();
+
+  function cleanup() {
+    mainF.el.remove();
+    if (rookAnim) rookAnim.f.el.remove();
+    isAnimating = false;
+  }
+
+  function frame(now) {
+    if (myToken !== animToken) { cleanup(); return; }
+    const u = Math.min(1, (now - t0) / dur);
+    const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    const x = mainF.fromX + (toX - mainF.fromX) * e;
+    const y = mainF.fromY + (toY - mainF.fromY) * e - Math.sin(u * Math.PI) * arcLift;
+    const sc = 1 + Math.sin(u * Math.PI) * (isKnight ? 0.22 : (isCap ? 0.12 : 0.06));
+    mainF.el.style.left = x + 'px';
+    mainF.el.style.top = y + 'px';
+    mainF.el.style.transform = `scale(${sc.toFixed(3)})`;
+
+    if (rookAnim) {
+      const rx = rookAnim.f.fromX + (rookAnim.toX - rookAnim.f.fromX) * e;
+      const ry = rookAnim.f.fromY + (rookAnim.toY - rookAnim.f.fromY) * e;
+      rookAnim.f.el.style.left = rx + 'px';
+      rookAnim.f.el.style.top = ry + 'px';
+    }
+
+    if (isCap && !popped && u >= 0.55) {
+      popped = true;
+      const capSq = getSqEl(capR, capC);
+      const capP = capSq ? capSq.querySelector('.piece') : null;
+      if (capP) capP.classList.add('anim-cap-pop');
+      playSfx('capture');
+    }
+
+    if (u < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      cleanup();
+      onDone(isCap);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function finalizeMove(m, hadAnimCap) {
   game.history.push({
     board: cloneBoard(game.board),
     turn: game.turn,
@@ -1022,7 +1157,7 @@ function commitMove(m) {
   } else if (inCheck(game.board, game.turn)) {
     playSfx('check');
   } else if (next.captured) {
-    playSfx('capture');
+    if (!hadAnimCap) playSfx('capture');
   } else {
     playSfx('move');
   }
@@ -1030,6 +1165,15 @@ function commitMove(m) {
   savePrefs();
   render();
   maybeAIMove();
+}
+
+function commitMove(m) {
+  if (isAnimating) return;
+  if (prefs.moveAnim !== false) {
+    animateMove(m, (hadCap) => finalizeMove(m, hadCap));
+  } else {
+    finalizeMove(m, false);
+  }
 }
 
 function maybeAIMove() {
@@ -1044,6 +1188,7 @@ function maybeAIMove() {
 }
 
 function undoMove() {
+  if (isAnimating) { animToken++; isAnimating = false; }
   if (aiThinking || !game.history.length) return;
   const steps = (prefs.mode === 'ai' && game.turn === prefs.playerSide && game.history.length >= 2) ? 2 : 1;
   let snap = null;
@@ -1137,6 +1282,22 @@ applyTheme();
 syncSettingsUI();
 render();
 maybeAIMove();
+
+/* === animChips bağlama === */
+function syncAnimChips() {
+  document.querySelectorAll('#animChips .chip').forEach(b => {
+    b.classList.toggle('active', (b.dataset.anim === 'on') === (prefs.moveAnim !== false));
+  });
+}
+document.querySelectorAll('#animChips .chip').forEach(b => {
+  b.addEventListener('click', () => {
+    prefs.moveAnim = (b.dataset.anim === 'on');
+    savePrefs();
+    syncAnimChips();
+  });
+});
+syncAnimChips();
+
 </script>
 </body>
 </html>

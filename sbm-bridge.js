@@ -1,5 +1,5 @@
 /*!
- * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.5) & Ortak Öğrenci Havuzu (SBM-POOL v1)
+ * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.6) & Ortak Öğrenci Havuzu (SBM-POOL v1)
  * Temel aydınlık/karanlık zemin paleti: Nöbet Çizelgesi standardı
  * Metin boyutu ölçeği: Ölçekler 6 kademeli standardı (xs..xxl: 0.85..1.32)
  * © sebasmobil — AGPL-3.0
@@ -1100,10 +1100,140 @@
   }
   /* === /SBM-PC-GUARD-V1 === */
 
+
+  /* === SBM-MAIL-HELPER-V1: Evrensel E-posta / İletişim Çözücüsü === */
+  function sbmParseMailto(url) {
+    var out = { to: '', subject: '', body: '', raw: String(url || '') };
+    var s = out.raw.replace(/^mailto:/i, '');
+    var qIdx = s.indexOf('?');
+    var addr = qIdx === -1 ? s : s.slice(0, qIdx);
+    var qs = qIdx === -1 ? '' : s.slice(qIdx + 1);
+    try { out.to = decodeURIComponent(addr).trim(); } catch (e) { out.to = addr.trim(); }
+    if (qs) {
+      qs.split('&').forEach(function (pair) {
+        var eq = pair.indexOf('=');
+        if (eq === -1) return;
+        var k = pair.slice(0, eq).toLowerCase();
+        var v = pair.slice(eq + 1);
+        try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) {}
+        if (k === 'subject') out.subject = v;
+        else if (k === 'body') out.body = v;
+      });
+    }
+    return out;
+  }
+
+  function sbmCopyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () {
+          return sbmFallbackCopy(text);
+        });
+      }
+    } catch (e) {}
+    return Promise.resolve(sbmFallbackCopy(text));
+  }
+
+  function sbmFallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
+  function sbmOpenMail(url) {
+    if (!url || !/^mailto:/i.test(url)) return;
+    var info = sbmParseMailto(url);
+    var prev = document.getElementById('sbmMailOv');
+    if (prev) prev.remove();
+
+    if (!document.getElementById('sbmMailStyle')) {
+      var st = document.createElement('style');
+      st.id = 'sbmMailStyle';
+      st.textContent = ''
+        + '#sbmMailOv{position:fixed;inset:0;z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:contain;touch-action:none;}'
+        + '#sbmMailOv *{box-sizing:border-box;}'
+        + '#sbmMailOv .sm-card{width:100%;max-width:390px;background:#ffffff;color:#0f172a;border-radius:18px;padding:20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.38);border:1px solid #e2e8f0;}'
+        + 'html[data-theme="dark"] #sbmMailOv .sm-card{background:#111827;color:#f1f5f9;border-color:#334155;}'
+        + '#sbmMailOv .sm-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}'
+        + '#sbmMailOv .sm-hd h3{margin:0;font-size:18px;font-weight:800;}'
+        + '#sbmMailOv .sm-x{width:34px;height:34px;border-radius:10px;border:1px solid #cbd5e1;background:transparent;color:inherit;font-size:16px;cursor:pointer;}'
+        + 'html[data-theme="dark"] #sbmMailOv .sm-x{border-color:#475569;}'
+        + '#sbmMailOv .sm-info{background:#f1f5f9;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.45;word-break:break-word;}'
+        + 'html[data-theme="dark"] #sbmMailOv .sm-info{background:#1e293b;}'
+        + '#sbmMailOv .sm-lbl{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#64748b;}'
+        + 'html[data-theme="dark"] #sbmMailOv .sm-lbl{color:#94a3b8;}'
+        + '#sbmMailOv .sm-addr{font-size:15.5px;font-weight:800;margin-top:2px;user-select:all;-webkit-user-select:all;}'
+        + '#sbmMailOv .sm-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:12px;border:none;font-size:15px;font-weight:800;cursor:pointer;text-decoration:none;margin-bottom:8px;font-family:inherit;}'
+        + '#sbmMailOv .sm-pri{background:#2563eb;color:#fff;}'
+        + '#sbmMailOv .sm-gm{background:#ea4335;color:#fff;}'
+        + '#sbmMailOv .sm-sec{background:#e2e8f0;color:#0f172a;}'
+        + 'html[data-theme="dark"] #sbmMailOv .sm-sec{background:#1e293b;color:#f1f5f9;}'
+        + '#sbmMailOv .sm-ok{min-height:18px;font-size:13px;font-weight:700;color:#059669;text-align:center;margin-top:2px;}'
+        + 'html[data-theme="dark"] #sbmMailOv .sm-ok{color:#34d399;}';
+      (document.head || document.documentElement).appendChild(st);
+    }
+
+    var gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1'
+      + (info.to ? '&to=' + encodeURIComponent(info.to) : '')
+      + (info.subject ? '&su=' + encodeURIComponent(info.subject) : '')
+      + (info.body ? '&body=' + encodeURIComponent(info.body) : '');
+
+    var esc = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+
+    var ov = document.createElement('div');
+    ov.id = 'sbmMailOv';
+    ov.innerHTML = ''
+      + '<div class="sm-card" role="dialog" aria-modal="true" aria-label="E-posta ile iletişim">'
+      + '<div class="sm-hd"><h3>✉️ E-posta ile İletişim</h3><button type="button" class="sm-x" aria-label="Kapat">✕</button></div>'
+      + '<div class="sm-info">'
+      + '<div class="sm-lbl">Alıcı</div>'
+      + '<div class="sm-addr">' + esc(info.to || 'sebasmobil@proton.me') + '</div>'
+      + (info.subject ? '<div class="sm-lbl" style="margin-top:6px;">Konu</div><div style="font-weight:600;margin-top:2px;">' + esc(info.subject) + '</div>' : '')
+      + '</div>'
+      + '<a class="sm-btn sm-pri" href="' + esc(info.raw) + '" target="_top" rel="noopener">📱 E-posta Uygulamasını Aç</a>'
+      + '<a class="sm-btn sm-gm" href="' + esc(gmailUrl) + '" target="_blank" rel="noopener">🌐 Gmail Web\'de Yaz</a>'
+      + '<button type="button" class="sm-btn sm-sec" id="smCopyBtn">📋 Adresi Kopyala</button>'
+      + '<div class="sm-ok" id="smCopyMsg"></div>'
+      + '</div>';
+
+    function close() { ov.remove(); }
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    ov.querySelector('.sm-x').addEventListener('click', close);
+    ov.querySelector('#smCopyBtn').addEventListener('click', function () {
+      sbmCopyText(info.to || 'sebasmobil@proton.me').then(function (ok) {
+        var msg = ov.querySelector('#smCopyMsg');
+        if (msg) msg.textContent = ok ? '✅ E-posta adresi kopyalandı!' : 'Kopyalanamadı, yukarıdaki adrese uzun basın.';
+      });
+    });
+    (document.body || document.documentElement).appendChild(ov);
+  }
+
+  // Tüm uygulamalardaki <a href="mailto:..."> tıklamalarını yakala (modal içindekiler hariç!)
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="mailto:"], a[href^="MAILTO:"]') : null;
+    if (!a) return;
+    if (a.closest && a.closest('#sbmMailOv')) return; // Modalın kendi gerçek _top linki doğrudan çalışsın
+    e.preventDefault();
+    e.stopPropagation();
+    sbmOpenMail(a.getAttribute('href'));
+  }, true);
+  /* === /SBM-MAIL-HELPER-V1 === */
+
   global.SBMBridge = {
     KEYS: KEYS, PALETTE: PALETTE, ACCENTS: ACCENTS, FONT_SCALES: FONT_SCALES,
     applyTheme: applyTheme, getTheme: getTheme, setTheme: setTheme, getFontItem: getFontItem,
-    pcHash: pcHash, pcNorm: pcNorm, pcRead: pcRead, pcWrite: pcWrite, pcReadUsage: pcReadUsage, pcWriteUsage: pcWriteUsage
+    pcHash: pcHash, pcNorm: pcNorm, pcRead: pcRead, pcWrite: pcWrite, pcReadUsage: pcReadUsage, pcWriteUsage: pcWriteUsage,
+    openMail: sbmOpenMail
   };
   global.SBMPoolBridge = {
     KEYS: KEYS, trNorm: trNorm, similarity: similarity, normalizeStudent: normalizeStudent,

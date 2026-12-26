@@ -1112,8 +1112,8 @@ function fabDrag(f,key,tap){const place=(x,y)=>{x=Math.max(0,Math.min(innerWidth
  f.onpointerup=()=>{if(!st)return;const m=st.m;st=null;if(m){const r=f.getBoundingClientRect();S[key]=[r.left,r.top];save()}else tap()};
  f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}}}
 const MAIL_URL='mailto:sebasmobil@proton.me?subject='+encodeURIComponent('Hızlı Not Girişi');
-const openLink=(u,blank)=>{const a=document.createElement('a');a.href=u;if(blank){a.target='_blank';a.rel='noopener'}document.body.appendChild(a);a.click();a.remove()};
-fabDrag($('#ml'),'ml',()=>ask('Geliştiriciye e-posta göndermek ister misiniz?\n\nCihazınızın e-posta uygulaması açılacak.\nAlıcı: sebasmobil@proton.me\nKonu: Hızlı Not Girişi',()=>openLink(MAIL_URL),{title:'E-posta ile iletişim',ok:'Evet, mesaj ilet',good:true}));
+const openLink=(u,blank)=>{const a=document.createElement('a');a.href=u;a.target=blank?'_blank':'_top';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+fabDrag($('#ml'),'ml',()=>{if(window.SBMBridge&&window.SBMBridge.openMail){window.SBMBridge.openMail(MAIL_URL);}else{ask('Geliştiriciye e-posta göndermek ister misiniz?\n\nAlıcı: sebasmobil@proton.me\nKonu: Hızlı Not Girişi',()=>openLink(MAIL_URL),{title:'E-posta ile iletişim',ok:'Evet, mesaj ilet',good:true});}});
 /* Uzun metinli pencerelerde "aşağıda devamı var" göstergesi */
 function shTarget(){let root=null;if(!$('#tc').hidden)root=$('#tcw');else if($('#gm').classList.contains('on'))root=$('#gd');if(!root)return null;
  const c=root.querySelector('.tbody,.tct');return c||root}

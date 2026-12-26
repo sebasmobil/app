@@ -2227,9 +2227,10 @@ header .palette-wrap {
 .pc-top-btn{position:relative;font-size:17px;}
 .pc-top-btn.pc-on{background:color-mix(in srgb, var(--accent) 18%, transparent) !important;border-color:var(--accent) !important;color:var(--accent) !important;}
 .pc-top-btn.pc-on::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 0 2px var(--bg);}
-.app-card[data-pc-hidden="1"]{display:none !important;}
+.app-card[data-pc-hidden="1"],html[data-layout] .app-card[data-pc-hidden="1"],html[data-view] .app-card[data-pc-hidden="1"],html[data-layout] #sec-fav #favGrid .app-card[data-pc-hidden="1"],html[data-view] #sec-fav #favGrid .app-card[data-pc-hidden="1"],#sec-fav #favGrid .app-card[data-pc-hidden="1"],.cat-block.pc-cat-empty,html[data-layout] .cat-block.pc-cat-empty,#sec-fav.pc-fav-empty,html[data-layout] #sec-fav.pc-fav-empty,html[data-view] #sec-fav.pc-fav-empty{display:none !important;}
 .app-card[data-pc-locked="1"]{position:relative;opacity:.78;}
 .app-card .pc-lock-badge{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;background:rgba(15,23,42,.82);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.28);}
+#sec-fav #favGrid .app-card .pc-lock-badge{top:50% !important;right:7px !important;transform:translateY(-50%) !important;width:21px;height:21px;font-size:11px;display:flex !important;}
 html[data-layout="home"] .app-card .pc-lock-badge,
 html[data-layout="shelves"] .app-card .pc-lock-badge{top:2px;right:2px;width:20px;height:20px;font-size:10px;}
 .pc-pal-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 10px;margin-top:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface2, var(--bg2, transparent));color:var(--text);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
@@ -2290,7 +2291,7 @@ html[data-theme="dark"] .pc-pal-pill.on{color:#34d399;}
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.29 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.34 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -4238,7 +4239,7 @@ window.fc = function(cat, btn) {
 
   // ── Panel: seçili uygulama ve ayrıntı bölmesi ──
   function cardFor(id) { return $$('.app-card').find(c => _cardId(c) === id && !c.closest('#sec-fav')); }
-  function firstId() { const c = $$('.cat-block:not(.hidden):not(.sr-empty) .app-card:not(.sr-hide)').find(x => !x.closest('#sec-fav')); return c ? _cardId(c) : ''; }
+  function firstId() { const c = $$('.cat-block:not(.hidden):not(.sr-empty):not(.pc-cat-empty) .app-card:not(.sr-hide):not([data-pc-hidden="1"])').find(x => !x.closest('#sec-fav')); return c ? _cardId(c) : ''; }
   function markSel() { $$('.app-card.sel').forEach(c => c.classList.remove('sel')); const c = cardFor(selId); if (c) c.classList.add('sel'); }
   function pnSelect(id) { if (!id || !apps[id]) return; selId = id; markSel(); renderDetail(); }
   function pnEnsure() { const c = cardFor(selId); if (!c || c.classList.contains('sr-hide') || c.closest('.cat-block.hidden')) pnSelect(firstId()); }
@@ -6112,6 +6113,36 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
         }
       }
     });
+    // Favoriler kutusu: tüm favori kartlar gizlendiyse kutuyu da gizle, sayacı güncelle
+    var favSec = document.getElementById('sec-fav');
+    var favGrid = document.getElementById('favGrid');
+    if (favSec && favGrid){
+      var fCards = favGrid.querySelectorAll('.app-card');
+      var visCount = 0;
+      fCards.forEach(function(fc){ if (fc.getAttribute('data-pc-hidden') !== '1') visCount++; });
+      favSec.classList.toggle('pc-fav-empty', pc.enabled && fCards.length > 0 && visCount === 0);
+      var fCnt = document.getElementById('favCount');
+      if (fCnt && fCards.length > 0){
+        fCnt.textContent = (pc.enabled && pc.mode === 'hide' ? visCount : fCards.length) + ' uygulama';
+      }
+    }
+    // Boş kalan kategori bloklarını gizle (örn. Çocuk Modu + Gizle)
+    document.querySelectorAll('.cat-block:not(#sec-fav)').forEach(function(blk){
+      var cards = blk.querySelectorAll('.app-card');
+      var vis = 0;
+      cards.forEach(function(c){ if (c.getAttribute('data-pc-hidden') !== '1') vis++; });
+      blk.classList.toggle('pc-cat-empty', pc.enabled && pc.mode === 'hide' && cards.length > 0 && vis === 0);
+    });
+  }
+
+  function killRestrictedRunning(){
+    var pc = readPC();
+    if (!pc.enabled) return;
+    if (typeof _running !== 'undefined' && Array.isArray(_running) && typeof killApp === 'function'){
+      _running.slice().forEach(function(r){
+        if (isBlockedNow(r.id)) killApp(r.id);
+      });
+    }
   }
 
   // Palette içine satır ekle
@@ -6132,6 +6163,7 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
   }
 
   var _pinCb = null;
+  var _pinCancelCb = null;
   var _pinVal = '';
   var _searchFilter = '';
   var _sessionAuthed = false;
@@ -6176,17 +6208,22 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
     document.getElementById('pcPinModal').classList.remove('open');
     _pinCb = null;
     _pinVal = '';
+    _sessionAuthed = false; // Pencere her kapandığında oturum kilidini sıfırla!
     _syncBgLock();
   }
   function cancelPin(){
     document.getElementById('pcPinModal').classList.remove('open');
+    var ccb = _pinCancelCb;
     _pinCb = null;
+    _pinCancelCb = null;
     _pinVal = '';
     _syncBgLock();
+    if (ccb) ccb();
   }
 
-  function promptPin(opts, onSuccess){
+  function promptPin(opts, onSuccess, onCancel){
     _pinCb = onSuccess;
+    _pinCancelCb = onCancel || null;
     _pinVal = '';
     var titleEl = document.getElementById('pcPinTitle');
     var body = document.getElementById('pcPinBody');
@@ -6220,7 +6257,7 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
             var pc = readPC();
             if (hash(_pinVal) === pc.pinHash){
               var cb = _pinCb;
-              _pinCb = null; _pinVal = '';
+              _pinCb = null; _pinCancelCb = null; _pinVal = '';
               document.getElementById('pcPinModal').classList.remove('open');
               _syncBgLock();
               if (cb) cb(isTime);
@@ -6267,7 +6304,7 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
         if (!/^\d{4}$/.test(np)){ err.textContent = 'Yeni PIN 4 rakamdan oluşmalıdır.'; return; }
         cur.pinHash = hash(np);
         writePC(cur);
-        var cb = _pinCb; _pinCb = null; _pinVal = '';
+        var cb = _pinCb; _pinCb = null; _pinCancelCb = null; _pinVal = '';
         document.getElementById('pcPinModal').classList.remove('open');
         _syncBgLock();
         if (typeof _showToast === 'function') _showToast('🔑 PIN yenilendi');
@@ -6353,10 +6390,15 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
     var pc = readPC();
     var u = readUsage();
     var usedMin = Math.floor(u.seconds / 60);
-    var gameIds = getGameIds();
     var allApps = (typeof apps !== 'undefined') ? apps : {};
+    var byTrName = function(a, b){
+      var na = (allApps[a] && allApps[a].n) || a;
+      var nb = (allApps[b] && allApps[b].n) || b;
+      return na.localeCompare(nb, 'tr', { sensitivity: 'base' });
+    };
+    var gameIds = getGameIds().slice().sort(byTrName);
     var allIds = Object.keys(allApps);
-    var otherIds = allIds.filter(function(id){ return gameIds.indexOf(id) === -1; });
+    var otherIds = allIds.filter(function(id){ return gameIds.indexOf(id) === -1; }).sort(byTrName);
     var q = norm(_searchFilter);
 
     function matchItem(id){
@@ -6418,14 +6460,14 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
 
       + '<label class="pc-lbl">Hızlı Şablonlar</label>'
       + '<div class="pc-chips">'
-      + '<button type="button" class="pc-chip primary" id="pcPresetEdu">🎓 Sadece Eğitici</button>'
+      + '<button type="button" class="pc-chip" id="pcPresetEdu">🎓 Sadece Eğitici</button>'
       + '<button type="button" class="pc-chip" id="pcPresetAllGames">🔒 Tüm Oyunları Kilitle</button>'
       + '<button type="button" class="pc-chip" id="pcPresetClear">🔓 Tümünü Aç</button>'
       + '<button type="button" class="pc-chip" id="pcChangePinBtn">🔑 PIN / Kurtarma</button>'
       + '</div>'
 
       + '<input id="pcSearchIn" class="pc-in" type="search" placeholder="Oyun veya uygulama ara..." value="' + _searchFilter.replace(/"/g,'&quot;') + '">'
-      + '<div style="font-size:12px;color:var(--muted);margin:-4px 0 6px;">Anahtar <b>yeşil</b> ise o oyun/uygulama <b>kilitlidir</b> (seçili: <b>' + (pc.lockedIds || []).length + '</b>).</div>'
+      + '<div style="font-size:12px;color:var(--muted);margin:-4px 0 6px;">Anahtar <b>yeşil</b> ise o oyun/uygulama <b>kilitlidir</b> (seçili: <b id="pcLockedCount">' + (pc.lockedIds || []).length + '</b>).</div>'
 
       + '<div class="pc-list">'
       + '<div class="pc-list-hd">🎮 Oyunlar (' + gameIds.length + ')</div>'
@@ -6441,7 +6483,8 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
 
     body.querySelector('#pcMasterSw').addEventListener('click', function(){
       pc.enabled = !pc.enabled;
-      writePC(pc); applyUI(); renderManager();
+      if (pc.enabled) pc.unlockedUntil = {};
+      writePC(pc); applyUI(); killRestrictedRunning(); renderManager();
     });
     body.querySelectorAll('[data-mode]').forEach(function(b){
       b.addEventListener('click', function(){
@@ -6451,7 +6494,8 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
     });
     body.querySelector('#pcChildSw').addEventListener('click', function(){
       pc.childMode = !pc.childMode;
-      writePC(pc); applyUI(); renderManager();
+      if (pc.childMode) pc.unlockedUntil = {};
+      writePC(pc); applyUI(); killRestrictedRunning(); renderManager();
     });
     body.querySelector('#pcLimitSel').addEventListener('change', function(e){
       pc.dailyLimitMin = Number(e.target.value) || 0;
@@ -6470,7 +6514,8 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
       });
       pc.lockedIds = next;
       pc.enabled = true;
-      writePC(pc); applyUI();
+      pc.unlockedUntil = {};
+      writePC(pc); applyUI(); killRestrictedRunning();
       if (typeof _showToast === 'function') _showToast('🎓 Klasik oyunlar kilitlendi');
       renderManager();
     });
@@ -6480,7 +6525,8 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
       gameIds.forEach(function(id){ set[id] = 1; });
       pc.lockedIds = Object.keys(set);
       pc.enabled = true;
-      writePC(pc); applyUI(); renderManager();
+      pc.unlockedUntil = {};
+      writePC(pc); applyUI(); killRestrictedRunning(); renderManager();
     });
     body.querySelector('#pcPresetClear').addEventListener('click', function(){
       pc.lockedIds = [];
@@ -6505,10 +6551,29 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
         if (i === -1) list.push(id);
         else list.splice(i, 1);
         pc.lockedIds = list;
-        writePC(pc); applyUI();
+        writePC(pc); applyUI(); killRestrictedRunning();
         sw.classList.toggle('on', i === -1);
+        syncPresetHighlight();
       });
     });
+    function syncPresetHighlight(){
+      var curLocked = pc.lockedIds || [];
+      var cnt = body.querySelector('#pcLockedCount');
+      if (cnt) cnt.textContent = String(curLocked.length);
+      var klasikIds = gameIds.filter(function(id){ return getGameSubcat(id) === 'klasik'; });
+      var nonKlasikLocked = gameIds.some(function(id){ return getGameSubcat(id) !== 'klasik' && curLocked.indexOf(id) !== -1; });
+      var allKlasikLocked = klasikIds.length > 0 && klasikIds.every(function(id){ return curLocked.indexOf(id) !== -1; });
+      var allGamesLocked = gameIds.length > 0 && gameIds.every(function(id){ return curLocked.indexOf(id) !== -1; });
+      var isClear = curLocked.length === 0;
+      var isEdu = allKlasikLocked && !nonKlasikLocked;
+      var bEdu = body.querySelector('#pcPresetEdu');
+      var bAll = body.querySelector('#pcPresetAllGames');
+      var bClr = body.querySelector('#pcPresetClear');
+      if (bEdu) bEdu.classList.toggle('primary', isEdu);
+      if (bAll) bAll.classList.toggle('primary', allGamesLocked);
+      if (bClr) bClr.classList.toggle('primary', isClear);
+    }
+    syncPresetHighlight();
   }
 
   function open(){
@@ -6608,6 +6673,43 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
         return origApp.apply(this, arguments);
       };
     }
+    if (typeof window.openCtx === 'function'){
+      var origCtx = window.openCtx;
+      window.openCtx = function(id){
+        var pc = readPC();
+        if (pc.enabled && isBlockedNow(id)){
+          var a = (typeof apps !== 'undefined') ? apps[id] : null;
+          promptPin({
+            title: '🔒 Kilitli Uygulama',
+            msg: '<b>' + (a ? a.n : id) + '</b> ebeveyn kontrolü ile kilitli. İşlem yapmak için PIN girin.'
+          }, function(){
+            grantTemp(id, 15);
+            origCtx.call(this, id);
+          });
+          return;
+        }
+        return origCtx.apply(this, arguments);
+      };
+    }
+
+    if (typeof window._showApp === 'function'){
+      var origShowApp = window._showApp;
+      window._showApp = function(id){
+        var pc = readPC();
+        if (pc.enabled && isBlockedNow(id)){
+          var a = (typeof apps !== 'undefined') ? apps[id] : null;
+          promptPin({
+            title: '🔒 Kilitli Uygulama',
+            msg: '<b>' + (a ? a.n : id) + '</b> ebeveyn kontrolü ile kilitli. 15 dakika açmak için PIN girin.'
+          }, function(){
+            grantTemp(id, 15);
+            origShowApp.call(this, id);
+          });
+          return;
+        }
+        return origShowApp.apply(this, arguments);
+      };
+    }
   }
 
   // Aktif oyun süresi sayacı (index.html iframe açıkken her 5 saniyede bir)
@@ -6631,15 +6733,9 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
         var uu = readUsage();
         uu.seconds = Math.max(0, uu.seconds - 15 * 60);
         writeUsage(uu);
+      }, function(){
+        if (typeof _hideOverlay === 'function') _hideOverlay();
       });
-      // Vazgeçilirse uygulamayı kapat
-      var xBtn = document.querySelector('#pcPinModal .pc-x');
-      if (xBtn){
-        xBtn.addEventListener('click', function onCloseTime(){
-          if (typeof _hideOverlay === 'function') _hideOverlay();
-          xBtn.removeEventListener('click', onCloseTime);
-        }, { once: true });
-      }
     }
   }, 5000);
 
@@ -6652,6 +6748,45 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
       return r;
     };
   }
+
+  document.addEventListener('click', function(e){
+    var card = e.target && e.target.closest ? e.target.closest('.app-card') : null;
+    if (!card) return;
+    var pc = readPC();
+    if (!pc.enabled) return;
+    var oc = card.getAttribute('onclick') || '';
+    var m = oc.match(/open(?:Modal|Fav)\('([^']+)'\)/);
+    if (!m) return;
+    var id = m[1];
+    if (isBlockedNow(id)){
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      var a = (typeof apps !== 'undefined') ? apps[id] : null;
+      promptPin({
+        title: '🔒 Kilitli Uygulama',
+        msg: '<b>' + (a ? a.n : id) + '</b> ebeveyn kontrolü ile kilitli. 15 dakika açmak için PIN girin.'
+      }, function(){
+        grantTemp(id, 15);
+        if (card.closest && card.closest('#sec-fav') && typeof window.openApp === 'function'){
+          window.openApp(id);
+        } else if (typeof window.openModal === 'function'){
+          window.openModal(id);
+        }
+      });
+    }
+  }, true);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      if (document.getElementById('pcPinModal').classList.contains('open')) cancelPin();
+      else if (document.getElementById('pcModal').classList.contains('open')) closeAll();
+    }
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) _sessionAuthed = false;
+  });
 
   function init(){
     ensurePaletteRow();

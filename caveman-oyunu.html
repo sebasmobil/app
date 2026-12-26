@@ -443,7 +443,7 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
 </head>
 <body>
 <div class="app-shell">
-  <div class="lic-top">v2.1 | ©sebasmobil 2026 | AGPL v3.0</div>
+  <div class="lic-top">v2.3 | ©sebasmobil 2026 | AGPL v3.0</div>
 
   <header class="topbar">
     <div class="brand">
@@ -1220,7 +1220,7 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
     const t = tiles[y][x];
     if (t === '#' || t === 'T' || t === 'C') return true;
     if ((forEnemy || forBoulder) && t === 'D') return true; // Kazılmamış kar/topraktan düşman ve taş geçemez!
-    if (forBoulder && t === 'G') return false;
+    if (forBoulder && t === 'G') return true; // Taş asla hediyenin/elmasın üstüne binmez!
     if (boulderAt(x, y)) return true;
     return false;
   }
@@ -1240,15 +1240,17 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
       const enemyOnTarget = enemies.some(e => !e.dead && Math.round(e.rx) === bx && Math.round(e.ry) === by);
       if (!isBlocked(bx, by, true) && !boulderAt(bx, by, b) && (curTheme.isIce || !enemyOnTarget)) {
         if (curTheme.isIce) {
-          b.vx = d.dx; b.vy = d.dy; b.sliding = true; b.combo = 0;
+          b.vx = d.dx; b.vy = d.dy; b.sliding = true; b.falling = false; b.wobble = 0; b.combo = 0;
           SFX.slide();
+          spawnBurst(nx, ny, curTheme.boulderHi, 5, 1.6);
+          return; // Oyuncu olduğu yerde güvenle kalsın, taşla aynı kareye binmesin!
         } else {
           b.x = bx; b.y = by;
           b.rx = bx; b.ry = by;
           SFX.slide();
           spawnBurst(bx, by, curTheme.boulderHi, 4, 1.3);
+          player.tx = nx; player.ty = ny; player.moving = true; player.progress = 0;
         }
-        player.tx = nx; player.ty = ny; player.moving = true; player.progress = 0;
       }
       return;
     }
@@ -1474,8 +1476,28 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
       });
 
       if (isBlocked(nx, ny, true) || boulderAt(nx, ny, b)) {
-        b.x = Math.round(b.rx - b.vx * 0.1);
-        b.y = Math.round(b.ry - b.vy * 0.1);
+        let sx = Math.round(b.rx - b.vx * 0.1);
+        let sy = Math.round(b.ry - b.vy * 0.1);
+        // Oyuncuyla aynı karede üst üste binmeyi kesin olarak önle!
+        const ptx = Math.round(player.rx), pty = Math.round(player.ry);
+        if (sx === ptx && sy === pty) {
+          const backX = sx - b.vx, backY = sy - b.vy;
+          if (!isBlocked(backX, backY, true) && !boulderAt(backX, backY, b)) {
+            sx = backX; sy = backY;
+          } else {
+            // Yakındaki boş bir kareye oyuncuyu kaydır
+            const opts = [[1,0],[-1,0],[0,1],[0,-1]];
+            for (const [ox, oy] of opts) {
+              const cx = ptx + ox, cy = pty + oy;
+              if (!isBlocked(cx, cy) && !boulderAt(cx, cy, b)) {
+                player.x = cx; player.y = cy; player.rx = cx; player.ry = cy;
+                player.moving = false; player.progress = 0;
+                break;
+              }
+            }
+          }
+        }
+        b.x = sx; b.y = sy;
         b.rx = b.x; b.ry = b.y;
         b.sliding = false; b.falling = false; b.wobble = 0; b.vx = 0; b.vy = 0;
         shake = Math.max(shake, 5);

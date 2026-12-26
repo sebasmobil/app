@@ -1,5 +1,5 @@
 /*!
- * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.4) & Ortak Öğrenci Havuzu (SBM-POOL v1)
+ * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.5) & Ortak Öğrenci Havuzu (SBM-POOL v1)
  * Temel aydınlık/karanlık zemin paleti: Nöbet Çizelgesi standardı
  * Metin boyutu ölçeği: Ölçekler 6 kademeli standardı (xs..xxl: 0.85..1.32)
  * © sebasmobil — AGPL-3.0
@@ -830,9 +830,280 @@
     setTimeout(applyTheme, 400);
   });
 
+
+  /* === SBM-PC-GUARD-V1: Ebeveyn Kontrolü Doğrudan Erişim Koruması === */
+  var PC_KEY = 'sbm_pc_v1';
+  var PC_USAGE_KEY = 'sbm_pc_usage_v1';
+
+  function pcToday() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function pcNorm(s) {
+    return String(s || '')
+      .trim()
+      .toLocaleLowerCase('tr-TR')
+      .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i')
+      .replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
+      .replace(/\s+/g, ' ');
+  }
+
+  function pcHash(str) {
+    var s = 'sbm_pc_salt_v1:' + String(str || '');
+    var h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 ^= c + (i << 1);
+      h2 = Math.imul(h2, 0x85ebca6b);
+    }
+    return ((h1 >>> 0).toString(16).padStart(8, '0')) + ((h2 >>> 0).toString(16).padStart(8, '0'));
+  }
+
+  function pcRead() {
+    try {
+      var raw = localStorage.getItem(PC_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      return (p && typeof p === 'object') ? p : null;
+    } catch (e) { return null; }
+  }
+
+  function pcWrite(obj) {
+    try { localStorage.setItem(PC_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+
+  function pcReadUsage() {
+    var today = pcToday();
+    try {
+      var raw = localStorage.getItem(PC_USAGE_KEY);
+      if (raw) {
+        var u = JSON.parse(raw);
+        if (u && u.date === today && typeof u.seconds === 'number') return u;
+      }
+    } catch (e) {}
+    return { date: today, seconds: 0 };
+  }
+
+  function pcWriteUsage(u) {
+    try { localStorage.setItem(PC_USAGE_KEY, JSON.stringify(u)); } catch (e) {}
+  }
+
+  function pcCurFile() {
+    try {
+      var p = (global.location.pathname || '').split('/').pop() || '';
+      return decodeURIComponent(p).toLowerCase();
+    } catch (e) { return ''; }
+  }
+
+  function pcIsTempUnlocked(pc, file) {
+    if (!pc || !pc.unlockedUntil || !file) return false;
+    var map = pc.unlockedUntil;
+    var until = map[file] || 0;
+    return until > Date.now();
+  }
+
+  function pcGrantTemp(file, mins) {
+    var pc = pcRead();
+    if (!pc) return;
+    if (!pc.unlockedUntil || typeof pc.unlockedUntil !== 'object') pc.unlockedUntil = {};
+    pc.unlockedUntil[file] = Date.now() + (mins * 60000);
+    pcWrite(pc);
+  }
+
+  function pcShouldBlock(pc, file) {
+    if (!pc || !pc.enabled || !file || file === 'index.html') return null;
+    if (pcIsTempUnlocked(pc, file)) return null;
+    var lockedUrls = Array.isArray(pc.lockedUrls) ? pc.lockedUrls : [];
+    var gameUrls = Array.isArray(pc.gameUrls) ? pc.gameUrls : [];
+    if (lockedUrls.indexOf(file) !== -1) return 'locked';
+    if (pc.childMode && gameUrls.indexOf(file) === -1) return 'child';
+    return null;
+  }
+
+  function pcInjectStyle() {
+    if (document.getElementById('sbmPcGuardStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'sbmPcGuardStyle';
+    st.textContent = ''
+      + '#sbmPcGuard{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-sizing:border-box;}'
+      + '#sbmPcGuard *{box-sizing:border-box;}'
+      + '#sbmPcGuard .pcg-card{width:100%;max-width:360px;background:#ffffff;color:#0f172a;border-radius:20px;padding:24px 20px;box-shadow:0 24px 60px rgba(0,0,0,.4);text-align:center;}'
+      + 'html[data-theme="dark"] #sbmPcGuard .pcg-card{background:#111827;color:#f1f5f9;border:1px solid #334155;}'
+      + '#sbmPcGuard .pcg-ico{font-size:44px;line-height:1;margin-bottom:10px;}'
+      + '#sbmPcGuard .pcg-title{font-size:20px;font-weight:800;margin:0 0 6px;}'
+      + '#sbmPcGuard .pcg-sub{font-size:15px;color:#475569;margin:0 0 16px;line-height:1.45;}'
+      + 'html[data-theme="dark"] #sbmPcGuard .pcg-sub{color:#94a3b8;}'
+      + '#sbmPcGuard .pcg-in{width:100%;height:48px;border:2px solid #cbd5e1;border-radius:12px;padding:0 14px;font-size:16px !important;text-align:center;letter-spacing:4px;font-weight:700;background:#f8fafc;color:#0f172a;outline:none;margin-bottom:10px;}'
+      + 'html[data-theme="dark"] #sbmPcGuard .pcg-in{background:#1e293b;border-color:#475569;color:#f1f5f9;}'
+      + '#sbmPcGuard .pcg-in-txt{letter-spacing:0;font-weight:600;text-align:left;}'
+      + '#sbmPcGuard .pcg-err{min-height:20px;font-size:14px;color:#dc2626;font-weight:600;margin-bottom:8px;}'
+      + '#sbmPcGuard .pcg-btn{width:100%;height:46px;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:8px;}'
+      + '#sbmPcGuard .pcg-primary{background:#2563eb;color:#fff;}'
+      + '#sbmPcGuard .pcg-sec{background:#e2e8f0;color:#0f172a;}'
+      + 'html[data-theme="dark"] #sbmPcGuard .pcg-sec{background:#1e293b;color:#f1f5f9;}'
+      + '#sbmPcGuard .pcg-link{background:none;border:none;color:#2563eb;font-size:14px;font-weight:600;cursor:pointer;padding:6px 4px;text-decoration:underline;}'
+      + 'html[data-theme="dark"] #sbmPcGuard .pcg-link{color:#60a5fa;}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function pcShowGuard(reason, file) {
+    if (document.getElementById('sbmPcGuard')) return;
+    pcInjectStyle();
+    var ov = document.createElement('div');
+    ov.id = 'sbmPcGuard';
+    var isTime = (reason === 'time');
+    var title = isTime ? 'Günlük Süre Doldu' : (reason === 'child' ? 'Çocuk Modu Aktif' : 'Uygulama Kilitli');
+    var sub = isTime
+      ? 'Bugünkü oyun süren doldu. Devam etmek için ebeveyn PIN kodunu girin.'
+      : (reason === 'child'
+        ? 'Çocuk Modu açık olduğu için bu araç ebeveyn PIN kodu gerektirir.'
+        : 'Bu oyun ebeveyn kontrolü ile kilitlenmiştir.');
+    var ico = isTime ? '⏱️' : '🔒';
+
+    function renderPin() {
+      ov.innerHTML = ''
+        + '<div class="pcg-card">'
+        + '<div class="pcg-ico">' + ico + '</div>'
+        + '<h2 class="pcg-title">' + title + '</h2>'
+        + '<p class="pcg-sub">' + sub + '</p>'
+        + '<input id="pcgPinIn" class="pcg-in" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">'
+        + '<div id="pcgErr" class="pcg-err"></div>'
+        + '<button id="pcgUnlockBtn" class="pcg-btn pcg-primary" type="button">' + (isTime ? '+15 dk Süre Ekle' : 'Kilidi Aç (15 dk)') + '</button>'
+        + '<button id="pcgHomeBtn" class="pcg-btn pcg-sec" type="button">Ana Sayfaya Dön</button>'
+        + '<button id="pcgForgotBtn" class="pcg-link" type="button">PIN\'imi Unuttum</button>'
+        + '</div>';
+      var inp = ov.querySelector('#pcgPinIn');
+      var err = ov.querySelector('#pcgErr');
+      function tryUnlock() {
+        var pc = pcRead();
+        if (!pc) { ov.remove(); return; }
+        var val = (inp.value || '').trim();
+        if (val.length !== 4 || pcHash(val) !== pc.pinHash) {
+          err.textContent = 'PIN hatalı. Tekrar deneyin.';
+          inp.value = '';
+          inp.focus();
+          return;
+        }
+        if (isTime) {
+          var u = pcReadUsage();
+          u.seconds = Math.max(0, u.seconds - 15 * 60);
+          pcWriteUsage(u);
+          ov.remove();
+        } else {
+          pcGrantTemp(file, 15);
+          ov.remove();
+        }
+      }
+      ov.querySelector('#pcgUnlockBtn').addEventListener('click', tryUnlock);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+      ov.querySelector('#pcgHomeBtn').addEventListener('click', function () {
+        global.location.href = './index.html';
+      });
+      ov.querySelector('#pcgForgotBtn').addEventListener('click', renderRecover);
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+    }
+
+    function renderRecover() {
+      var pc = pcRead() || {};
+      var q = pc.recoveryQ || 'Kurtarma sorusu tanımlı değil';
+      ov.innerHTML = ''
+        + '<div class="pcg-card">'
+        + '<div class="pcg-ico">🔑</div>'
+        + '<h2 class="pcg-title">PIN Kurtarma</h2>'
+        + '<p class="pcg-sub">Kurtarma sorusunu cevaplayın veya 6 karakterli kurtarma kodunu girin. Verileriniz silinmez.<br><b>' + q.replace(/</g, '&lt;') + '</b></p>'
+        + '<input id="pcgRecIn" class="pcg-in pcg-in-txt" type="text" placeholder="Cevap veya kurtarma kodu" autocomplete="off">'
+        + '<input id="pcgNewPin" class="pcg-in" type="password" inputmode="numeric" maxlength="4" placeholder="Yeni 4 haneli PIN" autocomplete="off">'
+        + '<div id="pcgErr" class="pcg-err"></div>'
+        + '<button id="pcgResetBtn" class="pcg-btn pcg-primary" type="button">PIN\'i Yenile</button>'
+        + '<button id="pcgBackBtn" class="pcg-btn pcg-sec" type="button">Geri Dön</button>'
+        + '</div>';
+      var recIn = ov.querySelector('#pcgRecIn');
+      var newPin = ov.querySelector('#pcgNewPin');
+      var err = ov.querySelector('#pcgErr');
+      ov.querySelector('#pcgResetBtn').addEventListener('click', function () {
+        var cur = pcRead();
+        if (!cur) { ov.remove(); return; }
+        var ans = (recIn.value || '').trim();
+        var okQ = cur.recoveryHash && pcHash('q:' + pcNorm(ans)) === cur.recoveryHash;
+        var okC = cur.recoveryCodeHash && pcHash('c:' + ans.toUpperCase().replace(/\s+/g, '')) === cur.recoveryCodeHash;
+        if (!okQ && !okC) {
+          err.textContent = 'Cevap veya kurtarma kodu eşleşmedi.';
+          return;
+        }
+        var np = (newPin.value || '').trim();
+        if (!/^\d{4}$/.test(np)) {
+          err.textContent = 'Yeni PIN 4 rakamdan oluşmalıdır.';
+          return;
+        }
+        cur.pinHash = pcHash(np);
+        pcWrite(cur);
+        if (isTime) {
+          var u = pcReadUsage();
+          u.seconds = Math.max(0, u.seconds - 15 * 60);
+          pcWriteUsage(u);
+        } else {
+          pcGrantTemp(file, 15);
+        }
+        ov.remove();
+      });
+      ov.querySelector('#pcgBackBtn').addEventListener('click', renderPin);
+    }
+
+    renderPin();
+    (document.body || document.documentElement).appendChild(ov);
+  }
+
+  function pcBootGuard() {
+    // Ana uygulama iframe içindeyken kontrolü index.html yürütür.
+    var isTop = true;
+    try { isTop = (global.self === global.top); } catch (e) { isTop = false; }
+    if (!isTop) return;
+    var file = pcCurFile();
+    if (!file || file === 'index.html') return;
+    var pc = pcRead();
+    if (!pc || !pc.enabled) return;
+    var reason = pcShouldBlock(pc, file);
+    if (reason) {
+      pcShowGuard(reason, file);
+      return;
+    }
+    var gameUrls = Array.isArray(pc.gameUrls) ? pc.gameUrls : [];
+    if (pc.dailyLimitMin > 0 && gameUrls.indexOf(file) !== -1) {
+      var u0 = pcReadUsage();
+      if (u0.seconds >= pc.dailyLimitMin * 60) {
+        pcShowGuard('time', file);
+      }
+      setInterval(function () {
+        if (document.hidden) return;
+        var cur = pcRead();
+        if (!cur || !cur.enabled || !(cur.dailyLimitMin > 0)) return;
+        if (document.getElementById('sbmPcGuard')) return;
+        var u = pcReadUsage();
+        u.seconds += 5;
+        pcWriteUsage(u);
+        if (u.seconds >= cur.dailyLimitMin * 60) {
+          pcShowGuard('time', file);
+        }
+      }, 5000);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', pcBootGuard);
+  } else {
+    pcBootGuard();
+  }
+  /* === /SBM-PC-GUARD-V1 === */
+
   global.SBMBridge = {
     KEYS: KEYS, PALETTE: PALETTE, ACCENTS: ACCENTS, FONT_SCALES: FONT_SCALES,
-    applyTheme: applyTheme, getTheme: getTheme, setTheme: setTheme, getFontItem: getFontItem
+    applyTheme: applyTheme, getTheme: getTheme, setTheme: setTheme, getFontItem: getFontItem,
+    pcHash: pcHash, pcNorm: pcNorm, pcRead: pcRead, pcWrite: pcWrite, pcReadUsage: pcReadUsage, pcWriteUsage: pcWriteUsage
   };
   global.SBMPoolBridge = {
     KEYS: KEYS, trNorm: trNorm, similarity: similarity, normalizeStudent: normalizeStudent,

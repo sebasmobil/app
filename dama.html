@@ -247,6 +247,44 @@ body[data-theme="dark"] .btn-bad { background: rgba(127,29,29,.45); color: #fca5
   opacity: 0 !important;
 }
 
+
+/* === Üfleme / Hamle Bildirimi === */
+.dm-toast{
+  position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(14px);
+  z-index:9990; padding:10px 16px; border-radius:999px;
+  background:rgba(15,23,42,.92); color:#f8fafc; font-size:14.5px; font-weight:800;
+  box-shadow:0 10px 28px rgba(0,0,0,.35); opacity:0; pointer-events:none;
+  transition:opacity .2s, transform .2s; white-space:nowrap; max-width:92vw;
+  overflow:hidden; text-overflow:ellipsis;
+}
+.dm-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+
+/* === Gruplandırılmış Ayarlar Kartları === */
+#modalSettings .modal { max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; }
+.set-grp {
+  border: 1px solid rgba(128,128,128,0.22);
+  border-radius: 14px;
+  padding: 11px 12px 12px;
+  margin-bottom: 10px;
+  background: rgba(128,128,128,0.06);
+}
+.set-grp-t {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.set-grp .sec-lbl { margin: 8px 0 4px; font-size: 12.5px; font-weight: 700; opacity: 0.85; }
+.set-grp .sec-lbl:first-of-type { margin-top: 0; }
+.set-grp .chip-row { margin-bottom: 2px; gap: 6px; }
+.set-auto-note { font-size: 11.5px; opacity: 0.65; text-align: center; margin: 2px 0 8px; }
+
 </style>
 </head>
 <body data-board="wood">
@@ -291,60 +329,84 @@ body[data-theme="dark"] .btn-bad { background: rgba(127,29,29,.45); color: #fca5
   </nav>
 </div>
 
-<footer class="sbm-footer">v1.3 | ©sebasmobil 2026 | AGPL v3.0</footer>
+<footer class="sbm-footer">v1.6 | ©sebasmobil 2026 | AGPL v3.0</footer>
 
 <!-- SETTINGS MODAL -->
 <div class="modal-bg hidden" id="modalSettings">
   <div class="modal">
-    <div class="modal-head"><h2>⚙️ Ayarlar</h2><button class="icon-btn" data-close="modalSettings">✕</button></div>
-    <div class="sec-lbl">Oyun Modu</div>
-    <div class="chip-row" id="modeChips">
-      <button class="chip active" data-mode="ai">Cihaza Karşı</button>
-      <button class="chip" data-mode="pvp">2 Oyuncu</button>
-    </div>
-    <div id="aiOpts">
-      <div class="sec-lbl">Zorluk</div>
-      <div class="chip-row" id="lvlChips">
-        <button class="chip" data-lvl="1">Kolay</button>
-        <button class="chip" data-lvl="2">Orta</button>
-        <button class="chip active" data-lvl="3">Zor (Usta)</button>
+    <div class="modal-head"><h2>⚙️ Ayarlar</h2><button class="icon-btn" data-close="modalSettings" aria-label="Kapat">✕</button></div>
+
+    <div class="set-grp">
+      <div class="set-grp-t">🎮 Oyun &amp; Zorluk</div>
+      <div class="sec-lbl">Oyun Modu</div>
+      <div class="chip-row" id="modeChips">
+        <button class="chip active" data-mode="ai">Cihaza Karşı</button>
+        <button class="chip" data-mode="pvp">2 Oyuncu</button>
       </div>
-      <div class="sec-lbl">Rengin</div>
-      <div class="chip-row" id="sideChips">
-        <button class="chip active" data-side="w">Beyaz</button>
-        <button class="chip" data-side="b">Siyah</button>
+      <div id="aiOpts">
+        <div class="sec-lbl">Zorluk</div>
+        <div class="chip-row" id="lvlChips">
+          <button class="chip" data-lvl="1">Kolay</button>
+          <button class="chip" data-lvl="2">Orta</button>
+          <button class="chip active" data-lvl="3">Zor (Usta)</button>
+        </div>
+        <div class="sec-lbl">Rengin</div>
+        <div class="chip-row" id="sideChips">
+          <button class="chip active" data-side="w">Beyaz</button>
+          <button class="chip" data-side="b">Siyah</button>
+        </div>
       </div>
     </div>
-    <div class="sec-lbl">En Çok Taş Alma Zorunluluğu</div>
-    <div class="chip-row" id="ruleChips">
-      <button class="chip active" data-maxcap="on">Açık (Klasik)</button>
-      <button class="chip" data-maxcap="off">Kapalı (Serbest)</button>
+
+    <div class="set-grp">
+      <div class="set-grp-t">⚖️ Kurallar &amp; Yardımcılar</div>
+      <div class="sec-lbl">Hamle İpuçları</div>
+      <div class="chip-row" id="hintChips">
+        <button class="chip active" data-hint="on">👁️ Açık</button>
+        <button class="chip" data-hint="off">🙈 Kapalı</button>
+      </div>
+      <div class="sec-lbl">En Çok Taş Alma</div>
+      <div class="chip-row" id="ruleChips">
+        <button class="chip active" data-maxcap="on">Açık (Klasik)</button>
+        <button class="chip" data-maxcap="off">Kapalı (Serbest)</button>
+      </div>
+      <div class="sec-lbl">Yeme Kuralı</div>
+      <div class="chip-row" id="huffChips">
+        <button class="chip active" data-rule="strict">⚖️ Zorunlu</button>
+        <button class="chip" data-rule="huff">💨 Üfleme</button>
+      </div>
     </div>
-    <div class="sec-lbl">Tahta Teması</div>
-    <div class="chip-row" id="boardChips">
-      <button class="chip active" data-board="wood">Ahşap</button>
-      <button class="chip" data-board="emerald">Zümrüt</button>
-      <button class="chip" data-board="slate">Sade</button>
+
+    <div class="set-grp">
+      <div class="set-grp-t">🎨 Görünüm &amp; Ses</div>
+      <div class="sec-lbl">Uygulama Teması</div>
+      <div class="chip-row" id="themeChips">
+        <button class="chip active" data-theme="auto">Otomatik</button>
+        <button class="chip" data-theme="light">Açık</button>
+        <button class="chip" data-theme="dark">Koyu</button>
+      </div>
+      <div class="sec-lbl">Tahta Teması</div>
+      <div class="chip-row" id="boardChips">
+        <button class="chip active" data-board="wood">Ahşap</button>
+        <button class="chip" data-board="emerald">Zümrüt</button>
+        <button class="chip" data-board="slate">Sade</button>
+      </div>
+      <div class="sec-lbl">Geçiş Animasyonu</div>
+      <div class="chip-row" id="animChips">
+        <button class="chip active" data-anim="on">✨ Açık</button>
+        <button class="chip" data-anim="off">⚡ Anlık</button>
+      </div>
+      <div class="sec-lbl">Ses</div>
+      <div class="chip-row" id="soundChips">
+        <button class="chip active" data-sound="on">🔊 Açık</button>
+        <button class="chip" data-sound="off">🔇 Kapalı</button>
+      </div>
     </div>
-    <div class="sec-lbl">Uygulama Teması</div>
-    <div class="chip-row" id="themeChips">
-      <button class="chip active" data-theme="auto">Otomatik</button>
-      <button class="chip" data-theme="light">Açık</button>
-      <button class="chip" data-theme="dark">Koyu</button>
-    </div>
-    <div class="sec-lbl">Ses</div>
-    <div class="chip-row" id="soundChips">
-      <button class="chip active" data-sound="on">🔊 Açık</button>
-      <button class="chip" data-sound="off">🔇 Kapalı</button>
-    </div>
-    <div class="sec-lbl">Geçiş Animasyonu</div>
-    <div class="chip-row" id="animChips">
-      <button class="chip active" data-anim="on">✨ Açık</button>
-      <button class="chip" data-anim="off">⚡ Anlık</button>
-    </div>
+
+    <div class="set-auto-note">Tüm ayarlar anında kaydedilir.</div>
     <div class="btn-row">
       <button class="btn-bad" id="btnResetStats">İstatistiği Sıfırla</button>
-      <button class="btn-ok" data-close="modalSettings">Tamam</button>
+      <button class="btn-ok" data-close="modalSettings">Kapat</button>
     </div>
   </div>
 </div>
@@ -380,6 +442,8 @@ const defaultPrefs = () => ({
   maxCaptureRule: true,
   sound: true,
   moveAnim: true,
+  showMoveHints: true,
+  huffRule: false,
   wins: 0,
   losses: 0,
   draws: 0,
@@ -775,7 +839,7 @@ function render() {
       }
       if (selected && selected.r === r && selected.c === c) sq.classList.add('sel');
       if (hintMove && ((hintMove.fr === r && hintMove.fc === c) || (hintMove.tr === r && hintMove.tc === c))) sq.classList.add('hint');
-      if (!game.over && mustPieces.has(`${r},${c}`) && (!selected || selected.r !== r || selected.c !== c)) {
+      if (prefs.showMoveHints !== false && !game.over && mustPieces.has(`${r},${c}`) && (!selected || selected.r !== r || selected.c !== c)) {
         sq.classList.add('must');
       }
 
@@ -787,7 +851,7 @@ function render() {
         sq.appendChild(el);
       }
 
-      const mvHit = selMoves.find(m => m.tr === r && m.tc === c);
+      const mvHit = (prefs.showMoveHints !== false) ? selMoves.find(m => m.tr === r && m.tc === c) : null;
       if (mvHit) {
         const mk = document.createElement('span');
         mk.className = mvHit.caps.length ? 'cap-ring' : 'dot';
@@ -833,18 +897,104 @@ function render() {
   $('modeSub').textContent = prefs.mode === 'ai' ? `Cihaza Karşı · ${lvlNames[prefs.aiLevel]}` : '2 Oyuncu (Aynı Cihaz)';
 }
 
-function onSquareClick(r, c, legal) {
-  if (game.over || aiThinking) return;
-  if (prefs.mode === 'ai' && game.turn !== prefs.playerSide) return;
+let _dmToastT = null;
+function showDmToast(msg) {
+  let el = document.getElementById('dmToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'dmToast';
+    el.className = 'dm-toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add('show');
+  if (_dmToastT) clearTimeout(_dmToastT);
+  _dmToastT = setTimeout(() => el.classList.remove('show'), 2200);
+}
 
-  if (selected) {
-    const m = legal.find(x => x.fr === selected.r && x.fc === selected.c && x.tr === r && x.tc === c);
-    if (m) {
-      commitMove(m);
-      return;
+// Üfleme modu için: zorunlu yeme kısıtını uygulamadan tüm sakin + kısmi yeme hamlelerini üret
+function genAllMovesUnfiltered(board, color) {
+  const out = [];
+  const fwd = color === 'w' ? -1 : 1;
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = board[r][c];
+      if (!isColor(p, color)) continue;
+      const king = isKing(p);
+      // Tüm yeme zincirleri (en uzun + daha kısa ara duruşları da dahil etmiyoruz; taş bazlı tüm tam zincirler)
+      const seqs = genCapturesFrom(board, r, c, p, null, [], []);
+      for (const s of seqs) {
+        const last = s.path[s.path.length - 1];
+        out.push({ fr: r, fc: c, tr: last.r, tc: last.c, path: s.path, caps: s.caps });
+        // Eksik yeme (ör. 3 yerine 1 veya 2 yiyip durma) için ara durakları da ekle
+        for (let k = 0; k < s.path.length - 1; k++) {
+          out.push({ fr: r, fc: c, tr: s.path[k].r, tc: s.path[k].c, path: s.path.slice(0, k + 1), caps: s.caps.slice(0, k + 1) });
+        }
+      }
+      // Sakin hamleler
+      const dirs = king ? [[-1,0],[1,0],[0,-1],[0,1]] : [[fwd,0],[0,-1],[0,1]];
+      for (const [dr, dc] of dirs) {
+        if (!king) {
+          const nr = r + dr, nc = c + dc;
+          if (inB(nr, nc) && !board[nr][nc]) {
+            out.push({ fr: r, fc: c, tr: nr, tc: nc, path: [{ r: nr, c: nc }], caps: [] });
+          }
+        } else {
+          let nr = r + dr, nc = c + dc;
+          while (inB(nr, nc) && !board[nr][nc]) {
+            out.push({ fr: r, fc: c, tr: nr, tc: nc, path: [{ r: nr, c: nc }], caps: [] });
+            nr += dr; nc += dc;
+          }
+        }
+      }
     }
   }
-  if (legal.some(x => x.fr === r && x.fc === c)) {
+  return out;
+}
+
+function onSquareClick(r, c, legal) {
+  if (game.over || aiThinking || isAnimating) return;
+  if (prefs.mode === 'ai' && game.turn !== prefs.playerSide) return;
+
+  const isHuff = !!prefs.huffRule;
+  const selectable = isHuff ? genAllMovesUnfiltered(game.board, game.turn) : legal;
+
+  if (selected) {
+    const m = selectable.find(x => x.fr === selected.r && x.fc === selected.c && x.tr === r && x.tc === c);
+    if (m) {
+      // Zorunlu modda yeme/eksik yeme kontrolü
+      if (!isHuff) {
+        commitMove(m);
+        return;
+      }
+      // Üfleme modunda hamle oynanır; eğer en çok yeme kaçırıldıysa commitMove içinde taş üflenir!
+      const bestCap = legal.reduce((mx, x) => Math.max(mx, x.caps ? x.caps.length : 0), 0);
+      const myCap = m.caps ? m.caps.length : 0;
+      let huffInfo = null;
+      if (bestCap > 0 && myCap < bestCap) {
+        // Önce hareket eden taşın kendisi daha çok yiyebiliyor muydu?
+        const selfBest = legal.filter(x => x.fr === m.fr && x.fc === m.fc)
+          .reduce((mx, x) => Math.max(mx, x.caps ? x.caps.length : 0), 0);
+        if (selfBest > myCap) {
+          huffInfo = { r: m.tr, c: m.tc }; // Taş yeni gittiği karede üflenir
+        } else {
+          const offender = legal.find(x => (x.caps ? x.caps.length : 0) === bestCap);
+          if (offender) huffInfo = { r: offender.fr, c: offender.fc };
+        }
+      }
+      commitMove(m, huffInfo);
+      return;
+    }
+    // İpucu kapalıyken geçersiz hedefe dokununca nazikçe hatırlat (nereyi göstereceğini söylemeden!)
+    if (!isHuff && prefs.showMoveHints === false && legal.some(x => x.caps && x.caps.length > 0)) {
+      const clickedOwn = isColor(game.board[r][c], game.turn);
+      if (!clickedOwn) showDmToast('⚖️ Zorunlu yeme var!');
+    }
+  }
+  const canSelect = isHuff
+    ? isColor(game.board[r][c], game.turn)
+    : (prefs.showMoveHints === false ? isColor(game.board[r][c], game.turn) : legal.some(x => x.fr === r && x.fc === c));
+  if (canSelect) {
     selected = { r, c };
     hintMove = null;
     render();
@@ -961,10 +1111,15 @@ function animateMove(m, onDone) {
   runStep(0);
 }
 
-function finalizeMove(m, hadAnimatedCaps) {
+function finalizeMove(m, hadAnimatedCaps, huffInfo) {
   game.history.push({ board: cloneBoard(game.board), turn: game.turn, lastMove: game.lastMove });
   const { board: nb, promoted } = applyMove(game.board, m);
   game.board = nb;
+  if (huffInfo && game.board[huffInfo.r] && game.board[huffInfo.r][huffInfo.c]) {
+    game.board[huffInfo.r][huffInfo.c] = null;
+    showDmToast('💨 Üflendi! (Yeme fırsatı kaçırıldı)');
+    playSfx('capture');
+  }
   game.lastMove = { fr: m.fr, fc: m.fc, tr: m.tr, tc: m.tc };
   game.turn = oppColor(game.turn);
   selected = null; hintMove = null;
@@ -997,13 +1152,13 @@ function finalizeMove(m, hadAnimatedCaps) {
   maybeAIMove();
 }
 
-function commitMove(m) {
+function commitMove(m, huffInfo) {
   if (isAnimating) return;
   if (prefs.moveAnim !== false) {
     const hasCaps = !!(m.caps && m.caps.length > 0);
-    animateMove(m, () => finalizeMove(m, hasCaps));
+    animateMove(m, () => finalizeMove(m, hasCaps, huffInfo || null));
   } else {
-    finalizeMove(m, false);
+    finalizeMove(m, false, huffInfo || null);
   }
 }
 
@@ -1113,6 +1268,34 @@ document.querySelectorAll('#animChips .chip').forEach(b => {
   });
 });
 syncAnimChips();
+
+
+/* === hintChips & ruleChips bağlama === */
+function syncHintRuleChips() {
+  document.querySelectorAll('#hintChips .chip').forEach(b => {
+    b.classList.toggle('active', (b.dataset.hint === 'on') === (prefs.showMoveHints !== false));
+  });
+  document.querySelectorAll('#huffChips .chip').forEach(b => {
+    b.classList.toggle('active', (b.dataset.rule === 'huff') === !!prefs.huffRule);
+  });
+}
+document.querySelectorAll('#hintChips .chip').forEach(b => {
+  b.addEventListener('click', () => {
+    prefs.showMoveHints = (b.dataset.hint === 'on');
+    savePrefs();
+    syncHintRuleChips();
+    render();
+  });
+});
+document.querySelectorAll('#huffChips .chip').forEach(b => {
+  b.addEventListener('click', () => {
+    prefs.huffRule = (b.dataset.rule === 'huff');
+    savePrefs();
+    syncHintRuleChips();
+    render();
+  });
+});
+syncHintRuleChips();
 
 </script>
 </body>

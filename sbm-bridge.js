@@ -1,5 +1,5 @@
 /*!
- * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.6) & Ortak Öğrenci Havuzu (SBM-POOL v1)
+ * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.7) & Ortak Öğrenci Havuzu (SBM-POOL v1)
  * Temel aydınlık/karanlık zemin paleti: Nöbet Çizelgesi standardı
  * Metin boyutu ölçeği: Ölçekler 6 kademeli standardı (xs..xxl: 0.85..1.32)
  * © sebasmobil — AGPL-3.0
@@ -1054,6 +1054,10 @@
       ov.querySelector('#pcgBackBtn').addEventListener('click', renderPin);
     }
 
+    // SBM-PC-KEYGUARD: Kilit ekranı açıkken oyun tuşlarını (Enter/Space/Ok) alttaki oyuna sızdırma
+    ['keydown','keyup','keypress'].forEach(function (ev) {
+      ov.addEventListener(ev, function (e) { e.stopPropagation(); });
+    });
     renderPin();
     (document.body || document.documentElement).appendChild(ov);
   }

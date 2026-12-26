@@ -364,12 +364,43 @@ html[data-g-theme="dark"] .act-btn.flag-mode.active { color: #f87171; }
   border-radius: 8px; padding: 8px 10px;
 }
 .best-row { display: flex; justify-content: space-between; padding: 2px 0; }
+
+/* === Yeni Oyun Onay Modalı === */
+.mt-cf-ov{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+.mt-cf-ov.open{display:flex;}
+.mt-cf-box{width:100%;max-width:340px;background:var(--g-panel,#c0c0c0);color:var(--g-text,#111827);border-radius:12px;padding:18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.38);border:2px solid var(--g-bevel-d,#808080);text-align:center;font-family:inherit;}
+.mt-cf-box h3{margin:0 0 6px;font-size:18px;font-weight:800;}
+.mt-cf-box p{margin:0 0 14px;font-size:15px;line-height:1.45;opacity:.9;}
+.mt-cf-btns{display:flex;gap:10px;}
+.mt-cf-btns button{flex:1;height:42px;border-radius:8px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;border:1px solid #64748b;}
+.mt-cf-cancel{background:#e2e8f0;color:#0f172a;}
+.mt-cf-ok{background:#2563eb;color:#fff;border-color:#1d4ed8;}
+
+
+/* === Yatay kayma / sallanma kilidi === */
+html, body {
+  overflow-x: clip !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  overscroll-behavior-x: none !important;
+}
+.wrap, .app, .game-shell, .frame-outer {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.board-scroll {
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
 </style>
 <script src="./sbm-bridge.js" defer></script>
 </head>
 <body>
 <div class="app-shell">
-  <div class="lic-top">v1.0 | ©sebasmobil 2026 | AGPL v3.0</div>
+  <div class="lic-top">v1.2 | ©sebasmobil 2026 | AGPL v3.0</div>
 
   <header class="topbar">
     <div class="brand">
@@ -889,7 +920,24 @@ html[data-g-theme="dark"] .act-btn.flag-mode.active { color: #f87171; }
   }
 
   // UI Controls
-  $('btnFace').addEventListener('click', () => { ensureAudio(); newGame(); });
+  function askNewGame() {
+    ensureAudio();
+    const ov = $('mtConfirmOv');
+    if (ov) ov.classList.add('open');
+  }
+  document.addEventListener('click', e => {
+    const ov = $('mtConfirmOv');
+    if (!ov || !ov.classList.contains('open')) return;
+    if (e.target === ov || (e.target.closest && e.target.closest('#mtCfCancel'))) {
+      ov.classList.remove('open');
+      return;
+    }
+    if (e.target.closest && e.target.closest('#mtCfOk')) {
+      ov.classList.remove('open');
+      newGame();
+    }
+  });
+  $('btnFace').addEventListener('click', askNewGame);
 
   document.querySelectorAll('.diff-btn').forEach(b => {
     b.addEventListener('click', () => {
@@ -970,5 +1018,17 @@ html[data-g-theme="dark"] .act-btn.flag-mode.active { color: #f87171; }
   newGame();
 })();
 </script>
+
+<div class="mt-cf-ov" id="mtConfirmOv" role="dialog" aria-modal="true" aria-label="Yeni Oyun Onayı">
+  <div class="mt-cf-box">
+    <h3>🙂 Yeni Oyun</h3>
+    <p>Oyun yenilensin mi? Mevcut tahta sıfırlanıp yeni oyun başlatılacak.</p>
+    <div class="mt-cf-btns">
+      <button type="button" class="mt-cf-cancel" id="mtCfCancel">Vazgeç</button>
+      <button type="button" class="mt-cf-ok" id="mtCfOk">Onayla</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>

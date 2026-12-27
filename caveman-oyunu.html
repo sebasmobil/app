@@ -1188,6 +1188,7 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
       }
     }
     exitPos = { x: bestEx, y: bestEy };
+    if (tiles[bestEy] && tiles[bestEy][bestEx] === 'D') tiles[bestEy][bestEx] = '.';
     timeLeft = Math.min(180, Math.max(90, 60 + gemsTotal * 5));
 
     player = {
@@ -1256,6 +1257,8 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
     if (t === '#' || t === 'T' || t === 'C') return true;
     if ((forEnemy || forBoulder) && t === 'D') return true; // Kazılmamış kar/topraktan düşman ve taş geçemez!
     if (forBoulder && t === 'G') return true; // Taş asla hediyenin/elmasın üstüne binmez!
+    if (!exitOpen && exitPos && x === exitPos.x && y === exitPos.y) return true; // Kapalı çıkış kapısından geçilemez!
+    if ((forBoulder || forEnemy) && exitPos && x === exitPos.x && y === exitPos.y) return true; // Taş ve düşman çıkış kapısına binmez!
     if (boulderAt(x, y)) return true;
     return false;
   }
@@ -1303,6 +1306,10 @@ html:not([data-g-theme="dark"]) .theme-opt.active {
           player.tx = nx; player.ty = ny; player.moving = true; player.progress = 0;
         }
       }
+      return;
+    }
+    if (!exitOpen && exitPos && nx === exitPos.x && ny === exitPos.y) {
+      addPopup(exitPos.x, exitPos.y, `🔒 ${Math.max(0, gemsTotal - gemsGot)} kaldı`, '#fde047');
       return;
     }
     if (isBlocked(nx, ny)) return;

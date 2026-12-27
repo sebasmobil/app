@@ -2384,7 +2384,7 @@ html[data-icons="color"] [data-ic="uzakdur"]::after {
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.47 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.48 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -4823,7 +4823,9 @@ window.fc = function(cat, btn) {
     '<label class="hub-chk"><input type="checkbox" id="bkHealth" checked> Sağlık uygulamaları dahil (Bebek, Diyet, Alerji, İlaç)</label>'+
     '<div class="hub-row"><button class="hub-b p" id="bkGo" type="button">⬇ Yedeği indir</button></div>'+
     '<div class="hub-st" id="bkSt"></div>'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px;"><h3 class="hub-h" style="margin:0;">Uygulama bazlı yedek</h3><span style="font-size:11px;opacity:.75;">Tek tek veya seçerek indir</span></div>'+
     '<div class="hub-list" id="bkList"></div>'+
+    '<div class="hub-row" id="bkSelRow" style="display:none;margin-top:8px;"><button class="hub-b" id="bkGoSel" type="button">⬇ Seçili uygulamaları indir</button></div>'+
     '<div class="hub-note">Yedeğe girmeyenler: giriş kodları ve kilit bilgileri, Müzik Çalar şarkı dosyaları. Yedek dosyasını güvenli bir yerde saklayın; içinde kişisel verileriniz bulunur.</div>'+
     '<h3 class="hub-h" style="margin-top:20px">Yedekten geri yükle</h3>'+
     '<p class="hub-p">Daha önce indirdiğiniz yedek dosyasını seçin, hangi uygulamaların geri yükleneceğini işaretleyin.</p>'+
@@ -4831,11 +4833,61 @@ window.fc = function(cat, btn) {
     '<div id="bkRestore"></div>';
     var st=p.querySelector('#bkSt');
     function status(t){st.textContent=t;}
+    function bkStamp(){
+      var d=new Date(),pad=function(n){return String(n).padStart(2,'0');};
+      return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
+    }
+    function bkDownload(data,name){
+      var blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+      return blob.size;
+    }
+    function updateSelBtn(){
+      var sel=p.querySelectorAll('.bkOneSel:checked').length;
+      var row=p.querySelector('#bkSelRow'),btn=p.querySelector('#bkGoSel');
+      if(!row||!btn)return;
+      row.style.display=sel?'flex':'none';
+      btn.textContent='⬇ Seçili '+sel+' uygulamayı indir';
+    }
     function scan(){
       var ls=lsByGroup(),h='';
       G.forEach(function(g){var n=Object.keys(ls[g.id]).length;if(!n&&!g.idb)return;
-        h+='<div class="hub-li"><span>'+g.ico+'</span><span class="n">'+g.n+'</span><span class="s">'+n+' kayıt · '+fmt(bytes(ls[g.id]))+(g.idb?' + veritabanı':'')+'</span></div>';});
+        h+='<div class="hub-li" style="gap:8px;align-items:center;">'+
+           '<input type="checkbox" class="bkOneSel" data-id="'+g.id+'" aria-label="'+g.n+' seç" style="flex:none;">'+
+           '<span>'+g.ico+'</span><span class="n" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+g.n+'</span>'+
+           '<span class="s" style="font-size:11px;white-space:nowrap;">'+n+' kayıt · '+fmt(bytes(ls[g.id]))+(g.idb?' + vt':'')+'</span>'+
+           '<button type="button" class="hub-b bkOneDl" data-id="'+g.id+'" title="'+g.n+' yedeğini indir" style="flex:none;padding:4px 9px;font-size:12px;min-height:0;">⬇</button>'+
+           '</div>';});
       p.querySelector('#bkList').innerHTML=h||'<div class="hub-li"><span class="n">Henüz saklanan veri yok.</span></div>';
+      p.querySelectorAll('.bkOneSel').forEach(function(chk){chk.onchange=updateSelBtn;});
+      p.querySelectorAll('.bkOneDl').forEach(function(btn){
+        btn.onclick=async function(){
+          var id=this.dataset.id,g=G.find(function(x){return x.id===id;})||{n:id};
+          this.disabled=true;status((g.n||id)+' yedeği hazırlanıyor…');
+          try{
+            var data=await collect({only:[id],idb:p.querySelector('#bkBig').checked});
+            var name='sebasmobil-'+id+'-'+bkStamp()+'.json';
+            var sz=bkDownload(data,name);
+            status('✓ '+g.n+' indirildi: '+name+' ('+fmt(sz)+')');
+          }catch(e){status('Yedek alınamadı: '+(e&&e.message||e));}
+          this.disabled=false;
+        };
+      });
+      var goSel=p.querySelector('#bkGoSel');
+      if(goSel)goSel.onclick=async function(){
+        var ids=[].map.call(p.querySelectorAll('.bkOneSel:checked'),function(x){return x.dataset.id;});
+        if(!ids.length)return;
+        this.disabled=true;status(ids.length+' uygulama yedeği hazırlanıyor…');
+        try{
+          var data=await collect({only:ids,idb:p.querySelector('#bkBig').checked});
+          var name='sebasmobil-secili-'+ids.length+'-'+bkStamp()+'.json';
+          var sz=bkDownload(data,name);
+          status('✓ '+ids.length+' uygulama indirildi: '+name+' ('+fmt(sz)+')');
+        }catch(e){status('Yedek alınamadı: '+(e&&e.message||e));}
+        this.disabled=false;
+      };
+      updateSelBtn();
     }
     SBM_HUB.onShow('yedek',scan);scan();
     p.querySelector('#bkGo').onclick=async function(){

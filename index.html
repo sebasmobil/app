@@ -608,7 +608,7 @@ html[data-view="list"] .app-card:hover .card-arrow {
 }
 
 /* ── SOLID COLOR PICKER ── */
-.palette-btn-dots { display: block; width: 14px; height: 14px; }
+.palette-btn-dots { display: flex; align-items: center; justify-content: center; width: 19px; height: 19px; }
 .palette-btn-dot { width: 100%; height: 100%; border-radius: 50%; background: var(--accent); }
 .palette-panel {
   grid-template-columns: repeat(3, 1fr); justify-items: center;
@@ -2351,7 +2351,7 @@ header:has(#palettePanel.open) {
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.43 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.44 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -2394,8 +2394,8 @@ header:has(#palettePanel.open) {
   <button class="hub-btn" id="hubBtn" type="button" onclick="SBM_HUB.open()" title="Yedek, öğrenci havuzu, Drive" aria-label="Veri merkezi">🗂️</button>
   <button class="hub-btn pc-top-btn" id="pcTopBtn" type="button" onclick="SBM_PC.open()" title="Ebeveyn Kontrolü" aria-label="Ebeveyn Kontrolü">🛡️</button>
   <div class="palette-wrap">
-    <button class="palette-btn" id="paletteBtn" onclick="togglePalette()" title="Görünüm ve renk" aria-label="Görünüm ve renk">
-      <div class="palette-btn-dots" id="paletteDots"></div>
+    <button class="palette-btn" id="paletteBtn" onclick="togglePalette()" title="Ayarlar ve görünüm" aria-label="Ayarlar ve görünüm">
+      <div class="palette-btn-dots" id="paletteDots"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
     </button>
     <div class="palette-panel" id="palettePanel"></div>
   </div>
@@ -3983,7 +3983,7 @@ function buildPalette() {
     setFontScale(f.id);
   });
   setFontScale(getFontScaleId(), true);
-  document.getElementById('paletteDots').innerHTML = '<div class="palette-btn-dot"></div>';
+  document.getElementById('paletteDots').innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
   _syncPanel();
 }
 

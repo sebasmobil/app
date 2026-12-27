@@ -637,7 +637,7 @@
       display: flex;
     }
 
-    /* ── Test Matik 6.7: Collapsible & compact floating selection bar ── */
+    /* ── Test Matik 6.8: Collapsible & compact floating selection bar ── */
     .float-toggle-btn {
       padding: 0.28rem 0.55rem;
       font-size: 0.78rem;
@@ -1902,10 +1902,111 @@
 </script>
 <!-- SBM-THEME:END -->
 
+<style id="tmFsFixCss">
+/* === TM-FS-MOBILE-FIX-V1 === */
+body.tm-fs-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+#tmFsToolsBtn {
+  display: none;
+}
+.canvas-card.expanded-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 95 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.45rem) 0.5rem calc(env(safe-area-inset-bottom, 0px) + 0.45rem) 0.5rem !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+.canvas-card.expanded-modal #tmFsToolsBtn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.25rem;
+}
+.canvas-card.expanded-modal .canvas-toolbar {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0.45rem !important;
+  max-height: 44dvh !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  padding: 0.4rem !important;
+  margin-bottom: 0.4rem !important;
+}
+.canvas-card.expanded-modal .canvas-toolbar > .toolbar-group:nth-child(2) {
+  order: -1;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.3rem !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+.canvas-card.expanded-modal .canvas-toolbar > .toolbar-group:nth-child(2) .btn {
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  padding: 0.35rem 0.55rem !important;
+}
+.canvas-card.expanded-modal.tm-tools-collapsed .canvas-toolbar {
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 0.3rem 0.35rem !important;
+}
+.canvas-card.expanded-modal.tm-tools-collapsed .canvas-toolbar > .toolbar-group:nth-child(1),
+.canvas-card.expanded-modal.tm-tools-collapsed .canvas-toolbar > .toolbar-group:nth-child(3) {
+  display: none !important;
+}
+.canvas-card.expanded-modal .canvas-stage {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.6rem) !important;
+}
+/* Alt seçili soru çubuğunda "1 soru seçili" metninin dikey kırılmasını önle */
+.floating-bar {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.55rem) !important;
+  width: min(620px, calc(100vw - 1rem)) !important;
+  padding: 0.5rem 0.7rem !important;
+  gap: 0.45rem !important;
+  z-index: 98 !important;
+}
+.floating-bar.is-collapsed {
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+.floating-bar.is-collapsed > * {
+  min-width: 0;
+}
+.floating-bar.is-collapsed span,
+.floating-bar.is-collapsed strong,
+.floating-bar.is-collapsed .float-count,
+.floating-bar.is-collapsed button {
+  white-space: nowrap !important;
+}
+.floating-bar .btn {
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+}
+/* === /TM-FS-MOBILE-FIX-V1 === */
+</style>
 </head>
 <body>
   <div class="top-sticky-shell">
-    <div class="top-info-bar">Test Matik 6.7 | &copy;sebasmobil 2026 | AGPL v3.0</div>
+    <div class="top-info-bar">Test Matik 6.8 | &copy;sebasmobil 2026 | AGPL v3.0</div>
     <header class="app-header">
       <div class="header-top-row">
         <div class="brand">
@@ -6708,6 +6809,56 @@
   mo.observe(bar, { attributes: true, attributeFilter: ['class', 'style'] });
   window.addEventListener('resize', syncPad);
   apply();
+})();
+</script>
+
+<script id="tmFsFixScript">
+(function(){
+  function ensureFsBtn(){
+    var card = document.getElementById('canvasCard');
+    var exp = document.getElementById('expandCanvasBtn');
+    if (!card || !exp || document.getElementById('tmFsToolsBtn')) return;
+    var grp = exp.parentNode;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'tmFsToolsBtn';
+    btn.className = 'btn btn-sm';
+    btn.textContent = '🛠️ Araçlar';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', function(){
+      var collapsed = card.classList.toggle('tm-tools-collapsed');
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      btn.textContent = collapsed ? '🛠️ Araçlar' : '▴ Gizle';
+    });
+    grp.insertBefore(btn, exp);
+  }
+  function syncFsState(){
+    var card = document.getElementById('canvasCard');
+    if (!card) return;
+    var isFs = card.classList.contains('expanded-modal');
+    document.body.classList.toggle('tm-fs-open', isFs);
+    var btn = document.getElementById('tmFsToolsBtn');
+    if (isFs && !card.dataset.tmFsActive) {
+      card.dataset.tmFsActive = '1';
+      card.classList.add('tm-tools-collapsed');
+      if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.textContent = '🛠️ Araçlar'; }
+    } else if (!isFs && card.dataset.tmFsActive) {
+      delete card.dataset.tmFsActive;
+      card.classList.remove('tm-tools-collapsed');
+    }
+  }
+  function init(){
+    ensureFsBtn();
+    var card = document.getElementById('canvasCard');
+    if (!card || card.dataset.tmFsObs) return;
+    card.dataset.tmFsObs = '1';
+    var mo = new MutationObserver(syncFsState);
+    mo.observe(card, { attributes: true, attributeFilter: ['class'] });
+    syncFsState();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setTimeout(init, 250);
 })();
 </script>
 </body>

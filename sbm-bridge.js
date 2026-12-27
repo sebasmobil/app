@@ -1,5 +1,5 @@
 /*!
- * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.8) & Ortak Öğrenci Havuzu (SBM-POOL v1)
+ * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.9) & Ortak Öğrenci Havuzu (SBM-POOL v1)
  * Temel aydınlık/karanlık zemin paleti: Nöbet Çizelgesi standardı
  * Metin boyutu ölçeği: Ölçekler 6 kademeli standardı (xs..xxl: 0.85..1.32)
  * © sebasmobil — AGPL-3.0
@@ -1239,8 +1239,9 @@
     var st = document.createElement('style');
     st.id = 'sbmScrollFixCss';
     st.textContent =
-      'html,body{overscroll-behavior:none!important;scrollbar-width:none!important;-ms-overflow-style:none!important;}' +
-      'html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;background:transparent!important;}';
+      'html,body{overscroll-behavior:none!important;}' +
+      'html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important;}' +
+      'html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;background:transparent!important;}';
     (document.head || document.documentElement).appendChild(st);
   })();
   /* === /SBM-SCROLLBAR-FIX-V1 === */

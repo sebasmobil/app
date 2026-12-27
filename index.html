@@ -2351,7 +2351,7 @@ header:has(#palettePanel.open) {
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.41 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.42 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -3372,6 +3372,18 @@ function _neutralizeTopInset(doc) {
     el.setAttribute('style', _stripTopInset(el.getAttribute('style')));
   });
 }
+function _hideFrameScrollbar(d) {
+  try {
+    if (!d || d.getElementById('sbmScrollFixCss')) return;
+    var st = d.createElement('style');
+    st.id = 'sbmScrollFixCss';
+    st.textContent =
+      'html,body{overscroll-behavior:none!important;}' +
+      'html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important;}' +
+      'html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;background:transparent!important;}';
+    (d.head || d.documentElement).appendChild(st);
+  } catch (e) {}
+}
 function _prepFrame(fr) {
   let n = 0;
   const show = () => { fr.classList.add('ready'); };
@@ -3380,14 +3392,14 @@ function _prepFrame(fr) {
     try {
       const d = fr.contentDocument;
       if (d && d.documentElement && d.location.href !== 'about:blank' && d.readyState !== 'loading') {
-        _neutralizeTopInset(d); show(); return;
+        _neutralizeTopInset(d); _hideFrameScrollbar(d); show(); return;
       }
     } catch (e) { show(); return; }
     if (++n > 150) { show(); return; }
     setTimeout(tick, 20);
   };
   fr.addEventListener('load', () => {
-    try { _neutralizeTopInset(fr.contentDocument); } catch (e) {}
+    try { _neutralizeTopInset(fr.contentDocument); _hideFrameScrollbar(fr.contentDocument); } catch (e) {}
     show();
   });
   tick();

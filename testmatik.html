@@ -637,7 +637,7 @@
       display: flex;
     }
 
-    /* ── Test Matik 6.8: Collapsible & compact floating selection bar ── */
+    /* ── Test Matik 6.9: Collapsible & compact floating selection bar ── */
     .float-toggle-btn {
       padding: 0.28rem 0.55rem;
       font-size: 0.78rem;
@@ -1903,7 +1903,7 @@
 <!-- SBM-THEME:END -->
 
 <style id="tmFsFixCss">
-/* === TM-FS-MOBILE-FIX-V1 === */
+/* === TM-FS-MOBILE-FIX-V2 === */
 body.tm-fs-open {
   overflow: hidden !important;
   overscroll-behavior: none !important;
@@ -1917,7 +1917,7 @@ body.tm-fs-open {
   z-index: 95 !important;
   border-radius: 0 !important;
   margin: 0 !important;
-  padding: calc(env(safe-area-inset-top, 0px) + 0.45rem) 0.5rem calc(env(safe-area-inset-bottom, 0px) + 0.45rem) 0.5rem !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.4rem) 0.45rem calc(env(safe-area-inset-bottom, 0px) + 0.4rem) 0.45rem !important;
   width: 100vw !important;
   height: 100dvh !important;
   max-height: 100dvh !important;
@@ -1936,32 +1936,34 @@ body.tm-fs-open {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
-  gap: 0.45rem !important;
-  max-height: 44dvh !important;
+  gap: 0.4rem !important;
+  max-height: 40dvh !important;
   overflow-y: auto !important;
   overscroll-behavior: contain !important;
-  padding: 0.4rem !important;
-  margin-bottom: 0.4rem !important;
+  padding: 0.35rem !important;
+  margin-bottom: 0.35rem !important;
+  box-sizing: border-box !important;
 }
 .canvas-card.expanded-modal .canvas-toolbar > .toolbar-group:nth-child(2) {
   order: -1;
   display: flex !important;
-  flex-wrap: nowrap !important;
+  flex-wrap: wrap !important;
   align-items: center !important;
-  justify-content: space-between !important;
+  justify-content: center !important;
   gap: 0.3rem !important;
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 .canvas-card.expanded-modal .canvas-toolbar > .toolbar-group:nth-child(2) .btn {
   white-space: nowrap !important;
   flex: 0 0 auto !important;
-  padding: 0.35rem 0.55rem !important;
+  padding: 0.32rem 0.52rem !important;
+  font-size: 0.85em !important;
 }
 .canvas-card.expanded-modal.tm-tools-collapsed .canvas-toolbar {
   max-height: none !important;
   overflow: visible !important;
-  padding: 0.3rem 0.35rem !important;
+  padding: 0.28rem 0.3rem !important;
 }
 .canvas-card.expanded-modal.tm-tools-collapsed .canvas-toolbar > .toolbar-group:nth-child(1),
 .canvas-card.expanded-modal.tm-tools-collapsed .canvas-toolbar > .toolbar-group:nth-child(3) {
@@ -1973,20 +1975,37 @@ body.tm-fs-open {
   max-height: none !important;
   overflow: auto !important;
   -webkit-overflow-scrolling: touch !important;
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.6rem) !important;
+  padding-bottom: var(--tm-fs-pad, calc(env(safe-area-inset-bottom, 0px) + 5.5rem)) !important;
+  box-sizing: border-box !important;
 }
-/* Alt seçili soru çubuğunda "1 soru seçili" metninin dikey kırılmasını önle */
+/* Alt seçili soru çubuğu: taşma yok, açıkken kompakt kaydırılabilir */
 .floating-bar {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.55rem) !important;
-  width: min(620px, calc(100vw - 1rem)) !important;
-  padding: 0.5rem 0.7rem !important;
-  gap: 0.45rem !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.45rem) !important;
+  width: min(620px, calc(100vw - 0.9rem)) !important;
+  max-height: 36dvh !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  padding: 0.45rem 0.65rem !important;
+  gap: 0.38rem !important;
   z-index: 98 !important;
+  box-sizing: border-box !important;
 }
 .floating-bar.is-collapsed {
   flex-wrap: nowrap !important;
   align-items: center !important;
   justify-content: space-between !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.floating-bar:not(.is-collapsed) {
+  flex-wrap: wrap !important;
+  align-items: center !important;
+}
+.floating-bar:not(.is-collapsed) > * {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
 }
 .floating-bar.is-collapsed > * {
   min-width: 0;
@@ -2001,12 +2020,12 @@ body.tm-fs-open {
   white-space: nowrap !important;
   flex: 0 0 auto !important;
 }
-/* === /TM-FS-MOBILE-FIX-V1 === */
+/* === /TM-FS-MOBILE-FIX-V2 === */
 </style>
 </head>
 <body>
   <div class="top-sticky-shell">
-    <div class="top-info-bar">Test Matik 6.8 | &copy;sebasmobil 2026 | AGPL v3.0</div>
+    <div class="top-info-bar">Test Matik 6.9 | &copy;sebasmobil 2026 | AGPL v3.0</div>
     <header class="app-header">
       <div class="header-top-row">
         <div class="brand">
@@ -3998,7 +4017,7 @@ body.tm-fs-open {
         const expBtn = document.getElementById('expandCanvasBtn');
         expBtn.disabled = !hasPages;
         expBtn.classList.toggle('btn-primary', state.expanded);
-        expBtn.textContent = state.expanded ? 'Küçült (Kapat)' : 'Tam Ekran';
+        expBtn.textContent = state.expanded ? 'Küçült' : 'Tam Ekran';
         document.getElementById('canvasCard').classList.toggle('expanded-modal', state.expanded);
 
         document.getElementById('sensitivitySlider').disabled = !hasPages;
@@ -6832,6 +6851,17 @@ body.tm-fs-open {
     });
     grp.insertBefore(btn, exp);
   }
+  function syncBarPad(){
+    var card = document.getElementById('canvasCard');
+    var bar = document.querySelector('.floating-bar');
+    if (!card) return;
+    if (bar && bar.classList.contains('visible')) {
+      var h = Math.ceil(bar.getBoundingClientRect().height || 0);
+      card.style.setProperty('--tm-fs-pad', (h + 24) + 'px');
+    } else {
+      card.style.setProperty('--tm-fs-pad', '1rem');
+    }
+  }
   function syncFsState(){
     var card = document.getElementById('canvasCard');
     if (!card) return;
@@ -6846,14 +6876,23 @@ body.tm-fs-open {
       delete card.dataset.tmFsActive;
       card.classList.remove('tm-tools-collapsed');
     }
+    syncBarPad();
   }
   function init(){
     ensureFsBtn();
     var card = document.getElementById('canvasCard');
-    if (!card || card.dataset.tmFsObs) return;
-    card.dataset.tmFsObs = '1';
-    var mo = new MutationObserver(syncFsState);
-    mo.observe(card, { attributes: true, attributeFilter: ['class'] });
+    if (card && !card.dataset.tmFsObs) {
+      card.dataset.tmFsObs = '1';
+      new MutationObserver(syncFsState).observe(card, { attributes: true, attributeFilter: ['class'] });
+    }
+    var bar = document.querySelector('.floating-bar');
+    if (bar && !bar.dataset.tmPadObs) {
+      bar.dataset.tmPadObs = '1';
+      new MutationObserver(syncBarPad).observe(bar, { attributes: true, attributeFilter: ['class'] });
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(syncBarPad).observe(bar);
+      }
+    }
     syncFsState();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

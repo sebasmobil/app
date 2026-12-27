@@ -28,7 +28,7 @@
   --danger-soft: rgba(239, 68, 68, 0.13);
   --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
   --radius: 16px;
-  --nav-h: 66px;
+  --nav-h: 58px;
 }
 html[data-theme="dark"] {
   --bg: #0b1120;
@@ -51,7 +51,7 @@ html, body {
   overscroll-behavior-y: none;
 }
 body {
-  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 22px);
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 6px);
 }
 /* Auto-zoom lock on iOS */
 input, textarea, select, button { font-family: inherit; }
@@ -76,7 +76,7 @@ textarea { resize: vertical; min-height: 76px; }
 .topbar {
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 7px) 12px 7px;
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -100,7 +100,7 @@ textarea { resize: vertical; min-height: 76px; }
 }
 .icon-btn:active { transform: scale(0.95); }
 
-.wrap { max-width: 680px; margin: 0 auto; padding: 12px 14px 0; }
+.wrap { max-width: 680px; margin: 0 auto; padding: 10px 12px 0; }
 .view { display: none; }
 .view.active { display: block; }
 
@@ -108,8 +108,8 @@ textarea { resize: vertical; min-height: 76px; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 14px;
-  margin-bottom: 12px;
+  padding: 12px 13px;
+  margin-bottom: 10px;
   box-shadow: var(--shadow);
 }
 .card-hd {
@@ -130,16 +130,16 @@ html[data-theme="dark"] .badge.warn { color: #fbbf24; }
 
 /* Habit switcher pills */
 .habit-strip {
-  display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 8px;
   scrollbar-width: none;
 }
 .habit-strip::-webkit-scrollbar { display: none; }
 .h-pill {
   flex: none;
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 12px; border-radius: 999px;
+  padding: 6px 11px; border-radius: 999px;
   border: 1px solid var(--border); background: var(--surface);
-  color: var(--text2); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  color: var(--text2); font-size: 0.78rem; font-weight: 700; cursor: pointer;
 }
 .h-pill.active {
   background: var(--accent); border-color: var(--accent); color: #fff;
@@ -155,30 +155,145 @@ html[data-theme="dark"] .badge.warn { color: #fbbf24; }
   border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
 }
 .hero-top {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 6px;
 }
 .hero-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .hero-ico {
-  width: 46px; height: 46px; border-radius: 14px; flex: none;
+  width: 38px; height: 38px; border-radius: 11px; flex: none;
   background: var(--surface); border: 1px solid var(--border);
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.55rem; box-shadow: var(--shadow);
+  font-size: 1.25rem; box-shadow: var(--shadow);
 }
-.hero-name { font-weight: 900; font-size: 1.15rem; letter-spacing: -0.02em; line-height: 1.15; }
+.hero-name { font-weight: 900; font-size: 1.02rem; letter-spacing: -0.02em; line-height: 1.15; }
 .hero-since { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
+.hero-ring-wrap {
+  display: flex; align-items: center; justify-content: center;
+  margin: 2px 0 8px; position: relative;
+}
+.hero-ring-svg { width: 108px; height: 108px; transform: rotate(-90deg); display: block; }
+.hero-ring-bg { fill: none; stroke: var(--surface2); stroke-width: 9; }
+.hero-ring-fg {
+  fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round;
+  transition: stroke-dashoffset 0.45s ease;
+}
+.hero-ring-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; pointer-events: none;
+}
+.hero-ring-days {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900; font-size: 1.75rem; line-height: 1; color: var(--text);
+  letter-spacing: -0.03em;
+}
+.hero-ring-lbl {
+  font-size: 0.58rem; font-weight: 800; color: var(--accent);
+  text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px;
+}
+.hero-ring-ms {
+  font-size: 0.58rem; font-weight: 700; color: var(--muted); margin-top: 1px;
+}
+#heroContainer {
+  overflow: hidden;
+  border-radius: var(--radius);
+  touch-action: pan-y;
+  position: relative;
+}
+.habit-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.habit-track.dragging { transition: none; }
+.habit-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  padding: 0 1px;
+  transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.habit-track.dragging .habit-slide { transition: none; }
+.slide-dots {
+  display: flex; justify-content: center; gap: 6px;
+  margin: 2px 0 4px;
+}
+.slide-dot {
+  width: 6px; height: 6px; border-radius: 999px;
+  background: var(--border2); border: none; padding: 0; cursor: pointer;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.slide-dot.active { width: 18px; background: var(--accent); }
+/* Minimal stacked list view */
+.mini-list { display: flex; flex-direction: column; gap: 8px; }
+.mini-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 11px;
+  box-shadow: var(--shadow);
+}
+.mini-card.active {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+.mini-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.mini-id {
+  display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; cursor: pointer;
+}
+.mini-ico {
+  width: 34px; height: 34px; border-radius: 10px; flex: none;
+  background: var(--surface2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-size: 1.12rem;
+}
+.mini-name { font-weight: 800; font-size: 0.9rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-meta { font-size: 0.69rem; color: var(--muted); margin-top: 1px; }
+.mini-clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900; font-size: 0.94rem; color: var(--accent);
+  white-space: nowrap; text-align: right;
+}
+.mini-bar {
+  height: 4px; border-radius: 999px; background: var(--surface2);
+  overflow: hidden; margin: 7px 0 8px;
+}
+.mini-bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+.mini-actions {
+  display: grid; grid-template-columns: 1fr auto auto auto; gap: 5px; align-items: center;
+}
+.mini-btn {
+  padding: 6px 9px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text); font-size: 0.74rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.mini-btn:active { transform: scale(0.96); }
+.mini-btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mini-btn.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); color: #b45309; }
+html[data-theme="dark"] .mini-btn.warn { color: #fbbf24; }
+.mini-btn.danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 30%, transparent); color: var(--danger); }
+.hero-compact-pad { padding: 10px 12px; }
+.h-switch-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text2); font-size: 0.72rem; font-weight: 700; cursor: pointer;
+}
+.h-switch-btn:active { transform: scale(0.96); }
 .clock-grid {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .clock-box {
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: 13px; padding: 10px 4px; text-align: center;
+  border-radius: 11px; padding: 7px 3px; text-align: center;
 }
 .clock-num {
   font-variant-numeric: tabular-nums;
-  font-weight: 900; font-size: 1.45rem; line-height: 1.05; color: var(--accent);
+  font-weight: 900; font-size: 1.22rem; line-height: 1.05; color: var(--accent);
 }
 .clock-lbl { font-size: 0.66rem; font-weight: 700; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
 
@@ -192,17 +307,17 @@ html[data-theme="dark"] .badge.warn { color: #fbbf24; }
 }
 .stat-box {
   background: var(--surface2); border: 1px solid var(--border);
-  border-radius: 12px; padding: 9px 8px; text-align: center;
+  border-radius: 11px; padding: 7px 6px; text-align: center;
 }
-.stat-val { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 0.98rem; color: var(--text); }
+.stat-val { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 0.88rem; color: var(--text); }
 .stat-lbl { font-size: 0.67rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
 
 .action-row {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px;
 }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 11px 13px; border-radius: 12px;
+  padding: 9px 11px; border-radius: 11px;
   border: 1px solid var(--border); background: var(--surface2);
   color: var(--text); font-weight: 700; font-size: 0.86rem; cursor: pointer;
 }
@@ -218,8 +333,8 @@ html[data-theme="dark"] .btn.warn { color: #fbbf24; }
 .reason-box {
   border-left: 3px solid var(--accent);
   background: var(--surface2);
-  padding: 9px 11px; border-radius: 0 11px 11px 0;
-  font-size: 0.82rem; color: var(--text2); line-height: 1.4;
+  padding: 6px 9px; border-radius: 0 10px 10px 0;
+  font-size: 0.75rem; color: var(--text2); line-height: 1.3;
 }
 
 /* Breathing SOS */
@@ -339,13 +454,25 @@ html[data-theme="dark"] .heat-cell.urge { color: #fbbf24; }
 .modal-bg.open { display: flex; }
 @media (min-width: 560px) { .modal-bg { align-items: center; } }
 .modal {
-  width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto;
+  width: 100%; max-width: 480px; max-height: 86dvh;
+  display: flex; flex-direction: column; overflow: hidden;
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: 20px; padding: 16px;
+  border-radius: 20px; padding: 0;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
 }
 .modal-hd {
-  display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  flex: none;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px 11px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+#formBody, #confirmText {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  padding: 13px 16px;
 }
 .modal-title { font-weight: 900; font-size: 1rem; }
 .field { margin-bottom: 11px; }
@@ -371,7 +498,13 @@ html[data-theme="dark"] .heat-cell.urge { color: #fbbf24; }
 }
 .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-.modal-ft { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.modal-ft {
+  flex: none;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
 
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 14px);
@@ -387,7 +520,7 @@ html[data-theme="dark"] .heat-cell.urge { color: #fbbf24; }
 
 .sbm-ver {
   text-align: center; font-size: 0.68rem; color: var(--muted);
-  margin: 14px 0 4px; opacity: 0.78;
+  margin: 6px 0 0; opacity: 0.72;
 }
 </style>
 </head>
@@ -402,7 +535,7 @@ html[data-theme="dark"] .heat-cell.urge { color: #fbbf24; }
     </div>
   </div>
   <div class="tb-actions">
-    <button type="button" class="icon-btn" id="btnAddTop" title="Yeni alışkanlık ekle" aria-label="Yeni alışkanlık ekle">＋</button>
+    <button type="button" class="icon-btn" id="btnViewMode" title="Görünüm değiştir" aria-label="Görünüm değiştir">☰</button>
     <button type="button" class="icon-btn" id="btnTheme" title="Tema değiştir" aria-label="Tema değiştir">🌓</button>
   </div>
 </header>
@@ -419,7 +552,7 @@ html[data-theme="dark"] .heat-cell.urge { color: #fbbf24; }
       </div>
       <div id="otherHabitsList"></div>
     </div>
-    <div class="sbm-ver">v1.0 | ©sebasmobil 2026 | AGPL v3.0</div>
+    <div class="sbm-ver">v1.5 | ©sebasmobil 2026 | AGPL v3.0</div>
   </section>
 
   <!-- KRİZ -->
@@ -458,14 +591,16 @@ html[data-theme="dark"] .heat-cell.urge { color: #fbbf24; }
 
   <!-- GEÇMİŞ -->
   <section class="view" id="view-gecmis">
-    <div class="seg" id="segHist">
-      <button type="button" class="active" data-hf="all">Tümü</button>
-      <button type="button" data-hf="urge">✅ Kriz</button>
-      <button type="button" data-hf="slip">↺ Kayma</button>
-    </div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;">
-      <button type="button" class="btn sm" id="btnAddNote">📝 Not Ekle</button>
-      <button type="button" class="btn sm pri" id="btnAddUrgeHist">✅ Kriz Atlattım</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+      <select id="selHistFilter" style="width:auto;min-width:128px;padding:7px 11px;border-radius:10px;background:var(--surface);">
+        <option value="all">Tümü</option>
+        <option value="urge">✅ Kriz</option>
+        <option value="slip">↺ Kayma</option>
+      </select>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn sm" id="btnAddNote">📝 Not</button>
+        <button type="button" class="btn sm pri" id="btnAddUrgeHist">✅ Kriz</button>
+      </div>
     </div>
     <div class="card">
       <div id="histList"></div>
@@ -542,6 +677,7 @@ html[data-theme="dark"] .heat-cell.urge { color: #fbbf24; }
   <div class="modal" style="max-width:380px;">
     <div class="modal-hd">
       <div class="modal-title" id="confirmTitle">Onayla</div>
+      <button type="button" class="icon-btn" style="width:32px;height:32px;" id="confirmClose">✕</button>
     </div>
     <div id="confirmText" style="font-size:0.86rem;color:var(--text2);line-height:1.45;"></div>
     <div class="modal-ft">
@@ -630,11 +766,12 @@ function loadState() {
         if (!p.activeId || !p.habits.some(h => h.id === p.activeId)) {
           p.activeId = p.habits[0] ? p.habits[0].id : null;
         }
+        if (p.viewMode !== 'list') p.viewMode = 'card';
         return p;
       }
     }
   } catch (e) {}
-  return { activeId: null, habits: [] };
+  return { activeId: null, viewMode: 'card', habits: [] };
 }
 
 let state = loadState();
@@ -906,23 +1043,158 @@ function openNoteModal(h) {
 }
 
 function updateLiveClock() {
+  state.habits.forEach(h => {
+    const sec = streakSec(h);
+    const d = Math.floor(sec / 86400);
+    const hr = Math.floor((sec % 86400) / 3600);
+    const mn = Math.floor((sec % 3600) / 60);
+    const sc = sec % 60;
+    const daysFrac = sec / 86400;
+    const q = sel => document.querySelector(`[data-slide-id="${h.id}"] ${sel}`);
+    const rD = q('.js-rdays'), nD = q('.js-cdays'), nH = q('.js-chours'), nM = q('.js-cmins'), nS = q('.js-csecs');
+    if (rD) rD.textContent = d;
+    if (nD) nD.textContent = d;
+    if (nH) nH.textContent = String(hr).padStart(2, '0');
+    if (nM) nM.textContent = String(mn).padStart(2, '0');
+    if (nS) nS.textContent = String(sc).padStart(2, '0');
+    const moneyEl = q('.js-cmoney'), timeEl = q('.js-ctime');
+    if (moneyEl) moneyEl.textContent = fmtMoney(daysFrac * (h.dailyCost || 0));
+    if (timeEl) timeEl.textContent = fmtMins(daysFrac * (h.dailyMins || 0));
+    const mClk = document.querySelector(`[data-mini-id="${h.id}"] .js-mclock`);
+    if (mClk) {
+      const hh = String(hr).padStart(2,'0'), mm = String(mn).padStart(2,'0'), ss = String(sc).padStart(2,'0');
+      mClk.textContent = d > 0 ? `${d}g ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
+    }
+    const mMeta = document.querySelector(`[data-mini-id="${h.id}"] .js-mmeta`);
+    if (mMeta) {
+      const uc = h.logs.filter(l => l.type === 'urge').length;
+      mMeta.textContent = `${fmtMoney(daysFrac * (h.dailyCost || 0))} • ${uc} kriz`;
+    }
+  });
+}
+
+function applyTrackPosition(activeIdx, dragPx, containerW) {
+  const track = $('habitTrack');
+  if (!track) return;
+  const n = state.habits.length;
+  if (!n) return;
+  const w = Math.max(1, containerW || ($('heroContainer') ? $('heroContainer').clientWidth : 360));
+  const pctDrag = (dragPx / w) * 100;
+  track.style.transform = `translate3d(${-(activeIdx * 100) + pctDrag}%, 0, 0)`;
+
+  const progress = activeIdx - (dragPx / w);
+  const slides = track.querySelectorAll('.habit-slide');
+  slides.forEach((sl, i) => {
+    const dist = Math.min(1, Math.abs(i - progress));
+    const op = 1 - dist * 0.88;
+    const sc = 1 - dist * 0.045;
+    sl.style.opacity = op.toFixed(3);
+    sl.style.transform = `scale(${sc.toFixed(3)})`;
+  });
+}
+
+function updateActiveChrome() {
   const h = activeHabit();
   if (!h) return;
-  const sec = streakSec(h);
-  const d = Math.floor(sec / 86400);
-  const hr = Math.floor((sec % 86400) / 3600);
-  const mn = Math.floor((sec % 3600) / 60);
-  const sc = sec % 60;
-  const nD = $('cDays'), nH = $('cHours'), nM = $('cMins'), nS = $('cSecs');
-  if (nD) nD.textContent = d;
-  if (nH) nH.textContent = String(hr).padStart(2, '0');
-  if (nM) nM.textContent = String(mn).padStart(2, '0');
-  if (nS) nS.textContent = String(sc).padStart(2, '0');
+  document.querySelectorAll('#habitStrip .h-pill[data-hid]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.hid === h.id);
+  });
+  const actPill = document.querySelector('#habitStrip .h-pill.active');
+  if (actPill && actPill.scrollIntoView) {
+    try { actPill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+  }
+  document.querySelectorAll('#slideDots .slide-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', state.habits[i] && state.habits[i].id === h.id);
+  });
+  $('tbSub').textContent = state.habits.length > 1 ? `${state.habits.length} aktif takip • sağa/sola kaydır` : fmtDurShort(streakSec(h)) + ' temiz';
+}
 
-  const moneyEl = $('cMoney'), timeEl = $('cTime');
+function switchHabit(targetId) {
+  const newIdx = state.habits.findIndex(x => x.id === targetId);
+  if (newIdx < 0) return;
+  state.activeId = targetId;
+  saveState();
+  const track = $('habitTrack');
+  if (track && track.querySelectorAll('.habit-slide').length === state.habits.length) {
+    track.classList.remove('dragging');
+    applyTrackPosition(newIdx, 0, $('heroContainer') ? $('heroContainer').clientWidth : 360);
+    updateActiveChrome();
+    // Refresh other tabs silently so Geçmiş/İstatistik/Kriz match active habit
+    try { renderKriz(); } catch (e) {}
+    try { renderGecmis(); } catch (e) {}
+    try { renderIstat(); } catch (e) {}
+  } else {
+    renderAll();
+  }
+}
+
+function buildHabitSlideHTML(h) {
+  const sec = streakSec(h);
+  const daysInt = Math.floor(sec / 86400);
+  const hr = String(Math.floor((sec % 86400) / 3600)).padStart(2, '0');
+  const mn = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+  const sc = String(sec % 60).padStart(2, '0');
   const daysFrac = sec / 86400;
-  if (moneyEl) moneyEl.textContent = fmtMoney(daysFrac * (h.dailyCost || 0));
-  if (timeEl) timeEl.textContent = fmtMins(daysFrac * (h.dailyMins || 0));
+  const urgeCount = h.logs.filter(l => l.type === 'urge').length;
+  const msList = milestonesFor(h);
+  const nextMs = msList.find(m => m.sec > sec) || msList[msList.length - 1];
+  const prevMsSec = [...msList].reverse().find(m => m.sec <= sec)?.sec || 0;
+  const pct = nextMs.sec > prevMsSec ? Math.min(100, Math.round(((sec - prevMsSec) / (nextMs.sec - prevMsSec)) * 100)) : 100;
+  const allDone = sec >= msList[msList.length - 1].sec;
+  const circ = 2 * Math.PI * 45;
+  const dashOff = (circ * (1 - pct / 100)).toFixed(1);
+
+  return `
+    <div class="habit-slide" data-slide-id="${esc(h.id)}">
+      <div class="card hero hero-compact-pad" style="margin-bottom:6px;">
+        <div class="hero-top">
+          <div class="hero-id">
+            <div class="hero-ico">${esc(h.ico)}</div>
+            <div style="min-width:0;">
+              <div class="hero-name">${esc(h.name)}</div>
+              <div class="hero-since">${fmtDateTime(h.startedAt)}</div>
+            </div>
+          </div>
+          <button type="button" class="btn sm js-edit-h" data-hid="${esc(h.id)}">✏️</button>
+        </div>
+
+        <div class="hero-ring-wrap">
+          <svg class="hero-ring-svg" viewBox="0 0 108 108" aria-hidden="true">
+            <circle class="hero-ring-bg" cx="54" cy="54" r="45"></circle>
+            <circle class="hero-ring-fg" cx="54" cy="54" r="45" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff}"></circle>
+          </svg>
+          <div class="hero-ring-center">
+            <div class="hero-ring-days js-rdays">${daysInt}</div>
+            <div class="hero-ring-lbl">GÜN TEMİZ</div>
+            <div class="hero-ring-ms">${allDone ? '🏅 Tamam' : `${esc(nextMs.label)} • %${pct}`}</div>
+          </div>
+        </div>
+
+        <div class="clock-grid">
+          <div class="clock-box"><div class="clock-num js-cdays">${daysInt}</div><div class="clock-lbl">Gün</div></div>
+          <div class="clock-box"><div class="clock-num js-chours">${hr}</div><div class="clock-lbl">Saat</div></div>
+          <div class="clock-box"><div class="clock-num js-cmins">${mn}</div><div class="clock-lbl">Dk</div></div>
+          <div class="clock-box"><div class="clock-num js-csecs">${sc}</div><div class="clock-lbl">Sn</div></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-val js-cmoney">${fmtMoney(daysFrac * h.dailyCost)}</div><div class="stat-lbl">Tasarruf</div></div>
+          <div class="stat-box"><div class="stat-val js-ctime">${fmtMins(daysFrac * h.dailyMins)}</div><div class="stat-lbl">Kazanılan</div></div>
+          <div class="stat-box"><div class="stat-val">${urgeCount}</div><div class="stat-lbl">Kriz Geçti</div></div>
+        </div>
+
+        ${h.reason ? `<div class="reason-box" style="margin-top:8px;"><b>💡</b> ${esc(h.reason)}</div>` : ''}
+
+        <div class="action-row">
+          <button type="button" class="btn pri js-urge-h" data-hid="${esc(h.id)}">✅ Kriz Atlattım</button>
+          <button type="button" class="btn warn js-sos-h">🛡️ Kriz Modu</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;">
+          <span style="font-size:0.68rem;color:var(--muted);">${state.habits.length > 1 ? '‹ Sağa / sola kaydır ›' : ''}</span>
+          <button type="button" class="btn sm danger js-slip-h" data-hid="${esc(h.id)}">↺ Kayma Oldu</button>
+        </div>
+      </div>
+    </div>`;
 }
 
 function renderSayac() {
@@ -932,15 +1204,15 @@ function renderSayac() {
   const h = activeHabit();
 
   if (!state.habits.length) {
-    strip.innerHTML = '';
+    if (strip) strip.innerHTML = '';
     otherCard.hidden = true;
     $('tbSub').textContent = 'Henüz takip eklenmedi';
     hc.innerHTML = `
-      <div class="card empty" style="padding:28px 16px;">
-        <div style="font-size:2.3rem;margin-bottom:8px;">🌱</div>
-        <div style="font-weight:900;font-size:1.05rem;color:var(--text);margin-bottom:6px;">İlk hedefini seç, hemen başla</div>
-        <div style="margin-bottom:14px;">Sigara, şeker, sosyal medya, kafein veya istediğin herhangi bir alışkanlıktan uzak durma takibini saniyeler içinde kur.</div>
-        <div class="preset-grid" style="margin-bottom:12px;">
+      <div class="card empty" style="padding:22px 14px;">
+        <div style="font-size:2.1rem;margin-bottom:6px;">🌱</div>
+        <div style="font-weight:900;font-size:1.02rem;color:var(--text);margin-bottom:5px;">İlk hedefini seç, hemen başla</div>
+        <div style="margin-bottom:12px;">Sigara, şeker, sosyal medya, kafein veya istediğin herhangi bir alışkanlıktan uzak durma takibini saniyeler içinde kur.</div>
+        <div class="preset-grid" style="margin-bottom:10px;">
           ${PRESETS.slice(0, 4).map(p => `<button type="button" class="preset-btn" data-qadd="${p.key}"><span class="pi">${p.ico}</span><span>${esc(p.name)}</span></button>`).join('')}
         </div>
         <button type="button" class="btn pri full" id="btnFirstAdd">＋ Kendi Alışkanlığını Ekle</button>
@@ -956,95 +1228,88 @@ function renderSayac() {
     return;
   }
 
-  $('tbSub').textContent = `${state.habits.length} aktif takip`;
-  strip.innerHTML = state.habits.map(item =>
-    `<button type="button" class="h-pill ${item.id === h.id ? 'active' : ''}" data-hid="${item.id}">${esc(item.ico)} ${esc(item.name)}</button>`
-  ).join('') + `<button type="button" class="h-pill add" id="btnPillAdd">＋ Ekle</button>`;
-  strip.querySelectorAll('[data-hid]').forEach(btn => btn.onclick = () => {
-    state.activeId = btn.dataset.hid; saveState(); renderAll();
-  });
-  $('btnPillAdd').onclick = () => openHabitModal(null);
-
-  const sec = streakSec(h);
-  const daysFrac = sec / 86400;
-  const urgeCount = h.logs.filter(l => l.type === 'urge').length;
-  const msList = milestonesFor(h);
-  const nextMs = msList.find(m => m.sec > sec) || msList[msList.length - 1];
-  const prevMsSec = [...msList].reverse().find(m => m.sec <= sec)?.sec || 0;
-  const pct = nextMs.sec > prevMsSec ? Math.min(100, Math.round(((sec - prevMsSec) / (nextMs.sec - prevMsSec)) * 100)) : 100;
-  const allDone = sec >= msList[msList.length - 1].sec;
-
-  hc.innerHTML = `
-    <div class="card hero">
-      <div class="hero-top">
-        <div class="hero-id">
-          <div class="hero-ico">${esc(h.ico)}</div>
-          <div style="min-width:0;">
-            <div class="hero-name">${esc(h.name)}</div>
-            <div class="hero-since">Başlangıç: ${fmtDateTime(h.startedAt)}</div>
-          </div>
-        </div>
-        <button type="button" class="btn sm" id="btnEditActive">✏️ Düzenle</button>
-      </div>
-
-      <div class="clock-grid">
-        <div class="clock-box"><div class="clock-num" id="cDays">0</div><div class="clock-lbl">Gün</div></div>
-        <div class="clock-box"><div class="clock-num" id="cHours">00</div><div class="clock-lbl">Saat</div></div>
-        <div class="clock-box"><div class="clock-num" id="cMins">00</div><div class="clock-lbl">Dk</div></div>
-        <div class="clock-box"><div class="clock-num" id="cSecs">00</div><div class="clock-lbl">Sn</div></div>
-      </div>
-
-      <div class="prog-wrap">
-        <div class="prog-hd">
-          <span>${allDone ? '🏅 Tüm hedefler tamam!' : 'Sonraki hedef: ' + esc(nextMs.label)}</span>
-          <span>%${pct}</span>
-        </div>
-        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-box"><div class="stat-val" id="cMoney">${fmtMoney(daysFrac * h.dailyCost)}</div><div class="stat-lbl">Tasarruf</div></div>
-        <div class="stat-box"><div class="stat-val" id="cTime">${fmtMins(daysFrac * h.dailyMins)}</div><div class="stat-lbl">Kazanılan Zaman</div></div>
-        <div class="stat-box"><div class="stat-val">${urgeCount}</div><div class="stat-lbl">Atlatılan Kriz</div></div>
-      </div>
-
-      ${h.reason ? `<div class="reason-box" style="margin-top:11px;"><b>💡 Sebebin:</b> ${esc(h.reason)}</div>` : ''}
-
-      <div class="action-row">
-        <button type="button" class="btn pri" id="btnUrgeHero">✅ Kriz Atlattım</button>
-        <button type="button" class="btn warn" id="btnSosHero">🛡️ Kriz Modu</button>
-      </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:8px;">
-        <button type="button" class="btn sm danger" id="btnSlipHero">↺ Kayma Oldu</button>
-      </div>
-    </div>`;
-
-  $('btnEditActive').onclick = () => openHabitModal(h);
-  $('btnUrgeHero').onclick = () => openUrgeModal(h);
-  $('btnSosHero').onclick = () => goTab('kriz');
-  $('btnSlipHero').onclick = () => openSlipModal(h);
-  updateLiveClock();
-
-  const others = state.habits.filter(x => x.id !== h.id);
-  if (others.length) {
-    otherCard.hidden = false;
-    $('otherCount').textContent = others.length;
-    $('otherHabitsList').innerHTML = others.map(o => `
-      <div class="list-item" style="cursor:pointer;" data-switch="${o.id}">
-        <div class="li-top">
-          <div>
-            <div class="li-title">${esc(o.ico)} ${esc(o.name)}</div>
-            <div class="li-meta">${fmtMoney((streakSec(o) / 86400) * o.dailyCost)} tasarruf • ${o.logs.filter(l => l.type === 'urge').length} kriz atlatıldı</div>
-          </div>
-          <span class="badge ok">${fmtDurShort(streakSec(o))}</span>
-        </div>
-      </div>`).join('');
-    $('otherHabitsList').querySelectorAll('[data-switch]').forEach(el => {
-      el.onclick = () => { state.activeId = el.dataset.switch; saveState(); renderAll(); };
-    });
-  } else {
-    otherCard.hidden = true;
+  const vmBtn = $('btnViewMode');
+  if (vmBtn) {
+    vmBtn.textContent = state.viewMode === 'list' ? '🃏' : '☰';
+    vmBtn.title = state.viewMode === 'list' ? 'Kart görünümü' : 'Liste görünümü';
   }
+
+  if (state.viewMode === 'list') {
+    if (strip) strip.innerHTML = '';
+    otherCard.hidden = true;
+    $('tbSub').textContent = `${state.habits.length} aktif takip • liste görünümü`;
+    hc.innerHTML = `<div class="mini-list">` + state.habits.map(item => {
+      const sec = streakSec(item);
+      const d = Math.floor(sec / 86400);
+      const hr = String(Math.floor((sec % 86400) / 3600)).padStart(2, '0');
+      const mn = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const sc = String(sec % 60).padStart(2, '0');
+      const daysFrac = sec / 86400;
+      const uc = item.logs.filter(l => l.type === 'urge').length;
+      const msList = milestonesFor(item);
+      const nextMs = msList.find(m => m.sec > sec) || msList[msList.length - 1];
+      const prevMsSec = [...msList].reverse().find(m => m.sec <= sec)?.sec || 0;
+      const pct = nextMs.sec > prevMsSec ? Math.min(100, Math.round(((sec - prevMsSec) / (nextMs.sec - prevMsSec)) * 100)) : 100;
+      return `
+        <div class="mini-card ${item.id === h.id ? 'active' : ''}" data-mini-id="${esc(item.id)}">
+          <div class="mini-top">
+            <div class="mini-id js-mini-open" data-hid="${esc(item.id)}">
+              <div class="mini-ico">${esc(item.ico)}</div>
+              <div style="min-width:0;">
+                <div class="mini-name">${esc(item.name)}</div>
+                <div class="mini-meta js-mmeta">${fmtMoney(daysFrac * (item.dailyCost || 0))} • ${uc} kriz</div>
+              </div>
+            </div>
+            <div class="mini-clock js-mclock">${d > 0 ? `${d}g ${hr}:${mn}:${sc}` : `${hr}:${mn}:${sc}`}</div>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+          <div class="mini-actions">
+            <button type="button" class="mini-btn pri js-m-urge" data-hid="${esc(item.id)}">✅ Kriz Atlattım</button>
+            <button type="button" class="mini-btn warn js-m-sos" data-hid="${esc(item.id)}" title="Kriz Modu">🛡️</button>
+            <button type="button" class="mini-btn danger js-m-slip" data-hid="${esc(item.id)}" title="Kayma Oldu">↺</button>
+            <button type="button" class="mini-btn js-m-edit" data-hid="${esc(item.id)}" title="Düzenle">✏️</button>
+          </div>
+        </div>`;
+    }).join('') + `<button type="button" class="btn full" style="border-style:dashed;color:var(--accent);border-color:var(--accent);padding:9px;" id="btnListAdd">＋ Yeni Alışkanlık Ekle</button></div>`;
+    const getH = id => state.habits.find(x => x.id === id) || h;
+    hc.querySelectorAll('.js-mini-open').forEach(el => el.onclick = () => {
+      state.activeId = el.dataset.hid;
+      state.viewMode = 'card';
+      saveState(); renderAll();
+    });
+    hc.querySelectorAll('.js-m-urge').forEach(el => el.onclick = () => { state.activeId = el.dataset.hid; saveState(); openUrgeModal(getH(el.dataset.hid)); });
+    hc.querySelectorAll('.js-m-sos').forEach(el => el.onclick = () => { state.activeId = el.dataset.hid; saveState(); goTab('kriz'); });
+    hc.querySelectorAll('.js-m-slip').forEach(el => el.onclick = () => { state.activeId = el.dataset.hid; saveState(); openSlipModal(getH(el.dataset.hid)); });
+    hc.querySelectorAll('.js-m-edit').forEach(el => el.onclick = () => openHabitModal(getH(el.dataset.hid)));
+    const la = $('btnListAdd'); if (la) la.onclick = () => openHabitModal(null);
+    return;
+  }
+
+  if (strip) {
+    strip.innerHTML = state.habits.map(item =>
+      `<button type="button" class="h-pill ${item.id === h.id ? 'active' : ''}" data-hid="${esc(item.id)}">${esc(item.ico)} ${esc(item.name)}</button>`
+    ).join('') + `<button type="button" class="h-pill add" id="btnPillAdd">＋ Ekle</button>`;
+    strip.querySelectorAll('[data-hid]').forEach(btn => btn.onclick = () => switchHabit(btn.dataset.hid));
+    const pa = $('btnPillAdd'); if (pa) pa.onclick = () => openHabitModal(null);
+  }
+
+  const activeIdx = Math.max(0, state.habits.findIndex(x => x.id === h.id));
+  const dotsHtml = state.habits.length > 1
+    ? `<div class="slide-dots" id="slideDots">${state.habits.map((it, i) => `<button type="button" class="slide-dot ${i === activeIdx ? 'active' : ''}" data-dot-id="${esc(it.id)}" aria-label="${esc(it.name)}"></button>`).join('')}</div>`
+    : '';
+
+  hc.innerHTML = `<div class="habit-track" id="habitTrack">${state.habits.map(buildHabitSlideHTML).join('')}</div>${dotsHtml}`;
+
+  const getH = id => state.habits.find(x => x.id === id) || h;
+  hc.querySelectorAll('.js-edit-h').forEach(b => b.onclick = () => openHabitModal(getH(b.dataset.hid)));
+  hc.querySelectorAll('.js-urge-h').forEach(b => b.onclick = () => openUrgeModal(getH(b.dataset.hid)));
+  hc.querySelectorAll('.js-sos-h').forEach(b => b.onclick = () => goTab('kriz'));
+  hc.querySelectorAll('.js-slip-h').forEach(b => b.onclick = () => openSlipModal(getH(b.dataset.hid)));
+  hc.querySelectorAll('.slide-dot').forEach(b => b.onclick = () => switchHabit(b.dataset.dotId));
+
+  applyTrackPosition(activeIdx, 0, hc.clientWidth || 360);
+  updateActiveChrome();
+  otherCard.hidden = true;
 }
 
 function renderKriz() {
@@ -1235,7 +1500,12 @@ $('btnTheme').onclick = () => {
   const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', cur);
 };
-$('btnAddTop').onclick = () => openHabitModal(null);
+$('btnViewMode').onclick = () => {
+  state.viewMode = state.viewMode === 'list' ? 'card' : 'list';
+  saveState();
+  renderAll();
+  toast(state.viewMode === 'list' ? '☰ Kompakt liste görünümü' : '🃏 Kart görünümü');
+};
 $('formClose').onclick = closeForm;
 $('formCancel').onclick = closeForm;
 $('formSave').onclick = () => {
@@ -1245,6 +1515,7 @@ $('formSave').onclick = () => {
 };
 $('formModal').onclick = e => { if (e.target === $('formModal')) closeForm(); };
 $('confirmNo').onclick = closeConfirm;
+$('confirmClose').onclick = closeConfirm;
 $('confirmYes').onclick = () => { const cb = confirmCb; closeConfirm(); if (cb) cb(); };
 $('confirmModal').onclick = e => { if (e.target === $('confirmModal')) closeConfirm(); };
 
@@ -1254,11 +1525,10 @@ $('btnResetTips').onclick = () => { tipDone.clear(); renderKriz(); };
 $('btnAddNote').onclick = () => openNoteModal(activeHabit());
 $('btnAddUrgeHist').onclick = () => openUrgeModal(activeHabit());
 
-document.querySelectorAll('#segHist button').forEach(btn => btn.onclick = () => {
-  histFilter = btn.dataset.hf;
-  document.querySelectorAll('#segHist button').forEach(b => b.classList.toggle('active', b === btn));
+$('selHistFilter').onchange = e => {
+  histFilter = e.target.value || 'all';
   renderGecmis();
-});
+};
 
 $('btnExport').onclick = () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -1285,6 +1555,68 @@ $('importFile').onchange = e => {
   r.readAsText(f);
   e.target.value = '';
 };
+
+// True 1:1 horizontal carousel swipe with simultaneous crossfade
+(function bindHabitSwipe() {
+  const hc = $('heroContainer');
+  if (!hc) return;
+  let sx = 0, sy = 0, dx = 0, dragging = false, lockedX = false, cw = 360, startIdx = 0;
+
+  hc.addEventListener('touchstart', e => {
+    if (state.habits.length < 2 || !e.touches || e.touches.length !== 1) return;
+    const track = $('habitTrack');
+    if (!track) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    dx = 0;
+    lockedX = false;
+    dragging = true;
+    cw = Math.max(1, hc.clientWidth || 360);
+    startIdx = Math.max(0, state.habits.findIndex(x => x.id === state.activeId));
+  }, { passive: true });
+
+  hc.addEventListener('touchmove', e => {
+    if (!dragging || !e.touches || e.touches.length !== 1) return;
+    const track = $('habitTrack');
+    if (!track) return;
+    const mx = e.touches[0].clientX - sx;
+    const my = e.touches[0].clientY - sy;
+    if (!lockedX) {
+      if (Math.abs(my) > Math.abs(mx) && Math.abs(my) > 8) { dragging = false; return; }
+      if (Math.abs(mx) > 8) {
+        lockedX = true;
+        track.classList.add('dragging');
+      } else return;
+    }
+    dx = mx;
+    // Gentle resistance at edges
+    if ((startIdx === 0 && dx > 0) || (startIdx === state.habits.length - 1 && dx < 0)) {
+      dx = mx * 0.28;
+    }
+    applyTrackPosition(startIdx, dx, cw);
+  }, { passive: true });
+
+  const endSwipe = () => {
+    if (!dragging) return;
+    dragging = false;
+    const track = $('habitTrack');
+    if (track) track.classList.remove('dragging');
+    if (!lockedX) return;
+    const threshold = Math.min(85, cw * 0.22);
+    let targetIdx = startIdx;
+    if (dx < -threshold && startIdx < state.habits.length - 1) targetIdx = startIdx + 1;
+    else if (dx > threshold && startIdx > 0) targetIdx = startIdx - 1;
+    const target = state.habits[targetIdx];
+    dx = 0; lockedX = false;
+    if (target && target.id !== state.activeId) {
+      switchHabit(target.id);
+    } else {
+      applyTrackPosition(startIdx, 0, cw);
+    }
+  };
+  hc.addEventListener('touchend', endSwipe, { passive: true });
+  hc.addEventListener('touchcancel', endSwipe, { passive: true });
+})();
 
 renderAll();
 setInterval(updateLiveClock, 1000);

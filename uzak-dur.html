@@ -257,9 +257,61 @@ html[data-theme="dark"] .badge.warn { color: #fbbf24; }
 .mini-meta { font-size: 0.69rem; color: var(--muted); margin-top: 1px; }
 .mini-clock {
   font-variant-numeric: tabular-nums;
-  font-weight: 900; font-size: 0.94rem; color: var(--accent);
-  white-space: nowrap; text-align: right;
+  font-weight: 900; font-size: 1.58rem; line-height: 1.05;
+  color: var(--accent); letter-spacing: -0.02em;
+  text-align: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 8px;
+  margin-top: 8px;
 }
+/* Grid view (2-col tiles with BIG clock) */
+.grid-list {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+}
+.grid-tile {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 15px; padding: 11px 10px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px;
+}
+.grid-tile.active { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.grid-tile-hd { display: flex; align-items: center; gap: 6px; cursor: pointer; min-width: 0; }
+.grid-tile-ico { font-size: 1.2rem; flex: none; }
+.grid-tile-name { font-weight: 800; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grid-tile-days {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900; font-size: 1.65rem; line-height: 1; color: var(--text); text-align: center;
+}
+.grid-tile-days small { font-size: 0.65rem; font-weight: 700; color: var(--muted); display: block; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+.grid-tile-clk {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900; font-size: 1.06rem; color: var(--accent); text-align: center;
+  background: var(--surface2); border-radius: 9px; padding: 5px 4px;
+}
+.grid-tile-btns { display: grid; grid-template-columns: 1fr auto auto; gap: 4px; margin-top: 2px; }
+
+/* Focus / Poster view (huge bold typography) */
+.focus-card {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 18%, var(--surface)), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+  border-radius: 20px; padding: 20px 14px 16px;
+  text-align: center; box-shadow: var(--shadow);
+}
+.focus-ico { font-size: 2.3rem; line-height: 1; margin-bottom: 4px; }
+.focus-name { font-weight: 900; font-size: 1.18rem; letter-spacing: -0.02em; }
+.focus-days {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900; font-size: 3.8rem; line-height: 1; color: var(--text);
+  letter-spacing: -0.04em; margin: 12px 0 2px;
+}
+.focus-days-lbl { font-size: 0.72rem; font-weight: 800; color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase; }
+.focus-hms {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900; font-size: 2.15rem; color: var(--accent);
+  letter-spacing: 0.02em; margin: 8px 0 12px;
+}
+.focus-stats { display: flex; justify-content: center; gap: 14px; font-size: 0.8rem; color: var(--text2); font-weight: 700; margin-bottom: 12px; flex-wrap: wrap; }
 .mini-bar {
   height: 4px; border-radius: 999px; background: var(--surface2);
   overflow: hidden; margin: 7px 0 8px;
@@ -590,7 +642,7 @@ input[type="range"].ud-range {
       </div>
       <div id="otherHabitsList"></div>
     </div>
-    <div class="sbm-ver">v1.9 | ©sebasmobil 2026 | AGPL v3.0</div>
+    <div class="sbm-ver">v1.11 | ©sebasmobil 2026 | AGPL v3.0</div>
   </section>
 
   <!-- KRİZ -->
@@ -804,7 +856,7 @@ function loadState() {
         if (!p.activeId || !p.habits.some(h => h.id === p.activeId)) {
           p.activeId = p.habits[0] ? p.habits[0].id : null;
         }
-        if (p.viewMode !== 'list') p.viewMode = 'card';
+        if (!['card','list','grid','focus'].includes(p.viewMode)) p.viewMode = 'card';
         if (p.theme !== 'light' && p.theme !== 'dark' && p.theme !== 'auto') p.theme = 'auto';
         if (!p.accent) p.accent = '#e11d48';
         if (!p.fontScale) p.fontScale = 100;
@@ -1112,6 +1164,17 @@ function updateLiveClock() {
       const uc = h.logs.filter(l => l.type === 'urge').length;
       mMeta.textContent = `${fmtMoney(daysFrac * (h.dailyCost || 0))} • ${uc} kriz`;
     }
+    const hh2 = String(hr).padStart(2,'0'), mm2 = String(mn).padStart(2,'0'), ss2 = String(sc).padStart(2,'0');
+    const gDays = document.querySelector(`[data-grid-id="${h.id}"] .js-gdays`);
+    if (gDays) gDays.innerHTML = `${d}<small>gün temiz</small>`;
+    const gClk = document.querySelector(`[data-grid-id="${h.id}"] .js-gclk`);
+    if (gClk) gClk.textContent = `${hh2}:${mm2}:${ss2}`;
+    const fDays = document.querySelector(`[data-focus-id="${h.id}"] .js-fdays`);
+    if (fDays) fDays.textContent = d;
+    const fHms = document.querySelector(`[data-focus-id="${h.id}"] .js-fhms`);
+    if (fHms) fHms.textContent = `${hh2}:${mm2}:${ss2}`;
+    const fMoney = document.querySelector(`[data-focus-id="${h.id}"] .js-fmoney`);
+    if (fMoney) fMoney.textContent = fmtMoney(daysFrac * (h.dailyCost || 0));
   });
 }
 
@@ -1273,7 +1336,7 @@ function renderSayac() {
   if (state.viewMode === 'list') {
     if (strip) strip.innerHTML = '';
     otherCard.hidden = true;
-    $('tbSub').textContent = `${state.habits.length} aktif takip • liste görünümü`;
+    $('tbSub').textContent = `${state.habits.length} aktif takip • liste`;
     hc.innerHTML = `<div class="mini-list">` + state.habits.map(item => {
       const sec = streakSec(item);
       const d = Math.floor(sec / 86400);
@@ -1291,33 +1354,118 @@ function renderSayac() {
           <div class="mini-top">
             <div class="mini-id js-mini-open" data-hid="${esc(item.id)}">
               <div class="mini-ico">${esc(item.ico)}</div>
-              <div style="min-width:0;">
+              <div style="min-width:0;flex:1;">
                 <div class="mini-name">${esc(item.name)}</div>
                 <div class="mini-meta js-mmeta">${fmtMoney(daysFrac * (item.dailyCost || 0))} • ${uc} kriz</div>
               </div>
             </div>
-            <div class="mini-clock js-mclock">${d > 0 ? `${d}g ${hr}:${mn}:${sc}` : `${hr}:${mn}:${sc}`}</div>
+            <button type="button" class="mini-btn js-m-edit" data-hid="${esc(item.id)}" title="Düzenle">✏️</button>
           </div>
+          <div class="mini-clock js-mclock">${d > 0 ? `${d}g ${hr}:${mn}:${sc}` : `${hr}:${mn}:${sc}`}</div>
           <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
           <div class="mini-actions">
             <button type="button" class="mini-btn pri js-m-urge" data-hid="${esc(item.id)}">✅ Kriz Atlattım</button>
             <button type="button" class="mini-btn warn js-m-sos" data-hid="${esc(item.id)}" title="Kriz Modu">🛡️</button>
             <button type="button" class="mini-btn danger js-m-slip" data-hid="${esc(item.id)}" title="Kayma Oldu">↺</button>
-            <button type="button" class="mini-btn js-m-edit" data-hid="${esc(item.id)}" title="Düzenle">✏️</button>
           </div>
         </div>`;
     }).join('') + `<button type="button" class="btn full" style="border-style:dashed;color:var(--accent);border-color:var(--accent);padding:9px;" id="btnListAdd">＋ Yeni Alışkanlık Ekle</button></div>`;
     const getH = id => state.habits.find(x => x.id === id) || h;
-    hc.querySelectorAll('.js-mini-open').forEach(el => el.onclick = () => {
-      state.activeId = el.dataset.hid;
-      state.viewMode = 'card';
-      saveState(); renderAll();
-    });
+    hc.querySelectorAll('.js-mini-open').forEach(el => el.onclick = () => { state.activeId = el.dataset.hid; saveState(); renderAll(); });
     hc.querySelectorAll('.js-m-urge').forEach(el => el.onclick = () => { state.activeId = el.dataset.hid; saveState(); openUrgeModal(getH(el.dataset.hid)); });
     hc.querySelectorAll('.js-m-sos').forEach(el => el.onclick = () => { state.activeId = el.dataset.hid; saveState(); goTab('kriz'); });
     hc.querySelectorAll('.js-m-slip').forEach(el => el.onclick = () => { state.activeId = el.dataset.hid; saveState(); openSlipModal(getH(el.dataset.hid)); });
     hc.querySelectorAll('.js-m-edit').forEach(el => el.onclick = () => openHabitModal(getH(el.dataset.hid)));
     const la = $('btnListAdd'); if (la) la.onclick = () => openHabitModal(null);
+    return;
+  }
+
+  if (state.viewMode === 'grid') {
+    if (strip) strip.innerHTML = '';
+    otherCard.hidden = true;
+    $('tbSub').textContent = `${state.habits.length} aktif takip • ızgara`;
+    hc.innerHTML = `<div class="grid-list">` + state.habits.map(item => {
+      const sec = streakSec(item);
+      const d = Math.floor(sec / 86400);
+      const hr = String(Math.floor((sec % 86400) / 3600)).padStart(2, '0');
+      const mn = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const sc = String(sec % 60).padStart(2, '0');
+      const msList = milestonesFor(item);
+      const nextMs = msList.find(m => m.sec > sec) || msList[msList.length - 1];
+      const prevMsSec = [...msList].reverse().find(m => m.sec <= sec)?.sec || 0;
+      const pct = nextMs.sec > prevMsSec ? Math.min(100, Math.round(((sec - prevMsSec) / (nextMs.sec - prevMsSec)) * 100)) : 100;
+      return `
+        <div class="grid-tile ${item.id === h.id ? 'active' : ''}" data-grid-id="${esc(item.id)}">
+          <div class="grid-tile-hd js-g-sel" data-hid="${esc(item.id)}">
+            <span class="grid-tile-ico">${esc(item.ico)}</span>
+            <span class="grid-tile-name">${esc(item.name)}</span>
+          </div>
+          <div class="grid-tile-days js-gdays">${d}<small>gün temiz</small></div>
+          <div class="grid-tile-clk js-gclk">${hr}:${mn}:${sc}</div>
+          <div class="mini-bar" style="margin:2px 0;"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+          <div class="grid-tile-btns">
+            <button type="button" class="mini-btn pri js-g-urge" data-hid="${esc(item.id)}">✅</button>
+            <button type="button" class="mini-btn danger js-g-slip" data-hid="${esc(item.id)}">↺</button>
+            <button type="button" class="mini-btn js-g-edit" data-hid="${esc(item.id)}">✏️</button>
+          </div>
+        </div>`;
+    }).join('') + `</div><button type="button" class="btn full" style="margin-top:9px;border-style:dashed;color:var(--accent);border-color:var(--accent);padding:9px;" id="btnGridAdd">＋ Yeni Alışkanlık Ekle</button>`;
+    const getH = id => state.habits.find(x => x.id === id) || h;
+    hc.querySelectorAll('.js-g-sel').forEach(el => el.onclick = () => { state.activeId = el.dataset.hid; saveState(); renderAll(); });
+    hc.querySelectorAll('.js-g-urge').forEach(el => el.onclick = () => { state.activeId = el.dataset.hid; saveState(); openUrgeModal(getH(el.dataset.hid)); });
+    hc.querySelectorAll('.js-g-slip').forEach(el => el.onclick = () => { state.activeId = el.dataset.hid; saveState(); openSlipModal(getH(el.dataset.hid)); });
+    hc.querySelectorAll('.js-g-edit').forEach(el => el.onclick = () => openHabitModal(getH(el.dataset.hid)));
+    const ga = $('btnGridAdd'); if (ga) ga.onclick = () => openHabitModal(null);
+    return;
+  }
+
+  if (state.viewMode === 'focus') {
+    otherCard.hidden = true;
+    $('tbSub').textContent = state.habits.length > 1 ? `${state.habits.length} aktif takip • odak` : 'Odak görünümü';
+    if (strip) {
+      strip.innerHTML = state.habits.map(item =>
+        `<button type="button" class="h-pill ${item.id === h.id ? 'active' : ''}" data-hid="${esc(item.id)}">${esc(item.ico)} ${esc(item.name)}</button>`
+      ).join('') + `<button type="button" class="h-pill add" id="btnPillAdd">＋ Ekle</button>`;
+      strip.querySelectorAll('[data-hid]').forEach(btn => btn.onclick = () => { state.activeId = btn.dataset.hid; saveState(); renderAll(); });
+      const pa = $('btnPillAdd'); if (pa) pa.onclick = () => openHabitModal(null);
+    }
+    const sec = streakSec(h);
+    const d = Math.floor(sec / 86400);
+    const hr = String(Math.floor((sec % 86400) / 3600)).padStart(2, '0');
+    const mn = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    const sc = String(sec % 60).padStart(2, '0');
+    const daysFrac = sec / 86400;
+    const uc = h.logs.filter(l => l.type === 'urge').length;
+    const msList = milestonesFor(h);
+    const nextMs = msList.find(m => m.sec > sec) || msList[msList.length - 1];
+    const prevMsSec = [...msList].reverse().find(m => m.sec <= sec)?.sec || 0;
+    const pct = nextMs.sec > prevMsSec ? Math.min(100, Math.round(((sec - prevMsSec) / (nextMs.sec - prevMsSec)) * 100)) : 100;
+    hc.innerHTML = `
+      <div class="focus-card" data-focus-id="${esc(h.id)}">
+        <div class="focus-ico">${esc(h.ico)}</div>
+        <div class="focus-name">${esc(h.name)}</div>
+        <div class="focus-days js-fdays">${d}</div>
+        <div class="focus-days-lbl">GÜN TEMİZ</div>
+        <div class="focus-hms js-fhms">${hr}:${mn}:${sc}</div>
+        <div class="prog-bar" style="margin:0 6px 10px;"><div class="prog-fill" style="width:${pct}%"></div></div>
+        <div class="focus-stats">
+          <span>💰 <b class="js-fmoney">${fmtMoney(daysFrac * h.dailyCost)}</b></span>
+          <span>✅ <b>${uc}</b> kriz</span>
+          <span>🎯 ${esc(nextMs.label)} (%${pct})</span>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn pri" id="btnFocusUrge">✅ Kriz Atlattım</button>
+          <button type="button" class="btn warn" id="btnFocusSos">🛡️ Kriz Modu</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;">
+          <button type="button" class="btn sm" id="btnFocusEdit">✏️ Düzenle</button>
+          <button type="button" class="btn sm danger" id="btnFocusSlip">↺ Kayma Oldu</button>
+        </div>
+      </div>`;
+    $('btnFocusUrge').onclick = () => openUrgeModal(h);
+    $('btnFocusSos').onclick = () => goTab('kriz');
+    $('btnFocusEdit').onclick = () => openHabitModal(h);
+    $('btnFocusSlip').onclick = () => openSlipModal(h);
     return;
   }
 
@@ -1560,15 +1708,17 @@ function applyAppearance() {
 function openSettingsModal() {
   $('formModal').classList.add('as-popover');
   const curTheme = (state.theme === 'light' || state.theme === 'dark') ? state.theme : 'auto';
-  const curView = state.viewMode === 'list' ? 'list' : 'card';
+  const curView = ['card','list','grid','focus'].includes(state.viewMode) ? state.viewMode : 'card';
   const curAcc = state.accent || '#e11d48';
   const curScale = Math.max(85, Math.min(125, Number(state.fontScale) || 100));
   openForm('⚙️ Ayarlar ve Görünüm', `
     <div class="field">
       <label>Görünüm</label>
-      <div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:0;" id="stViewSeg">
-        <button type="button" class="${curView === 'card' ? 'active' : ''}" data-vw="card">🃏 Kart (Kaydırmalı)</button>
-        <button type="button" class="${curView === 'list' ? 'active' : ''}" data-vw="list">☰ Kompakt Liste</button>
+      <div class="seg" style="grid-template-columns:1fr 1fr;gap:6px;margin-bottom:0;" id="stViewSeg">
+        <button type="button" class="${curView === 'card' ? 'active' : ''}" data-vw="card">🃏 Kart</button>
+        <button type="button" class="${curView === 'list' ? 'active' : ''}" data-vw="list">☰ Liste</button>
+        <button type="button" class="${curView === 'grid' ? 'active' : ''}" data-vw="grid">▦ Izgara</button>
+        <button type="button" class="${curView === 'focus' ? 'active' : ''}" data-vw="focus">🎯 Odak</button>
       </div>
     </div>
     <div class="field">

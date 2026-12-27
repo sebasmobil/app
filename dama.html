@@ -356,7 +356,7 @@ body[data-theme="dark"] .btn-bad { background: rgba(127,29,29,.45); color: #fca5
   </nav>
 </div>
 
-<footer class="sbm-footer">v1.8 | ©sebasmobil 2026 | AGPL v3.0</footer>
+<footer class="sbm-footer">v1.9 | ©sebasmobil 2026 | AGPL v3.0</footer>
 
 <!-- SETTINGS MODAL -->
 <div class="modal-bg hidden" id="modalSettings">
@@ -547,10 +547,38 @@ window.addEventListener('storage', e => {
 
 /* === SOUND === */
 let actx = null;
+function unlockAudio() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!actx || actx.state === 'closed') actx = new AC();
+    if (actx.state === 'suspended' || actx.state === 'interrupted') {
+      const p = actx.resume();
+      if (p && p.catch) p.catch(() => {});
+    }
+    if (actx.state === 'running') return actx;
+    // iOS sessiz buffer ile uyandırma
+    try {
+      const b = actx.createBuffer(1, 1, 22050);
+      const src = actx.createBufferSource();
+      src.buffer = b;
+      src.connect(actx.destination);
+      src.start(0);
+    } catch (e) {}
+    return actx;
+  } catch (e) { return null; }
+}
+['visibilitychange', 'pageshow', 'focus', 'pointerdown', 'touchstart', 'click'].forEach(ev => {
+  const fn = () => {
+    if (ev === 'visibilitychange' && document.hidden) return;
+    if (actx && actx.state !== 'running') unlockAudio();
+  };
+  (ev === 'visibilitychange' ? document : window).addEventListener(ev, fn, { passive: true });
+});
 function playSfx(kind) {
   if (!prefs.sound) return;
   try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!unlockAudio() || !actx) return;
     const now = actx.currentTime;
     const o = actx.createOscillator(), g = actx.createGain();
     if (kind === 'capture') {

@@ -389,8 +389,8 @@ body[data-theme="dark"] .btn-bad { background: rgba(127,29,29,.45); color: #fca5
       <div class="set-grp-t">⚖️ Kurallar &amp; Yardımcılar</div>
       <div class="sec-lbl">Hamle İpuçları</div>
       <div class="chip-row" id="hintChips">
-        <button class="chip active" data-hint="on">👁️ Açık</button>
-        <button class="chip" data-hint="off">🙈 Kapalı</button>
+        <button class="chip" data-hint="on">👁️ Açık</button>
+        <button class="chip active" data-hint="off">🙈 Kapalı</button>
       </div>
       <div class="sec-lbl">En Çok Taş Alma</div>
       <div class="chip-row" id="ruleChips">
@@ -401,6 +401,14 @@ body[data-theme="dark"] .btn-bad { background: rgba(127,29,29,.45); color: #fca5
       <div class="chip-row" id="huffChips">
         <button class="chip active" data-rule="strict">⚖️ Zorunlu</button>
         <button class="chip" data-rule="huff">💨 Üfleme</button>
+      </div>
+      <div class="sec-lbl">Son Taş Dama Olsun</div>
+      <div class="chip-row" id="lastPieceChips">
+        <button class="chip" data-lastpiece="on">👑 Açık</button>
+        <button class="chip active" data-lastpiece="off">Kapalı</button>
+      </div>
+      <div class="chip-row" style="margin-top:10px;">
+        <button class="chip" id="btnResetClassicRules" style="width:100%;justify-content:center;text-align:center;">↺ Klasik Kurallara Sıfırla</button>
       </div>
     </div>
 
@@ -469,8 +477,9 @@ const defaultPrefs = () => ({
   maxCaptureRule: true,
   sound: true,
   moveAnim: true,
-  showMoveHints: true,
+  showMoveHints: false,
   huffRule: false,
+  lastPieceKing: false,
   wins: 0,
   losses: 0,
   draws: 0,
@@ -740,7 +749,29 @@ function genLegalMoves(board, color, enforceMaxCap = true) {
   return quietMoves;
 }
 
-function applyMove(board, m) {
+function promoteLastPieces(board) {
+  const promoted = [];
+  let wPos = null, wCount = 0, bPos = null, bCount = 0;
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = board[r][c];
+      if (!p) continue;
+      if (p === 'w' || p === 'W') { wCount++; wPos = [r, c, p]; }
+      else if (p === 'b' || p === 'B') { bCount++; bPos = [r, c, p]; }
+    }
+  }
+  if (wCount === 1 && wPos && wPos[2] === 'w') {
+    board[wPos[0]][wPos[1]] = 'W';
+    promoted.push('w');
+  }
+  if (bCount === 1 && bPos && bPos[2] === 'b') {
+    board[bPos[0]][bPos[1]] = 'B';
+    promoted.push('b');
+  }
+  return promoted;
+}
+
+function applyMove(board, m, lastPieceKing = (!!prefs.lastPieceKing)) {
   const nb = cloneBoard(board);
   let p = nb[m.fr][m.fc];
   nb[m.fr][m.fc] = null;
@@ -749,7 +780,12 @@ function applyMove(board, m) {
   if (p === 'w' && m.tr === 0) { p = 'W'; promoted = true; }
   if (p === 'b' && m.tr === 7) { p = 'B'; promoted = true; }
   nb[m.tr][m.tc] = p;
-  return { board: nb, promoted };
+  let lastPromoted = [];
+  if (lastPieceKing) {
+    lastPromoted = promoteLastPieces(nb);
+    if (lastPromoted.length) promoted = true;
+  }
+  return { board: nb, promoted, lastPromoted };
 }
 
 function countPieces(board) {
@@ -808,7 +844,7 @@ function orderMoves(moves) {
   });
 }
 
-function negamax(board, color, depth, alpha, beta, enforceMaxCap) {
+function negamax(board, color, depth, alpha, beta, enforceMaxCap, lastPieceKing = (!!prefs.lastPieceKing)) {
   if (Date.now() > aiDeadline) { aiAborted = true; return 0; }
   const legal = genLegalMoves(board, color, enforceMaxCap);
   if (legal.length === 0) return -50000 - depth;
@@ -822,8 +858,8 @@ function negamax(board, color, depth, alpha, beta, enforceMaxCap) {
   let best = -Infinity;
   const opp = oppColor(color);
   for (const m of legal) {
-    const { board: nb } = applyMove(board, m);
-    const val = -negamax(nb, opp, depth - 1, -beta, -alpha, enforceMaxCap);
+    const { board: nb } = applyMove(board, m, lastPieceKing);
+    const val = -negamax(nb, opp, depth - 1, -beta, -alpha, enforceMaxCap, lastPieceKing);
     if (aiAborted) return 0;
     if (val > best) best = val;
     if (val > alpha) alpha = val;
@@ -832,7 +868,7 @@ function negamax(board, color, depth, alpha, beta, enforceMaxCap) {
   return best;
 }
 
-function pickBestMove(board, color, level, enforceMaxCap) {
+function pickBestMove(board, color, level, enforceMaxCap, lastPieceKing = (!!prefs.lastPieceKing)) {
   const legal = genLegalMoves(board, color, enforceMaxCap);
   if (!legal.length) return null;
   if (legal.length === 1) return legal[0];
@@ -851,8 +887,8 @@ function pickBestMove(board, color, level, enforceMaxCap) {
     let alpha = -Infinity;
     const opp = oppColor(color);
     for (const m of legal) {
-      const { board: nb } = applyMove(board, m);
-      const val = -negamax(nb, opp, d - 1, -Infinity, -alpha, enforceMaxCap);
+      const { board: nb } = applyMove(board, m, lastPieceKing);
+      const val = -negamax(nb, opp, d - 1, -Infinity, -alpha, enforceMaxCap, lastPieceKing);
       if (aiAborted) break;
       if (val > localBestVal) {
         localBestVal = val;
@@ -894,7 +930,7 @@ function render() {
       }
       if (selected && selected.r === r && selected.c === c) sq.classList.add('sel');
       if (hintMove && ((hintMove.fr === r && hintMove.fc === c) || (hintMove.tr === r && hintMove.tc === c))) sq.classList.add('hint');
-      if (prefs.showMoveHints !== false && !game.over && mustPieces.has(`${r},${c}`) && (!selected || selected.r !== r || selected.c !== c)) {
+      if (!!prefs.showMoveHints && !game.over && mustPieces.has(`${r},${c}`) && (!selected || selected.r !== r || selected.c !== c)) {
         sq.classList.add('must');
       }
 
@@ -906,7 +942,7 @@ function render() {
         sq.appendChild(el);
       }
 
-      const mvHit = (prefs.showMoveHints !== false) ? selMoves.find(m => m.tr === r && m.tc === c) : null;
+      const mvHit = (!!prefs.showMoveHints) ? selMoves.find(m => m.tr === r && m.tc === c) : null;
       if (mvHit) {
         const mk = document.createElement('span');
         mk.className = mvHit.caps.length ? 'cap-ring' : 'dot';
@@ -1168,12 +1204,22 @@ function animateMove(m, onDone) {
 
 function finalizeMove(m, hadAnimatedCaps, huffInfo) {
   game.history.push({ board: cloneBoard(game.board), turn: game.turn, lastMove: game.lastMove });
-  const { board: nb, promoted } = applyMove(game.board, m);
+  const lastKingOn = (!!prefs.lastPieceKing);
+  const { board: nb, promoted: rawPromoted, lastPromoted } = applyMove(game.board, m, lastKingOn);
+  let promoted = rawPromoted;
+  let lastKingAlert = !!(lastPromoted && lastPromoted.length);
   game.board = nb;
   if (huffInfo && game.board[huffInfo.r] && game.board[huffInfo.r][huffInfo.c]) {
     game.board[huffInfo.r][huffInfo.c] = null;
     showDmToast('💨 Üflendi! (Yeme fırsatı kaçırıldı)');
     playSfx('capture');
+    if (lastKingOn) {
+      const postHuff = promoteLastPieces(game.board);
+      if (postHuff.length) { promoted = true; lastKingAlert = true; }
+    }
+  }
+  if (lastKingAlert) {
+    showDmToast('👑 Son taş dama oldu!');
   }
   game.lastMove = { fr: m.fr, fc: m.fc, tr: m.tr, tc: m.tc };
   game.turn = oppColor(game.turn);
@@ -1265,6 +1311,7 @@ function syncSettingsUI() {
   document.querySelectorAll('#ruleChips .chip').forEach(b => b.classList.toggle('active', (b.dataset.maxcap === 'on') === prefs.maxCaptureRule));
   document.querySelectorAll('#soundChips .chip').forEach(b => b.classList.toggle('active', (b.dataset.sound === 'on') === prefs.sound));
   $('aiOpts').classList.toggle('hidden', prefs.mode !== 'ai');
+  if (typeof syncHintRuleChips === 'function') syncHintRuleChips();
   applyTheme();
 }
 
@@ -1328,10 +1375,13 @@ syncAnimChips();
 /* === hintChips & ruleChips bağlama === */
 function syncHintRuleChips() {
   document.querySelectorAll('#hintChips .chip').forEach(b => {
-    b.classList.toggle('active', (b.dataset.hint === 'on') === (prefs.showMoveHints !== false));
+    b.classList.toggle('active', (b.dataset.hint === 'on') === (!!prefs.showMoveHints));
   });
   document.querySelectorAll('#huffChips .chip').forEach(b => {
     b.classList.toggle('active', (b.dataset.rule === 'huff') === !!prefs.huffRule);
+  });
+  document.querySelectorAll('#lastPieceChips .chip').forEach(b => {
+    b.classList.toggle('active', (b.dataset.lastpiece === 'on') === (!!prefs.lastPieceKing));
   });
 }
 document.querySelectorAll('#hintChips .chip').forEach(b => {
@@ -1350,6 +1400,41 @@ document.querySelectorAll('#huffChips .chip').forEach(b => {
     render();
   });
 });
+document.querySelectorAll('#lastPieceChips .chip').forEach(b => {
+  b.addEventListener('click', () => {
+    prefs.lastPieceKing = (b.dataset.lastpiece === 'on');
+    if (prefs.lastPieceKing && game && !game.over) {
+      const lp = promoteLastPieces(game.board);
+      if (lp.length) {
+        showDmToast('👑 Son taş dama oldu!');
+        playSfx('king');
+      }
+    }
+    savePrefs();
+    syncHintRuleChips();
+    render();
+  });
+});
+const btnResetClassicRules = $('btnResetClassicRules');
+if (btnResetClassicRules) {
+  btnResetClassicRules.addEventListener('click', () => {
+    prefs.showMoveHints = false;
+    prefs.maxCaptureRule = true;
+    prefs.huffRule = false;
+    prefs.lastPieceKing = false;
+    savePrefs();
+    syncSettingsUI();
+    syncHintRuleChips();
+    render();
+    showDmToast('↺ Klasik kurallar geri yüklendi');
+  });
+}
+if (!!prefs.lastPieceKing && game && !game.over) {
+  if (promoteLastPieces(game.board).length) {
+    savePrefs();
+    render();
+  }
+}
 syncHintRuleChips();
 
 </script>

@@ -2349,9 +2349,27 @@ header:has(#palettePanel.open) {
 }
 /* === /SBM-PALETTE-SCROLL-FIX-V5 === */
 </style>
+<style id="sbmBebegimIcon">
+html[data-icons="color"] [data-ic="bebegim"] {
+  background: linear-gradient(145deg, #38bdf8 0%, #0ea5e9 52%, #0284c7 100%) !important;
+  box-shadow: inset 0 2px 6px rgba(255,255,255,0.45), 0 4px 12px rgba(2,132,199,0.28) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html[data-icons="color"] [data-ic="bebegim"]::after {
+  content: "";
+  width: 62%;
+  height: 62%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='20' fill='%23fff3e6' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M25 17c2-5 12-5 14 0' fill='none' stroke='%23fbbf24' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='33' r='2.8' fill='%231e293b'/%3E%3Ccircle cx='39' cy='33' r='2.8' fill='%231e293b'/%3E%3Ccircle cx='20' cy='38' r='3.5' fill='%23fda4af' opacity='0.7'/%3E%3Ccircle cx='44' cy='38' r='3.5' fill='%23fda4af' opacity='0.7'/%3E%3Ccircle cx='32' cy='43' r='4.5' fill='%2338bdf8' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M28 43a4 4 0 0 1 8 0' fill='none' stroke='%23e0f2fe' stroke-width='1.8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-icons="color"] [data-ic="bebegim"] svg {
+  display: none !important;
+}
+</style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.44 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.46 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -2573,7 +2591,7 @@ header:has(#palettePanel.open) {
   <div class="cat-header">
     <span class="cat-title" style="color:#10b981">Sağlık</span>
     <div class="cat-rule"></div>
-    <span class="cat-count">4 uygulama</span>
+    <span class="cat-count">5 uygulama</span>
   </div>
   <div class="apps-grid">
     <div class="app-card" onclick="openModal('ilactakip')">
@@ -2586,6 +2604,12 @@ header:has(#palettePanel.open) {
       <div class="card-top"><div class="card-icon icon-health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg></div><span class="badge b-health">Sağlık</span></div>
       <div class="card-name">Bebek Takip</div>
       <div class="card-short">Beslenme, uyku ve gelişim günlüğü</div>
+      <div class="card-foot"><span class="card-cta">Uygulamayı Aç</span><div class="card-arrow">↗</div></div>
+    </div>
+    <div class="app-card" onclick="openModal('bebegim')">
+      <div class="card-top"><div class="card-icon icon-health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4"/><path d="M12 2v3"/><path d="M9 5h6l1 4v10a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3V9l1-4z"/><path d="M8 13h8"/><path d="M10 16h4"/></svg></div><span class="badge b-health">Sağlık</span></div>
+      <div class="card-name">Bebeğim</div>
+      <div class="card-short">Sade bebek takip ve canlı sayaç</div>
       <div class="card-foot"><span class="card-cta">Uygulamayı Aç</span><div class="card-arrow">↗</div></div>
     </div>
     <div class="app-card" onclick="openModal('alerjitakip')">
@@ -3026,6 +3050,7 @@ const apps = {
   notlarim:{e:'📝', n:'Notlarım', u:'./notlarim.html', b:false, locked:false, d:'Etiketli, şifreli ve aranabilir not, kontrol listesi ve günlük defter uygulaması.'},
   alerjitakip:{e:'🛡️', n:'Alerji Takip', u:'./alerji-takip.html', b:false, locked:false, d:'Gıda, içecek, ürün ve çevresel alerji tetikleyicileri ile semptom günlüğü.'},
   bebektakip:{e:'👶', n:'Bebek Takip', u:'./bebek-takip.html', b:false, locked:false, d:'Çoklu profil destekli beslenme, uyku, bez, aşı, boy-kilo ve gelişim günlüğü.'},
+  bebegim:{e:'🍼', n:'Bebeğim', u:'./bebegim.html', b:false, locked:false, d:'Sıfırdan tasarlanmış sade bebek takip uygulaması: canlı sayaç, büyüme grafikleri, 20 süt dişi şeması, aşı takvimi ve eski Bebek Takip’ten tek tıkla veri aktarımı.'},
   tarim:{e:'🌾', n:'Tarım Takip', u:'./tarim.html', b:false, locked:false, d:'Parsel bazlı ekim, sulama, gübreleme, ilaçlama, gider-gelir ve hasat takibi.'},
   sdiyet:{e:'🥗', n:'Diyet Takip', u:'./s-diyet.html', b:false, locked:false, d:'Öğün, kalori, su tüketimi, kilo grafiği, vücut ölçüleri ve beslenme hedefleri.'},
   arackutusu:{e:'🧰', n:'Araç Kutusu', u:'./arac-kutusu.html', b:false, locked:false, d:'Canlı süre sayacı, tarih-saat farkı, QR okuyucu/oluşturucu, 13 kategorili birim çevirici ve 13 pratik yardımcı araç.'},
@@ -4599,6 +4624,7 @@ window.fc = function(cat, btn) {
     {id:'notlarim',n:'Notlarım',ico:'📝',ls:['notlarim_']},
     {id:'alerjitakip',n:'Alerji Takip',ico:'🛡️',ls:['alerji-','icecek-','counter-']},
     {id:'bebektakip',n:'Bebek Takip',ico:'👶',ls:['bebekTakip','dashLayout']},
+    {id:'bebegim',n:'Bebeğim',ico:'🍼',ls:['bebegim_v1']},
     {id:'tarim',n:'Tarım Takip',ico:'🌾',ls:['tarim-']},
     {id:'sdiyet',n:'Diyet Takip',ico:'🥗',ls:['s_diyet_']},
     {id:'arackutusu',n:'Araç Kutusu',ico:'🧰',ls:['arackutusu_']},
@@ -6914,7 +6940,7 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
     </div>
     <div class="pc-bd">
       <p style="margin:0 0 10px;font-size:15px;line-height:1.5;">
-        Ana uygulama ve tüm alt uygulamalar (<b>71 uygulama</b>) için önbellek temizlenip en güncel sürüm yüklenecek.
+        Ana uygulama ve tüm alt uygulamalar (<b>72 uygulama</b>) için önbellek temizlenip en güncel sürüm yüklenecek.
       </p>
       <p style="margin:0 0 14px;font-size:14px;line-height:1.45;color:#059669;font-weight:700;">
         ✅ Favorileriniz, öğrenci havuzunuz, ebeveyn PIN’iniz ve oyun ilerlemeleriniz dahil <u>hiçbir veriniz silinmez</u>.
@@ -6962,7 +6988,7 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
     if (go) { go.disabled = true; go.textContent = 'Yenileniyor...'; }
     if (msg) msg.textContent = 'Önbellek temizleniyor (verilere dokunulmadan)...';
     try {
-      // 1. Yeni sürüm zaman damgası (tüm 71 uygulama iframe URL'sine ?v=... eklenir)
+      // 1. Yeni sürüm zaman damgası (tüm 72 uygulama iframe URL'sine ?v=... eklenir)
       var ts = String(Date.now());
       try { localStorage.setItem('sbm_cache_v', ts); } catch (e) {}
 

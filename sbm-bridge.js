@@ -1,5 +1,5 @@
 /*!
- * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.9) & Ortak Öğrenci Havuzu (SBM-POOL v1)
+ * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.10) & Ortak Öğrenci Havuzu (SBM-POOL v1)
  * Temel aydınlık/karanlık zemin paleti: Nöbet Çizelgesi standardı
  * Metin boyutu ölçeği: Ölçekler 6 kademeli standardı (xs..xxl: 0.85..1.32)
  * © sebasmobil — AGPL-3.0
@@ -1245,6 +1245,49 @@
     (document.head || document.documentElement).appendChild(st);
   })();
   /* === /SBM-SCROLLBAR-FIX-V1 === */
+
+  /* === SBM-AUDIO-UNLOCK-V1 === */
+  (function () {
+    if (global.__sbmAudioUnlockInstalled) return;
+    global.__sbmAudioUnlockInstalled = true;
+    var ctxList = [];
+    function track(ctx) {
+      if (ctx && ctxList.indexOf(ctx) === -1) ctxList.push(ctx);
+      return ctx;
+    }
+    ['AudioContext', 'webkitAudioContext'].forEach(function (name) {
+      var Orig = global[name];
+      if (!Orig || Orig.__sbmWrapped) return;
+      function Wrapped() {
+        var args = Array.prototype.slice.call(arguments);
+        var inst = args.length ? new (Function.prototype.bind.apply(Orig, [null].concat(args)))() : new Orig();
+        return track(inst);
+      }
+      Wrapped.prototype = Orig.prototype;
+      try { Object.setPrototypeOf(Wrapped, Orig); } catch (e) {}
+      Wrapped.__sbmWrapped = true;
+      global[name] = Wrapped;
+    });
+    function resumeAll() {
+      for (var i = ctxList.length - 1; i >= 0; i--) {
+        var c = ctxList[i];
+        if (!c || c.state === 'closed') { ctxList.splice(i, 1); continue; }
+        if (c.state === 'suspended' || c.state === 'interrupted') {
+          try {
+            var p = c.resume();
+            if (p && p.catch) p.catch(function () {});
+          } catch (e) {}
+        }
+      }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) resumeAll();
+    });
+    ['pageshow', 'focus', 'pointerdown', 'touchstart', 'click'].forEach(function (ev) {
+      global.addEventListener(ev, resumeAll, { passive: true, capture: true });
+    });
+  })();
+  /* === /SBM-AUDIO-UNLOCK-V1 === */
 
   global.SBMBridge = {
     KEYS: KEYS, PALETTE: PALETTE, ACCENTS: ACCENTS, FONT_SCALES: FONT_SCALES,

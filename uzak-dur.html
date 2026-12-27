@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Uzak Dur — Alışkanlık &amp; Kriz Takibi</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Uzak Dur">
+<meta name="theme-color" content="#10b981">
+<script src="./sbm-bridge.js?v=3.11"></script>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface2: #f1f5f9;
+  --border: #e2e8f0;
+  --border2: #cbd5e1;
+  --text: #0f172a;
+  --text2: #475569;
+  --muted: #64748b;
+  --accent: #10b981;
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --ok: #10b981;
+  --ok-soft: rgba(16, 185, 129, 0.14);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.15);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.13);
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --radius: 16px;
+  --nav-h: 66px;
+}
+html[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #131c31;
+  --surface2: #1c2742;
+  --border: rgba(148, 163, 184, 0.16);
+  --border2: rgba(148, 163, 184, 0.28);
+  --text: #f1f5f9;
+  --text2: #cbd5e1;
+  --muted: #94a3b8;
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+  overscroll-behavior-y: none;
+}
+body {
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 22px);
+}
+/* Auto-zoom lock on iOS */
+input, textarea, select, button { font-family: inherit; }
+input, textarea, select {
+  font-size: 16px !important;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  width: 100%;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+textarea { resize: vertical; min-height: 76px; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tb-logo {
+  width: 36px; height: 36px; border-radius: 11px; flex: none;
+  background: linear-gradient(145deg, #10b981, #059669);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28);
+}
+.tb-title { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; line-height: 1.15; }
+.tb-sub { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-actions { display: flex; gap: 6px; flex: none; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 1rem; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.icon-btn:active { transform: scale(0.95); }
+
+.wrap { max-width: 680px; margin: 0 auto; padding: 12px 14px 0; }
+.view { display: none; }
+.view.active { display: block; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 10px;
+}
+.card-title { font-weight: 800; font-size: 0.94rem; letter-spacing: -0.01em; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700;
+  background: var(--surface2); color: var(--text2); border: 1px solid var(--border);
+}
+.badge.ok { background: var(--ok-soft); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
+.badge.warn { background: var(--warn-soft); color: #b45309; border-color: color-mix(in srgb, var(--warn) 32%, transparent); }
+html[data-theme="dark"] .badge.warn { color: #fbbf24; }
+.badge.danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+
+/* Habit switcher pills */
+.habit-strip {
+  display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+  scrollbar-width: none;
+}
+.habit-strip::-webkit-scrollbar { display: none; }
+.h-pill {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text2); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+}
+.h-pill.active {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.h-pill.add {
+  border-style: dashed; color: var(--accent); border-color: var(--accent);
+}
+
+/* Hero streak card */
+.hero {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+}
+.hero-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 12px;
+}
+.hero-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hero-ico {
+  width: 46px; height: 46px; border-radius: 14px; flex: none;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.55rem; box-shadow: var(--shadow);
+}
+.hero-name { font-weight: 900; font-size: 1.15rem; letter-spacing: -0.02em; line-height: 1.15; }
+.hero-since { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+.clock-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
+  margin-bottom: 12px;
+}
+.clock-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 13px; padding: 10px 4px; text-align: center;
+}
+.clock-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900; font-size: 1.45rem; line-height: 1.05; color: var(--accent);
+}
+.clock-lbl { font-size: 0.66rem; font-weight: 700; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.prog-wrap { margin: 4px 0 12px; }
+.prog-hd { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text2); margin-bottom: 5px; font-weight: 600; }
+.prog-bar { height: 9px; border-radius: 999px; background: var(--surface2); overflow: hidden; border: 1px solid var(--border); }
+.prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #34d399); transition: width 0.4s ease; }
+
+.stats-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.stat-box {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 9px 8px; text-align: center;
+}
+.stat-val { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 0.98rem; color: var(--text); }
+.stat-lbl { font-size: 0.67rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+.action-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 13px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface2);
+  color: var(--text); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+}
+.btn:active { transform: scale(0.97); }
+.btn.sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 10px; }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 38%, transparent); color: #b45309; }
+html[data-theme="dark"] .btn.warn { color: #fbbf24; }
+.btn.danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 35%, transparent); color: var(--danger); }
+.btn.full { width: 100%; }
+
+/* Reason box */
+.reason-box {
+  border-left: 3px solid var(--accent);
+  background: var(--surface2);
+  padding: 9px 11px; border-radius: 0 11px 11px 0;
+  font-size: 0.82rem; color: var(--text2); line-height: 1.4;
+}
+
+/* Breathing SOS */
+.breath-stage {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 18px 0 10px;
+}
+.breath-ring {
+  width: 156px; height: 156px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 8%, transparent));
+  border: 3px solid var(--accent);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: transform 3.8s ease-in-out;
+  transform: scale(0.84);
+}
+.breath-ring.in { transform: scale(1.12); }
+.breath-ring.hold { transform: scale(1.12); }
+.breath-ring.out { transform: scale(0.82); }
+.breath-phase { font-weight: 900; font-size: 1.05rem; color: var(--text); }
+.breath-sec { font-variant-numeric: tabular-nums; font-size: 1.55rem; font-weight: 900; color: var(--accent); }
+
+.tip-list { display: flex; flex-direction: column; gap: 7px; }
+.tip-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px; border-radius: 11px;
+  background: var(--surface2); border: 1px solid var(--border);
+  font-size: 0.84rem; cursor: pointer;
+}
+.tip-item.done { opacity: 0.58; text-decoration: line-through; }
+.tip-chk {
+  width: 20px; height: 20px; border-radius: 6px; flex: none;
+  border: 2px solid var(--border2); display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 900; color: #fff;
+}
+.tip-item.done .tip-chk { background: var(--ok); border-color: var(--ok); }
+
+/* List items */
+.list-item {
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.list-item:last-child { border-bottom: none; padding-bottom: 2px; }
+.li-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.li-title { font-weight: 800; font-size: 0.88rem; }
+.li-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+.li-body { font-size: 0.8rem; color: var(--text2); margin-top: 4px; line-height: 1.35; }
+.empty { text-align: center; padding: 20px 10px; color: var(--muted); font-size: 0.84rem; line-height: 1.45; }
+
+/* Filter seg */
+.seg {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+  margin-bottom: 10px;
+}
+.seg button {
+  padding: 8px 6px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text2); font-weight: 700; font-size: 0.78rem; cursor: pointer;
+}
+.seg button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* 30-day heatmap */
+.heat-grid {
+  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px;
+}
+.heat-cell {
+  aspect-ratio: 1 / 1; border-radius: 7px;
+  background: var(--surface2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.62rem; font-weight: 700; color: var(--muted);
+}
+.heat-cell.clean { background: color-mix(in srgb, var(--ok) 24%, var(--surface)); border-color: color-mix(in srgb, var(--ok) 45%, transparent); color: var(--ok); }
+.heat-cell.urge { background: color-mix(in srgb, var(--warn) 26%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 50%, transparent); color: #b45309; }
+html[data-theme="dark"] .heat-cell.urge { color: #fbbf24; }
+.heat-cell.slip { background: color-mix(in srgb, var(--danger) 24%, var(--surface)); border-color: color-mix(in srgb, var(--danger) 48%, transparent); color: var(--danger); }
+.heat-cell.today { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+/* Bar chart for triggers */
+.bar-row { margin-bottom: 8px; }
+.bar-hd { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; margin-bottom: 3px; }
+.bar-track { height: 8px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+/* Milestone badges */
+.ms-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ms-card {
+  padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface2); opacity: 0.62;
+}
+.ms-card.done { opacity: 1; background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.ms-title { font-weight: 800; font-size: 0.82rem; }
+.ms-desc { font-size: 0.7rem; color: var(--text2); margin-top: 2px; line-height: 1.3; }
+
+/* Bottom Nav */
+.bnav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px);
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+}
+.bnav button {
+  border: none; background: transparent; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 0.68rem; font-weight: 700; cursor: pointer; border-radius: 12px;
+}
+.bnav button .ni { font-size: 1.2rem; line-height: 1; }
+.bnav button.active { color: var(--accent); background: var(--accent-soft); }
+
+/* Modals */
+.modal-bg {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(15, 23, 42, 0.55);
+  display: none; align-items: flex-end; justify-content: center;
+  padding: 12px;
+}
+.modal-bg.open { display: flex; }
+@media (min-width: 560px) { .modal-bg { align-items: center; } }
+.modal {
+  width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+}
+.modal-hd {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+}
+.modal-title { font-weight: 900; font-size: 1rem; }
+.field { margin-bottom: 11px; }
+.field label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--text2); margin-bottom: 4px; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 400px) { .row2 { grid-template-columns: minmax(0, 1fr); } }
+
+.preset-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px;
+}
+.preset-btn {
+  padding: 8px 4px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text); font-size: 0.7rem; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+}
+.preset-btn .pi { font-size: 1.25rem; }
+.preset-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.chip {
+  padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text2); font-size: 0.75rem; font-weight: 700; cursor: pointer;
+}
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.modal-ft { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 14px);
+  transform: translateX(-50%) translateY(20px);
+  background: #0f172a; color: #fff;
+  padding: 9px 15px; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 700;
+  opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 120;
+  max-width: 90vw; text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.sbm-ver {
+  text-align: center; font-size: 0.68rem; color: var(--muted);
+  margin: 14px 0 4px; opacity: 0.78;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <div class="tb-logo">🛡️</div>
+    <div style="min-width:0;">
+      <div class="tb-title">Uzak Dur</div>
+      <div class="tb-sub" id="tbSub">Seri, kriz ve tasarruf takibi</div>
+    </div>
+  </div>
+  <div class="tb-actions">
+    <button type="button" class="icon-btn" id="btnAddTop" title="Yeni alışkanlık ekle" aria-label="Yeni alışkanlık ekle">＋</button>
+    <button type="button" class="icon-btn" id="btnTheme" title="Tema değiştir" aria-label="Tema değiştir">🌓</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- SAYAÇ -->
+  <section class="view active" id="view-sayac">
+    <div class="habit-strip" id="habitStrip"></div>
+    <div id="heroContainer"></div>
+    <div class="card" id="otherHabitsCard" hidden>
+      <div class="card-hd">
+        <div class="card-title">📋 Diğer Takiplerin</div>
+        <span class="badge" id="otherCount">0</span>
+      </div>
+      <div id="otherHabitsList"></div>
+    </div>
+    <div class="sbm-ver">v1.0 | ©sebasmobil 2026 | AGPL v3.0</div>
+  </section>
+
+  <!-- KRİZ -->
+  <section class="view" id="view-kriz">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">🌬️ 4-4-4-4 Kriz Nefesi</div>
+        <span class="badge ok" id="craveTimerBadge">3:00 Hedef</span>
+      </div>
+      <div style="font-size:0.78rem;color:var(--muted);text-align:center;">Kriz dalgası genellikle 3–5 dakika içinde zirve yapıp iner. Nefesini takip et.</div>
+      <div class="breath-stage">
+        <div class="breath-ring" id="breathRing">
+          <div class="breath-phase" id="breathPhase">Hazır</div>
+          <div class="breath-sec" id="breathSec">4</div>
+        </div>
+      </div>
+      <div class="action-row" style="margin-top:4px;">
+        <button type="button" class="btn pri" id="btnBreathToggle">▶️ Nefese Başla</button>
+        <button type="button" class="btn" id="btnUrgeFromSos">✅ Krizi Atlattım</button>
+      </div>
+    </div>
+
+    <div class="card" id="sosReasonCard" hidden>
+      <div class="card-hd"><div class="card-title">💡 Neden Başlamıştın?</div></div>
+      <div class="reason-box" id="sosReasonText"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">⚡ Hemen Yapabileceğin 5 Şey</div>
+        <button type="button" class="btn sm" id="btnResetTips">Sıfırla</button>
+      </div>
+      <div class="tip-list" id="tipList"></div>
+    </div>
+  </section>
+
+  <!-- GEÇMİŞ -->
+  <section class="view" id="view-gecmis">
+    <div class="seg" id="segHist">
+      <button type="button" class="active" data-hf="all">Tümü</button>
+      <button type="button" data-hf="urge">✅ Kriz</button>
+      <button type="button" data-hf="slip">↺ Kayma</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;">
+      <button type="button" class="btn sm" id="btnAddNote">📝 Not Ekle</button>
+      <button type="button" class="btn sm pri" id="btnAddUrgeHist">✅ Kriz Atlattım</button>
+    </div>
+    <div class="card">
+      <div id="histList"></div>
+    </div>
+  </section>
+
+  <!-- İSTATİSTİK -->
+  <section class="view" id="view-istat">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">📈 Genel Özet</div>
+        <span class="badge" id="statHabitBadge">—</span>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));" id="statKpis"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">📅 Son 30 Gün</div>
+        <div style="display:flex;gap:8px;font-size:0.66rem;color:var(--muted);font-weight:700;">
+          <span style="color:var(--ok);">● Temiz</span>
+          <span style="color:var(--warn);">● Kriz</span>
+          <span style="color:var(--danger);">● Kayma</span>
+        </div>
+      </div>
+      <div class="heat-grid" id="heatGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">🎯 En Sık Tetikleyiciler</div></div>
+      <div id="triggerBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">🏅 Kilometre Taşları</div></div>
+      <div class="ms-grid" id="msGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">💾 Yedek &amp; Veri</div></div>
+      <div class="action-row" style="margin-top:0;">
+        <button type="button" class="btn" id="btnExport">📤 Yedek İndir</button>
+        <button type="button" class="btn" id="btnImport">📥 Yedek Yükle</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </section>
+</main>
+
+<nav class="bnav">
+  <button type="button" class="active" data-tab="sayac" onclick="goTab('sayac')"><span class="ni">⏱️</span>Sayaç</button>
+  <button type="button" data-tab="kriz" onclick="goTab('kriz')"><span class="ni">🛡️</span>Kriz</button>
+  <button type="button" data-tab="gecmis" onclick="goTab('gecmis')"><span class="ni">📋</span>Geçmiş</button>
+  <button type="button" data-tab="istat" onclick="goTab('istat')"><span class="ni">📊</span>İstatistik</button>
+</nav>
+
+<!-- FORM MODAL -->
+<div class="modal-bg" id="formModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="formTitle">Form</div>
+      <button type="button" class="icon-btn" style="width:32px;height:32px;" id="formClose">✕</button>
+    </div>
+    <div id="formBody"></div>
+    <div class="modal-ft">
+      <button type="button" class="btn" id="formCancel">Vazgeç</button>
+      <button type="button" class="btn pri" id="formSave">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-bg" id="confirmModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-hd">
+      <div class="modal-title" id="confirmTitle">Onayla</div>
+    </div>
+    <div id="confirmText" style="font-size:0.86rem;color:var(--text2);line-height:1.45;"></div>
+    <div class="modal-ft">
+      <button type="button" class="btn" id="confirmNo">Vazgeç</button>
+      <button type="button" class="btn danger" id="confirmYes">Onayla</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+const STORE_KEY = 'uzakdur_v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+
+const PRESETS = [
+  { key: 'sigara', ico: '🚭', name: 'Sigara', cost: 85, mins: 45, reason: 'Daha rahat nefes, daha fazla enerji ve cebimde kalan para.' },
+  { key: 'seker', ico: '🍬', name: 'Şeker', cost: 40, mins: 10, reason: 'Daha dengeli enerji, temiz cilt ve daha sağlıklı bir vücut.' },
+  { key: 'sosyal', ico: '📱', name: 'Sosyal Medya', cost: 0, mins: 90, reason: 'Gerçek hayata, odaklanmaya ve kendime daha fazla vakit.' },
+  { key: 'kafein', ico: '☕', name: 'Kafein', cost: 60, mins: 15, reason: 'Daha kaliteli uyku ve gün boyu sabit enerji.' },
+  { key: 'fastfood', ico: '🍔', name: 'Fast Food', cost: 180, mins: 25, reason: 'Hafif hissetmek ve sağlıklı beslenme alışkanlığı kazanmak.' },
+  { key: 'oyun', ico: '🎮', name: 'Oyun', cost: 0, mins: 120, reason: 'Zamanımı hedeflerime ve sevdiklerime ayırmak.' },
+  { key: 'harcama', ico: '🛒', name: 'Gereksiz Harcama', cost: 150, mins: 20, reason: 'Bütçemi kontrol etmek ve önemli şeylere birikim yapmak.' },
+  { key: 'alkol', ico: '🍷', name: 'Alkol', cost: 120, mins: 60, reason: 'Zinde sabahlar, berrak zihin ve uzun vadeli sağlık.' }
+];
+
+const TRIGGERS = ['Stres', 'Sıkıntı', 'Kahve / Çay', 'Yemek sonrası', 'Arkadaş ortamı', 'Gece', 'Diğer'];
+
+const SOS_TIPS = [
+  'Büyük bir bardak soğuk su iç',
+  '10 derin nefes al, omuzlarını gevşet',
+  'Bulunduğun ortamı değiştir / 20 adım yürü',
+  'Yüzünü soğuk suyla yıka veya dişlerini fırçala',
+  'Elini ve zihnini 3 dakika başka bir işle meşgul et'
+];
+
+const MS_SMOKE = [
+  { sec: 20 * 60, label: '20 Dakika', desc: 'Nabız ve tansiyon normale dönmeye başlar.' },
+  { sec: 8 * 3600, label: '8 Saat', desc: 'Kandaki karbonmonoksit yarı yarıya azalır.' },
+  { sec: 24 * 3600, label: '1 Gün', desc: 'Akciğerler temizlenmeye başlar, risk azalır.' },
+  { sec: 72 * 3600, label: '3 Gün', desc: 'Nefes almak belirgin şekilde kolaylaşır.' },
+  { sec: 7 * 86400, label: '1 Hafta', desc: 'Tat ve koku alma duyusu güçlenir.' },
+  { sec: 30 * 86400, label: '1 Ay', desc: 'Öksürük ve yorgunluk hissi azalır.' },
+  { sec: 90 * 86400, label: '3 Ay', desc: 'Dolaşım ve akciğer kapasitesi iyileşir.' },
+  { sec: 365 * 86400, label: '1 Yıl', desc: 'Kalp hastalığı riski belirgin düşer.' }
+];
+
+const MS_GENERAL = [
+  { sec: 6 * 3600, label: '6 Saat', desc: 'İlk eşiği geçtin, harika başlangıç.' },
+  { sec: 24 * 3600, label: '1 Gün', desc: 'İlk tam günü temiz tamamladın.' },
+  { sec: 3 * 86400, label: '3 Gün', desc: 'En zorlu başlangıç dalgası kırılıyor.' },
+  { sec: 7 * 86400, label: '1 Hafta', desc: 'Yeni rutinin temeli atıldı.' },
+  { sec: 14 * 86400, label: '2 Hafta', desc: 'Otomatik dürtüler zayıflamaya başlar.' },
+  { sec: 30 * 86400, label: '1 Ay', desc: 'Kalıcı alışkanlık dönüşümü başladı.' },
+  { sec: 90 * 86400, label: '3 Ay', desc: 'Güçlü öz kontrol ve net fark.' },
+  { sec: 365 * 86400, label: '1 Yıl', desc: 'Tam bir yıl boyunca kararlılık!' }
+];
+
+function emptyHabit(data) {
+  return {
+    id: uid('h'),
+    preset: data.preset || 'sigara',
+    name: data.name || 'Sigara',
+    ico: data.ico || '🚭',
+    startedAt: data.startedAt || Date.now(),
+    dailyCost: Math.max(0, Number(data.dailyCost) || 0),
+    dailyMins: Math.max(0, Number(data.dailyMins) || 0),
+    reason: data.reason || '',
+    bestStreakSec: Math.max(0, Number(data.bestStreakSec) || 0),
+    totalSlips: Math.max(0, Number(data.totalSlips) || 0),
+    logs: Array.isArray(data.logs) ? data.logs : []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && Array.isArray(p.habits)) {
+        if (!p.activeId || !p.habits.some(h => h.id === p.activeId)) {
+          p.activeId = p.habits[0] ? p.habits[0].id : null;
+        }
+        return p;
+      }
+    }
+  } catch (e) {}
+  return { activeId: null, habits: [] };
+}
+
+let state = loadState();
+let curTab = 'sayac';
+let histFilter = 'all';
+let formSaveCb = null;
+let confirmCb = null;
+let breathTimer = null;
+let breathRunning = false;
+let breathIdx = 0;
+let breathSecLeft = 4;
+let craveTotalSec = 180;
+let tipDone = new Set();
+
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function activeHabit() {
+  return state.habits.find(h => h.id === state.activeId) || state.habits[0] || null;
+}
+function milestonesFor(h) {
+  if (!h) return MS_GENERAL;
+  return (h.preset === 'sigara' || /sigara|tütün|nikotin|vape/i.test(h.name)) ? MS_SMOKE : MS_GENERAL;
+}
+function streakSec(h) {
+  if (!h) return 0;
+  return Math.max(0, Math.floor((Date.now() - Number(h.startedAt || Date.now())) / 1000));
+}
+function fmtMoney(val) {
+  return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: val >= 100 ? 0 : 1 }).format(val) + ' ₺';
+}
+function fmtMins(m) {
+  const min = Math.floor(m);
+  if (min < 60) return min + ' dk';
+  const h = Math.floor(min / 60), r = min % 60;
+  if (h < 48) return r > 0 ? `${h} sa ${r} dk` : `${h} sa`;
+  const d = Math.floor(h / 24), rh = h % 24;
+  return rh > 0 ? `${d} g ${rh} sa` : `${d} g`;
+}
+function fmtDurShort(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (d > 0) return `${d} g ${h} sa`;
+  if (h > 0) return `${h} sa ${m} dk`;
+  return `${m} dk`;
+}
+function fmtDateTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' • ' +
+    d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+}
+function dayKey(ts) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function toLocalInputVal(ts) {
+  const d = new Date(ts);
+  const off = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - off).toISOString().slice(0, 16);
+}
+
+let toastT = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function openForm(title, html, onSave, saveText = 'Kaydet') {
+  $('formTitle').textContent = title;
+  $('formBody').innerHTML = html;
+  $('formSave').textContent = saveText;
+  formSaveCb = onSave;
+  $('formModal').classList.add('open');
+}
+function closeForm() {
+  $('formModal').classList.remove('open');
+  formSaveCb = null;
+}
+function openConfirm(title, text, onYes, yesText = 'Onayla') {
+  $('confirmTitle').textContent = title;
+  $('confirmText').textContent = text;
+  $('confirmYes').textContent = yesText;
+  confirmCb = onYes;
+  $('confirmModal').classList.add('open');
+}
+function closeConfirm() {
+  $('confirmModal').classList.remove('open');
+  confirmCb = null;
+}
+
+window.goTab = function(tab) {
+  curTab = tab;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+  document.querySelectorAll('.bnav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderAll();
+  try { window.scrollTo(0, 0); } catch (e) {}
+};
+
+function openHabitModal(existing) {
+  let selPreset = existing ? existing.preset : 'sigara';
+  const def = existing || PRESETS[0];
+  const presetHtml = existing ? '' : `
+    <div class="field">
+      <label>Hızlı Seçim</label>
+      <div class="preset-grid" id="mPresetGrid">
+        ${PRESETS.map(p => `<button type="button" class="preset-btn ${p.key === selPreset ? 'active' : ''}" data-pk="${p.key}"><span class="pi">${p.ico}</span><span>${esc(p.name)}</span></button>`).join('')}
+      </div>
+    </div>`;
+  openForm(existing ? 'Alışkanlığı Düzenle' : 'Yeni Alışkanlık Ekle', `
+    ${presetHtml}
+    <div class="row2">
+      <div class="field"><label>Adı</label><input id="fHName" type="text" value="${esc(def.name)}" placeholder="Örn: Sigara, Şeker"></div>
+      <div class="field"><label>Simge</label><input id="fHIco" type="text" maxlength="4" value="${esc(def.ico)}"></div>
+    </div>
+    <div class="field"><label>Başlangıç Tarihi ve Saati</label><input id="fHStart" type="datetime-local" value="${toLocalInputVal(existing ? existing.startedAt : Date.now())}"></div>
+    <div class="row2">
+      <div class="field"><label>Günlük Maliyet (₺)</label><input id="fHCost" type="number" inputmode="decimal" min="0" step="1" value="${esc(existing ? existing.dailyCost : def.cost)}"></div>
+      <div class="field"><label>Günlük Zaman (dk)</label><input id="fHMins" type="number" inputmode="numeric" min="0" step="5" value="${esc(existing ? existing.dailyMins : def.mins)}"></div>
+    </div>
+    <div class="field"><label>Neden Bırakıyorum? (isteğe bağlı)</label><textarea id="fHReason" placeholder="Kriz anında kendine hatırlatmak istediğin cümle...">${esc(existing ? existing.reason : def.reason)}</textarea></div>
+    ${existing ? `<button type="button" class="btn danger full" id="btnDelHabit">🗑️ Bu Takibi Sil</button>` : ''}
+  `, () => {
+    const name = $('fHName').value.trim();
+    if (!name) { toast('Lütfen bir ad yaz'); return false; }
+    const startMs = Date.parse($('fHStart').value);
+    const startedAt = isNaN(startMs) ? Date.now() : Math.min(startMs, Date.now());
+    const payload = {
+      preset: selPreset,
+      name,
+      ico: ($('fHIco').value.trim() || '🛡️'),
+      startedAt,
+      dailyCost: Math.max(0, Number($('fHCost').value) || 0),
+      dailyMins: Math.max(0, Number($('fHMins').value) || 0),
+      reason: $('fHReason').value.trim()
+    };
+    if (existing) {
+      Object.assign(existing, payload);
+      toast('Güncellendi ✓');
+    } else {
+      const nh = emptyHabit(payload);
+      state.habits.push(nh);
+      state.activeId = nh.id;
+      toast(`${nh.ico} ${nh.name} takibi başladı!`);
+    }
+    saveState(); renderAll();
+  });
+
+  if (!existing) {
+    document.querySelectorAll('#mPresetGrid .preset-btn').forEach(btn => {
+      btn.onclick = () => {
+        const p = PRESETS.find(x => x.key === btn.dataset.pk);
+        if (!p) return;
+        selPreset = p.key;
+        document.querySelectorAll('#mPresetGrid .preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+        $('fHName').value = p.name;
+        $('fHIco').value = p.ico;
+        $('fHCost').value = p.cost;
+        $('fHMins').value = p.mins;
+        $('fHReason').value = p.reason;
+      };
+    });
+  } else {
+    const delBtn = $('btnDelHabit');
+    if (delBtn) delBtn.onclick = () => {
+      closeForm();
+      openConfirm('Takibi Sil', `"${existing.name}" ve tüm geçmiş kayıtları silinsin mi?`, () => {
+        state.habits = state.habits.filter(h => h.id !== existing.id);
+        state.activeId = state.habits[0] ? state.habits[0].id : null;
+        saveState(); renderAll(); toast('Silindi');
+      }, 'Sil');
+    };
+  }
+}
+
+function openUrgeModal(h) {
+  if (!h) { openHabitModal(null); return; }
+  let selTrigger = TRIGGERS[0];
+  let selInt = 3;
+  openForm(`✅ Kriz Atlattım (${h.name})`, `
+    <div class="field">
+      <label>Tetikleyici neydi?</label>
+      <div class="chip-row" id="mTrigRow">
+        ${TRIGGERS.map(t => `<button type="button" class="chip ${t === selTrigger ? 'active' : ''}" data-tg="${esc(t)}">${esc(t)}</button>`).join('')}
+      </div>
+    </div>
+    <div class="field">
+      <label>Kriz Şiddeti (1 hafif – 5 çok zor)</label>
+      <div class="chip-row" id="mIntRow">
+        ${[1,2,3,4,5].map(n => `<button type="button" class="chip ${n === selInt ? 'active' : ''}" data-in="${n}">${n}</button>`).join('')}
+      </div>
+    </div>
+    <div class="field"><label>Kısa Not (isteğe bağlı)</label><textarea id="fUNote" placeholder="Nasıl atlattın?"></textarea></div>
+  `, () => {
+    h.logs.unshift({
+      id: uid('l'),
+      type: 'urge',
+      at: Date.now(),
+      trigger: selTrigger,
+      intensity: selInt,
+      note: $('fUNote').value.trim()
+    });
+    saveState(); renderAll();
+    toast('Harika! Bir kriz daha atlatıldı 💪');
+  }, 'Kaydet');
+
+  document.querySelectorAll('#mTrigRow .chip').forEach(c => c.onclick = () => {
+    selTrigger = c.dataset.tg;
+    document.querySelectorAll('#mTrigRow .chip').forEach(x => x.classList.toggle('active', x === c));
+  });
+  document.querySelectorAll('#mIntRow .chip').forEach(c => c.onclick = () => {
+    selInt = Number(c.dataset.in);
+    document.querySelectorAll('#mIntRow .chip').forEach(x => x.classList.toggle('active', x === c));
+  });
+}
+
+function openSlipModal(h) {
+  if (!h) return;
+  let selTrigger = TRIGGERS[0];
+  const curSec = streakSec(h);
+  openForm(`↺ Kayma Kaydet (${h.name})`, `
+    <div style="font-size:0.8rem;color:var(--text2);background:var(--warn-soft);padding:9px 11px;border-radius:11px;margin-bottom:10px;line-height:1.4;">
+      Mevcut <b>${fmtDurShort(curSec)}</b> serin geçmişe kaydedilip en uzun seri olarak korunacak; sayaç bugünden yeniden başlayacak.
+    </div>
+    <div class="field">
+      <label>Sebep / Tetikleyici</label>
+      <div class="chip-row" id="mSlipTrig">
+        ${TRIGGERS.map(t => `<button type="button" class="chip ${t === selTrigger ? 'active' : ''}" data-tg="${esc(t)}">${esc(t)}</button>`).join('')}
+      </div>
+    </div>
+    <div class="field"><label>Kendine Not (isteğe bağlı)</label><textarea id="fSNote" placeholder="Bir dahaki sefere neyi farklı yapabilirsin?"></textarea></div>
+  `, () => {
+    if (curSec > h.bestStreakSec) h.bestStreakSec = curSec;
+    h.totalSlips = (h.totalSlips || 0) + 1;
+    h.logs.unshift({
+      id: uid('l'),
+      type: 'slip',
+      at: Date.now(),
+      streakSec: curSec,
+      trigger: selTrigger,
+      note: $('fSNote').value.trim()
+    });
+    h.startedAt = Date.now();
+    saveState(); renderAll();
+    toast('Sorun değil, temiz sayfa açıldı 🌱');
+  }, 'Kaydet ve Yeniden Başla');
+
+  document.querySelectorAll('#mSlipTrig .chip').forEach(c => c.onclick = () => {
+    selTrigger = c.dataset.tg;
+    document.querySelectorAll('#mSlipTrig .chip').forEach(x => x.classList.toggle('active', x === c));
+  });
+}
+
+function openNoteModal(h) {
+  if (!h) { openHabitModal(null); return; }
+  openForm(`📝 Not Ekle (${h.name})`, `
+    <div class="field"><label>Notun</label><textarea id="fNText" placeholder="Bugün nasıl hissediyorsun?"></textarea></div>
+  `, () => {
+    const txt = $('fNText').value.trim();
+    if (!txt) { toast('Not boş olamaz'); return false; }
+    h.logs.unshift({ id: uid('l'), type: 'note', at: Date.now(), note: txt });
+    saveState(); renderAll();
+    toast('Not kaydedildi');
+  });
+}
+
+function updateLiveClock() {
+  const h = activeHabit();
+  if (!h) return;
+  const sec = streakSec(h);
+  const d = Math.floor(sec / 86400);
+  const hr = Math.floor((sec % 86400) / 3600);
+  const mn = Math.floor((sec % 3600) / 60);
+  const sc = sec % 60;
+  const nD = $('cDays'), nH = $('cHours'), nM = $('cMins'), nS = $('cSecs');
+  if (nD) nD.textContent = d;
+  if (nH) nH.textContent = String(hr).padStart(2, '0');
+  if (nM) nM.textContent = String(mn).padStart(2, '0');
+  if (nS) nS.textContent = String(sc).padStart(2, '0');
+
+  const moneyEl = $('cMoney'), timeEl = $('cTime');
+  const daysFrac = sec / 86400;
+  if (moneyEl) moneyEl.textContent = fmtMoney(daysFrac * (h.dailyCost || 0));
+  if (timeEl) timeEl.textContent = fmtMins(daysFrac * (h.dailyMins || 0));
+}
+
+function renderSayac() {
+  const strip = $('habitStrip');
+  const hc = $('heroContainer');
+  const otherCard = $('otherHabitsCard');
+  const h = activeHabit();
+
+  if (!state.habits.length) {
+    strip.innerHTML = '';
+    otherCard.hidden = true;
+    $('tbSub').textContent = 'Henüz takip eklenmedi';
+    hc.innerHTML = `
+      <div class="card empty" style="padding:28px 16px;">
+        <div style="font-size:2.3rem;margin-bottom:8px;">🌱</div>
+        <div style="font-weight:900;font-size:1.05rem;color:var(--text);margin-bottom:6px;">İlk hedefini seç, hemen başla</div>
+        <div style="margin-bottom:14px;">Sigara, şeker, sosyal medya, kafein veya istediğin herhangi bir alışkanlıktan uzak durma takibini saniyeler içinde kur.</div>
+        <div class="preset-grid" style="margin-bottom:12px;">
+          ${PRESETS.slice(0, 4).map(p => `<button type="button" class="preset-btn" data-qadd="${p.key}"><span class="pi">${p.ico}</span><span>${esc(p.name)}</span></button>`).join('')}
+        </div>
+        <button type="button" class="btn pri full" id="btnFirstAdd">＋ Kendi Alışkanlığını Ekle</button>
+      </div>`;
+    hc.querySelectorAll('[data-qadd]').forEach(btn => btn.onclick = () => {
+      const p = PRESETS.find(x => x.key === btn.dataset.qadd);
+      if (!p) return;
+      const nh = emptyHabit({ preset: p.key, name: p.name, ico: p.ico, dailyCost: p.cost, dailyMins: p.mins, reason: p.reason });
+      state.habits.push(nh); state.activeId = nh.id; saveState(); renderAll();
+      toast(`${nh.ico} ${nh.name} takibi başladı!`);
+    });
+    const fa = $('btnFirstAdd'); if (fa) fa.onclick = () => openHabitModal(null);
+    return;
+  }
+
+  $('tbSub').textContent = `${state.habits.length} aktif takip`;
+  strip.innerHTML = state.habits.map(item =>
+    `<button type="button" class="h-pill ${item.id === h.id ? 'active' : ''}" data-hid="${item.id}">${esc(item.ico)} ${esc(item.name)}</button>`
+  ).join('') + `<button type="button" class="h-pill add" id="btnPillAdd">＋ Ekle</button>`;
+  strip.querySelectorAll('[data-hid]').forEach(btn => btn.onclick = () => {
+    state.activeId = btn.dataset.hid; saveState(); renderAll();
+  });
+  $('btnPillAdd').onclick = () => openHabitModal(null);
+
+  const sec = streakSec(h);
+  const daysFrac = sec / 86400;
+  const urgeCount = h.logs.filter(l => l.type === 'urge').length;
+  const msList = milestonesFor(h);
+  const nextMs = msList.find(m => m.sec > sec) || msList[msList.length - 1];
+  const prevMsSec = [...msList].reverse().find(m => m.sec <= sec)?.sec || 0;
+  const pct = nextMs.sec > prevMsSec ? Math.min(100, Math.round(((sec - prevMsSec) / (nextMs.sec - prevMsSec)) * 100)) : 100;
+  const allDone = sec >= msList[msList.length - 1].sec;
+
+  hc.innerHTML = `
+    <div class="card hero">
+      <div class="hero-top">
+        <div class="hero-id">
+          <div class="hero-ico">${esc(h.ico)}</div>
+          <div style="min-width:0;">
+            <div class="hero-name">${esc(h.name)}</div>
+            <div class="hero-since">Başlangıç: ${fmtDateTime(h.startedAt)}</div>
+          </div>
+        </div>
+        <button type="button" class="btn sm" id="btnEditActive">✏️ Düzenle</button>
+      </div>
+
+      <div class="clock-grid">
+        <div class="clock-box"><div class="clock-num" id="cDays">0</div><div class="clock-lbl">Gün</div></div>
+        <div class="clock-box"><div class="clock-num" id="cHours">00</div><div class="clock-lbl">Saat</div></div>
+        <div class="clock-box"><div class="clock-num" id="cMins">00</div><div class="clock-lbl">Dk</div></div>
+        <div class="clock-box"><div class="clock-num" id="cSecs">00</div><div class="clock-lbl">Sn</div></div>
+      </div>
+
+      <div class="prog-wrap">
+        <div class="prog-hd">
+          <span>${allDone ? '🏅 Tüm hedefler tamam!' : 'Sonraki hedef: ' + esc(nextMs.label)}</span>
+          <span>%${pct}</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="cMoney">${fmtMoney(daysFrac * h.dailyCost)}</div><div class="stat-lbl">Tasarruf</div></div>
+        <div class="stat-box"><div class="stat-val" id="cTime">${fmtMins(daysFrac * h.dailyMins)}</div><div class="stat-lbl">Kazanılan Zaman</div></div>
+        <div class="stat-box"><div class="stat-val">${urgeCount}</div><div class="stat-lbl">Atlatılan Kriz</div></div>
+      </div>
+
+      ${h.reason ? `<div class="reason-box" style="margin-top:11px;"><b>💡 Sebebin:</b> ${esc(h.reason)}</div>` : ''}
+
+      <div class="action-row">
+        <button type="button" class="btn pri" id="btnUrgeHero">✅ Kriz Atlattım</button>
+        <button type="button" class="btn warn" id="btnSosHero">🛡️ Kriz Modu</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+        <button type="button" class="btn sm danger" id="btnSlipHero">↺ Kayma Oldu</button>
+      </div>
+    </div>`;
+
+  $('btnEditActive').onclick = () => openHabitModal(h);
+  $('btnUrgeHero').onclick = () => openUrgeModal(h);
+  $('btnSosHero').onclick = () => goTab('kriz');
+  $('btnSlipHero').onclick = () => openSlipModal(h);
+  updateLiveClock();
+
+  const others = state.habits.filter(x => x.id !== h.id);
+  if (others.length) {
+    otherCard.hidden = false;
+    $('otherCount').textContent = others.length;
+    $('otherHabitsList').innerHTML = others.map(o => `
+      <div class="list-item" style="cursor:pointer;" data-switch="${o.id}">
+        <div class="li-top">
+          <div>
+            <div class="li-title">${esc(o.ico)} ${esc(o.name)}</div>
+            <div class="li-meta">${fmtMoney((streakSec(o) / 86400) * o.dailyCost)} tasarruf • ${o.logs.filter(l => l.type === 'urge').length} kriz atlatıldı</div>
+          </div>
+          <span class="badge ok">${fmtDurShort(streakSec(o))}</span>
+        </div>
+      </div>`).join('');
+    $('otherHabitsList').querySelectorAll('[data-switch]').forEach(el => {
+      el.onclick = () => { state.activeId = el.dataset.switch; saveState(); renderAll(); };
+    });
+  } else {
+    otherCard.hidden = true;
+  }
+}
+
+function renderKriz() {
+  const h = activeHabit();
+  const rCard = $('sosReasonCard');
+  if (h && h.reason) {
+    rCard.hidden = false;
+    $('sosReasonText').textContent = `${h.ico} ${h.name}: ${h.reason}`;
+  } else {
+    rCard.hidden = true;
+  }
+  $('tipList').innerHTML = SOS_TIPS.map((t, i) => `
+    <div class="tip-item ${tipDone.has(i) ? 'done' : ''}" data-ti="${i}">
+      <span class="tip-chk">${tipDone.has(i) ? '✓' : ''}</span>
+      <span>${esc(t)}</span>
+    </div>`).join('');
+  $('tipList').querySelectorAll('[data-ti]').forEach(el => el.onclick = () => {
+    const i = Number(el.dataset.ti);
+    tipDone.has(i) ? tipDone.delete(i) : tipDone.add(i);
+    renderKriz();
+  });
+}
+
+function toggleBreath() {
+  const btn = $('btnBreathToggle'), ring = $('breathRing'), ph = $('breathPhase'), sc = $('breathSec'), badge = $('craveTimerBadge');
+  if (breathRunning) {
+    clearInterval(breathTimer); breathTimer = null; breathRunning = false;
+    btn.textContent = '▶️ Nefese Başla';
+    ring.className = 'breath-ring';
+    ph.textContent = 'Hazır'; sc.textContent = '4';
+    return;
+  }
+  const phases = [
+    { name: 'Nefes Al', cls: 'in' },
+    { name: 'Tut', cls: 'hold' },
+    { name: 'Yavaşça Ver', cls: 'out' },
+    { name: 'Tut', cls: '' }
+  ];
+  breathRunning = true;
+  breathIdx = 0; breathSecLeft = 4; craveTotalSec = 180;
+  btn.textContent = '⏹️ Durdur';
+  const apply = () => {
+    const p = phases[breathIdx];
+    ph.textContent = p.name;
+    sc.textContent = breathSecLeft;
+    ring.className = 'breath-ring ' + p.cls;
+    const m = Math.floor(craveTotalSec / 60), s = craveTotalSec % 60;
+    badge.textContent = `${m}:${String(s).padStart(2, '0')} Kaldı`;
+  };
+  apply();
+  breathTimer = setInterval(() => {
+    craveTotalSec = Math.max(0, craveTotalSec - 1);
+    breathSecLeft--;
+    if (breathSecLeft <= 0) {
+      breathIdx = (breathIdx + 1) % phases.length;
+      breathSecLeft = 4;
+    }
+    apply();
+    if (craveTotalSec <= 0) {
+      toggleBreath();
+      badge.textContent = 'Tamamlandı ✓';
+      toast('3 dakika tamamlandı, kriz dalgası geride kaldı!');
+    }
+  }, 1000);
+}
+
+function renderGecmis() {
+  const h = activeHabit();
+  const box = $('histList');
+  if (!h) {
+    box.innerHTML = '<div class="empty">Önce bir takip ekleyin.</div>';
+    return;
+  }
+  const items = h.logs.filter(l => histFilter === 'all' ? true : l.type === histFilter);
+  if (!items.length) {
+    box.innerHTML = '<div class="empty">Bu görünümde henüz kayıt yok.</div>';
+    return;
+  }
+  box.innerHTML = items.map(l => {
+    const ico = l.type === 'urge' ? '✅' : (l.type === 'slip' ? '↺' : '📝');
+    const title = l.type === 'urge' ? `Kriz Atlattım${l.intensity ? ' (' + l.intensity + '/5)' : ''}` :
+      (l.type === 'slip' ? `Kayma (${fmtDurShort(l.streakSec || 0)} seri)` : 'Not');
+    const badgeCls = l.type === 'urge' ? 'ok' : (l.type === 'slip' ? 'danger' : '');
+    return `<div class="list-item">
+      <div class="li-top">
+        <div style="min-width:0;">
+          <div class="li-title">${ico} ${esc(title)}</div>
+          <div class="li-meta">${fmtDateTime(l.at)}${l.trigger ? ' • ' + esc(l.trigger) : ''}</div>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center;">
+          ${l.type !== 'note' ? `<span class="badge ${badgeCls}">${l.type === 'urge' ? 'Başarı' : 'Sıfırlandı'}</span>` : ''}
+          <button type="button" class="btn sm danger" data-del-log="${esc(l.id)}">🗑️</button>
+        </div>
+      </div>
+      ${l.note ? `<div class="li-body">${esc(l.note)}</div>` : ''}
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-del-log]').forEach(btn => btn.onclick = () => {
+    openConfirm('Kaydı Sil', 'Bu kayıt geçmişten silinsin mi?', () => {
+      h.logs = h.logs.filter(x => x.id !== btn.dataset.delLog);
+      saveState(); renderAll(); toast('Kayıt silindi');
+    }, 'Sil');
+  });
+}
+
+function renderIstat() {
+  const h = activeHabit();
+  $('statHabitBadge').textContent = h ? `${h.ico} ${h.name}` : '—';
+  if (!h) {
+    $('statKpis').innerHTML = '';
+    $('heatGrid').innerHTML = '';
+    $('triggerBars').innerHTML = '<div class="empty">Henüz takip yok.</div>';
+    $('msGrid').innerHTML = '';
+    return;
+  }
+  const sec = streakSec(h);
+  const best = Math.max(h.bestStreakSec || 0, sec);
+  const daysFrac = sec / 86400;
+  const urgeCount = h.logs.filter(l => l.type === 'urge').length;
+
+  $('statKpis').innerHTML = `
+    <div class="stat-box"><div class="stat-val">${fmtDurShort(best)}</div><div class="stat-lbl">En Uzun Seri</div></div>
+    <div class="stat-box"><div class="stat-val">${fmtMoney(daysFrac * h.dailyCost)}</div><div class="stat-lbl">Toplam Tasarruf</div></div>
+    <div class="stat-box"><div class="stat-val">${urgeCount}</div><div class="stat-lbl">Atlatılan Kriz</div></div>
+    <div class="stat-box"><div class="stat-val">${fmtMins(daysFrac * h.dailyMins)}</div><div class="stat-lbl">Kazanılan Zaman</div></div>`;
+
+  // 30-day heatmap
+  const startDay = dayKey(h.startedAt);
+  const todayK = dayKey(Date.now());
+  const byDay = {};
+  h.logs.forEach(l => {
+    const dk = dayKey(l.at);
+    if (!byDay[dk]) byDay[dk] = { urge: 0, slip: 0 };
+    if (l.type === 'urge') byDay[dk].urge++;
+    if (l.type === 'slip') byDay[dk].slip++;
+  });
+  let cells = '';
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
+    const dk = dayKey(d.getTime());
+    const info = byDay[dk];
+    let cls = '';
+    if (info && info.slip) cls = 'slip';
+    else if (info && info.urge) cls = 'urge';
+    else if (dk >= startDay && dk <= todayK) cls = 'clean';
+    if (dk === todayK) cls += ' today';
+    cells += `<div class="heat-cell ${cls}" title="${dk}">${d.getDate()}</div>`;
+  }
+  $('heatGrid').innerHTML = cells;
+
+  // Trigger bars
+  const trigCounts = {};
+  let totalT = 0;
+  h.logs.forEach(l => {
+    if ((l.type === 'urge' || l.type === 'slip') && l.trigger) {
+      trigCounts[l.trigger] = (trigCounts[l.trigger] || 0) + 1;
+      totalT++;
+    }
+  });
+  const sortedT = Object.entries(trigCounts).sort((a, b) => b[1] - a[1]);
+  $('triggerBars').innerHTML = sortedT.length ? sortedT.map(([name, cnt]) => {
+    const pct = Math.round((cnt / totalT) * 100);
+    return `<div class="bar-row">
+      <div class="bar-hd"><span>${esc(name)}</span><span>${cnt} (%${pct})</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('') : '<div class="empty">Kriz veya kayma ekledikçe tetikleyici dağılımı burada oluşur.</div>';
+
+  // Milestones
+  $('msGrid').innerHTML = milestonesFor(h).map(m => {
+    const done = sec >= m.sec;
+    return `<div class="ms-card ${done ? 'done' : ''}">
+      <div class="ms-title">${done ? '✅' : '🔒'} ${esc(m.label)}</div>
+      <div class="ms-desc">${esc(m.desc)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll() {
+  try { renderSayac(); } catch (e) {}
+  try { renderKriz(); } catch (e) {}
+  try { renderGecmis(); } catch (e) {}
+  try { renderIstat(); } catch (e) {}
+}
+
+// Theme toggle (syncs gracefully with local preference if outside bridge)
+$('btnTheme').onclick = () => {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', cur);
+};
+$('btnAddTop').onclick = () => openHabitModal(null);
+$('formClose').onclick = closeForm;
+$('formCancel').onclick = closeForm;
+$('formSave').onclick = () => {
+  if (!formSaveCb) return;
+  const r = formSaveCb();
+  if (r !== false) closeForm();
+};
+$('formModal').onclick = e => { if (e.target === $('formModal')) closeForm(); };
+$('confirmNo').onclick = closeConfirm;
+$('confirmYes').onclick = () => { const cb = confirmCb; closeConfirm(); if (cb) cb(); };
+$('confirmModal').onclick = e => { if (e.target === $('confirmModal')) closeConfirm(); };
+
+$('btnBreathToggle').onclick = toggleBreath;
+$('btnUrgeFromSos').onclick = () => openUrgeModal(activeHabit());
+$('btnResetTips').onclick = () => { tipDone.clear(); renderKriz(); };
+$('btnAddNote').onclick = () => openNoteModal(activeHabit());
+$('btnAddUrgeHist').onclick = () => openUrgeModal(activeHabit());
+
+document.querySelectorAll('#segHist button').forEach(btn => btn.onclick = () => {
+  histFilter = btn.dataset.hf;
+  document.querySelectorAll('#segHist button').forEach(b => b.classList.toggle('active', b === btn));
+  renderGecmis();
+});
+
+$('btnExport').onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'uzak-dur-yedek.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Yedek indirildi');
+};
+$('btnImport').onclick = () => $('importFile').click();
+$('importFile').onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const parsed = JSON.parse(String(r.result || ''));
+      if (!parsed || !Array.isArray(parsed.habits)) throw new Error('bad');
+      state = parsed;
+      if (!state.activeId && state.habits[0]) state.activeId = state.habits[0].id;
+      saveState(); renderAll(); toast('Yedek yüklendi ✓');
+    } catch (err) { toast('Geçersiz yedek dosyası'); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+};
+
+renderAll();
+setInterval(updateLiveClock, 1000);
+})();
+</script>
+</body>
+</html>

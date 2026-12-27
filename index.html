@@ -2290,16 +2290,40 @@ html[data-theme="dark"] .pc-pal-pill.on{color:#34d399;}
 /* === /SBM-PC-V1 === */
 </style>
 <style id="sbmPalScrollFix">
-/* === SBM-PALETTE-SCROLL-FIX-V2 === */
+/* === SBM-PALETTE-SCROLL-FIX-V5 === */
+#sbmPalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 455;
+  background: rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+  touch-action: none;
+}
+#sbmPalBackdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+body.sbm-pal-open #sbmTopBar,
+header.sbm-pal-open,
+header:has(#palettePanel.open) {
+  z-index: 460 !important;
+}
 #palettePanel {
-  max-height: calc(100dvh - 165px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  position: fixed !important;
+  top: calc(76px + env(safe-area-inset-top, 0px));
+  right: 12px !important;
+  left: auto !important;
+  max-height: calc(100dvh - 165px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-width: calc(100vw - 24px) !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior: contain !important;
   touch-action: pan-y !important;
   padding-bottom: 18px !important;
-  z-index: 460 !important;
+  z-index: 470 !important;
 }
 #palettePanel .pc-pal-row,
 #pcPalRow,
@@ -2323,11 +2347,11 @@ html[data-theme="dark"] .pc-pal-pill.on{color:#34d399;}
 #palettePanel .pc-pal-pill {
   flex: 0 0 auto !important;
 }
-/* === /SBM-PALETTE-SCROLL-FIX-V2 === */
+/* === /SBM-PALETTE-SCROLL-FIX-V5 === */
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.38 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.41 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -6982,47 +7006,57 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
 
 <script id="sbmPalLockScript">
 (function(){
-  var _palScrollY = null;
-  function lockBg(){
-    if (_palScrollY !== null) return;
-    _palScrollY = window.scrollY || window.pageYOffset || 0;
-    document.documentElement.style.overflow = 'hidden';
-    document.documentElement.style.overscrollBehavior = 'none';
-    document.body.style.position = 'fixed';
-    document.body.style.top = (-_palScrollY) + 'px';
-    document.body.style.left = '0';
-    document.body.style.right = '0';
-    document.body.style.width = '100%';
-    document.body.style.overflow = 'hidden';
-    document.body.style.overscrollBehavior = 'none';
+  function getHeader(panel){
+    return (panel && panel.closest && panel.closest('header')) || document.querySelector('header');
   }
-  function unlockBg(){
-    if (_palScrollY === null) return;
-    // Başka bir pencere (Ebeveyn Kontrolü / Uygulama / Modal) açıksa kilidi bırakma!
-    var otherOpen = ['pcModal','pcPinModal','sbmUpdModal','modalBg','appFrame'].some(function(id){
-      var el = document.getElementById(id);
-      return el && el.classList.contains('open');
-    });
-    var y = _palScrollY;
-    _palScrollY = null;
-    if (otherOpen) return;
-    document.documentElement.style.overflow = '';
-    document.documentElement.style.overscrollBehavior = '';
-    document.body.style.position = '';
-    document.body.style.top = '';
-    document.body.style.left = '';
-    document.body.style.right = '';
-    document.body.style.width = '';
-    document.body.style.overflow = '';
-    document.body.style.overscrollBehavior = '';
-    window.scrollTo(0, y);
+  function getBackdrop(){
+    var bd = document.getElementById('sbmPalBackdrop');
+    if (!bd) {
+      bd = document.createElement('div');
+      bd.id = 'sbmPalBackdrop';
+      bd.setAttribute('aria-hidden', 'true');
+      bd.addEventListener('click', function(){
+        var panel = document.getElementById('palettePanel');
+        if (panel) panel.classList.remove('open');
+      });
+      document.body.appendChild(bd);
+    }
+    return bd;
+  }
+  function positionPanel(panel){
+    var btn = document.getElementById('paletteBtn');
+    var topPx = 76;
+    if (btn) {
+      var r = btn.getBoundingClientRect();
+      if (r && r.bottom > 20 && r.bottom < window.innerHeight * 0.45) {
+        topPx = Math.round(r.bottom + 8);
+      }
+    }
+    var botClear = 92;
+    var maxH = Math.max(220, window.innerHeight - topPx - botClear);
+    panel.style.setProperty('top', topPx + 'px', 'important');
+    panel.style.setProperty('max-height', maxH + 'px', 'important');
+  }
+  function lockBg(panel){
+    var hd = getHeader(panel);
+    if (hd) hd.classList.add('sbm-pal-open');
+    document.body.classList.add('sbm-pal-open');
+    getBackdrop().classList.add('open');
+    positionPanel(panel);
+  }
+  function unlockBg(panel){
+    var hd = getHeader(panel);
+    if (hd) hd.classList.remove('sbm-pal-open');
+    document.body.classList.remove('sbm-pal-open');
+    var bd = document.getElementById('sbmPalBackdrop');
+    if (bd) bd.classList.remove('open');
   }
   function syncPalLock(){
     var panel = document.getElementById('palettePanel');
-    if (panel && panel.classList.contains('open')) lockBg();
-    else unlockBg();
+    if (panel && panel.classList.contains('open')) lockBg(panel);
+    else unlockBg(panel);
   }
-  // Dokunmatik kaydırma yalnızca #palettePanel içinde izinli
+  // Dokunmatik & tekerlek kaydırma yalnızca #palettePanel içinde izinli (arka plan sabit, sticky üst şerit görünür)
   document.addEventListener('touchmove', function(e){
     var panel = document.getElementById('palettePanel');
     if (!panel || !panel.classList.contains('open')) return;
@@ -7030,6 +7064,17 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
       e.preventDefault();
     }
   }, { passive: false });
+  document.addEventListener('wheel', function(e){
+    var panel = document.getElementById('palettePanel');
+    if (!panel || !panel.classList.contains('open')) return;
+    if (!e.target.closest || !e.target.closest('#palettePanel')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+  window.addEventListener('resize', function(){
+    var panel = document.getElementById('palettePanel');
+    if (panel && panel.classList.contains('open')) positionPanel(panel);
+  });
 
   function attachObserver(){
     var panel = document.getElementById('palettePanel');

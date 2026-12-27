@@ -2351,7 +2351,7 @@ header:has(#palettePanel.open) {
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.42 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.43 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -7102,5 +7102,33 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
 })();
 </script>
 
+
+<script id="sbmUiGuard">
+(function(){
+  if (window.__sbmUiGuard) return;
+  window.__sbmUiGuard = true;
+  function isEditable(el){
+    if (!el || !el.tagName) return false;
+    var t = el.tagName.toLowerCase();
+    return t === 'input' || t === 'textarea' || t === 'select' || !!el.isContentEditable;
+  }
+  document.addEventListener('contextmenu', function(e){
+    if (isEditable(e.target)) return;
+    e.preventDefault();
+  });
+  document.addEventListener('keydown', function(e){
+    var k = (e.key || '').toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    var dev = (e.key === 'F12' || e.keyCode === 123) ||
+              (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) ||
+              (e.metaKey && e.altKey && (k === 'i' || k === 'j' || k === 'c')) ||
+              (mod && (k === 'u' || k === 's'));
+    if (dev) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>

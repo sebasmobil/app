@@ -2379,7 +2379,7 @@ html[data-icons="color"] [data-ic="uzakdur"] svg { opacity: 0 !important; }
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.50 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.51 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -3964,11 +3964,21 @@ function setFontScale(id, noSave) {
   if (badge) badge.textContent = '%' + Math.round(item.scale * 100);
   const lbl = document.getElementById('sbmFsLabel');
   if (lbl) lbl.textContent = item.label;
+  let activeChip = null;
   document.querySelectorAll('.sbm-fs-chip').forEach(ch => {
     const act = ch.dataset.fid === item.id;
     ch.classList.toggle('active', act);
     ch.setAttribute('aria-checked', act ? 'true' : 'false');
+    if (act) activeChip = ch;
   });
+  if (activeChip && activeChip.parentElement) {
+    const row = activeChip.parentElement;
+    if (row.scrollWidth > row.clientWidth) {
+      const targetLeft = activeChip.offsetLeft - (row.clientWidth - activeChip.offsetWidth) / 2;
+      try { row.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' }); }
+      catch (e) { row.scrollLeft = Math.max(0, targetLeft); }
+    }
+  }
 }
 window.setFontScale = setFontScale;
 

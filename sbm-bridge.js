@@ -1,5 +1,5 @@
 /*!
- * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.10) & Ortak Öğrenci Havuzu (SBM-POOL v1)
+ * sbm-bridge.js — Ortak Tema, Renk, Metin Boyutu Köprüsü (SBM-BRIDGE v3.11) & Ortak Öğrenci Havuzu (SBM-POOL v1)
  * Temel aydınlık/karanlık zemin paleti: Nöbet Çizelgesi standardı
  * Metin boyutu ölçeği: Ölçekler 6 kademeli standardı (xs..xxl: 0.85..1.32)
  * © sebasmobil — AGPL-3.0
@@ -1288,6 +1288,34 @@
     });
   })();
   /* === /SBM-AUDIO-UNLOCK-V1 === */
+
+  /* === SBM-UI-GUARD-V1 === */
+  (function () {
+    if (global.__sbmUiGuard) return;
+    global.__sbmUiGuard = true;
+    function isEditable(el) {
+      if (!el || !el.tagName) return false;
+      var t = el.tagName.toLowerCase();
+      return t === 'input' || t === 'textarea' || t === 'select' || !!el.isContentEditable;
+    }
+    document.addEventListener('contextmenu', function (e) {
+      if (isEditable(e.target)) return;
+      e.preventDefault();
+    });
+    document.addEventListener('keydown', function (e) {
+      var k = (e.key || '').toLowerCase();
+      var mod = e.ctrlKey || e.metaKey;
+      var dev = (e.key === 'F12' || e.keyCode === 123) ||
+                (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) ||
+                (e.metaKey && e.altKey && (k === 'i' || k === 'j' || k === 'c')) ||
+                (mod && (k === 'u' || k === 's'));
+      if (dev) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+  })();
+  /* === /SBM-UI-GUARD-V1 === */
 
   global.SBMBridge = {
     KEYS: KEYS, PALETTE: PALETTE, ACCENTS: ACCENTS, FONT_SCALES: FONT_SCALES,

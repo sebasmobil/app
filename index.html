@@ -2383,7 +2383,7 @@ html[data-icons="color"] [data-ic="uzakdur"] svg { opacity: 0 !important; }
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.53 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.54 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -2700,8 +2700,8 @@ html[data-icons="color"] [data-ic="uzakdur"] svg { opacity: 0 !important; }
     <span class="cat-count">43 uygulama</span>
   </div>
   <div class="subcat-bar" id="gameSubcats" role="tablist" aria-label="Oyun alt kategorileri">
-    <button type="button" class="subcat-btn active" data-subcat="all" onclick="setGameSubcat('all',this)"><span>Tümü</span><span class="sc-n">42</span></button>
-    <button type="button" class="subcat-btn" data-subcat="klasik" onclick="setGameSubcat('klasik',this)"><span>🕹️</span><span>Klasik & Nokia</span><span class="sc-n">12</span></button>
+    <button type="button" class="subcat-btn active" data-subcat="all" onclick="setGameSubcat('all',this)"><span>Tümü</span><span class="sc-n">43</span></button>
+    <button type="button" class="subcat-btn" data-subcat="klasik" onclick="setGameSubcat('klasik',this)"><span>🕹️</span><span>Klasik & Nokia</span><span class="sc-n">13</span></button>
     <button type="button" class="subcat-btn" data-subcat="zeka" onclick="setGameSubcat('zeka',this)"><span>♟️</span><span>Zeka & Masa</span><span class="sc-n">4</span></button>
     <button type="button" class="subcat-btn" data-subcat="matdil" onclick="setGameSubcat('matdil',this)"><span>🔢</span><span>Matematik & Dil</span><span class="sc-n">9</span></button>
     <button type="button" class="subcat-btn" data-subcat="bilim" onclick="setGameSubcat('bilim',this)"><span>🔬</span><span>Bilim & Doğa</span><span class="sc-n">9</span></button>
@@ -5978,7 +5978,7 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
 
 <script id="sbmSubcatScript">
 (function() {
-  var GAME_SUBCAT_MAP = {"yilan": "klasik", "bounce": "klasik", "bantumi": "klasik", "spaceimpact": "klasik", "pairs": "klasik", "towerbloxx": "klasik", "rapidroll": "klasik", "diamondrush": "klasik", "beachrally": "klasik", "minigolf": "klasik", "satranc": "zeka", "dama": "zeka", "sudoku": "zeka", "hafiza": "zeka", "matematikoyunu": "matdil", "sayimacerasi": "matdil", "carpimoyunu": "matdil", "saatoyunu": "matdil", "marketoyunu": "matdil", "kelimeavcisi": "matdil", "heceoyunu": "matdil", "anlamoyunu": "matdil", "ingilizceoyunu": "matdil", "cografya": "bilim", "dogaoyunu": "bilim", "uzayoyunu": "bilim", "havadurumu": "bilim", "geridonusum": "bilim", "vucutoyunu": "bilim", "icatoyunu": "bilim", "afetoyunu": "bilim", "katlaoyunu": "bilim", "beslenmeoyunu": "yasam", "cavemanoyunu": "klasik", "mayintarlasi": "klasik", "trafikoyunu": "yasam", "meslekoyunu": "yasam", "duyguoyunu": "yasam", "sporoyunu": "yasam", "renkoyunu": "yasam", "tangram": "yasam", "notaoyunu": "yasam"};
+  var GAME_SUBCAT_MAP = {"yilan": "klasik", "bounce": "klasik", "bantumi": "klasik", "spaceimpact": "klasik", "pairs": "klasik", "towerbloxx": "klasik", "rapidroll": "klasik", "diamondrush": "klasik", "beachrally": "klasik", "minigolf": "klasik", "satranc": "zeka", "dama": "zeka", "sudoku": "zeka", "hafiza": "zeka", "matematikoyunu": "matdil", "sayimacerasi": "matdil", "carpimoyunu": "matdil", "saatoyunu": "matdil", "marketoyunu": "matdil", "kelimeavcisi": "matdil", "heceoyunu": "matdil", "anlamoyunu": "matdil", "ingilizceoyunu": "matdil", "cografya": "bilim", "dogaoyunu": "bilim", "uzayoyunu": "bilim", "havadurumu": "bilim", "geridonusum": "bilim", "vucutoyunu": "bilim", "icatoyunu": "bilim", "afetoyunu": "bilim", "katlaoyunu": "bilim", "beslenmeoyunu": "yasam", "cavemanoyunu": "klasik", "mayintarlasi": "klasik", "trafikoyunu": "yasam", "meslekoyunu": "yasam", "duyguoyunu": "yasam", "sporoyunu": "yasam", "renkoyunu": "yasam", "tangram": "yasam", "notaoyunu": "yasam", "superlig": "klasik"};
   var _curSubcat = 'all';
   try {
     var saved = localStorage.getItem('sbm_game_subcat');
@@ -6233,7 +6233,7 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
   }
   function getGameSubcat(id){
     // GAME_SUBCAT_MAP kapsam dışı olabilir; kart başlığına göre değil, bilinen listeye göre
-    var klasik = ['yilan','bounce','bantumi','spaceimpact','pairs','towerbloxx','rapidroll','diamondrush','beachrally','minigolf','cavemanoyunu','mayintarlasi'];
+    var klasik = ['yilan','bounce','bantumi','spaceimpact','pairs','towerbloxx','rapidroll','diamondrush','beachrally','minigolf','cavemanoyunu','mayintarlasi','superlig'];
     var zeka = ['satranc','dama','sudoku','hafiza'];
     var matdil = ['matematikoyunu','sayimacerasi','carpimoyunu','saatoyunu','marketoyunu','kelimeavcisi','heceoyunu','anlamoyunu','ingilizceoyunu'];
     var bilim = ['cografya','dogaoyunu','uzayoyunu','havadurumu','geridonusum','vucutoyunu','icatoyunu','afetoyunu','katlaoyunu'];

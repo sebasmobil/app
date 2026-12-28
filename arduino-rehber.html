@@ -244,9 +244,27 @@ main { max-width: 780px; margin: 0 auto; padding: 12px 12px 24px; }
 .combo-mod-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; margin-bottom: 6px; }
 .combo-mod-head { font-size: 12.5px; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 4px; }
 .combo-mod-desc { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+
+.app-credit-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--muted);
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  padding: max(4px, env(safe-area-inset-top)) 10px 4px;
+  line-height: 1.25;
+}
+.topbar { top: 24px; padding-top: 10px; }
 </style>
 </head>
 <body>
+
+<div class="app-credit-bar">Arduino Rehberi 1.2 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div class="topbar">
   <img class="tb-logo" src="data:image/webp;base64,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" alt="Arduino">

@@ -152,6 +152,7 @@ main { max-width: 780px; margin: 0 auto; padding: 12px 12px 24px; }
   word-wrap: normal;
   border: 1px solid rgba(255,255,255,0.1);
 }
+.code-editor.hide { display: none !important; }
 .code-editor {
   width: 100%;
   min-height: 220px;
@@ -574,12 +575,67 @@ input, select, textarea, .code-editor, .gsearch-input, .num-inline {
 .bz-btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
 .bz-pct { color: #5eead4; font-size: 13px; font-weight: 700; min-width: 50px; text-align: center; }
 
+
+.part-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+@media (min-width: 520px) { .part-grid { grid-template-columns: repeat(3, 1fr); } }
+.part-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 6px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text); cursor: pointer; text-align: center;
+  touch-action: manipulation; transition: border-color .14s, transform .1s;
+}
+.part-card:active { transform: scale(0.96); }
+.part-card:hover { border-color: var(--accent); }
+.part-card svg { width: 72px; height: 52px; display: block; }
+.part-card .pc-nm { font-size: calc(11.5px * var(--ui-scale, 1)); font-weight: 700; line-height: 1.2; }
+.pin-btn.active {
+  background: var(--accent) !important; color: #042f2e !important; border-color: #fff !important;
+  box-shadow: 0 0 0 2px var(--accent); font-weight: 900;
+}
+
+
+.board-pick-btn {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  padding: 5px 10px; border-radius: 10px;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  color: var(--text); cursor: pointer; text-align: left;
+  touch-action: manipulation; transition: border-color .14s;
+  min-width: 0;
+}
+.board-pick-btn:hover, .board-pick-btn:active { border-color: var(--accent); }
+.board-pick-thumb {
+  width: 52px; height: 30px; border-radius: 6px; object-fit: cover;
+  background: #071217; border: 1px solid rgba(255,255,255,0.16); flex-shrink: 0;
+}
+.board-pick-name {
+  flex: 1; font-size: calc(13px * var(--ui-scale, 1)); font-weight: 800;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.board-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px;
+}
+@media (min-width: 520px) { .board-grid { grid-template-columns: repeat(3, 1fr); } }
+.board-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 8px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: var(--surface2); color: var(--text); cursor: pointer;
+  text-align: center; touch-action: manipulation; transition: border-color .14s, transform .1s;
+}
+.board-card:active { transform: scale(0.96); }
+.board-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(20,184,166,0.35); }
+.board-card img {
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px;
+  background: #071217; border: 1px solid rgba(255,255,255,0.12);
+}
+.board-card .bc-nm { font-size: calc(12px * var(--ui-scale, 1)); font-weight: 800; line-height: 1.2; }
+.board-card .bc-meta { font-size: calc(10.5px * var(--ui-scale, 1)); color: var(--muted); font-weight: 600; }
+
 </style>
 </head>
 <body>
 
 <div class="sticky-chrome">
-<div class="app-credit-bar">Arduino Rehberi 2.2 | ©sebasmobil 2026 | AGPL v3.0</div>
+<div class="app-credit-bar">Arduino Rehberi 2.7 | ©sebasmobil 2026 | AGPL v3.0</div>
 
 <div class="topbar">
   <img class="tb-logo" src="data:image/webp;base64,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" alt="Arduino">
@@ -640,8 +696,12 @@ input, select, textarea, .code-editor, .gsearch-input, .num-inline {
 </div>
 
 <div class="board-bar">
-  <label for="selBoard">KART:</label>
-  <select id="selBoard"></select>
+  <label>KART:</label>
+  <button type="button" class="board-pick-btn" id="btnOpenBoardPicker" onclick="window._openBoardPicker()">
+    <img class="board-pick-thumb" id="boardPickThumb" src="" alt="">
+    <span class="board-pick-name" id="boardPickName">Arduino Uno R3</span>
+    <span style="font-size:11px;color:var(--accent);font-weight:800">▾ Değiştir</span>
+  </button>
   <span class="v-pill" id="boardVolt">5V</span>
 </div>
 
@@ -717,6 +777,11 @@ input, select, textarea, .code-editor, .gsearch-input, .num-inline {
     <div class="card">
       <h3>🎨 Sabit Kablo Rengi Standardı</h3>
       <div id="wireStd"></div>
+    </div>
+      <div class="card">
+      <h3>🔍 Modüller Neye Benzer? (Dokun ve Gör)</h3>
+      <p class="sub">Hangi parçanın neye benzediğini ve bacaklarını görmek için üzerine dokun.</p>
+      <div class="part-grid" id="moduleGallery"></div>
     </div>
   </section>
 
@@ -936,6 +1001,31 @@ input, select, textarea, .code-editor, .gsearch-input, .num-inline {
   <button class="bn" data-tab="envanter"><span class="i">🧰</span><span>Envanter</span></button>
 </nav>
 
+<!-- VISUAL BOARD PICKER MODAL -->
+<div class="modal-bg hide" id="boardPickerModal" onclick="if(event.target===this) window._closeBoardPicker()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📷 Arduino / Kart Seç (18 Model)</h2>
+      <button class="tb-btn" onclick="window._closeBoardPicker()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="sub" style="margin-top:0">Kartların gerçek görüntülerine bakıp istediğin modele dokun.</p>
+      <div class="board-grid" id="boardPickerGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PART VISUAL PREVIEW MODAL -->
+<div class="modal-bg hide" id="partModal" onclick="if(event.target===this) window._closePart()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="partModalTitle">🔍 Modül Görünümü</h2>
+      <button class="tb-btn" onclick="window._closePart()">✕</button>
+    </div>
+    <div class="modal-body" id="partModalBody"></div>
+  </div>
+</div>
+
 <!-- PROJECT DETAIL MODAL -->
 <div class="modal-bg hide" id="projModal" onclick="if(event.target===this) closeProj()">
   <div class="modal">
@@ -988,8 +1078,15 @@ input, select, textarea, .code-editor, .gsearch-input, .num-inline {
     { id:'promini', name:'Arduino Pro Mini (3.3V)', v:'3.3V', dig:14, ana:8, pwm:'D3,5,6,9,10,11', i2c:'A4 / A5', spi:'D10–D13', wifi:'Yok', note:'Yüklemek için harici FTDI dönüştürücü gerekir.', defD:'D2', defA:'A0', defPwm:'D9' },
     { id:'due', name:'Arduino Due', v:'3.3V', dig:54, ana:12, pwm:'D2–D13', i2c:'D20 / D21', spi:'ICSP', wifi:'Yok', note:'DİKKAT: Pinlerine kesinlikle 5V verme!', defD:'D2', defA:'A0', defPwm:'D9' },
     { id:'mkr', name:'Arduino MKR WiFi 1010', v:'3.3V', dig:8, ana:7, pwm:'D0–D8', i2c:'D11 / D12', spi:'D8–D10', wifi:'Wi-Fi + BT', note:'LiPo pil soketi yerleşik, 3.3V.', defD:'D2', defA:'A0', defPwm:'D5' },
+    { id:'nanoevery', name:'Arduino Nano Every', v:'5V', dig:14, ana:8, pwm:'D3,5,6,9,10', i2c:'A4 / A5', spi:'D10–D13', wifi:'Yok', note:'Klasik Nano\'dan daha fazla hafızalı, 5V.', defD:'D2', defA:'A0', defPwm:'D9' },
+    { id:'nanoesp32', name:'Arduino Nano ESP32', v:'3.3V', dig:14, ana:8, pwm:'Çoğu GPIO', i2c:'A4 / A5', spi:'D10–D13', wifi:'Wi-Fi + BT', note:'Nano boyutunda çok güçlü ESP32-S3, yalnızca 3.3V!', defD:'D2', defA:'A0', defPwm:'D9' },
+    { id:'giga', name:'Arduino GIGA R1 WiFi', v:'3.3V', dig:76, ana:12, pwm:'D2–D13', i2c:'D20 / D21', spi:'ICSP', wifi:'Wi-Fi + BT', note:'Çift çekirdekli dev kart. Pinler kesinlikle 3.3V!', defD:'D2', defA:'A0', defPwm:'D9' },
+    { id:'zero', name:'Arduino Zero', v:'3.3V', dig:14, ana:6, pwm:'D3–D13', i2c:'A4 / A5', spi:'ICSP', wifi:'Yok', note:'32-bit SAMD21 işlemci. Pinler yalnızca 3.3V!', defD:'D2', defA:'A0', defPwm:'D9' },
     { id:'esp32', name:'ESP32 DevKit (Arduino IDE)', v:'3.3V', dig:30, ana:15, pwm:'Çoğu GPIO', i2c:'GPIO21 / 22', spi:'GPIO18–23', wifi:'Wi-Fi + BT', note:'Çok güçlü. DİKKAT: Pinler yalnızca 3.3V!', defD:'GPIO4', defA:'GPIO34', defPwm:'GPIO18' },
-    { id:'esp8266', name:'ESP8266 NodeMCU', v:'3.3V', dig:11, ana:1, pwm:'D1–D8', i2c:'D2 / D1', spi:'D5–D8', wifi:'Wi-Fi', note:'Ucuz Wi-Fi kartı. Yalnızca 3.3V.', defD:'D4', defA:'A0', defPwm:'D5' },
+    { id:'esp32s3', name:'ESP32-S3 DevKit', v:'3.3V', dig:36, ana:20, pwm:'Çoğu GPIO', i2c:'GPIO8 / 9', spi:'GPIO10–13', wifi:'Wi-Fi + BT5', note:'Yapay zekâ ve USB-OTG destekli yeni nesil, 3.3V.', defD:'GPIO4', defA:'GPIO1', defPwm:'GPIO5' },
+    { id:'esp32c3', name:'ESP32-C3 SuperMini', v:'3.3V', dig:11, ana:4, pwm:'Çoğu GPIO', i2c:'GPIO8 / 9', spi:'GPIO4–7', wifi:'Wi-Fi + BT5', note:'Başparmak kadar küçük Wi-Fi kartı, 3.3V.', defD:'GPIO3', defA:'GPIO0', defPwm:'GPIO2' },
+    { id:'esp8266', name:'ESP8266 / NodeMCU', v:'3.3V', dig:11, ana:1, pwm:'D1–D8', i2c:'D2 / D1', spi:'D5–D8', wifi:'Wi-Fi', note:'Tek analog pin (A0). 3.3V mantık.', defD:'D4', defA:'A0', defPwm:'D5' },
+    { id:'pico', name:'Raspberry Pi Pico (RP2040)', v:'3.3V', dig:26, ana:3, pwm:'Tümü', i2c:'GP4 / GP5', spi:'GP16–19', wifi:'Yok', note:'Arduino IDE ile kodlanır, ucuz ve hızlı. 3.3V.', defD:'GP2', defA:'GP26', defPwm:'GP15' },
   ];
   const curBoard = () => BOARDS.find(b => b.id === S.board) || BOARDS[0];
   const pinNum = (p) => String(p).replace(/[^0-9]/g,'') || '2';
@@ -1462,14 +1559,51 @@ void loop() {
   const _mo = new MutationObserver(syncBgLock);
   ['projModal', 'wsModal', 'viewPop', 'boardZoomModal'].forEach(id => { const el = $(id); if (el) _mo.observe(el, { attributes: true, attributeFilter: ['class'] }); });
 
-  function populateBoards() {
-    $('selBoard').innerHTML = BOARDS.map(b => `<option value="${b.id}" ${b.id===S.board?'selected':''}>${b.name} (${b.v})</option>`).join('');
-    const b = curBoard();
-    $('boardVolt').textContent = b.v;
-    $('boardVolt').classList.toggle('v33', b.v === '3.3V');
+  function boardThumbUrl(board) {
+    const m = (typeof getPhotoMap === 'function') ? getPhotoMap(board) : null;
+    if (m && typeof REAL_BOARD_IMGS !== 'undefined' && REAL_BOARD_IMGS[m.imgKey]) return REAL_BOARD_IMGS[m.imgKey];
+    return '';
   }
-  $('selBoard').onchange = e => {
-    S.board = e.target.value; saveState(); populateBoards(); renderPinout(); renderProjects();
+  function populateBoards() {
+    const b = curBoard();
+    const nm = $('boardPickName');
+    if (nm) nm.textContent = b.name;
+    const th = $('boardPickThumb');
+    if (th) {
+      const u = boardThumbUrl(b);
+      if (u) th.src = u;
+      th.alt = b.name;
+    }
+    const bv = $('boardVolt');
+    if (bv) {
+      bv.textContent = b.v;
+      bv.classList.toggle('v33', b.v === '3.3V');
+    }
+  }
+  window._openBoardPicker = () => {
+    const grid = $('boardPickerGrid');
+    if (grid) {
+      grid.innerHTML = BOARDS.map(x => {
+        const img = boardThumbUrl(x);
+        const badges = [x.v, x.wifi !== 'Yok' ? x.wifi : ''].filter(Boolean).join(' · ');
+        return `<button type="button" class="board-card ${x.id===S.board?'active':''}" onclick="window._selectBoard('${x.id}')">` +
+          `<img src="${img}" alt="${x.name}" loading="lazy">` +
+          `<span class="bc-nm">${x.name}</span>` +
+          `<span class="bc-meta">${badges}</span></button>`;
+      }).join('');
+    }
+    $('boardPickerModal').classList.remove('hide');
+    document.body.classList.add('bg-lock');
+  };
+  window._closeBoardPicker = () => {
+    $('boardPickerModal').classList.add('hide');
+    if ($('projModal').classList.contains('hide') && $('wsModal').classList.contains('hide') && $('partModal').classList.contains('hide')) {
+      document.body.classList.remove('bg-lock');
+    }
+  };
+  window._selectBoard = (id) => {
+    S.board = id; saveState(); populateBoards(); renderPinout(); renderProjects();
+    window._closeBoardPicker();
     toast(`${curBoard().name} seçildi`);
   };
 
@@ -1599,60 +1733,84 @@ void loop() {
     esp32: 'data:image/webp;base64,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'
   };
 
-  // Gerçek fotoğraflardaki pin sırası koordinatları (800x450 SVG koordinat sistemi)
+  // Gerçek fotoğraflardaki pikseli doğrulanmış pin koordinatları (800x450 SVG koordinat sistemi)
   const PHOTO_PIN_MAPS = {
     uno: {
       imgKey: 'uno',
       top: [
-        ['GND',360,104],['D13',374,104],['D12',389,104],['D11',403,104],['D10',417,104],['D9',432,104],['D8',446,104],
-        ['D7',466,104],['D6',480,104],['D5',495,104],['D4',509,104],['D3',524,104],['D2',538,104],['D1',553,104],['D0',567,104]
+        ['GND',366,112],['D13',379,112],['D12',392,112],['D11',405,112],['D10',418,112],['D9',431,112],['D8',444,112],
+        ['D7',469,112],['D6',482,112],['D5',495,112],['D4',508,112],['D3',521,112],['D2',534,112],['D1',547,112],['D0',560,112]
       ],
       bot: [
-        ['3.3V',406,346],['5V',421,346],['GND',436,346],['GND',451,346],['VIN',465,346],
-        ['A0',484,346],['A1',499,346],['A2',514,346],['A3',529,346],['A4',544,346],['A5',559,346]
+        ['3.3V',410,342],['5V',423,342],['GND',436,342],['GND',449,342],['VIN',462,342],
+        ['A0',485,342],['A1',498,342],['A2',511,342],['A3',524,342],['A4',537,342],['A5',550,342]
       ]
     },
     nano: {
       imgKey: 'nano',
       top: [
-        ['D12',179,138],['D11',210,138],['D10',241,138],['D9',272,138],['D8',303,138],['D7',334,138],['D6',365,138],
-        ['D5',396,138],['D4',427,138],['D3',458,138],['D2',489,138],['GND',520,138],['RST',551,138],['RX1',582,138],['TX1',613,138]
+        ['D12',201.5,141],['D11',229.9,141],['D10',258.2,141],['D9',286.6,141],['D8',314.9,141],['D7',343.3,141],['D6',371.6,141],
+        ['D5',400.0,141],['D4',428.3,141],['D3',456.7,141],['D2',485.0,141],['GND',513.4,141],['RST',541.7,141],['RX1',570.1,141],['TX1',598.4,141]
       ],
       bot: [
-        ['D13',179,311],['3.3V',210,311],['REF',241,311],['A0',272,311],['A1',303,311],['A2',334,311],['A3',365,311],
-        ['A4',396,311],['A5',427,311],['A6',458,311],['A7',489,311],['5V',520,311],['RST',551,311],['GND',582,311],['VIN',613,311]
+        ['D13',201.5,310],['3.3V',229.9,310],['REF',258.2,310],['A0',286.6,310],['A1',314.9,310],['A2',343.3,310],['A3',371.6,310],
+        ['A4',400.0,310],['A5',428.3,310],['A6',456.7,310],['A7',485.0,310],['5V',513.4,310],['RST',541.7,310],['GND',570.1,310],['VIN',598.4,310]
       ]
     },
     mega: {
       imgKey: 'mega',
       top: [
-        ['GND',302,113],['D13',317,113],['D12',331,113],['D11',345,113],['D10',360,113],['D9',374,113],['D8',389,113],
-        ['D7',406,113],['D6',420,113],['D5',435,113],['D4',449,113],['D3',464,113],['D2',478,113],
-        ['SDA',575,113],['SCL',589,113]
+        ['GND',298,113],['D13',310,113],['D12',322,113],['D11',334,113],['D10',346,113],['D9',358,113],['D8',370,113],
+        ['D7',392,113],['D6',404,113],['D5',416,113],['D4',428,113],['D3',440,113],['D2',452,113],
+        ['SDA',599,113],['SCL',611,113]
       ],
       bot: [
-        ['3.3V',340,348],['5V',355,348],['GND',370,348],['GND',385,348],['VIN',399,348],
-        ['A0',419,348],['A1',434,348],['A2',448,348],['A3',463,348],['A4',478,348],['A5',493,348]
+        ['3.3V',340,344],['5V',352,344],['GND',364,344],['GND',376,344],['VIN',388,344],
+        ['A0',415,344],['A1',427,344],['A2',439,344],['A3',451,344],['A4',463,344],['A5',475,344]
       ]
     },
     esp32: {
       imgKey: 'esp32',
       top: [
-        ['VIN',269,120],['GND',290,120],['GPIO13',311,120],['GPIO12',332,120],['GPIO14',353,120],['GPIO27',374,120],
-        ['GPIO26',395,120],['GPIO25',416,120],['GPIO33',437,120],['GPIO32',458,120],['GPIO35',479,120],['GPIO34',500,120]
+        ['VIN',264.5,121],['GND',286.2,121],['GPIO13',307.8,121],['GPIO12',329.5,121],['GPIO14',351.1,121],['GPIO27',372.8,121],
+        ['GPIO26',394.4,121],['GPIO25',416.1,121],['GPIO33',437.7,121],['GPIO32',459.4,121],['GPIO35',481.0,121],['GPIO34',502.7,121],
+        ['VN',524.3,121],['VP',546.0,121],['EN',567.6,121]
       ],
       bot: [
-        ['3.3V',269,330],['GND',290,330],['GPIO15',311,330],['GPIO2',332,330],['GPIO4',353,330],['GPIO16',374,330],
-        ['GPIO17',395,330],['GPIO5',416,330],['GPIO18',437,330],['GPIO19',458,330],['GPIO21',479,330],['GPIO22',542,330],['GPIO23',563,330]
+        ['3.3V',264.5,326],['GND',286.2,326],['GPIO15',307.8,326],['GPIO2',329.5,326],['GPIO4',351.1,326],['GPIO16',372.8,326],
+        ['GPIO17',394.4,326],['GPIO5',416.1,326],['GPIO18',437.7,326],['GPIO19',459.4,326],['GPIO21',481.0,326],
+        ['RX0',502.7,326],['TX0',524.3,326],['GPIO22',546.0,326],['GPIO23',567.6,326]
       ]
     }
   };
 
+  function getWireContrast(col) {
+    const c = String(col || '#64748b').trim().toLowerCase();
+    const isDark = ['#000', '#000000', '#111', '#111111', '#111827', '#0f172a', '#1e293b', '#334155'].includes(c);
+    const isLight = ['#fff', '#ffffff', '#f8fafc', '#f1f5f9', '#e2e8f0', '#fef08a', '#facc15', '#eab308'].includes(c);
+    const isYellow = ['#fef08a', '#facc15', '#eab308'].includes(c);
+    if (isDark) {
+      return { line: '#cbd5e1', inner: '#1e293b', halo: '#f8fafc', badgeFill: '#1e293b', badgeStroke: '#e2e8f0', text: '#ffffff', dotFill: '#1e293b', dotStroke: '#f8fafc' };
+    }
+    if (isLight && !isYellow) {
+      return { line: '#f8fafc', inner: '#f8fafc', halo: '#0f172a', badgeFill: '#f8fafc', badgeStroke: '#0f172a', text: '#0f172a', dotFill: '#f8fafc', dotStroke: '#0f172a' };
+    }
+    return { line: col, inner: col, halo: '#071217', badgeFill: col, badgeStroke: '#ffffff', text: isYellow ? '#0f172a' : '#ffffff', dotFill: col, dotStroke: '#ffffff' };
+  }
+
+  function cleanPinTag(rawName, pn) {
+    let s = String(rawName || '').replace(/^(HC-SR04|DHT11|DHT22|DHT|Toprak|OLED|LCD|Servo|Röle|Buzzer)\s*/i, '');
+    // Parantez içindeki eksik/uzun açıklamaları temizle ("Orta (Sinyal)" -> "Orta")
+    s = s.replace(/\s*\([^)]*\)/g, '').replace(/\s*\([^)]*$/g, '').trim();
+    if (s.length > 12) s = s.slice(0, 11).trim() + '…';
+    return (s || 'Pin') + ' • ' + pn;
+  }
+
   function getPhotoMap(board) {
     const id = board.id;
-    if (id === 'esp32' || id === 'esp8266') return PHOTO_PIN_MAPS.esp32;
-    if (id === 'nano' || id === 'promicro' || id === 'promini' || id === 'mkr') return PHOTO_PIN_MAPS.nano;
-    if (id === 'mega') return PHOTO_PIN_MAPS.mega;
+    if (id === 'esp32' || id === 'esp32s3' || id === 'esp32c3' || id === 'esp8266' || id === 'pico') return PHOTO_PIN_MAPS.esp32;
+    if (id === 'nano' || id === 'nanoevery' || id === 'nanoesp32' || id === 'promicro' || id === 'promini' || id === 'mkr') return PHOTO_PIN_MAPS.nano;
+    if (id === 'mega' || id === 'giga') return PHOTO_PIN_MAPS.mega;
     return PHOTO_PIN_MAPS.uno;
   }
 
@@ -1676,16 +1834,20 @@ void loop() {
       hitList.forEach((it, j) => {
         const { pn, x, y, idx, hit } = it;
         const col = hit[2];
+        const wc = getWireContrast(col);
         const tagY = side === 'top' ? (j % 2 === 0 ? 34 : 62) : (j % 2 === 0 ? 416 : 388);
-        const shortLbl = String(hit[0]).replace(/^(HC-SR04|DHT11|DHT22|DHT|Toprak|OLED|LCD|Servo|Röle|Buzzer)\s*/i, '').slice(0, 10) + ' • ' + pn;
-        const bw = Math.max(74, shortLbl.length * 6.5 + 14);
+        const shortLbl = cleanPinTag(hit[0], pn);
+        const bw = Math.max(76, shortLbl.length * 6.8 + 16);
         const bx = Math.max(8, Math.min(800 - bw - 8, x - bw / 2));
-        overlays += `<line x1="${x}" y1="${y}" x2="${x}" y2="${side==='top'?tagY+10:tagY-10}" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/>`;
-        overlays += `<circle class="pin-pulse" cx="${x}" cy="${y}" r="9" fill="${col}"/>`;
-        overlays += `<circle cx="${x}" cy="${y}" r="5.5" fill="${col}" stroke="#fff" stroke-width="2"/>`;
-        overlays += `<rect x="${bx}" y="${tagY-11}" width="${bw}" height="22" rx="7" fill="${col}" stroke="#071217" stroke-width="1.5"/>`;
-        overlays += `<text x="${bx+bw/2}" y="${tagY+4}" fill="${col==='#eab308'||col==='#fef08a'?'#0f172a':'#fff'}" font-size="11" font-weight="bold" text-anchor="middle">${shortLbl}</text>`;
-        usedNotes.push(`<span class="w-dot" style="background:${col}"></span><b>${hit[0]}</b> → <b>${pn}</b> (${side==='top'?'Üst sıra':'Alt sıra'}, soldan ${idx+1}. pin)`);
+        const ly2 = side === 'top' ? tagY + 10 : tagY - 10;
+        // Çift katmanlı çizgi: siyah/beyaz kablolar hem karanlık hem aydınlık modda net görünür
+        overlays += `<line x1="${x}" y1="${y}" x2="${x}" y2="${ly2}" stroke="${wc.halo}" stroke-width="6" stroke-linecap="round" opacity="0.92"/>`;
+        overlays += `<line x1="${x}" y1="${y}" x2="${x}" y2="${ly2}" stroke="${wc.inner}" stroke-width="3.2" stroke-linecap="round"/>`;
+        overlays += `<circle class="pin-pulse" cx="${x}" cy="${y}" r="8.5" fill="${wc.dotStroke}" opacity="0.45"/>`;
+        overlays += `<circle cx="${x}" cy="${y}" r="5.5" fill="${wc.dotFill}" stroke="${wc.dotStroke}" stroke-width="2.2"/>`;
+        overlays += `<rect x="${bx}" y="${tagY-11}" width="${bw}" height="22" rx="7" fill="${wc.badgeFill}" stroke="${wc.badgeStroke}" stroke-width="1.6"/>`;
+        overlays += `<text x="${bx+bw/2}" y="${tagY+4}" fill="${wc.text}" font-size="11" font-weight="bold" text-anchor="middle">${shortLbl}</text>`;
+        usedNotes.push(`<span class="w-dot" style="background:${col};border:1.5px solid ${wc.badgeStroke}"></span><b>${hit[0]}</b> → <b>${pn}</b> (${side==='top'?'Üst sıra':'Alt sıra'}, soldan ${idx+1}. pin)`);
       });
     };
     placeRow(M.top, 'top');
@@ -1705,11 +1867,11 @@ void loop() {
       </svg>
       <div style="text-align:center"><span class="zoom-hint">🔍 Dokun → İki parmakla yakınlaştır</span></div>
       <div class="rb-legend">
-        <span><i class="w-dot" style="background:#ef4444"></i>+5V / 3.3V</span>
-        <span><i class="w-dot" style="background:#111827;border:1px solid #94a3b8"></i>GND (-)</span>
-        <span><i class="w-dot" style="background:#eab308"></i>DATA / Sinyal</span>
-        <span><i class="w-dot" style="background:#f97316"></i>SDA</span>
-        <span><i class="w-dot" style="background:#3b82f6"></i>SCL</span>
+        <span><i class="w-dot" style="background:#ef4444;border:1px solid #fff"></i>+5V / 3.3V</span>
+        <span><i class="w-dot" style="background:#1e293b;border:1.5px solid #e2e8f0"></i>GND (-)</span>
+        <span><i class="w-dot" style="background:#eab308;border:1px solid #0f172a"></i>DATA / Sinyal</span>
+        <span><i class="w-dot" style="background:#f97316;border:1px solid #fff"></i>SDA</span>
+        <span><i class="w-dot" style="background:#3b82f6;border:1px solid #fff"></i>SCL</span>
       </div>
       ${notesHtml}
     </div>`;
@@ -1720,15 +1882,17 @@ void loop() {
     let lines = '';
     wires.forEach((w, i) => {
       const y = 38 + i * 28;
-      lines += `<circle cx="48" cy="${y}" r="5" fill="${w[2]}" stroke="#fff" stroke-width="1"/>
+      const wc = getWireContrast(w[2]);
+      lines += `<circle cx="48" cy="${y}" r="5.5" fill="${wc.dotFill}" stroke="${wc.dotStroke}" stroke-width="1.6"/>
         <text x="58" y="${y+4}" fill="#e2e8f0" font-size="10" font-weight="bold">${w[0]}</text>
-        <path d="M135 ${y} C175 ${y}, 175 ${y}, 215 ${y}" stroke="${w[2]}" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <circle cx="215" cy="${y}" r="5" fill="${w[2]}" stroke="#fff" stroke-width="1"/>
+        <path d="M135 ${y} C175 ${y}, 175 ${y}, 215 ${y}" stroke="${wc.halo}" stroke-width="6.8" fill="none" stroke-linecap="round" opacity="0.9"/>
+        <path d="M135 ${y} C175 ${y}, 175 ${y}, 215 ${y}" stroke="${wc.inner}" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <circle cx="215" cy="${y}" r="5.5" fill="${wc.dotFill}" stroke="${wc.dotStroke}" stroke-width="1.6"/>
         <text x="225" y="${y+4}" fill="#fef08a" font-size="10" font-weight="bold">${w[1]}</text>`;
     });
     return `<svg viewBox="0 0 320 ${h}" width="100%" style="max-width:340px">
-      <rect x="6" y="10" width="128" height="${h-20}" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-      <text x="70" y="24" fill="#94a3b8" font-size="9" font-weight="bold" text-anchor="middle">MODÜL / PARÇA</text>
+      <rect x="6" y="10" width="128" height="${h-20}" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+      <text x="70" y="24" fill="#cbd5e1" font-size="9" font-weight="bold" text-anchor="middle">MODÜL / PARÇA</text>
       <rect x="206" y="10" width="108" height="${h-20}" rx="10" fill="#0f766e" stroke="#5eead4" stroke-width="1.5"/>
       <text x="260" y="24" fill="#ccfbf1" font-size="9" font-weight="bold" text-anchor="middle">${board.name.replace('Arduino ','')}</text>
       ${lines}
@@ -2361,12 +2525,14 @@ void loop() {
   window._toggleCodeEdit = (mode, boxId, taId, btnId) => {
     const pre = $(boxId), ta = $(taId), btn = $(btnId);
     if (!pre || !ta) return;
-    const editing = ta.classList.contains('hide');
-    if (editing) {
+    const isHidden = ta.classList.contains('hide') || ta.style.display === 'none';
+    if (isHidden) {
       ta.value = mode === 'combo' ? (window._curComboCode || '') : (window._curCodeStr || '');
       pre.classList.add('hide');
+      pre.style.display = 'none';
       ta.classList.remove('hide');
-      if (btn) btn.textContent = '👁 Görüntüle';
+      ta.style.display = 'block';
+      if (btn) btn.textContent = '✓ Bitti';
       ta.focus();
     } else {
       const updated = ta.value;
@@ -2378,8 +2544,17 @@ void loop() {
         pre.innerHTML = updated.split('\n').map((ln, i) => `<span class="code-line" data-idx="${i}">${ln.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('');
       }
       ta.classList.add('hide');
+      ta.style.display = 'none';
       pre.classList.remove('hide');
+      pre.style.display = 'block';
       if (btn) btn.textContent = '✏️ Kodu Düzenle';
+      toast('Değişiklikler kaydedildi.');
+    }
+  };
+  window._closeCodeEditIfOpen = (mode, boxId, taId, btnId) => {
+    const ta = $(taId);
+    if (ta && !ta.classList.contains('hide') && ta.style.display !== 'none') {
+      window._toggleCodeEdit(mode, boxId, taId, btnId);
     }
   };
   window._syncEditedCode = (mode, val) => {
@@ -2396,10 +2571,10 @@ void loop() {
       window._curCodeStr = orig;
       if (pre) pre.innerHTML = orig.split('\n').map((ln, i) => `<span class="code-line" data-idx="${i}">${ln.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('');
     }
-    if (ta) { ta.value = orig; ta.classList.add('hide'); }
-    if (pre) pre.classList.remove('hide');
+    if (ta) { ta.value = orig; ta.classList.add('hide'); ta.style.display = 'none'; }
+    if (pre) { pre.classList.remove('hide'); pre.style.display = 'block'; }
     if (btn) btn.textContent = '✏️ Kodu Düzenle';
-    toast('Orijinal koda dönüldü');
+    toast('Kod ilk haline döndü.');
   };
 
   window._openProj = (id) => {
@@ -2452,7 +2627,7 @@ void loop() {
         </div>
       </div>
       <div class="code-box" id="pmCodeBox" title="Düzenlemek için Kodu Düzenle düğmesine veya buraya dokun">${codeLinesHtml}</div>
-      <textarea class="code-editor hide" id="pmCodeEdit" spellcheck="false" oninput="window._syncEditedCode('proj',this.value)"></textarea>
+      <textarea class="code-editor hide" id="pmCodeEdit" style="display:none" spellcheck="false" oninput="window._syncEditedCode('proj',this.value)"></textarea>
       <div class="explain-box" id="pmLineExplain">Bir kod satırına dokunarak ne yaptığını Türkçe görebilirsin.</div>
       <div class="btn-row">
         <button class="btn pri" id="btnCopyCode">📋 Kodu Kopyala</button>
@@ -2460,8 +2635,8 @@ void loop() {
       </div>
     `;
     $('pmPinSel').onchange = e => { S.pinMap[id] = e.target.value; saveState(); window._openProj(id); };
-    $('btnCopyCode').onclick = () => copyText(window._curCodeStr || codeStr);
-    $('btnDlIno').onclick = () => downloadIno(p.id + '.ino', codeStr);
+    $('btnCopyCode').onclick = () => { window._closeCodeEditIfOpen('proj','pmCodeBox','pmCodeEdit','btnPmEdit'); copyText(window._curCodeStr || codeStr); };
+    $('btnDlIno').onclick = () => { window._closeCodeEditIfOpen('proj','pmCodeBox','pmCodeEdit','btnPmEdit'); downloadIno(p.id + '.ino', window._curCodeStr || codeStr); };
     $('btnSaveProj').onclick = () => {
       if (!S.saved.some(x => x.id === id && x.board === b.id)) S.saved.push({ id, name: p.name, board: b.id, pin: defPin });
       saveState(); renderSaved(); toast('Projelerime kaydedildi!');
@@ -2518,7 +2693,7 @@ void loop() {
   window.closeWs = () => $('wsModal').classList.add('hide');
 
   /* ==================== ÇOKLU MODÜL BİRLEŞTİRİCİ ==================== */
-  const COMBO_OPTS = ['dht11','hcsr04','oled','lcd','relay','servo','ldr','soil','led','buzzer'];
+  const COMBO_OPTS = ['dht11','hcsr04','oled','lcd','relay','servo','ldr','soil','led','buzzer','pir','mq2','rain','sound','bmp280','mpu6050','rgb','btn','pot','step','l298n'];
   const COMBO_DESC = {
     dht11:'Ortamdaki sıcaklık ve nemi ölçer.',
     hcsr04:'Önündeki engelin kaç cm uzakta olduğunu ölçer.',
@@ -2529,7 +2704,18 @@ void loop() {
     ldr:'Ortamın aydınlık mı karanlık mı olduğunu algılar.',
     soil:'Saksı toprağının kuru mu ıslak mı olduğunu ölçer.',
     led:'Uyarı veya durum ışığı olarak yanıp söner.',
-    buzzer:'Uyarı durumunda bip sesi çıkarır.'
+    buzzer:'Uyarı durumunda bip sesi çıkarır.',
+    pir:'Hareket algıladığında sinyal verir (alarm/lamba).',
+    mq2:'Gaz veya duman seviyesini analog olarak ölçer.',
+    rain:'Yağmur ve su damlasını algılar.',
+    sound:'Ortam sesini / alkışı algılar.',
+    bmp280:'Hava basıncı ve sıcaklık ölçer (3.3V I2C).',
+    mpu6050:'Eğim ve hareket (jiroskop/ivme) verisi okur.',
+    rgb:'Tek lamba ile kırmızı-yeşil-mavi renk üretir.',
+    btn:'Basıldığında komutu tetikleyen buton.',
+    pot:'Çevirdikçe 0–1023 arası değer okunan ayar düğmesi.',
+    step:'Adım adım hassas dönen step motor.',
+    l298n:'Çift DC tekerlek motorunu ileri-geri sürer.',
   };
   let comboSel = new Set(['dht11','oled','relay']);
   function renderComboChoices() {
@@ -2579,12 +2765,22 @@ void loop() {
   $('btnBuildCombo').onclick = () => {
     if (!comboSel.size) { toast('En az 1 modül seç'); return; }
     const b = curBoard();
-    const freeD = ['D2','D3','D4','D5','D6','D7','D8','D9','D10'];
-    const freeA = ['A0','A1','A2','A3'];
+    const freeD = ['D2','D3','D4','D5','D6','D7','D8','D10','D11','D12','D13','D9'];
+    const freeA = ['A0','A1','A2','A3','A4','A5'];
     let di = 0, ai = 0;
     const wires = [], incs = [], setups = [], loops = [];
+    // Hiçbir şey bilmeyenler için zorunlu güç (+5V / 3.3V) ve eksi (GND) kablolarını her zaman şemaya ekle!
+    const needs5V = [...comboSel].some(id => !['bmp280','led','btn','ldr','pot','rgb','buzzer'].includes(id));
+    const needs33 = comboSel.has('bmp280') || (b.v === '3.3V' && needs5V);
+    if (needs33) {
+      wires.push(['VCC (+)', '3.3V', '#ef4444', '3.3V isteyen modül + ucu']);
+    }
+    if (needs5V && !needs33) {
+      wires.push(['VCC (+)', '5V', '#ef4444', 'Modüllerin + (VCC) ucu']);
+    }
+    wires.push(['GND (-)', 'GND', '#111827', 'Tüm modüllerin - (GND) ucu']);
     let loopDelayMs = 1000;
-    if (comboSel.has('oled') || comboSel.has('lcd')) incs.push('#include <Wire.h>');
+    if (comboSel.has('oled') || comboSel.has('lcd') || comboSel.has('bmp280') || comboSel.has('mpu6050')) incs.push('#include <Wire.h>');
     if (comboSel.has('dht11')) {
       const c = getProjCfg('dht11');
       const p = freeD[di++]; incs.push('#include <DHT.h>', `DHT dht(${p.replace('D','')}, ${c.sensorType});`);
@@ -2651,6 +2847,70 @@ void loop() {
       wires.push(['Servo SIG', s, '#f97316', 'PWM sinyal']); setups.push('myServo.attach(9);');
       loops.push(`myServo.write(${c.ang1}); delay(${Math.round(c.waitSec*1000)}); myServo.write(${c.ang2});`);
     }
+    if (comboSel.has('pir')) {
+      const p = freeD[di++] || 'D2';
+      wires.push(['PIR OUT', p, '#eab308', 'Hareket sinyali']);
+      setups.push(`pinMode(${p.replace('D','')}, INPUT);`);
+      loops.push(`int hareket = digitalRead(${p.replace('D','')}); if(hareket) Serial.println("Hareket algilandi!");`);
+    }
+    if (comboSel.has('mq2')) {
+      const a = freeA[ai++] || 'A1';
+      wires.push(['MQ-2 AO', a, '#ef4444', 'Gaz/duman seviyesi']);
+      loops.push(`int gaz = analogRead(${a}); Serial.print("Gaz:"); Serial.println(gaz);`);
+    }
+    if (comboSel.has('rain')) {
+      const a = freeA[ai++] || 'A2';
+      wires.push(['Yagmur AO', a, '#3b82f6', 'Su damlasi']);
+      loops.push(`int yagmur = analogRead(${a}); Serial.print("Yagmur:"); Serial.println(yagmur);`);
+    }
+    if (comboSel.has('sound')) {
+      const a = freeA[ai++] || 'A3';
+      wires.push(['Ses AO', a, '#a855f7', 'Mikrofon']);
+      loops.push(`int ses = analogRead(${a}); Serial.print("Ses:"); Serial.println(ses);`);
+    }
+    if (comboSel.has('pot')) {
+      const a = freeA[ai++] || 'A0';
+      wires.push(['Pot Orta', a, '#eab308', 'Ayar düğmesi']);
+      loops.push(`int potVal = analogRead(${a}); Serial.print("Pot:"); Serial.println(potVal);`);
+    }
+    if (comboSel.has('btn')) {
+      const p = freeD[di++] || 'D4';
+      wires.push(['Buton', p, '#22c55e', 'Diğer uç GND']);
+      setups.push(`pinMode(${p.replace('D','')}, INPUT_PULLUP);`);
+      loops.push(`if(digitalRead(${p.replace('D','')}) == LOW) Serial.println("Butona basildi!");`);
+    }
+    if (comboSel.has('rgb')) {
+      const r = freeD[di++] || 'D3', g = freeD[di++] || 'D5', bl = freeD[di++] || 'D6';
+      wires.push(['RGB R', r, '#ef4444', 'Kırmızı'], ['RGB G', g, '#22c55e', 'Yeşil'], ['RGB B', bl, '#3b82f6', 'Mavi']);
+      setups.push(`pinMode(${r.replace('D','')}, OUTPUT); pinMode(${g.replace('D','')}, OUTPUT); pinMode(${bl.replace('D','')}, OUTPUT);`);
+      loops.push(`analogWrite(${r.replace('D','')}, 200); analogWrite(${g.replace('D','')}, 80); analogWrite(${bl.replace('D','')}, 255);`);
+    }
+    if (comboSel.has('bmp280')) {
+      const [sda, scl] = b.i2c.split(' / ');
+      wires.push(['BMP280 SDA', sda, '#f97316', '3.3V! I2C veri'], ['BMP280 SCL', scl, '#3b82f6', 'I2C saat']);
+      incs.push('#include <Adafruit_BMP280.h>', 'Adafruit_BMP280 bmp;');
+      setups.push('bmp.begin(0x76);');
+      loops.push('Serial.print("Basinc(hPa):"); Serial.println(bmp.readPressure()/100.0);');
+    }
+    if (comboSel.has('mpu6050')) {
+      const [sda, scl] = b.i2c.split(' / ');
+      wires.push(['MPU6050 SDA', sda, '#f97316', 'I2C veri'], ['MPU6050 SCL', scl, '#3b82f6', 'I2C saat']);
+      setups.push('Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission(true);');
+      loops.push('Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false); Wire.requestFrom(0x68, 2, true); int ax=(Wire.read()<<8)|Wire.read(); Serial.print("EgimX:"); Serial.println(ax);');
+    }
+    if (comboSel.has('step')) {
+      const s1 = freeD[di++] || 'D8', s2 = freeD[di++] || 'D9', s3 = freeD[di++] || 'D10', s4 = freeD[di++] || 'D11';
+      wires.push(['Step IN1', s1, '#f59e0b', 'ULN2003'], ['Step IN2', s2, '#f59e0b', 'ULN2003'], ['Step IN3', s3, '#f59e0b', 'ULN2003'], ['Step IN4', s4, '#f59e0b', 'ULN2003']);
+      incs.push('#include <Stepper.h>', `Stepper stepM(2048, ${s1.replace('D','')}, ${s3.replace('D','')}, ${s2.replace('D','')}, ${s4.replace('D','')});`);
+      setups.push('stepM.setSpeed(10);');
+      loops.push('stepM.step(256);');
+    }
+    if (comboSel.has('l298n')) {
+      const m1 = freeD[di++] || 'D5', m2 = freeD[di++] || 'D6';
+      wires.push(['L298N IN1', m1, '#ef4444', 'Motor ileri'], ['L298N IN2', m2, '#3b82f6', 'Motor geri']);
+      setups.push(`pinMode(${m1.replace('D','')}, OUTPUT); pinMode(${m2.replace('D','')}, OUTPUT);`);
+      loops.push(`digitalWrite(${m1.replace('D','')}, HIGH); digitalWrite(${m2.replace('D','')}, LOW);`);
+    }
     if (comboSel.has('oled')) {
       const c = getProjCfg('oled');
       const [sda, scl] = b.i2c.split(' / ');
@@ -2692,7 +2952,7 @@ void loop() {
         </div>
       </div>
       <pre class="code-box" id="comboCodeBox">${code.replace(/</g,'&lt;')}</pre>
-      <textarea class="code-editor hide" id="comboCodeEdit" spellcheck="false" oninput="window._syncEditedCode('combo',this.value)"></textarea>
+      <textarea class="code-editor hide" id="comboCodeEdit" style="display:none" spellcheck="false" oninput="window._syncEditedCode('combo',this.value)"></textarea>
       <div class="btn-row">
         <button class="btn pri" onclick="window._copyCombo()">📋 Birleşik Kodu Kopyala</button>
         <button class="btn" onclick="window._dlCombo()">⬇ birlesik_proje.ino</button>
@@ -2701,37 +2961,130 @@ void loop() {
     </div>`;
     window._curComboCode = code;
     window._origComboCode = code;
-    window._copyCombo = () => copyText(window._curComboCode || code);
+    window._copyCombo = () => { window._closeCodeEditIfOpen('combo','comboCodeBox','comboCodeEdit','btnComboEdit'); copyText(window._curComboCode || code); };
     window._dlCombo = () => downloadIno('birlesik_proje.ino', window._curComboCode || code);
     window._wsCombo = () => openWorkshop('Birleşik Proje', wires);
   };
 
   /* ==================== PINOUT & TABLO ==================== */
+  const PART_INFO = {
+    led:        { v:'1.8–3.2V', pins:'Uzun bacak (+), Kısa bacak (-)', desc:'Işık veren küçük lamba. Mutlaka 220Ω direnç ile bağlanır.', tip:'Uzun bacağı D13\'e (dirençle), kısa bacağı GND\'ye tak.' },
+    res220:     { v:'Pasif', pins:'2 bacak (yönsüz)', desc:'LED\'in yanıp bozulmaması için akımı sınırlar.', tip:'Ters veya düz takman fark etmez.' },
+    res10k:     { v:'Pasif', pins:'2 bacak (yönsüz)', desc:'Buton veya LDR sensörlerinde sabit voltaj (pull-down/up) tutar.', tip:'Kırmızı/siyah yerine kahve-siyah-turuncu renk şeridi vardır.' },
+    jumper:     { v:'Kablo', pins:'Erkek-Erkek / Dişi-Erkek', desc:'Parçaları Arduino pinlerine lehim yapmadan bağlar.', tip:'Kırmızı=5V, Siyah=GND kullanırsan hata yapmazsın.' },
+    breadboard: { v:'Tahta', pins:'Delikli sıra bağlantıları', desc:'Lehim yapmadan devre kurulan beyaz delikli deney tahtası.', tip:'Üst/alt + ve - şeritleri yatay, ortadaki 5\'li gruplar dikey bağlıdır.' },
+    rgb:        { v:'5V (dirençle)', pins:'4 bacak: R, GND/+, G, B', desc:'Tek lamba içinde kırmızı, yeşil ve mavi ışık üretir.', tip:'En uzun bacak ortak uçtur.' },
+    btn:        { v:'5V / 3.3V', pins:'4 bacak (çapraz kullan)', desc:'Basıldığında elektrik geçiren küçük çıt-çıt anahtar.', tip:'D2 ve GND arasına bağlayıp INPUT_PULLUP kullanabilirsin.' },
+    buzzer:     { v:'3.3–5V', pins:'Uzun (+), Kısa (-)', desc:'Bip sesi veya basit melodi çıkaran küçük hoparlör.', tip:'Üstünde (+) işareti olan bacak sinyal pinine gider.' },
+    pot:        { v:'5V / 3.3V', pins:'Sol: 5V, Orta: A0, Sağ: GND', desc:'Çevirdikçe direnci değişen ses açma düğmesi gibi parça.', tip:'Orta bacak mutlaka analog pine (A0 gibi) takılır.' },
+    dht11:      { v:'3.3–5V', pins:'VCC, DATA, GND', desc:'Ortamın sıcaklık ve nemini ölçen mavi/beyaz ızgaralı sensör.', tip:'DHT11 mavidir; DHT22 beyazdır ve daha hassastır.' },
+    hcsr04:     { v:'5V', pins:'VCC, TRIG, ECHO, GND', desc:'Önünde iki göz gibi duran ultrasonik mesafe sensörü.', tip:'2–400 cm arası mesafeyi ses dalgasıyla ölçer.' },
+    pir:        { v:'5V', pins:'VCC, OUT, GND', desc:'Beyaz kubbeli hareket algılayıcı (alarm lambaları gibi).', tip:'Üstündeki iki sarı vida hassasiyet ve süre ayarıdır.' },
+    ldr:        { v:'5V / 3.3V', pins:'2 bacak (yönsüz)', desc:'Ortam karanlık mı aydınlık mı anlayan ışık sensörü.', tip:'10kΩ dirençle birlikte analog pine bağlanır.' },
+    soil:       { v:'3.3–5V', pins:'VCC, GND, A0', desc:'İki çatalı toprağa batırılır, saksı nemini ölçer.', tip:'Islanınca analog değer düşer.' },
+    mq2:        { v:'5V', pins:'VCC, GND, A0, D0', desc:'Metal elekli gaz ve duman sensörü.', tip:'İlk açıldığında biraz ısınması normaldir.' },
+    rain:       { v:'3.3–5V', pins:'VCC, GND, A0, D0', desc:'Su damlasını algılayan çizgili mavi plaka.', tip:'Yağmur yağdığında uyarı/pencere kapatma projelerinde kullanılır.' },
+    sound:      { v:'3.3–5V', pins:'VCC, GND, A0/D0', desc:'Mikrofonlu alkış veya gürültü algılayıcı.', tip:'Mavi vidadan alkış hassasiyetini ayarlayabilirsin.' },
+    bmp280:     { v:'3.3V DİKKAT', pins:'VCC, GND, SCL, SDA', desc:'Hava basıncı, sıcaklık ve rakım ölçen çok küçük kart.', tip:'Kesinlikle 3.3V\'a tak, 5V bozar!' },
+    mpu6050:    { v:'3.3–5V', pins:'VCC, GND, SCL, SDA', desc:'Kartın eğimini, dönüşünü ve ivmesini ölçer (jiroskop).', tip:'Drone, denge robotu ve hareket kontrollü oyunlarda kullanılır.' },
+    lcd:        { v:'5V', pins:'GND, VCC, SDA, SCL', desc:'2 satır × 16 harf yazabilen yeşil/mavi ekran (I2C modüllü).', tip:'Ekranda yazı yoksa arkasındaki mavi vidayı çevir.' },
+    oled:       { v:'3.3–5V', pins:'GND, VCC, SCL, SDA', desc:'Çok net siyah-beyaz/mavi mini grafik ekran (0.96 inç).', tip:'Sadece 4 kablo ile bağlanır, çok şıktır.' },
+    servo:      { v:'5V', pins:'Kahve: GND, Kırmızı: 5V, Turuncu: Sinyal', desc:'0–180° arası hassas dönen küçük mavi motor (SG90).', tip:'Turuncu kablo PWM pinine (ör. D9) gider.' },
+    step:       { v:'5V', pins:'IN1–IN4, +, -', desc:'Adım adım dönen motor + sürücü kartı.', tip:'Harici 5V kaynak kullanırsan daha güçlü döner.' },
+    l298n:      { v:'6–12V Motor', pins:'IN1–4, ENA/B, OUT1–4', desc:'2 adet DC tekerlek motorunu ileri-geri süren kırmızı kart.', tip:'Pil eksisi ile Arduino GND mutlaka birbirine bağlanmalı.' },
+    relay:      { v:'5V (bobin)', pins:'VCC, GND, IN', desc:'Çıt-çıt ses çıkaran elektronik anahtar; lamba/pompa açar.', tip:'220V elektrikle yeni başlayanlar denemesin!' },
+    esc:        { v:'LiPo Pil', pins:'Sinyal (PWM), 3 motor teli', desc:'Drone fırçasız motorlarını yüksek hızda süren kontrolcü.', tip:'Pervaneyi test sırasında mutlaka sök!' },
+  };
+
+  function drawPartSvg(id) {
+    const bg = '<rect x="0" y="0" width="120" height="86" rx="10" fill="#0f172a"/>';
+    if (id === 'led') return `<svg viewBox="0 0 120 86">${bg}<line x1="52" y1="50" x2="52" y2="76" stroke="#cbd5e1" stroke-width="3"/><line x1="68" y1="50" x2="68" y2="68" stroke="#94a3b8" stroke-width="3"/><path d="M44 50 V34 A16 16 0 0 1 76 34 V50 Z" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/><text x="45" y="75" fill="#fde047" font-size="9" font-weight="bold">+</text><text x="72" y="69" fill="#e2e8f0" font-size="9" font-weight="bold">-</text></svg>`;
+    if (id === 'res220' || id === 'res10k') {
+      const b2 = id==='res220' ? '#ef4444' : '#111827', b3 = id==='res220' ? '#78350f' : '#f97316';
+      return `<svg viewBox="0 0 120 86">${bg}<line x1="10" y1="43" x2="110" y2="43" stroke="#cbd5e1" stroke-width="3"/><rect x="30" y="30" width="60" height="26" rx="10" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/><rect x="42" y="30" width="7" height="26" fill="${id==='res220'?'#ef4444':'#78350f'}"/><rect x="55" y="30" width="7" height="26" fill="${b2}"/><rect x="68" y="30" width="7" height="26" fill="${b3}"/><rect x="80" y="30" width="4" height="26" fill="#ca8a04"/></svg>`;
+    }
+    if (id === 'hcsr04') return `<svg viewBox="0 0 120 86">${bg}<rect x="18" y="18" width="84" height="42" rx="6" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5"/><circle cx="40" cy="39" r="14" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><circle cx="40" cy="39" r="7" fill="#334155"/><circle cx="80" cy="39" r="14" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><circle cx="80" cy="39" r="7" fill="#334155"/><rect x="44" y="60" width="32" height="14" fill="#eab308"/><text x="60" y="79" fill="#e2e8f0" font-size="7.5" text-anchor="middle">VCC TRIG ECHO GND</text></svg>`;
+    if (id === 'dht11') return `<svg viewBox="0 0 120 86">${bg}<rect x="34" y="14" width="52" height="48" rx="6" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.5"/><rect x="42" y="22" width="36" height="30" rx="2" fill="#0369a1"/><line x1="42" y1="30" x2="78" y2="30" stroke="#7dd3fc" stroke-width="1.5"/><line x1="42" y1="38" x2="78" y2="38" stroke="#7dd3fc" stroke-width="1.5"/><line x1="42" y1="46" x2="78" y2="46" stroke="#7dd3fc" stroke-width="1.5"/><line x1="48" y1="62" x2="48" y2="75" stroke="#cbd5e1" stroke-width="2.5"/><line x1="60" y1="62" x2="60" y2="75" stroke="#cbd5e1" stroke-width="2.5"/><line x1="72" y1="62" x2="72" y2="75" stroke="#cbd5e1" stroke-width="2.5"/></svg>`;
+    if (id === 'servo') return `<svg viewBox="0 0 120 86">${bg}<rect x="24" y="34" width="60" height="36" rx="4" fill="#2563eb" stroke="#93c5fd" stroke-width="1.5"/><rect x="14" y="42" width="12" height="8" fill="#1d4ed8"/><rect x="84" y="42" width="12" height="8" fill="#1d4ed8"/><circle cx="70" cy="34" r="10" fill="#1e40af"/><rect x="66" y="16" width="34" height="10" rx="5" fill="#f8fafc"/><circle cx="71" cy="21" r="3" fill="#334155"/><path d="M52 70 V78" stroke="#ef4444" stroke-width="3"/><path d="M46 70 V78" stroke="#78350f" stroke-width="3"/><path d="M58 70 V78" stroke="#f97316" stroke-width="3"/></svg>`;
+    if (id === 'lcd' || id === 'oled') {
+      const scr = id==='lcd' ? '#16a34a' : '#020617', txtc = id==='lcd' ? '#052e16' : '#38bdf8';
+      return `<svg viewBox="0 0 120 86">${bg}<rect x="12" y="18" width="96" height="50" rx="5" fill="${id==='lcd'?'#15803d':'#1e3a8a'}" stroke="#94a3b8" stroke-width="1.5"/><rect x="20" y="26" width="80" height="32" rx="3" fill="${scr}"/><text x="60" y="40" fill="${txtc}" font-size="9" font-weight="bold" text-anchor="middle">${id==='lcd'?'MERHABA':'ARDUINO'}</text><text x="60" y="51" fill="${txtc}" font-size="7.5" text-anchor="middle">${id==='lcd'?'LCD 16x2':'OLED 0.96"'}</text></svg>`;
+    }
+    if (id === 'pir') return `<svg viewBox="0 0 120 86">${bg}<rect x="24" y="22" width="72" height="44" rx="5" fill="#15803d" stroke="#86efac" stroke-width="1.5"/><circle cx="60" cy="44" r="19" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><circle cx="60" cy="44" r="11" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/><text x="60" y="77" fill="#cbd5e1" font-size="8" text-anchor="middle">VCC  OUT  GND</text></svg>`;
+    if (id === 'relay') return `<svg viewBox="0 0 120 86">${bg}<rect x="16" y="18" width="88" height="50" rx="5" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/><rect x="34" y="26" width="52" height="34" rx="3" fill="#2563eb" stroke="#93c5fd"/><rect x="20" y="28" width="10" height="30" rx="2" fill="#16a34a"/><text x="60" y="47" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">RÖLE 5V</text></svg>`;
+    if (id === 'pot') return `<svg viewBox="0 0 120 86">${bg}<rect x="34" y="34" width="52" height="30" rx="6" fill="#0ea5e9" stroke="#bae6fd"/><circle cx="60" cy="36" r="18" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><line x1="60" y1="36" x2="60" y2="21" stroke="#0f172a" stroke-width="3"/><line x1="44" y1="64" x2="44" y2="76" stroke="#cbd5e1" stroke-width="2.5"/><line x1="60" y1="64" x2="60" y2="76" stroke="#eab308" stroke-width="2.5"/><line x1="76" y1="64" x2="76" y2="76" stroke="#cbd5e1" stroke-width="2.5"/></svg>`;
+    if (id === 'buzzer') return `<svg viewBox="0 0 120 86">${bg}<circle cx="60" cy="40" r="24" fill="#1e293b" stroke="#64748b" stroke-width="2"/><circle cx="60" cy="40" r="6" fill="#94a3b8"/><text x="72" y="26" fill="#fde047" font-size="12" font-weight="bold">+</text><line x1="52" y1="64" x2="52" y2="77" stroke="#cbd5e1" stroke-width="2.5"/><line x1="68" y1="64" x2="68" y2="77" stroke="#cbd5e1" stroke-width="2.5"/></svg>`;
+    if (id === 'btn') return `<svg viewBox="0 0 120 86">${bg}<rect x="36" y="22" width="48" height="44" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><circle cx="60" cy="44" r="13" fill="#0f172a"/><circle cx="60" cy="44" r="9" fill="#334155"/><rect x="28" y="28" width="8" height="6" fill="#e2e8f0"/><rect x="84" y="28" width="8" height="6" fill="#e2e8f0"/><rect x="28" y="54" width="8" height="6" fill="#e2e8f0"/><rect x="84" y="54" width="8" height="6" fill="#e2e8f0"/></svg>`;
+    if (id === 'mq2') return `<svg viewBox="0 0 120 86">${bg}<rect x="18" y="22" width="84" height="44" rx="5" fill="#2563eb" stroke="#93c5fd"/><circle cx="60" cy="44" r="18" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><circle cx="60" cy="44" r="12" fill="#94a3b8" stroke="#334155" stroke-dasharray="3,2"/></svg>`;
+    if (id === 'soil' || id === 'rain') return `<svg viewBox="0 0 120 86">${bg}<rect x="30" y="14" width="60" height="24" rx="4" fill="${id==='soil'?'#b91c1c':'#1d4ed8'}" stroke="#fff" stroke-width="1"/><path d="M40 38 V72 L46 76 L52 72 V38 Z" fill="#eab308"/><path d="M68 38 V72 L74 76 L80 72 V38 Z" fill="#eab308"/></svg>`;
+    if (id === 'l298n') return `<svg viewBox="0 0 120 86">${bg}<rect x="22" y="14" width="76" height="58" rx="5" fill="#b91c1c" stroke="#fca5a5" stroke-width="1.5"/><rect x="44" y="22" width="32" height="28" fill="#0f172a"/><rect x="26" y="42" width="12" height="22" fill="#2563eb"/><rect x="82" y="42" width="12" height="22" fill="#2563eb"/><text x="60" y="66" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle">L298N</text></svg>`;
+    // Generic clean module board illustration
+    const shortNm = (PARTS.find(p => p[0] === id)?.[1] || id).slice(0, 12).toUpperCase();
+    return `<svg viewBox="0 0 120 86">${bg}<rect x="18" y="18" width="84" height="46" rx="7" fill="#0f766e" stroke="#5eead4" stroke-width="1.5"/><circle cx="26" cy="26" r="3" fill="#0f172a"/><circle cx="94" cy="26" r="3" fill="#0f172a"/><text x="60" y="45" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle">${shortNm}</text><rect x="42" y="64" width="36" height="8" rx="2" fill="#eab308"/></svg>`;
+  }
+
+  window._openPart = (id) => {
+    const p = PARTS.find(x => x[0] === id);
+    if (!p) return;
+    const inf = PART_INFO[id] || { v:'5V / 3.3V', pins:'VCC, GND, Sinyal', desc:'Arduino projelerinde kullanılan elektronik parça.', tip:'Bağlantıdan önce kartın voltajını kontrol et.' };
+    $('partModalTitle').textContent = '🔍 ' + p[1];
+    $('partModalBody').innerHTML = `
+      <div style="text-align:center;margin-bottom:10px">${drawPartSvg(id).replace('viewBox="0 0 120 86"', 'viewBox="0 0 120 86" style="width:100%;max-width:260px;height:auto;border-radius:12px"')}</div>
+      <div class="explain-box" style="margin-bottom:8px"><strong>Ne işe yarar?</strong><br>${inf.desc}</div>
+      <div style="display:grid;gap:6px;font-size:13px">
+        <div class="card" style="padding:10px;margin:0"><strong>⚡ Voltaj:</strong> ${inf.v}</div>
+        <div class="card" style="padding:10px;margin:0"><strong>📌 Bacakları / Pinleri:</strong> ${inf.pins}</div>
+        <div class="card" style="padding:10px;margin:0;border-color:var(--accent)"><strong>💡 Yeni Başlayan İpucu:</strong> ${inf.tip}</div>
+      </div>`;
+    $('partModal').classList.remove('hide');
+    document.body.classList.add('bg-lock');
+  };
+  window._closePart = () => {
+    $('partModal').classList.add('hide');
+    if ($('projModal').classList.contains('hide') && $('wsModal').classList.contains('hide')) document.body.classList.remove('bg-lock');
+  };
+
   function renderPinout() {
     const b = curBoard();
+    const sda = b.i2c.split(' / ')[0];
+    const scl = b.i2c.split(' / ')[1];
     const pins = [
-      ['5V','Güç çıkışı (3.3V kartta sadece VIN/USB varsa 5V verir).'],
-      ['3.3V','Düşük voltaj sensörleri (BMP280, ESP, bazı OLED).'],
-      ['GND','Tüm devrelerin ortak eksi (toprak) hattı.'],
-      ['D2','Dijital G/Ç · Interrupt (Kesme) destekli.'],
-      ['D3','Dijital + PWM (~) · Interrupt destekli.'],
-      ['D4','Dijital G/Ç.'],
-      ['D5','Dijital + PWM (~) (Hız/parlaklık ayarı).'],
-      ['D9','Dijital + PWM (~) (Servo için popüler).'],
-      ['D10–D13','SPI (SS, MOSI, MISO, SCK) · D13 dahili LED.'],
-      [b.defA,'Analog Giriş (potansiyometre, toprak, LDR, gaz).'],
-      [b.i2c.split(' / ')[0],'I2C SDA (veri hattı — OLED, LCD, BMP280, MPU6050).'],
-      [b.i2c.split(' / ')[1],'I2C SCL (saat hattı).'],
+      ['5V',     'Güç çıkışı (5V)', '#ef4444', '5V',     '5V sensörlerin (HC-SR04, Servo, LCD) (+) ucunu besler.', '3.3V kartlarda yalnızca USB/VIN bağlıyken 5V alınır.'],
+      ['3.3V',   'Güç çıkışı (3.3V)', '#f97316', '3.3V', 'Hassas sensörler (BMP280, ESP, bazı OLED) için düşük voltaj.', '5V yerine 3.3V isteyen parçaya asla 5V verme, bozulur!'],
+      ['GND',    'Eksi (-) Toprak', '#111827', 'GND',    'Tüm devrelerin ortak eksi (-) dönüş hattıdır.', 'Kırmızı 5V ise siyah her zaman GND\'dir.'],
+      ['D2',     'Dijital G/Ç', '#eab308', 'D2',         'Buton, PIR, DHT11 veya HC-SR04 bağlamak için ideal.', 'Harici kesme (Interrupt) destekler.'],
+      ['D3',     'Dijital + PWM (~)', '#22c55e', 'D3',   'LED parlaklığı veya motor hız ayarı yapılabilir.', 'Hem dijital hem PWM (~) pini.'],
+      ['D4',     'Dijital G/Ç', '#38bdf8', 'D4',         'LED, buton, röle veya röle kontrol pini.', 'Genel amaçlı giriş/çıkış pini.'],
+      ['D5',     'Dijital + PWM (~)', '#22c55e', 'D5',   'Hız ve parlaklık ayarı (PWM) destekli çıkış.', 'Kademeli kontrol projelerinde sık kullanılır.'],
+      ['D9',     'Dijital + PWM (~)', '#a855f7', 'D9',   'Servo motor (SG90) için en popüler sinyal pini.', 'Turuncu servo kablosu buraya takılır.'],
+      ['D10–D13','SPI + Dahili LED', '#ec4899', 'D13',   'SD kart, RFID gibi hızlı modüller + D13 kart üstü LED.', 'D13 pinine LED takılıymış gibi Blink testi yapabilirsin.'],
+      [b.defA,   'Analog Giriş', '#eab308', b.defA,      'Potansiyometre, toprak nemi, LDR, gaz sensörü okuma.', '0–1023 (ESP32\'de 0–4095) arası kademeli değer okur.'],
+      [sda,      'I2C SDA (Veri)', '#f97316', sda,       'OLED, LCD 16×2, BMP280, MPU6050 veri hattı.', 'Aynı hatta birden fazla I2C modül bağlanabilir.'],
+      [scl,      'I2C SCL (Saat)', '#3b82f6', scl,       'OLED, LCD 16×2, BMP280, MPU6050 saat hattı.', 'SDA ile birlikte ikili olarak kullanılır.'],
     ];
-    $('pinGrid').innerHTML = pins.map((p,i) => `<button class="pin-btn" onclick="window._showPin(${i})">${p[0]}</button>`).join('');
+    $('pinGrid').innerHTML = pins.map((p,i) => `<button type="button" class="pin-btn" onclick="window._showPin(${i})">${p[0]}</button>`).join('');
     window._showPin = i => {
       $('pinGrid').querySelectorAll('.pin-btn').forEach((el, idx) => el.classList.toggle('active', idx === i));
-      $('pinDetail').innerHTML = `${drawRealBoardSvg(b, [['+ Güç','5V','#ef4444',''],['GND (-)','GND','#111827',''],['I2C SDA',b.i2c.split(' / ')[0],'#f97316',''],['I2C SCL',b.i2c.split(' / ')[1],'#3b82f6','']])}
-      <strong>${pins[i][0]}:</strong> ${pins[i][1]}<br><small style="color:var(--muted)">Kart notu: ${b.note}</small>`;
+      const [lbl, role, col, mapPin, desc, tip] = pins[i];
+      $('pinDetail').innerHTML = `${drawRealBoardSvg(b, [[lbl, mapPin, col, '']])}
+      <div style="margin-top:8px;padding:10px;border-radius:10px;background:var(--surface2);border:1px solid var(--accent)">
+        <div style="font-size:14px;font-weight:800;margin-bottom:3px">${lbl} — ${role}</div>
+        <div style="font-size:12.5px;margin-bottom:4px">${desc}</div>
+        <div style="font-size:11.5px;color:var(--accent)"><b>💡 İpucu:</b> ${tip}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px">Seçili kart notu: ${b.note}</div>
+      </div>`;
     };
+    // İlk pini otomatik seç ki ekran canlı açılsın
+    window._showPin(0);
+
     $('boardCmpTbl').innerHTML = `<tr><th>Kart</th><th>Voltaj</th><th>Dij/Ana</th><th>I2C</th><th>Kablosuz</th></tr>` +
       BOARDS.map(x => `<tr><td><strong>${x.name}</strong></td><td>${x.v}</td><td>${x.dig}/${x.ana}</td><td>${x.i2c}</td><td>${x.wifi}</td></tr>`).join('');
-    $('wireStd').innerHTML = WIRE_COLORS.map(c => `<div style="padding:4px 0;font-size:12.5px"><span class="w-dot" style="background:${c.color}"></span><strong>${c.name}:</strong> ${c.role}</div>`).join('');
+    $('wireStd').innerHTML = WIRE_COLORS.map(c => `<div style="padding:4px 0;font-size:12.5px"><span class="w-dot" style="background:${c.color};border:1px solid #94a3b8"></span><strong>${c.name}:</strong> ${c.role}</div>`).join('');
+
+    const mg = $('moduleGallery');
+    if (mg) {
+      mg.innerHTML = PARTS.map(p => `<button type="button" class="part-card" onclick="window._openPart('${p[0]}')">${drawPartSvg(p[0])}<span class="pc-nm">${p[1]}</span></button>`).join('');
+    }
   }
 
   /* ==================== ARAÇLAR ==================== */
@@ -3024,7 +3377,7 @@ void loop(){
   window._gsOpenBoard = (id) => {
     window._gsClose();
     S.board = id; saveState();
-    const sel = $('selBoard'); if (sel) sel.value = id;
+    populateBoards();
     renderPinout();
     switchTabById('pinout');
     window.scrollTo({ top: 0, behavior: 'smooth' });

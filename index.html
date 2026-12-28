@@ -2696,12 +2696,12 @@ html[data-icons="color"] [data-ic="uzakdur"] svg { opacity: 0 !important; }
     <span class="cat-count">42 uygulama</span>
   </div>
   <div class="subcat-bar" id="gameSubcats" role="tablist" aria-label="Oyun alt kategorileri">
-    <button type="button" class="subcat-btn active" data-subcat="all" onclick="setGameSubcat('all',this)"><span>Tümü</span><span class="sc-n">38</span></button>
-    <button type="button" class="subcat-btn" data-subcat="klasik" onclick="setGameSubcat('klasik',this)"><span>🕹️</span><span>Klasik & Nokia</span><span class="sc-n">10</span></button>
+    <button type="button" class="subcat-btn active" data-subcat="all" onclick="setGameSubcat('all',this)"><span>Tümü</span><span class="sc-n">42</span></button>
+    <button type="button" class="subcat-btn" data-subcat="klasik" onclick="setGameSubcat('klasik',this)"><span>🕹️</span><span>Klasik & Nokia</span><span class="sc-n">12</span></button>
     <button type="button" class="subcat-btn" data-subcat="zeka" onclick="setGameSubcat('zeka',this)"><span>♟️</span><span>Zeka & Masa</span><span class="sc-n">4</span></button>
     <button type="button" class="subcat-btn" data-subcat="matdil" onclick="setGameSubcat('matdil',this)"><span>🔢</span><span>Matematik & Dil</span><span class="sc-n">9</span></button>
     <button type="button" class="subcat-btn" data-subcat="bilim" onclick="setGameSubcat('bilim',this)"><span>🔬</span><span>Bilim & Doğa</span><span class="sc-n">9</span></button>
-    <button type="button" class="subcat-btn" data-subcat="yasam" onclick="setGameSubcat('yasam',this)"><span>🎨</span><span>Yaşam & Sanat</span><span class="sc-n">7</span></button>
+    <button type="button" class="subcat-btn" data-subcat="yasam" onclick="setGameSubcat('yasam',this)"><span>🎨</span><span>Yaşam & Sanat</span><span class="sc-n">8</span></button>
   </div>
   <div class="apps-grid">
     <div class="app-card" onclick="openModal('yilan')">
@@ -5985,11 +5985,15 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
     var searching = _getSearchVal().length > 0;
     var cards = sec.querySelectorAll('.app-card');
     var total = cards.length, shown = 0;
+    var scCounts = { all: total };
     cards.forEach(function(c) {
       var m = /(?:openModal|openFav)\('([^']+)'\)/.exec(c.getAttribute('onclick') || '');
       var id = m ? m[1] : '';
       var sc = GAME_SUBCAT_MAP[id] || '';
-      if (sc) c.dataset.subcat = sc;
+      if (sc) {
+        c.dataset.subcat = sc;
+        scCounts[sc] = (scCounts[sc] || 0) + 1;
+      }
       var hide = !searching && _curSubcat !== 'all' && sc !== _curSubcat;
       c.classList.toggle('sub-hide', hide);
       if (!hide) shown++;
@@ -5997,7 +6001,10 @@ function openPoolAuditV3(incoming, mode, srcName, onDone){
     var bar = document.getElementById('gameSubcats');
     if (bar) {
       bar.querySelectorAll('.subcat-btn').forEach(function(b) {
-        b.classList.toggle('active', b.getAttribute('data-subcat') === _curSubcat);
+        var key = b.getAttribute('data-subcat');
+        b.classList.toggle('active', key === _curSubcat);
+        var nEl = b.querySelector('.sc-n');
+        if (nEl && typeof scCounts[key] === 'number') nEl.textContent = String(scCounts[key]);
       });
     }
     var cnt = sec.querySelector('.cat-count');

@@ -85,7 +85,7 @@ html, body {
   padding: 6px 10px;
   flex-shrink: 0;
 }
-.title-grp { display: flex; flex-direction: column; min-width: 0; }
+.title-grp { min-width:0; flex:1; overflow:hidden;  display: flex; flex-direction: column; min-width: 0; }
 .title-grp strong { font-size: 15px; letter-spacing: .02em; }
 .title-grp span { font-size: 11px; color: var(--g-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-btns { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
@@ -252,6 +252,42 @@ body[data-theme="lcd"] .pad-btn { background: #1e293b; color: #e2e8f0; }
   cursor: pointer;
 }
 .m-btn.primary { background: var(--g-accent); color: var(--g-accent-text); border-color: transparent; }
+
+  .lvl-tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch; }
+  .lvl-tab {
+    flex:0 0 auto; padding:6px 10px; border-radius:99px;
+    border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06);
+    color:#cbd5e1; font-size:12px; font-weight:700; cursor:pointer;
+  }
+  .lvl-tab.active { background:#f59e0b; border-color:#fde047; color:#0f172a; }
+  .lvl-grid {
+    display:grid; grid-template-columns:repeat(5, 1fr); gap:7px;
+    max-height:52vh; overflow-y:auto; padding:4px 2px 6px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .lvl-tile {
+    aspect-ratio:1/1; border-radius:11px; border:1px solid rgba(255,255,255,0.14);
+    background:rgba(255,255,255,0.06); color:#f8fafc;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    font-size:14px; font-weight:800; cursor:pointer; position:relative;
+    transition:transform .08s, background .12s;
+  }
+  .lvl-tile:active { transform:scale(0.92); }
+  .lvl-tile.passed {
+    background:linear-gradient(145deg, rgba(22,163,74,0.42), rgba(21,128,61,0.34));
+    border-color:rgba(74,222,128,0.62); color:#ecfdf5;
+  }
+  .lvl-tile.current {
+    border:2px solid #fde047; box-shadow:0 0 0 2px rgba(250,204,21,0.28);
+    background:linear-gradient(145deg, rgba(234,179,8,0.38), rgba(180,83,9,0.38));
+    color:#fef9c3;
+  }
+  .lvl-tile.locked {
+    opacity:0.42; background:rgba(15,23,42,0.55); border-color:rgba(255,255,255,0.08);
+    cursor:default;
+  }
+  .lvl-tile small { font-size:9.5px; line-height:1; opacity:0.9; }
+  .hud-box.tap { cursor:pointer; }
 </style>
 </head>
 <body data-theme="cave">
@@ -264,14 +300,14 @@ body[data-theme="lcd"] .pad-btn { background: #1e293b; color: #e2e8f0; }
       <span id="subInfo">1. Mağara Girişi</span>
     </div>
     <div class="top-btns">
-      <button type="button" class="pill-btn" id="btnTheme" onclick="toggleTheme()">🔦 Mağara</button>
       <button type="button" class="pill-btn" id="btnSound" onclick="toggleSound()">🔊</button>
-      <button type="button" class="pill-btn" onclick="openSettings()">⚙ Ayar</button>
+      <button type="button" class="pill-btn" onclick="openLevels()" aria-label="Bölümler">🗺 Bölümler</button>
+      <button type="button" class="pill-btn" onclick="openSettings()" aria-label="Ayarlar" title="Ayarlar">⚙</button>
     </div>
   </div>
 
   <div class="hud-row">
-    <div class="hud-box"><span>Bölüm</span><strong id="hudLvl">1/6</strong></div>
+    <div class="hud-box tap" onclick="openLevels()" title="Bölümleri Aç"><span>Bölüm ▾</span><strong id="hudLvl">1/100</strong></div>
     <div class="hud-box"><span>Elmas</span><strong id="hudDia">0/0</strong></div>
     <div class="hud-box"><span>Puan</span><strong id="hudScore">0</strong></div>
     <div class="hud-box"><span>Can</span><strong id="hudLives">♥♥♥</strong></div>
@@ -334,6 +370,28 @@ body[data-theme="lcd"] .pad-btn { background: #1e293b; color: #e2e8f0; }
   </div>
 </div>
 
+<!-- Levels Picker Modal -->
+<div class="modal-bg hide" id="levelsBg" onclick="if(event.target===this) closeLevels()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="lvlTitle" style="max-width:420px;gap:10px;">
+    <div class="modal-head">
+      <div>
+        <h2 id="lvlTitle" style="margin:0;">🗺 Bölümler</h2>
+        <div id="lvlProgress" style="font-size:12px;color:#94a3b8;margin-top:2px;">Geçilen: 0 / 100</div>
+      </div>
+      <button type="button" class="modal-close" onclick="closeLevels()" aria-label="Kapat">✕</button>
+    </div>
+    <div class="lvl-tabs" id="lvlTabs">
+      <button type="button" class="lvl-tab active" data-range="all" onclick="setLvlTab('all',this)">Tümü</button>
+      <button type="button" class="lvl-tab" data-range="0-24" onclick="setLvlTab('0-24',this)">1–25</button>
+      <button type="button" class="lvl-tab" data-range="25-49" onclick="setLvlTab('25-49',this)">26–50</button>
+      <button type="button" class="lvl-tab" data-range="50-74" onclick="setLvlTab('50-74',this)">51–75</button>
+      <button type="button" class="lvl-tab" data-range="75-99" onclick="setLvlTab('75-99',this)">76–100</button>
+    </div>
+    <div class="lvl-grid" id="lvlGrid"></div>
+    <button type="button" class="m-btn primary" onclick="closeLevels()">Kapat</button>
+  </div>
+</div>
+
 <!-- Confirm Reset Modal -->
 <div class="modal-bg hide" id="confirmBg" onclick="if(event.target===this) closeConfirm()">
   <div class="modal-card" role="dialog" aria-modal="true" style="text-align:center">
@@ -357,7 +415,7 @@ body[data-theme="lcd"] .pad-btn { background: #1e293b; color: #e2e8f0; }
 
 <script>
 const STORE_KEY = 'diamondrush_v1';
-const defaultPrefs = { theme: 'cave', sound: true, vibe: true, best: 0, unlocked: 0 };
+const defaultPrefs = { theme: 'cave', sound: true, vibe: true, best: 0, unlocked: 0, passed: [] };
 let prefs = Object.assign({}, defaultPrefs);
 try {
   const s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
@@ -390,90 +448,106 @@ function vibe(ms) {
 // 10x9 verified solvable caves:
 // # wall, . dirt, ' ' empty, P player, D diamond, R ruby, O boulder, K key, E exit, ^ spike, M enemy
 const LEVELS = [
-  {
-    name: '1. Mağara Girişi',
-    map: [
-      '##########',
-      '#P..D...E#',
-      '#..###...#',
-      '#.O..D...#',
-      '#...###..#',
-      '#.D...R..#',
-      '#..O.....#',
-      '#....D...#',
-      '##########'
-    ]
-  },
-  {
-    name: '2. Düşen Kayalar',
-    map: [
-      '##########',
-      '#P..O..D.#',
-      '###.#.###.',
-      '#D..#..O.#',
-      '#.O.#..D.#',
-      '#...R....#',
-      '#.###.##.#',
-      '#D.....E.#',
-      '##########'
-    ].map(r => r.length === 10 ? r : r + '#').map((r, i) => i === 2 ? '###.#.####' : r)
-  },
-  {
-    name: '3. Yakut Odası',
-    map: [
-      '##########',
-      '#P.D..#K.#',
-      '#..O..#..#',
-      '#.###.#D.#',
-      '#..R..#..#',
-      '#..D..O..#',
-      '#..^..R..#',
-      '#......E.#',
-      '##########'
-    ]
-  },
-  {
-    name: '4. Dikenli Geçit',
-    map: [
-      '##########',
-      '#P.O.D..R#',
-      '#.^#.#.###',
-      '#..#.O.D.#',
-      '#D...#...#',
-      '#.###..^.#',
-      '#.K.R.D..#',
-      '#.....E..#',
-      '##########'
-    ]
-  },
-  {
-    name: '5. Tuzak Labirenti',
-    map: [
-      '##########',
-      '#P.D..O.K#',
-      '#..###...#',
-      '#..M   D.#',
-      '#.O..^...#',
-      '#..R..#..#',
-      '#D...   M#',
-      '#...D..E.#',
-      '##########'
-    ]
-  },
-  {
-    name: '6. Büyük Hazine',
-    map: [
-      '##########',
-      '#P.O.R.D.#',
-      '#.##.###.#',
-      '#D.M   K.#',
-      '#.O..^..O#',
-      '#..R.D...#',
-      '#.##   M.#',
-      '#..D.R.E.#',
-      '##########'
-    ]
-  }
+  { name: "1. Mağara Girişi", map: ["##########","#P..D...E#","#..###...#","#.O..D...#","#...###..#","#.D...R..#","#..O.....#","#....D...#","##########"] },
+  { name: "2. Düşen Kayalar", map: ["##########","#P..O..D.#","###.#.####","#D..#..O.#","#.O.#..D.#","#...R....#","#.###.##.#","#D.....E.#","##########"] },
+  { name: "3. Yakut Odası", map: ["##########","#P.D..#K.#","#..O..#..#","#.###.#D.#","#..R..#..#","#..D..O..#","#..^..R..#","#......E.#","##########"] },
+  { name: "4. Dikenli Geçit", map: ["##########","#P.O.D..R#","#.^#.#.###","#..#.O.D.#","#D...#...#","#.###..^.#","#.K.R.D..#","#.....E..#","##########"] },
+  { name: "5. Tuzak Labirenti", map: ["##########","#P.D..O.K#","#..###...#","#..M   D.#","#.O..^...#","#..R..#..#","#D...   M#","#...D..E.#","##########"] },
+  { name: "6. Büyük Hazine", map: ["##########","#P.O.R.D.#","#.##.###.#","#D.M   K.#","#.O..^..O#","#..R.D...#","#.##   M.#","#..D.R.E.#","##########"] },
+  { name: "7. Angkor: Kayıp Kemer", map: ["##########","#D..^.#.##","#.....####","#.D......#","#..#.#...#","#..#DR#OD#","#.#..O#.E#","#P.##O.O.#","##########"] },
+  { name: "8. Angkor: Saray Avlusu", map: ["##########","#P...K#.D#","#..OO...D#","#.##..##.#","#.D##...R#","#.......^#","#..#...OE#","##..#..D.#","##########"] },
+  { name: "9. Angkor: Gölge Tüneli", map: ["##########","#DD.....E#","#P.#O....#","#RD.###^.#","#....#.#.#","####...#.#","#O..O.^#D#","#....O.R.#","##########"] },
+  { name: "10. Angkor: Saklı Mahzen", map: ["##########","#DP..DD.##","#...##.#.#","##....#..#","#.##O...D#","##.....###","#...R#...#","#..#..KEO#","##########"] },
+  { name: "11. Angkor: Büyülü Kuyu", map: ["##########","#.P..#...#","#....###.#","##O...#..#","#.....#.##","#O.R...#.#","#DDD....##","#...#..E.#","##########"] },
+  { name: "12. Angkor: Antik Merdiven", map: ["##########","#.P.D.#.##","#^...KD..#","#.O##O...#","#RD......#","##O.######","##.D.....#","##.R##..E#","##########"] },
+  { name: "13. Angkor: Orman Geçidi", map: ["##########","#.D..D..E#","#P....##.#","#..D...###","###...#..#","#....#.O.#","#.#O#..R##","#.......O#","##########"] },
+  { name: "14. Angkor: Yosunlu Oda", map: ["##########","#..#OO..E#","#D.##....#","#D.#.#..R#","##DD.....#","#......#^#","#PD#.K#.^#","#..#.#.###","##########"] },
+  { name: "15. Angkor: Taş Koridor", map: ["##########","#.#D.#.#.#","#P..##..##","#....D..##","##.....#.#","#......#.#","#O^#OR...#","#..##^.DE#","##########"] },
+  { name: "16. Angkor: Köklerin Altı", map: ["##########","#P.#...R.#","#D...##.D#","#.#.##O..#","#R#...#..#","#D#^..OOD#","#..##...E#","##.#O.K#D#","##########"] },
+  { name: "17. Angkor: Eski Sütunlar", map: ["##########","#..O.O..##","#...#...O#","#RD..O.###","#....#.#.#","#..#DD#..#","#P.#..D..#","#..#D.#.E#","##########"] },
+  { name: "18. Angkor: Zümrüt Yolu", map: ["##########","#P.O..D..#","#.. M #R##","#.O..#..##","#O#K#.D#D#","#....#..R#","#.#...#.E#","#.....O..#","##########"] },
+  { name: "19. Angkor: Kayıp Kemer", map: ["##########","#PDD.....#","#..#.R.#.#","#........#","#D#.#...##","#.#O..#..#","#...O#R..#","##..#.OE.#","##########"] },
+  { name: "20. Angkor: Saray Avlusu", map: ["##########","#....O#..#","#PR. M .O#","#..#.#.R##","##D.DK.D.#","##....##O#","###.#....#","#..#D..E.#","##########"] },
+  { name: "21. Angkor: Gölge Tüneli", map: ["##########","#.D##.#.E#","#P.# M #.#","#D..O#^D.#","##O..O#..#","#...#DD.^#","#..O#.#..#","#...R.R..#","##########"] },
+  { name: "22. Angkor: Saklı Mahzen", map: ["##########","#R.....DE#","#.#O.#.#O#","#..#D M .#","##....O#.#","#..D.#.#.#","#.#.K..D.#","#P.OD.#.##","##########"] },
+  { name: "23. Angkor: Büyülü Kuyu", map: ["##########","#P....#.##","#.#O.....#","#.O#D....#","#......###","#..##.DRD#","#O#....#R#","#.#.D##.E#","##########"] },
+  { name: "24. Angkor: Antik Merdiven", map: ["##########","###KD#.DO#","#.#O....##","##O..#.#.#","#...R##.##","#.R.##...#","#P.. M DO#","#.#...DDE#","##########"] },
+  { name: "25. Angkor: Orman Geçidi", map: ["##########","#.P....#.#","##.^.O##.#","#..###.D##","#D..#ODR.#","#.....#..#","#O##..#..#","#...R.DED#","##########"] },
+  { name: "26. Bavyera: Zindan Yolu", map: ["##########","#.#RR..###","#P... M .#","#DOD#K#.O#","#^.^D.D..#","#O###D#OD#","#..##O.^E#","##...#...#","##########"] },
+  { name: "27. Bavyera: Karanlık Mahzen", map: ["##########","#.D##R..E#","#P.....#.#","#.^...##.#","#..##.####","#O.D#O.O.#","##R.O....#","#.#DD#.O.#","##########"] },
+  { name: "28. Bavyera: Demir Geçit", map: ["##########","#.#.#....#","#.#......#","##.#.....#","#^#.#..###","#D###.#O.#","#PR.R#OD.#","#DO..DKDE#","##########"] },
+  { name: "29. Bavyera: Kule Altı", map: ["##########","##.^#..E.#","###.#...D#","##.O.O#D##","#....K#D.#","###......#","#....R#D##","#P.O.###.#","##########"] },
+  { name: "30. Bavyera: Şövalye Odası", map: ["##########","#DR.D.#.##","##..#.#O##","####O....#","#^#.OR#..#","#.O M ..D#","#.D..#..E#","#P.##....#","##########"] },
+  { name: "31. Bavyera: Tuzaklı Koridor", map: ["##########","##.D.#.OR#","#..O..##.#","#.#.D M .#","#^.#####.#","#DK#O..^.#","#P.R..OO.#","#..##.D.E#","##########"] },
+  { name: "32. Bavyera: Taş Köprü", map: ["##########","#DP...#KD#","#.DOR#RR^#","#.#..#..##","#^##.D..##","#..# M .D#","#.O#D##.E#","#..O#.##.#","##########"] },
+  { name: "33. Bavyera: Buzlu Sarnıç", map: ["##########","#.##.##.E#","## M #O..#","##.##D.D.#","#^..R..OO#","#.D..##.##","#..#....##","#P.D.....#","##########"] },
+  { name: "34. Bavyera: Mühürlü Oda", map: ["##########","#P..OK^###","#.#.....##","#.D.#D.D.#","#DD..#...#","#..##.OD.#","#.##.#R.E#","#.#.##.O.#","##########"] },
+  { name: "35. Bavyera: Kızıl Salon", map: ["##########","#^..D#..##","#^.RK##D^#","#.#.##DD##","##...O..O#","#.#D#..#O#","#P.....#.#","#R#.#...E#","##########"] },
+  { name: "36. Bavyera: Kraliyet Kasası", map: ["##########","#..#^..###","#^...###.#","#.#O.#DOO#","#..O...#.#","#..D# M D#","#P...R#D.#","#...#OR.E#","##########"] },
+  { name: "37. Bavyera: Kale Kapısı", map: ["##########","#.P.K.^#.#","##.^D...O#","###..##..#","###R.##R.#","##..D#.^.#","#.D.#....#","###O.#DEO#","##########"] },
+  { name: "38. Bavyera: Zindan Yolu", map: ["##########","#.##..^#.#","##.#...K.#","#....D.R##","#D#.O##.R#","#.#.O..#R#","#..D.OO^E#","#PD^.#.#D#","##########"] },
+  { name: "39. Bavyera: Karanlık Mahzen", map: ["##########","#.D..R...#","#P..#D.###","#..#^ M O#","#.O#.#D###","#D###..#.#","#D^.#..O##","#.#.#..E.#","##########"] },
+  { name: "40. Bavyera: Demir Geçit", map: ["##########","#.PD..#.##","#...#...##","##O##R#.##","#O..#DD^##","#.^D.RK.##","##..D.#O.#","###DO.R.E#","##########"] },
+  { name: "41. Bavyera: Kule Altı", map: ["##########","#P....#..#","#.^.#O#..#","#.#..O##.#","#..#K^..##","##..ODRD##","##..^#ODO#","#D......E#","##########"] },
+  { name: "42. Bavyera: Şövalye Odası", map: ["##########","#...O#.#.#","#^OD##.#.#","##DR#..#.#","#.#.##^^##","#...O.D..#","#RO M #.E#","#P.D.R.#O#","##########"] },
+  { name: "43. Bavyera: Tuzaklı Koridor", map: ["##########","#D.##...E#","#PDO...#O#","#..#^#..##","#. M .#.R#","#O...##.K#","##.#D.#.##","#R.D...RD#","##########"] },
+  { name: "44. Bavyera: Taş Köprü", map: ["##########","#.^#.D.E^#","##OD.##.##","#.O....#.#","#.D..#.D.#","##...OK^##","#.R.D#.###","#P...#D#.#","##########"] },
+  { name: "45. Bavyera: Buzlu Sarnıç", map: ["##########","#...D.D..#","#P.#....##","#DOD#^.#D#","#.#..R.#.#","##.##O.#.#","###.#O..E#","#..#D....#","##########"] },
+  { name: "46. Bavyera: Mühürlü Oda", map: ["##########","#.P.#D^.##","##R.D.#.##","#.R###.#.#","#OD..K.D.#","#D.#D^##.#","#O^..O#.E#","#...##O.O#","##########"] },
+  { name: "47. Bavyera: Kızıl Salon", map: ["##########","#.#.#R.EO#","#..#O^^.##","##.#.#.D##","#.^DD.#.##","#..K.#.RO#","#P...R#.D#","#...#...O#","##########"] },
+  { name: "48. Bavyera: Kraliyet Kasası", map: ["##########","#.PRD..D.#","#.D.#^#..#","#..^..OO.#","#......###","#O..O#...#","####.#^#.#","#.#..#.DE#","##########"] },
+  { name: "49. Bavyera: Kale Kapısı", map: ["##########","#.#.DD^K.#","##.#O..DO#","##O.D.O.##","###D.D^O##","#..R#....#","#P.###..R#","#.##..#.E#","##########"] },
+  { name: "50. Bavyera: Zindan Yolu", map: ["##########","#.P..#.K##","#..D.#OR##","##.#^...^#","#..OO.#..#","#.....#D.#","#RD.#...^#","##.#D.#.E#","##########"] },
+  { name: "51. Sibirya: Kar Çukuru", map: ["##########","#.P..#...#","#....##..#","###O.#^###","#O.R M RD#","####.^#DD#","#.#K.#.RE#","#..#^ODD.#","##########"] },
+  { name: "52. Sibirya: Sarkıt Odası", map: ["##########","#^.O.##^.#","##.#.D.RO#","##.#. M ##","#.#####DO#","#..#O.#R.#","#..D M .E#","#PKD##O.D#","##########"] },
+  { name: "53. Sibirya: Rüzgâr Tüneli", map: ["##########","#R##...^.#","#P.D#..#.#","#..#D#^.##","#K M #.^##","###RD##O.#","#.^# M DD#","#..OO..ER#","##########"] },
+  { name: "54. Sibirya: Kristal Koridor", map: ["##########","#.P....#.#","#^DD##D.D#","#DO M #O.#","#.R^##...#","#R#O M #.#","#...#.#KE#","###....#R#","##########"] },
+  { name: "55. Sibirya: Fırtına Salonu", map: ["##########","#.D.RR.DO#","#PR.D#.###","#D#.###^.#","#..###.#O#","##.. M #O#","##...D#O.#","#..^#.KED#","##########"] },
+  { name: "56. Sibirya: Buzul Altı", map: ["##########","#P.#.^##.#","#R.D#.#O##","##^.D.#..#","###OR M O#","#.#D.K#D.#","#.#.^#.DE#","##^R##.OO#","##########"] },
+  { name: "57. Sibirya: Kuzey Kapısı", map: ["##########","#.#O^#OE.#","#RD M .D.#","#.###DD.##","###.. M ##","#K^.###D.#","#P.R.#.OO#","#D.#..RO.#","##########"] },
+  { name: "58. Sibirya: Kayıp Üs", map: ["##########","#.P..#^###","#D.# M #.#","##O.ODO^##","#.^#DD#O##","#.#R#.#OR#","##..# M .#","#KD.D.#RE#","##########"] },
+  { name: "59. Sibirya: Çetin Vadi", map: ["##########","#..O.##..#","#PK..^DO^#","#..D M DR#","##.#O#.R.#","####.##.##","#.O#..OD##","#..D...ED#","##########"] },
+  { name: "60. Sibirya: Buz Tapınağı", map: ["##########","#.#DK..E.#","##^.# M .#","#D....##^#","###R#.RO.#","##.D#.#^.#","#D#^.DOO.#","#PR..##.##","##########"] },
+  { name: "61. Sibirya: Buz Mağarası", map: ["##########","##..O###.#","#.#O##O.##","#. M O^#R#","#D.#DO#DD#","#R##K#.D##","#PD. M ..#","#..^#R#^E#","##########"] },
+  { name: "62. Sibirya: Donmuş Geçit", map: ["##########","#.#DO.##.#","#^KR##.^##","## M D#OR#","#.D.# M .#","#..O###O.#","#PD#.....#","#.#.D...E#","##########"] },
+  { name: "63. Sibirya: Kar Çukuru", map: ["##########","#..#.#OE^#","#.#^##.RD#","#.# M DO^#","##.D.##.##","#.RK# M .#","#P.#^O...#","#DD#O.#.##","##########"] },
+  { name: "64. Sibirya: Sarkıt Odası", map: ["##########","#PK^..O.##","#R###...##","#.###.#O##","#D.#O^.#.#","#.. M .D.#","##D#R.#OE#","#.#D..R.D#","##########"] },
+  { name: "65. Sibirya: Rüzgâr Tüneli", map: ["##########","#^..###.E#","##.RD#.#.#","#^D.D.#D.#","##.O# M .#","#....#RO.#","#.##^K.D##","#P.##.O###","##########"] },
+  { name: "66. Sibirya: Kristal Koridor", map: ["##########","#^#.....E#","#.O M DK.#","#R#O#..###","#.##..####","#.#DD.R.O#","#PDD#^..##","#..D.##R##","##########"] },
+  { name: "67. Sibirya: Fırtına Salonu", map: ["##########","#P.D#O#..#","#.R##..R^#","#.#......#","#D^##.DO##","#DD M ...#","###K#.#R.#","##^.###OE#","##########"] },
+  { name: "68. Sibirya: Buzul Altı", map: ["##########","##.####..#","#.^. M #.#","###^...^##","#RK#O##O##","#R#RD M D#","#P..DO##D#","#.^#O.ODE#","##########"] },
+  { name: "69. Sibirya: Kuzey Kapısı", map: ["##########","#.P.#.D#.#","##R#^..^.#","##R# M ###","#O..D#..##","###^#^.KO#","#.#OO..#R#","##O.DDD.E#","##########"] },
+  { name: "70. Sibirya: Kayıp Üs", map: ["##########","#^K###.#.#","#..##.##O#","#..R#.##.#","#^D#RR#..#","#DD M #.##","#P.O#..OO#","#D.D.O..E#","##########"] },
+  { name: "71. Sibirya: Çetin Vadi", map: ["##########","#KPD^.R.O#","#R.#O##.##","##..#....#","#..^.D#.D#","#O.#.#.D##","#. M ##.D#","#R..^##DE#","##########"] },
+  { name: "72. Sibirya: Buz Tapınağı", map: ["##########","#.P.D#.###","#..D..#.K#","###R# M ^#","##.O.#ORD#","#...#^..^#","##O#O^.DE#","#..#..#DD#","##########"] },
+  { name: "73. Sibirya: Buz Mağarası", map: ["##########","#.R...DDE#","#PKOD#O#^#","#D.##..#.#","##D## M .#","#RDO#.##.#","##.#.#^..#","#.O.#.#^^#","##########"] },
+  { name: "74. Sibirya: Donmuş Geçit", map: ["##########","###..O.EO#","#^O..#..D#","##.O.##.##","####.#..K#","#^#.# M ^#","#D### M ##","#PDDRDRD.#","##########"] },
+  { name: "75. Sibirya: Kar Çukuru", map: ["##########","##.#^^DED#","#.#..#.R.#","###.O#..D#","###..#R.K#","#.#^#RD.O#","#P... M O#","#D..#.O###","##########"] },
+  { name: "76. Altın Tapınak: Elmas Geçidi", map: ["##########","#P.^###..#","#D#O.#...#","#.OOO.####","#D. M O^.#","##DD# M ##","#KR##ORD##","#..#D.DE^#","##########"] },
+  { name: "77. Altın Tapınak: Ateş Çemberi", map: ["##########","#K#.#.####","#PD##.#..#","#.D.R#D###","#D# M D#^#","##.#O M .#","##.#.D#^.#","#OOO^RDOE#","##########"] },
+  { name: "78. Altın Tapınak: Muhafız Salonu", map: ["##########","#.D#.DDED#","#.O#D#.^.#","#.. M #.##","#.# M R.##","#.^D.OO#.#","#D#K#.#..#","#P.RO.####","##########"] },
+  { name: "79. Altın Tapınak: Son Sınav", map: ["##########","#.PR#K#O##","#DD.#.DDR#","#^O. M ..#","####D#O.##","###..#...#","#..^# M E#","##^#.O.^.#","##########"] },
+  { name: "80. Altın Tapınak: Hazine Köprüsü", map: ["##########","#DP.###..#","##....^#.#","##OD###..#","#DDD.DO###","#^DO^.K.R#","#O M  M R#","#.#####OE#","##########"] },
+  { name: "81. Altın Tapınak: Kutsal Mahzen", map: ["##########","#..#R#^.E#","#^## M DO#","#.#DD#D.##","#. M ##.^#","#RO#O#.#O#","#DO.##...#","#PK#..#.##","##########"] },
+  { name: "82. Altın Tapınak: Güneş Kapısı", map: ["##########","#PD.D.O###","#D#^D^#OO#","###^K#.#O#","#.R M ##O#","#.D#O.#..#","#### M ..#","#.##..RE^#","##########"] },
+  { name: "83. Altın Tapınak: Efsane Odası", map: ["##########","##.^^^#.##","#R.O#.D#.#","##. M DRO#","#.# M #RD#","#.K.#D.#D#","#.#.OO#OE#","#PD.#.^#O#","##########"] },
+  { name: "84. Altın Tapınak: Büyük Taç", map: ["##########","##.###^OE#","##.O.D#D.#","#.#. M RD#","## M K.#^#","#D.OD##O##","#PDR#O..##","#..O...###","##########"] },
+  { name: "85. Altın Tapınak: Altın Avlu", map: ["##########","#DO#DD#^E#","#PKDR M D#","#D#D# M ##","#O#R##.###","##.#.#O^.#","#...#OO^^#","#..#.#...#","##########"] },
+  { name: "86. Altın Tapınak: Firavun Odası", map: ["##########","#.P.##R#^#","#R...#D..#","#.D#####.#","##.DK M .#","#.#DD^#^.#","#.O M DOD#","###OO##.E#","##########"] },
+  { name: "87. Altın Tapınak: Yakut Kubbesi", map: ["##########","#PK..#OOO#","#D^OD#.D##","#^## M #R#","##.###..D#","#..#.##.D#","## M #DR##","##...#.ER#","##########"] },
+  { name: "88. Altın Tapınak: Elmas Geçidi", map: ["##########","#.#..^ODE#","##..####D#","#.O## M .#","#.^#.#.#.#","#KR.O##..#","#.O M ..O#","#PDRDO#DD#","##########"] },
+  { name: "89. Altın Tapınak: Ateş Çemberi", map: ["##########","#KODD##^E#","#PRD. M D#","#D# M DO.#","#.##RD##^#","#.#.#O^.O#","#R#.#.#..#","###..#..##","##########"] },
+  { name: "90. Altın Tapınak: Muhafız Salonu", map: ["##########","#.#.O...##","#PDO^...^#","#D#O######","#D M K##.#","#.#^ROO#O#","#R.^ M RE#","##.##.DDD#","##########"] },
+  { name: "91. Altın Tapınak: Son Sınav", map: ["##########","##D#.#O.E#","#K.###.OD#","#..#^ M .#","##.## M .#","#.DODRR.O#","#P.D.#.D##","#..^DR#.##","##########"] },
+  { name: "92. Altın Tapınak: Hazine Köprüsü", map: ["##########","#..^D..E.#","###DR##K^#","#^ M #####","#DD#R#.#.#","#R^O###.O#","#P.DO.#.##","#.##.O...#","##########"] },
+  { name: "93. Altın Tapınak: Kutsal Mahzen", map: ["##########","#RPD#O..##","#DD.##.O##","#.RD.##O.#","#KO M #D^#","##### M .#","####O^DO##","#..#.#DER#","##########"] },
+  { name: "94. Altın Tapınak: Güneş Kapısı", map: ["##########","#...#..DE#","####D.#D^#","#.D M D#O#","#.##R#^.O#","#RK M ##O#","#..O##..##","#PD.D^...#","##########"] },
+  { name: "95. Altın Tapınak: Efsane Odası", map: ["##########","#DPRDO..##","#OD^#.##.#","#R.#######","#.DKR.O^.#","### M #.##","#..# M ^D#","#.##.OD.E#","##########"] },
+  { name: "96. Altın Tapınak: Büyük Taç", map: ["##########","#PD.D##..#","#DO M D###","##.##ORKD#","##.###ODO#","#...# M ^#","#....#ODE#","#..^#..#R#","##########"] },
+  { name: "97. Altın Tapınak: Altın Avlu", map: ["##########","#P.##DD.D#","#.. M #^O#","#R.O M .##","#K#D.^O..#","####RO#..#","#.#O.##.E#","#..#..##D#","##########"] },
+  { name: "98. Altın Tapınak: Firavun Odası", map: ["##########","#.OD###.##","#P..^D####","#.O##.#..#","#R M .K^.#","#O.#O#...#","#O M #..E#","#O.#RRDDD#","##########"] },
+  { name: "99. Altın Tapınak: Yakut Kubbesi", map: ["##########","#P..####O#","#.K^##DR.#","#^ M  M .#","#DDO##.D##","###.D.#D.#","#OO#D##..#","#.OR...ER#","##########"] },
+  { name: "100. Altın Tapınak: Elmas Geçidi", map: ["##########","#.O#^.D^E#","##O## M .#","#R M .#.D#","#..D.#.O##","#DDDK.#.##","#P.#.#...#","#.#RDO#O##","##########"] }
 ];
 
 let lvlIdx = 0;
@@ -507,6 +581,54 @@ function fit() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener('resize', fit);
+
+let curLvlTab = 'all';
+function isPassed(i) {
+  return (Array.isArray(prefs.passed) && prefs.passed.includes(i)) || i < (prefs.unlocked || 0);
+}
+function renderLevelsGrid() {
+  const gridEl = document.getElementById('lvlGrid');
+  const progEl = document.getElementById('lvlProgress');
+  if (!gridEl) return;
+  let passedCount = 0;
+  for (let i = 0; i < LEVELS.length; i++) if (isPassed(i)) passedCount++;
+  if (progEl) progEl.textContent = `Geçilen: ${passedCount} / ${LEVELS.length}`;
+  let lo = 0, hi = LEVELS.length - 1;
+  if (curLvlTab !== 'all') {
+    const parts = curLvlTab.split('-');
+    lo = parseInt(parts[0], 10); hi = Math.min(LEVELS.length - 1, parseInt(parts[1], 10));
+  }
+  const maxOpen = Math.max(prefs.unlocked || 0, lvlIdx);
+  gridEl.innerHTML = '';
+  for (let i = lo; i <= hi; i++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const done = isPassed(i);
+    const cur = (i === lvlIdx);
+    const open = (i <= maxOpen) || done;
+    btn.className = 'lvl-tile' + (done ? ' passed' : '') + (cur ? ' current' : '') + (!open ? ' locked' : '');
+    btn.title = LEVELS[i].name;
+    btn.innerHTML = `<span>${i + 1}</span><small>${cur ? '▶' : (done ? '✓' : (open ? '' : '🔒'))}</small>`;
+    if (open) {
+      btn.onclick = () => { loadLevel(i); closeLevels(); };
+    } else {
+      btn.disabled = true;
+    }
+    gridEl.appendChild(btn);
+  }
+}
+function setLvlTab(range, el) {
+  curLvlTab = range || 'all';
+  document.querySelectorAll('#lvlTabs .lvl-tab').forEach(b => b.classList.toggle('active', b === el));
+  renderLevelsGrid();
+}
+function openLevels() {
+  renderLevelsGrid();
+  document.getElementById('levelsBg').classList.remove('hide');
+}
+function closeLevels() {
+  document.getElementById('levelsBg').classList.add('hide');
+}
 
 function buildLevelSelect() {
   const sel = document.getElementById('selLvl');
@@ -597,7 +719,7 @@ function updateUI() {
   document.getElementById('hudDia').textContent = `${diaGot}/${diaTotal}`;
   document.getElementById('hudScore').textContent = score;
   document.getElementById('hudLives').textContent = '♥'.repeat(Math.max(0, lives)) || '—';
-  document.getElementById('btnTheme').textContent = prefs.theme === 'lcd' ? '📟 LCD' : '🔦 Mağara';
+  const _bt = document.getElementById('btnTheme'); if (_bt) _bt.textContent = prefs.theme === 'lcd' ? '📟 LCD' : '🔦 Mağara';
   document.getElementById('btnSound').textContent = prefs.sound ? '🔊' : '🔇';
   document.getElementById('mBtnVibe').textContent = prefs.vibe ? 'Açık' : 'Kapalı';
   document.getElementById('mBtnSound').textContent = prefs.sound ? 'Açık' : 'Kapalı';
@@ -670,7 +792,9 @@ function step(dx, dy) {
     wonLevel = true;
     score += 300;
     if (score > prefs.best) prefs.best = score;
-    if (lvlIdx + 1 > prefs.unlocked) prefs.unlocked = Math.min(LEVELS.length - 1, lvlIdx + 1);
+    if (!Array.isArray(prefs.passed)) prefs.passed = [];
+  if (!prefs.passed.includes(lvlIdx)) prefs.passed.push(lvlIdx);
+  if (lvlIdx + 1 > prefs.unlocked) prefs.unlocked = Math.min(LEVELS.length - 1, lvlIdx + 1);
     savePrefs();
     beep(540, 0.1, 'square', 0.045, 220);
     setTimeout(() => beep(820, 0.16, 'square', 0.045, 260), 120);

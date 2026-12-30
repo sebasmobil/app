@@ -1672,9 +1672,7 @@
 
     .modal input[type="text"],
     .modal input[type="number"],
-    .modal input[type="time"],
-    #sleepCustomMins,
-    #sleepClockTime {
+    #sleepCustomMins {
       width: 100%;
       padding: 10px 12px;
       border-radius: var(--radius-sm);
@@ -1685,10 +1683,238 @@
       -webkit-appearance: none;
       appearance: none;
     }
+    .modal input[type="time"],
+    .sleep-time-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      color-scheme: dark;
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      text-align: center;
+      outline: none;
+    }
+    html[data-resolved-theme="light"] .modal input[type="time"],
+    html[data-resolved-theme="light"] .sleep-time-input {
+      color-scheme: light;
+    }
     .modal input::placeholder,
     #sleepCustomMins::placeholder {
       color: var(--text-muted);
       opacity: 0.85;
+    }
+
+    /* Redesigned Sleep Timer */
+    .sleep-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sleep-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sleep-hero.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .sleep-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sleep-hero-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .sleep-hero-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .sleep-hero.is-active .sleep-hero-badge {
+      color: var(--accent);
+    }
+    .sleep-hero-time {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .sleep-hero-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .sleep-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .sleep-hero-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .sleep-hero-btn.danger {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .sleep-prog-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    .sleep-prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.35s linear;
+    }
+    .sleep-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .sleep-tab-btn {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .sleep-tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .sleep-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sleep-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .sleep-preset-chip {
+      padding: 10px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+    .sleep-preset-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .sleep-preset-chip.span-3 {
+      grid-column: 1 / -1;
+    }
+    .sleep-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sleep-stepper-btn {
+      flex-shrink: 0;
+      min-width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sleep-primary-btn {
+      flex-shrink: 0;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sleep-clock-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .sleep-clock-preview strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .sleep-clock-chips {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .sleep-clock-chip {
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
     }
 
     /* Top Toast */
@@ -1754,7 +1980,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <div class="app-license-bar">Müzik Çalar v3.20 | ©sebasmobil 2026 | AGPL v3.0</div>
+    <div class="app-license-bar">Müzik Çalar v3.21 | ©sebasmobil 2026 | AGPL v3.0</div>
     <header class="app-header">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
@@ -1765,7 +1991,7 @@
           </svg>
         </div>
         <div>
-          <div style="display:flex;align-items:center;gap:7px;"><h1>Müzik Çalar</h1><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);display:inline-block;">v3.20</span></div>
+          <div style="display:flex;align-items:center;gap:7px;"><h1>Müzik Çalar</h1><span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);display:inline-block;">v3.21</span></div>
         </div>
       </div>
 
@@ -2002,27 +2228,64 @@
         <div class="card">
           <div class="card-title">
             <span>Uyku Zamanlayıcısı</span>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span id="sleepCountdown" style="font-size:13px;font-weight:600;color:var(--accent);">Kapalı</span>
-              <button id="sleepCancelBtn" type="button" class="btn-primary hidden" style="padding:4px 10px;font-size:12px;">İptal Et</button>
-            </div>
+            <span id="sleepCountdown" style="font-size:12px;font-weight:700;color:var(--accent);">Kapalı</span>
           </div>
-          <div class="preset-chips">
-            <button class="chip sleep-btn" data-min="5">5 dk</button>
-            <button class="chip sleep-btn" data-min="15">15 dk</button>
-            <button class="chip sleep-btn" data-min="30">30 dk</button>
-            <button class="chip sleep-btn" data-min="45">45 dk</button>
-            <button class="chip sleep-btn" data-min="60">60 dk</button>
-            <button class="chip sleep-btn" data-min="end">Şarkı Bitince</button>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
-            <div style="display:flex;gap:6px;min-width:0;">
-              <input id="sleepCustomMins" type="number" min="1" max="720" placeholder="Dk (örn: 25)" style="flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);" />
-              <button id="sleepCustomBtn" type="button" class="btn-secondary" style="flex-shrink:0;padding:7px 10px;">Kur</button>
+          <div id="sleepSettingsPanel" class="sleep-panel">
+            <div id="sleepHero" class="sleep-hero">
+              <div class="sleep-hero-top">
+                <div class="sleep-hero-meta">
+                  <span id="sleepHeroBadge" class="sleep-hero-badge">Kapalı</span>
+                  <div id="sleepHeroTime" class="sleep-hero-time">--:--</div>
+                  <div id="sleepHeroSub" class="sleep-hero-sub">Süre veya bitiş saati seçin</div>
+                </div>
+                <div class="sleep-hero-actions">
+                  <button id="sleepExtendBtn" type="button" class="sleep-hero-btn hidden">+5 dk</button>
+                  <button id="sleepCancelBtn" type="button" class="sleep-hero-btn danger hidden">İptal</button>
+                </div>
+              </div>
+              <div class="sleep-prog-track"><div id="sleepProgFill" class="sleep-prog-fill"></div></div>
             </div>
-            <div style="display:flex;gap:6px;min-width:0;">
-              <input id="sleepClockTime" type="time" aria-label="Bitiş Saati" style="flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);" />
-              <button id="sleepClockBtn" type="button" class="btn-secondary" style="flex-shrink:0;padding:7px 10px;">Saat</button>
+
+            <div class="sleep-tabs" role="tablist">
+              <button type="button" class="sleep-tab-btn active" data-sleep-tab="dur" data-scope="settings">Süre</button>
+              <button type="button" class="sleep-tab-btn" data-sleep-tab="clock" data-scope="settings">Saat</button>
+            </div>
+
+            <div id="sleepPaneDur" class="sleep-pane">
+              <div class="sleep-preset-grid">
+                <button type="button" class="sleep-preset-chip sleep-btn" data-min="5">5 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-btn" data-min="15">15 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-btn" data-min="30">30 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-btn" data-min="45">45 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-btn" data-min="60">60 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-btn" data-min="90">90 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-btn span-3" data-min="end">Şarkı Bitince Durdur</button>
+              </div>
+              <div class="sleep-row">
+                <button type="button" class="sleep-stepper-btn" id="sleepMinDec" aria-label="5 dakika azalt">−5</button>
+                <input id="sleepCustomMins" type="number" min="1" max="720" inputmode="numeric" placeholder="Dakika (örn: 25)" style="flex:1;min-width:0;height:44px;text-align:center;font-weight:700;" />
+                <button type="button" class="sleep-stepper-btn" id="sleepMinInc" aria-label="5 dakika artır">+5</button>
+                <button id="sleepCustomBtn" type="button" class="sleep-primary-btn">Başlat</button>
+              </div>
+            </div>
+
+            <div id="sleepPaneClock" class="sleep-pane hidden">
+              <div class="sleep-row">
+                <button type="button" class="sleep-stepper-btn" id="sleepClockDec" aria-label="15 dakika geri">−15</button>
+                <input id="sleepClockTime" class="sleep-time-input" type="time" step="60" aria-label="Bitiş Saati" style="flex:1;min-width:0;" />
+                <button type="button" class="sleep-stepper-btn" id="sleepClockInc" aria-label="15 dakika ileri">+15</button>
+              </div>
+              <div class="sleep-clock-preview">
+                <span id="sleepClockPreviewLabel">Seçilen saatte durdurulacak</span>
+                <strong id="sleepClockPreviewVal">—</strong>
+              </div>
+              <div class="sleep-clock-chips">
+                <button type="button" class="sleep-clock-chip" data-clock-preset="00:00">00:00</button>
+                <button type="button" class="sleep-clock-chip" data-clock-preset="00:30">00:30</button>
+                <button type="button" class="sleep-clock-chip" data-clock-preset="01:00">01:00</button>
+                <button type="button" class="sleep-clock-chip" data-clock-preset="02:00">02:00</button>
+              </div>
+              <button id="sleepClockBtn" type="button" class="sleep-primary-btn" style="width:100%;">Bu Saate Kur</button>
             </div>
           </div>
         </div>
@@ -4546,51 +4809,198 @@
       }
 
       // ---------- Sleep Timer ----------
-      function syncSleepUI(text, isActive, badgeText = '', progPct = 100) {
+      function fmtCountdown(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        const pad = (n) => String(n).padStart(2, '0');
+        return h > 0 ? `${pad(h)}:${pad(m)}:${pad(rem)}` : `${pad(m)}:${pad(rem)}`;
+      }
+
+      function fmtClockHHMM(ms) {
+        const d = new Date(ms);
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function getDefaultClockHHMM(offsetMins = 30) {
+        const d = new Date(Date.now() + offsetMins * 60000);
+        const roundedMin = Math.ceil(d.getMinutes() / 5) * 5;
+        d.setMinutes(roundedMin, 0, 0);
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function shiftClockHHMM(hhmm, deltaMins) {
+        const base = (hhmm && /^\d{1,2}:\d{2}$/.test(hhmm)) ? hhmm : getDefaultClockHHMM(30);
+        const [h, m] = base.split(':').map(Number);
+        const total = ((h * 60 + m + deltaMins) % 1440 + 1440) % 1440;
+        return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+      }
+
+      function parseClockTargetMs(hhmm) {
+        if (!hhmm || !/^\d{1,2}:\d{2}/.test(String(hhmm).trim())) return null;
+        const [hh, mm] = String(hhmm).trim().split(':').map(Number);
+        if (!isFinite(hh) || !isFinite(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+        const now = new Date();
+        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+        if (target.getTime() <= now.getTime() + 1000) target.setDate(target.getDate() + 1);
+        return target.getTime();
+      }
+
+      function describeClockRemaining(hhmm) {
+        const targetMs = parseClockTargetMs(hhmm);
+        if (!targetMs) return { text: '—', label: 'Geçerli bir saat seçin' };
+        const diffMin = Math.max(1, Math.round((targetMs - Date.now()) / 60000));
+        const h = Math.floor(diffMin / 60);
+        const m = diffMin % 60;
+        const txt = h > 0 ? (m > 0 ? `${h} sa ${m} dk sonra` : `${h} saat sonra`) : `${m} dk sonra`;
+        const isTomorrow = new Date(targetMs).getDate() !== new Date().getDate();
+        return { text: txt, label: isTomorrow ? `Yarın saat ${hhmm.slice(0,5)} durdurulacak` : `Bugün saat ${hhmm.slice(0,5)} durdurulacak` };
+      }
+
+      function updateClockPreview(inputEl, labelEl, valEl) {
+        if (!inputEl) return;
+        const info = describeClockRemaining(inputEl.value);
+        if (labelEl) labelEl.textContent = info.label;
+        if (valEl) valEl.textContent = info.text;
+      }
+
+      function persistSleepTimer() {
+        if (!state.sleepTimer.mode) {
+          safeLS.set('ritim_sleep_timer', null);
+          return;
+        }
+        safeLS.set('ritim_sleep_timer', {
+          mode: state.sleepTimer.mode,
+          endAt: state.sleepTimer.endAt || 0,
+          totalMs: state.sleepTimer.totalMs || 0,
+          labelPrefix: state.sleepTimer.labelPrefix || ''
+        });
+      }
+
+      function syncSleepUI(text, isActive, badgeText = '', progPct = 100, heroSub = '', canExtend = false) {
+        const mode = state.sleepTimer.mode;
         $('sleepCountdown').textContent = text;
         $('sleepCancelBtn').classList.toggle('hidden', !isActive);
+        const extBtn = $('sleepExtendBtn');
+        if (extBtn) extBtn.classList.toggle('hidden', !canExtend);
+        const hero = $('sleepHero');
+        if (hero) hero.classList.toggle('is-active', isActive);
+        const hBadge = $('sleepHeroBadge');
+        if (hBadge) hBadge.textContent = isActive ? (mode === 'end' ? 'Şarkı Sonu Aktif' : 'Geri Sayım Aktif') : 'Kapalı';
+        const hTime = $('sleepHeroTime');
+        if (hTime) hTime.textContent = isActive ? (badgeText || text) : '--:--';
+        const hSub = $('sleepHeroSub');
+        if (hSub) hSub.textContent = isActive ? (heroSub || text) : 'Süre veya bitiş saati seçin';
+        const pFill = $('sleepProgFill');
+        if (pFill) pFill.style.width = isActive ? `${Math.max(0, Math.min(100, progPct)).toFixed(1)}%` : '0%';
+
         const qBtn = $('sleepQuickBtn');
         qBtn.classList.toggle('active', isActive);
         qBtn.style.setProperty('--sleep-prog', `${Math.max(0, Math.min(100, progPct)).toFixed(1)}%`);
         const lbl = $('sleepBtnLabel');
         if (lbl) lbl.textContent = isActive ? (badgeText || text) : '';
+
+        // Modal mirror
+        const mHero = $('sleepModalHero');
+        if (mHero) mHero.classList.toggle('is-active', isActive);
+        const mBadge = $('sleepModalBadge');
+        if (mBadge) mBadge.textContent = isActive ? (mode === 'end' ? 'Şarkı Sonu Aktif' : 'Geri Sayım Aktif') : 'Kapalı';
         const mStatus = $('sleepModalStatus');
+        if (mStatus) mStatus.textContent = isActive ? (badgeText || text) : '--:--';
+        const mSub = $('sleepModalSub');
+        if (mSub) mSub.textContent = isActive ? (heroSub || text) : 'Süre veya bitiş saati seçin';
         const mCancel = $('sleepModalCancelBtn');
-        if (mStatus) mStatus.textContent = text;
         if (mCancel) mCancel.classList.toggle('hidden', !isActive);
+        const mExt = $('sleepModalExtendBtn');
+        if (mExt) mExt.classList.toggle('hidden', !canExtend);
+        const mFill = $('sleepModalProgFill');
+        if (mFill) mFill.style.width = isActive ? `${Math.max(0, Math.min(100, progPct)).toFixed(1)}%` : '0%';
+
+        // Highlight active preset chips
+        document.querySelectorAll('.sleep-btn, .sleep-modal-btn').forEach((b) => {
+          const isEndChip = b.dataset.min === 'end';
+          const isActiveEnd = isEndChip && mode === 'end';
+          b.classList.toggle('active', isActiveEnd);
+        });
       }
 
       function clearSleepTimer() {
         if (state.sleepTimer.interval) clearInterval(state.sleepTimer.interval);
-        state.sleepTimer = { mode: null, endAt: 0, totalMs: 0, interval: null };
+        state.sleepTimer = { mode: null, endAt: 0, totalMs: 0, interval: null, labelPrefix: '' };
+        persistSleepTimer();
         applyOutputVolume(state.muted ? 0 : state.volume);
-        syncSleepUI('Kapalı', false, '', 100);
+        syncSleepUI('Kapalı', false, '', 100, '', false);
       }
 
-      function startSleepCountdown(endAtMs, labelPrefix = '') {
+      function runSleepTick() {
+        if (state.sleepTimer.mode !== 'time') return;
+        const rem = Math.max(0, state.sleepTimer.endAt - Date.now());
+        const s = Math.ceil(rem / 1000);
+        const timeStr = fmtCountdown(s);
+        const pct = (rem / Math.max(1000, state.sleepTimer.totalMs)) * 100;
+        const endHHMM = state.sleepTimer.labelPrefix || fmtClockHHMM(state.sleepTimer.endAt);
+        const subText = `Bitiş: ${endHHMM}`;
+        const statusStr = state.sleepTimer.labelPrefix ? `${endHHMM} (${timeStr})` : timeStr;
+        syncSleepUI(statusStr, true, timeStr, pct, subText, true);
+        if (s <= 8 && s > 0 && !state.muted) {
+          cancelFadeIn();
+          applyOutputVolume(state.volume * (s / 8));
+        }
+        if (rem <= 0) {
+          clearSleepTimer();
+          pauseAudio();
+          toast('Uyku zamanlayıcısı tamamlandı');
+        }
+      }
+
+      function startSleepCountdown(endAtMs, labelPrefix = '', customTotalMs = 0) {
+        if (state.sleepTimer.interval) clearInterval(state.sleepTimer.interval);
         state.sleepTimer.mode = 'time';
         state.sleepTimer.endAt = endAtMs;
-        state.sleepTimer.totalMs = Math.max(1000, endAtMs - Date.now());
-        const tick = () => {
-          const rem = Math.max(0, state.sleepTimer.endAt - Date.now());
-          const s = Math.ceil(rem / 1000);
-          const timeStr = fmtTime(s);
-          const pct = (rem / state.sleepTimer.totalMs) * 100;
-          syncSleepUI(labelPrefix ? `${labelPrefix} (${timeStr})` : timeStr, true, timeStr, pct);
-          if (s <= 8 && s > 0 && !state.muted) applyOutputVolume(state.volume * (s / 8));
-          if (rem <= 0) { clearSleepTimer(); pauseAudio(); toast('Uyku zamanlayıcısı tamamlandı'); }
-        };
-        tick();
-        state.sleepTimer.interval = setInterval(tick, 500);
+        state.sleepTimer.totalMs = customTotalMs > 0 ? customTotalMs : Math.max(1000, endAtMs - Date.now());
+        state.sleepTimer.labelPrefix = labelPrefix || fmtClockHHMM(endAtMs);
+        persistSleepTimer();
+        runSleepTick();
+        state.sleepTimer.interval = setInterval(runSleepTick, 500);
+      }
+
+      function extendSleepTimer(mins = 5) {
+        if (state.sleepTimer.mode !== 'time') return;
+        const extraMs = mins * 60000;
+        const newEnd = Math.max(Date.now(), state.sleepTimer.endAt) + extraMs;
+        const newTotal = state.sleepTimer.totalMs + extraMs;
+        startSleepCountdown(newEnd, fmtClockHHMM(newEnd), newTotal);
+        toast(`+${mins} dakika eklendi`);
+      }
+
+      function restoreSleepTimer() {
+        const saved = safeLS.get('ritim_sleep_timer', null);
+        if (!saved || !saved.mode) return;
+        if (saved.mode === 'end') {
+          state.sleepTimer.mode = 'end';
+          updateEndSleepLabel();
+        } else if (saved.mode === 'time' && Number(saved.endAt) > Date.now()) {
+          startSleepCountdown(Number(saved.endAt), saved.labelPrefix || fmtClockHHMM(Number(saved.endAt)), Number(saved.totalMs) || 0);
+        } else {
+          safeLS.set('ritim_sleep_timer', null);
+        }
       }
 
       function updateEndSleepLabel() {
         if (state.sleepTimer.mode !== 'end') return;
         const hasDur = isFinite(audio.duration) && audio.duration > 0;
         const rem = hasDur ? Math.max(0, audio.duration - (audio.currentTime || 0)) : 0;
-        const badge = hasDur ? `Son ${fmtTime(Math.ceil(rem))}` : 'Son';
+        const badge = hasDur ? `Son ${fmtCountdown(Math.ceil(rem))}` : 'Son';
         const pct = hasDur ? (rem / audio.duration) * 100 : 100;
-        syncSleepUI(hasDur ? `Şarkı bitince (${fmtTime(Math.ceil(rem))})` : 'Şarkı bitince', true, badge, pct);
+        syncSleepUI(
+          hasDur ? `Şarkı bitince (${fmtCountdown(Math.ceil(rem))})` : 'Şarkı bitince',
+          true,
+          badge,
+          pct,
+          'Mevcut şarkı tamamlanınca durur',
+          false
+        );
       }
 
       function setSleepTimer(val) {
@@ -4598,6 +5008,7 @@
         if (val === '0') { toast('Uyku zamanlayıcısı iptal edildi'); return; }
         if (val === 'end') {
           state.sleepTimer.mode = 'end';
+          persistSleepTimer();
           updateEndSleepLabel();
           toast('Şarkı bitince durdurulacak');
           return;
@@ -4608,37 +5019,106 @@
         toast(`${mins} dakika ayarlandı`);
       }
 
+      function switchSleepTab(scope, tab) {
+        const isModal = scope === 'modal';
+        const durPane = $(isModal ? 'sleepModalPaneDur' : 'sleepPaneDur');
+        const clockPane = $(isModal ? 'sleepModalPaneClock' : 'sleepPaneClock');
+        if (durPane) durPane.classList.toggle('hidden', tab !== 'dur');
+        if (clockPane) clockPane.classList.toggle('hidden', tab !== 'clock');
+        document.querySelectorAll(`.sleep-tab-btn[data-scope="${scope}"]`).forEach((b) => {
+          b.classList.toggle('active', b.dataset.sleepTab === tab);
+        });
+        if (tab === 'clock') {
+          const inp = $(isModal ? 'sleepModalClockTime' : 'sleepClockTime');
+          if (inp && !inp.value) inp.value = getDefaultClockHHMM(30);
+          updateClockPreview(
+            inp,
+            $(isModal ? 'sleepModalClockPreviewLabel' : 'sleepClockPreviewLabel'),
+            $(isModal ? 'sleepModalClockPreviewVal' : 'sleepClockPreviewVal')
+          );
+        }
+      }
+
       function openSleepModal() {
-        const curText = $('sleepCountdown').textContent || 'Kapalı';
         const isActive = state.sleepTimer.mode !== null;
+        const canExtend = state.sleepTimer.mode === 'time';
+        const curBadge = isActive ? (state.sleepTimer.mode === 'time' ? fmtCountdown(Math.ceil(Math.max(0, state.sleepTimer.endAt - Date.now()) / 1000)) : 'Son') : '--:--';
+        const curSub = isActive
+          ? (state.sleepTimer.mode === 'time' ? `Bitiş: ${state.sleepTimer.labelPrefix || fmtClockHHMM(state.sleepTimer.endAt)}` : 'Mevcut şarkı tamamlanınca durur')
+          : 'Süre veya bitiş saati seçin';
+        const curPct = (isActive && state.sleepTimer.mode === 'time')
+          ? Math.max(0, Math.min(100, (Math.max(0, state.sleepTimer.endAt - Date.now()) / Math.max(1000, state.sleepTimer.totalMs)) * 100))
+          : (isActive ? 100 : 0);
+        const defClock = getDefaultClockHHMM(30);
+
         openModal(
           'Uyku Zamanlayıcısı',
-          `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);margin-bottom:12px;">
-            <span style="font-size:13px;color:var(--text-muted);">Durum: <strong id="sleepModalStatus" style="color:var(--accent);">${escapeHtml(curText)}</strong></span>
-            <button id="sleepModalCancelBtn" type="button" class="btn-primary ${isActive ? '' : 'hidden'}" style="padding:5px 10px;font-size:12px;">İptal Et</button>
-          </div>
-          <div class="preset-chips" style="margin-bottom:12px;">
-            <button type="button" class="chip sleep-modal-btn" data-min="5">5 dk</button>
-            <button type="button" class="chip sleep-modal-btn" data-min="15">15 dk</button>
-            <button type="button" class="chip sleep-modal-btn" data-min="30">30 dk</button>
-            <button type="button" class="chip sleep-modal-btn" data-min="45">45 dk</button>
-            <button type="button" class="chip sleep-modal-btn" data-min="60">60 dk</button>
-            <button type="button" class="chip sleep-modal-btn" data-min="end">Şarkı Bitince</button>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;gap:8px;">
-              <input id="sleepModalCustomMins" type="number" min="1" max="720" placeholder="Özel dakika (örn: 25)" style="flex:1;min-width:0;" />
-              <button id="sleepModalCustomBtn" type="button" class="btn-secondary" style="flex-shrink:0;">Kur</button>
+          `<div class="sleep-panel">
+            <div id="sleepModalHero" class="sleep-hero ${isActive ? 'is-active' : ''}">
+              <div class="sleep-hero-top">
+                <div class="sleep-hero-meta">
+                  <span id="sleepModalBadge" class="sleep-hero-badge">${isActive ? (state.sleepTimer.mode === 'end' ? 'Şarkı Sonu Aktif' : 'Geri Sayım Aktif') : 'Kapalı'}</span>
+                  <div id="sleepModalStatus" class="sleep-hero-time">${escapeHtml(curBadge)}</div>
+                  <div id="sleepModalSub" class="sleep-hero-sub">${escapeHtml(curSub)}</div>
+                </div>
+                <div class="sleep-hero-actions">
+                  <button id="sleepModalExtendBtn" type="button" class="sleep-hero-btn ${canExtend ? '' : 'hidden'}">+5 dk</button>
+                  <button id="sleepModalCancelBtn" type="button" class="sleep-hero-btn danger ${isActive ? '' : 'hidden'}">İptal</button>
+                </div>
+              </div>
+              <div class="sleep-prog-track"><div id="sleepModalProgFill" class="sleep-prog-fill" style="width:${curPct.toFixed(1)}%;"></div></div>
             </div>
-            <div style="display:flex;gap:8px;">
-              <input id="sleepModalClockTime" type="time" aria-label="Bitiş Saati" style="flex:1;min-width:0;" />
-              <button id="sleepModalClockBtn" type="button" class="btn-secondary" style="flex-shrink:0;">Saate Kur</button>
+
+            <div class="sleep-tabs" role="tablist">
+              <button type="button" class="sleep-tab-btn active" data-sleep-tab="dur" data-scope="modal">Süre</button>
+              <button type="button" class="sleep-tab-btn" data-sleep-tab="clock" data-scope="modal">Saat</button>
+            </div>
+
+            <div id="sleepModalPaneDur" class="sleep-pane">
+              <div class="sleep-preset-grid">
+                <button type="button" class="sleep-preset-chip sleep-modal-btn" data-min="5">5 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-modal-btn" data-min="15">15 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-modal-btn" data-min="30">30 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-modal-btn" data-min="45">45 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-modal-btn" data-min="60">60 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-modal-btn" data-min="90">90 dk</button>
+                <button type="button" class="sleep-preset-chip sleep-modal-btn span-3 ${state.sleepTimer.mode === 'end' ? 'active' : ''}" data-min="end">Şarkı Bitince Durdur</button>
+              </div>
+              <div class="sleep-row">
+                <button type="button" class="sleep-stepper-btn" id="sleepModalMinDec" aria-label="5 dakika azalt">−5</button>
+                <input id="sleepModalCustomMins" type="number" min="1" max="720" inputmode="numeric" placeholder="Dakika (örn: 25)" style="flex:1;min-width:0;height:44px;text-align:center;font-weight:700;" />
+                <button type="button" class="sleep-stepper-btn" id="sleepModalMinInc" aria-label="5 dakika artır">+5</button>
+                <button id="sleepModalCustomBtn" type="button" class="sleep-primary-btn">Başlat</button>
+              </div>
+            </div>
+
+            <div id="sleepModalPaneClock" class="sleep-pane hidden">
+              <div class="sleep-row">
+                <button type="button" class="sleep-stepper-btn" id="sleepModalClockDec" aria-label="15 dakika geri">−15</button>
+                <input id="sleepModalClockTime" class="sleep-time-input" type="time" step="60" value="${defClock}" aria-label="Bitiş Saati" style="flex:1;min-width:0;" />
+                <button type="button" class="sleep-stepper-btn" id="sleepModalClockInc" aria-label="15 dakika ileri">+15</button>
+              </div>
+              <div class="sleep-clock-preview">
+                <span id="sleepModalClockPreviewLabel">Seçilen saatte durdurulacak</span>
+                <strong id="sleepModalClockPreviewVal">—</strong>
+              </div>
+              <div class="sleep-clock-chips">
+                <button type="button" class="sleep-clock-chip sleep-modal-clock-chip" data-clock-preset="00:00">00:00</button>
+                <button type="button" class="sleep-clock-chip sleep-modal-clock-chip" data-clock-preset="00:30">00:30</button>
+                <button type="button" class="sleep-clock-chip sleep-modal-clock-chip" data-clock-preset="01:00">01:00</button>
+                <button type="button" class="sleep-clock-chip sleep-modal-clock-chip" data-clock-preset="02:00">02:00</button>
+              </div>
+              <button id="sleepModalClockBtn" type="button" class="sleep-primary-btn" style="width:100%;">Bu Saate Kur</button>
             </div>
           </div>`,
           null,
           true,
           'Kapat'
         );
+
+        document.querySelectorAll('.sleep-tab-btn[data-scope="modal"]').forEach((b) => {
+          b.addEventListener('click', () => switchSleepTab('modal', b.dataset.sleepTab));
+        });
         document.querySelectorAll('.sleep-modal-btn').forEach((b) => {
           b.addEventListener('click', () => {
             setSleepTimer(b.dataset.min);
@@ -4650,30 +5130,46 @@
           toast('Uyku zamanlayıcısı iptal edildi');
           $('modalCancel').click();
         });
+        $('sleepModalExtendBtn').addEventListener('click', () => extendSleepTimer(5));
+        $('sleepModalMinDec').addEventListener('click', () => {
+          const inp = $('sleepModalCustomMins');
+          inp.value = Math.max(1, (Number(inp.value) || 25) - 5);
+        });
+        $('sleepModalMinInc').addEventListener('click', () => {
+          const inp = $('sleepModalCustomMins');
+          inp.value = Math.min(720, (Number(inp.value) || 20) + 5);
+        });
         $('sleepModalCustomBtn').addEventListener('click', () => {
           const v = Number($('sleepModalCustomMins').value);
           if (!isFinite(v) || v < 1) { toast('En az 1 dakika girin'); return; }
           setSleepTimer(String(Math.round(v)));
           $('modalCancel').click();
         });
+
+        const mClock = $('sleepModalClockTime');
+        const refreshMClock = () => updateClockPreview(mClock, $('sleepModalClockPreviewLabel'), $('sleepModalClockPreviewVal'));
+        refreshMClock();
+        mClock.addEventListener('input', refreshMClock);
+        mClock.addEventListener('change', refreshMClock);
+        $('sleepModalClockDec').addEventListener('click', () => { mClock.value = shiftClockHHMM(mClock.value, -15); refreshMClock(); });
+        $('sleepModalClockInc').addEventListener('click', () => { mClock.value = shiftClockHHMM(mClock.value, 15); refreshMClock(); });
+        document.querySelectorAll('.sleep-modal-clock-chip').forEach((c) => {
+          c.addEventListener('click', () => { mClock.value = c.dataset.clockPreset; refreshMClock(); });
+        });
         $('sleepModalClockBtn').addEventListener('click', () => {
-          const val = $('sleepModalClockTime').value;
-          if (!val) { toast('Bir saat seçin'); return; }
-          setSleepTimerAtClock(val);
+          setSleepTimerAtClock(mClock.value);
           $('modalCancel').click();
         });
       }
 
       function setSleepTimerAtClock(hhmm) {
-        if (!hhmm || !hhmm.includes(':')) { toast('Bir saat seçin'); return; }
-        const [hh, mm] = hhmm.split(':').map(Number);
-        if (!isFinite(hh) || !isFinite(mm)) return;
-        const now = new Date();
-        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
-        if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1);
+        const clean = (hhmm && String(hhmm).trim()) ? String(hhmm).trim().slice(0, 5) : getDefaultClockHHMM(30);
+        const targetMs = parseClockTargetMs(clean);
+        if (!targetMs) { toast('Geçerli bir saat seçin'); return; }
         clearSleepTimer();
-        startSleepCountdown(target.getTime(), hhmm);
-        toast(`Saat ${hhmm} için ayarlandı`);
+        startSleepCountdown(targetMs, clean);
+        const info = describeClockRemaining(clean);
+        toast(`Saat ${clean} için ayarlandı (${info.text})`);
       }
 
       // ---------- Events ----------
@@ -5198,19 +5694,45 @@
         document.querySelectorAll('.sleep-btn').forEach((btn) => {
           btn.addEventListener('click', () => setSleepTimer(btn.dataset.min));
         });
+        document.querySelectorAll('.sleep-tab-btn[data-scope="settings"]').forEach((btn) => {
+          btn.addEventListener('click', () => switchSleepTab('settings', btn.dataset.sleepTab));
+        });
         $('sleepQuickBtn').addEventListener('click', openSleepModal);
         $('sleepCancelBtn').addEventListener('click', () => {
           clearSleepTimer();
           toast('Uyku zamanlayıcısı iptal edildi');
+        });
+        $('sleepExtendBtn').addEventListener('click', () => extendSleepTimer(5));
+        $('sleepMinDec').addEventListener('click', () => {
+          const inp = $('sleepCustomMins');
+          inp.value = Math.max(1, (Number(inp.value) || 25) - 5);
+        });
+        $('sleepMinInc').addEventListener('click', () => {
+          const inp = $('sleepCustomMins');
+          inp.value = Math.min(720, (Number(inp.value) || 20) + 5);
         });
         $('sleepCustomBtn').addEventListener('click', () => {
           const v = Number($('sleepCustomMins').value);
           if (!isFinite(v) || v < 1) { toast('En az 1 dakika girin'); return; }
           setSleepTimer(String(Math.round(v)));
         });
-        $('sleepClockBtn').addEventListener('click', () => {
-          setSleepTimerAtClock($('sleepClockTime').value);
+
+        const sClock = $('sleepClockTime');
+        sClock.value = getDefaultClockHHMM(30);
+        const refreshSClock = () => updateClockPreview(sClock, $('sleepClockPreviewLabel'), $('sleepClockPreviewVal'));
+        refreshSClock();
+        sClock.addEventListener('input', refreshSClock);
+        sClock.addEventListener('change', refreshSClock);
+        $('sleepClockDec').addEventListener('click', () => { sClock.value = shiftClockHHMM(sClock.value, -15); refreshSClock(); });
+        $('sleepClockInc').addEventListener('click', () => { sClock.value = shiftClockHHMM(sClock.value, 15); refreshSClock(); });
+        document.querySelectorAll('.sleep-clock-chip:not(.sleep-modal-clock-chip)').forEach((c) => {
+          c.addEventListener('click', () => { sClock.value = c.dataset.clockPreset; refreshSClock(); });
         });
+        $('sleepClockBtn').addEventListener('click', () => {
+          setSleepTimerAtClock(sClock.value);
+        });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) runSleepTick(); });
+        window.addEventListener('focus', runSleepTick);
 
 
 
@@ -5362,7 +5884,7 @@
 
         $('copyDiagBtn').addEventListener('click', async () => {
           const header = [
-            `Müzik Çalar Teşhis Raporu (v3.20)`,
+            `Müzik Çalar Teşhis Raporu (v3.21)`,
             `UA: ${navigator.userAgent}`,
             `canControlVolume=${canControlVolume} | crossfade=${state.crossfadeSec}s | liveAudioAnalysis=${state.liveAudioAnalysis}`,
             `queue=${state.queue.length} | currentIndex=${state.currentIndex} | repeat=${state.repeat} | shuffle=${state.shuffle}`,
@@ -5477,6 +5999,7 @@
         state.queue = restoredQueue.length ? restoredQueue : [...state.tracks];
 
         updateRepeatUI();
+        restoreSleepTimer();
         if ($('shuffleBtn')) $('shuffleBtn').classList.toggle('active', !!state.shuffle);
         updateBadges();
         updateFilterPills();

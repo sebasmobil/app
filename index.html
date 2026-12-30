@@ -2388,7 +2388,7 @@ html[data-icons="color"] [data-ic="uzakdur"] svg { opacity: 0 !important; }
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.61 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.62 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -4678,14 +4678,14 @@ window.fc = function(cat, btn) {
     {id:'optikokuyucu',n:'Optik Okuyucu',ico:'📷',ls:['S-Test_','exam_']},
     {id:'rehberlik',n:'PDR İzleme',ico:'🤝',ls:['meb_rehberlik_']},
     {id:'sinifasistani',n:'Sınıf Asistanı',ico:'⭐',ls:['sinifasistani_','sinifstudyo_']},
-    {id:'planasistani',n:'Plan Asistanı',ico:'📅',ls:['splan_','yillik_plan_'],big:true},
-    {id:'programmatik',n:'Program Matik',ico:'🗓️',ls:['akilli_ders_prog_'],big:true},
-    {id:'testmatik',n:'Test Matik',ico:'🧩',ls:['sorustudyo_','stest_'],big:true},
-    {id:'ssinav',n:'Yazılı Matik',ico:'📝',ls:['sinav_kagidi_','s_sinav_','dayNight','titleArchive','descArchive','footerArchive','lastText_','sinav_','cl_noshow_'],idb:['SinavProDB'],big:true},
-    {id:'smuzik',n:'Müzik Çalar (şarkı dosyaları hariç)',ico:'🎵',ls:['t_','smzk_']},
+    {id:'planasistani',n:'Plan Asistanı',ico:'📅',ls:['splan_','yillik_plan_'],idb:['splan_storage_v1'],big:true},
+    {id:'programmatik',n:'Program Matik',ico:'🗓️',ls:['akilli_ders_prog_'],idb:['AkilliDersProgramiDB'],big:true},
+    {id:'testmatik',n:'Test Matik',ico:'🧩',ls:['sorustudyo_','stest_'],idb:['SoruStudyoOfflineDB'],big:true},
+    {id:'ssinav',n:'Yazılı Matik',ico:'📝',ls:['sinav_kagidi_','s_sinav_','dayNight','titleArchive','descArchive','footerArchive','lastText_','sinav_','cl_noshow_'],idb:['SinavProDB','s_sinav_autosave_db_v1'],big:true},
+    {id:'smuzik',n:'Müzik Çalar',ico:'🎵',ls:['t_','smzk_','ritim_'],idb:['RitimPlayerOfflineDB'],big:true},
     {id:'okey101',n:'101 Okey Takip',ico:'🎲',ls:['okey101_']},
     {id:'ilactakip',n:'İlaç Takip',ico:'💊',ls:['sebasmobil-ilac-']},
-    {id:'notlarim',n:'Notlarım',ico:'📝',ls:['notlarim_']},
+    {id:'notlarim',n:'Notlarım',ico:'📝',ls:['notlarim_'],idb:['notlarim_pro_db']},
     {id:'alerjitakip',n:'Alerji Takip',ico:'🛡️',ls:['alerji-','icecek-','counter-']},
     {id:'bebektakip',n:'Bebek Takip',ico:'👶',ls:['bebekTakip','dashLayout']},
     {id:'bebegim',n:'Bebeğim',ico:'🍼',ls:['bebegim_v1']},
@@ -4693,7 +4693,7 @@ window.fc = function(cat, btn) {
     {id:'tarim',n:'Tarım Takip',ico:'🌾',ls:['tarim-']},
     {id:'sdiyet',n:'Diyet Takip',ico:'🥗',ls:['s_diyet_']},
     {id:'arackutusu',n:'Araç Kutusu',ico:'🧰',ls:['arackutusu_']},
-    {id:'zilsesi',n:'Zil Sesi Kesici',ico:'🔔',ls:['zilsesi_']},
+    {id:'zilsesi',n:'Zil Sesi Kesici',ico:'🔔',ls:['zilsesi_'],idb:['zilsesi_proj_db'],big:true},
     {id:'yilan',n:'Nokia Yılan',ico:'🐍',ls:['yilan_']},
     {id:'bounce',n:'Nokia Bounce',ico:'🔴',ls:['bounce_']},
     {id:'bantumi',n:'Nokia Bantumi',ico:'🫘',ls:['bantumi_']},
@@ -4726,9 +4726,9 @@ window.fc = function(cat, btn) {
     {id:'meslekoyunu',n:'Meslekler & Araçlar',ico:'🧰',ls:['meslekoyunu_']},
     {id:'geridonusum',n:'Geri Dönüşüm',ico:'♻️',ls:['geridonusum_']},
     {id:'mayintarlasi',n:'Mayın Tarlası',ico:'💣',ls:['mayin_']},
-    {id:'superlig',n:'Süper Lig',ico:'⚽',ls:['superlig_konsol_']},
+    {id:'superlig',n:'Süper Lig',ico:'⚽',ls:['superlig_'],idb:['superlig_goal_audio_db_v1']},
     {id:'arduinorehber',n:'Arduino Rehberi',ico:'🔌',ls:['arduino_rehber_']},
-    {id:'kitaplik',n:'Kitaplık',ico:'📚',ls:['kitaplik_']},
+    {id:'kitaplik',n:'Kitaplık',ico:'📚',ls:['kitaplik_'],idb:['kitaplik_media_db_v1']},
     {id:'cavemanoyunu',n:'Mağara Adamı (CaveMan)',ico:'🪨',ls:['caveman_']},
     {id:'vucutoyunu',n:'Vücudumuz & 5 Duyu',ico:'❤️',ls:['vucutoyunu_']},
     {id:'katlaoyunu',n:'Kağıt Katlama & Origami',ico:'🦢',ls:['katlaoyunu_']},
@@ -4739,7 +4739,7 @@ window.fc = function(cat, btn) {
     {id:'sporoyunu',n:'Spor Dalları & Ekipmanlar',ico:'🏆',ls:['sporoyunu_']},
     {id:'aractakip',n:'Araç Takip',ico:'🚗',ls:['sm_arac_']},
     {id:'mobilyaci',n:'Mobilyacı',ico:'🪚',ls:['mobilyacut_']},
-    {id:'pdfduzenleyici',n:'PDF Düzenleyici',ico:'📄',ls:['meb_pdf_','spdf_','yt_'],idb:['yazili-toparlayici'],big:true},
+    {id:'pdfduzenleyici',n:'PDF Düzenleyici',ico:'📄',ls:['meb_pdf_','spdf_','yt_'],idb:['yazili-toparlayici','sPdfProjectsDB'],big:true},
     {id:'diger',n:'Diğer (tanınmayan anahtarlar)',ico:'📦',ls:[]}
   ];
   // Yedeğe ASLA girmeyenler: giriş kodları, kilit bilgileri, Google belirteçleri, geçici anahtarlar

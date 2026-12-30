@@ -1555,6 +1555,15 @@
       text-align: center;
     }
     .fs-overlay.open { display: flex; }
+    html[data-resolved-theme="amoled"] .fs-overlay {
+      background: #000000 !important;
+      background-color: #000000 !important;
+    }
+    html[data-resolved-theme="amoled"] .fs-art {
+      box-shadow: none !important;
+      background: #000000 !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
     .fs-close-btn {
       position: fixed;
       top: calc(14px + env(safe-area-inset-top, 0px));
@@ -1745,7 +1754,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <div class="app-license-bar">Müzik Çalar v3.18 | ©sebasmobil 2026 | AGPL v3.0</div>
+    <div class="app-license-bar">Müzik Çalar v3.19 | ©sebasmobil 2026 | AGPL v3.0</div>
     <header class="app-header">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
@@ -2904,9 +2913,10 @@
           root.setProperty('--border', 'rgba(255, 255, 255, 0.09)');
         }
 
+        document.documentElement.dataset.resolvedTheme = resolved;
         document.documentElement.style.colorScheme = resolved === 'light' ? 'light' : 'dark';
         const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', resolved === 'light' ? '#f4f6fb' : '#0b0d14');
+        if (metaTheme) metaTheme.setAttribute('content', resolved === 'light' ? '#f4f6fb' : resolved === 'amoled' ? '#000000' : '#0b0d14');
 
         safeLS.set('ritim_theme', state.theme);
         safeLS.set('ritim_accent', state.accentColor);
@@ -5246,7 +5256,7 @@
 
         $('copyDiagBtn').addEventListener('click', async () => {
           const header = [
-            `Müzik Çalar Teşhis Raporu (v3.18)`,
+            `Müzik Çalar Teşhis Raporu (v3.19)`,
             `UA: ${navigator.userAgent}`,
             `canControlVolume=${canControlVolume} | crossfade=${state.crossfadeSec}s | liveAudioAnalysis=${state.liveAudioAnalysis}`,
             `queue=${state.queue.length} | currentIndex=${state.currentIndex} | repeat=${state.repeat} | shuffle=${state.shuffle}`,

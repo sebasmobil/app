@@ -1745,7 +1745,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <div class="app-license-bar">Müzik Çalar v3.17 | ©sebasmobil 2026 | AGPL v3.0</div>
+    <div class="app-license-bar">Müzik Çalar v3.18 | ©sebasmobil 2026 | AGPL v3.0</div>
     <header class="app-header">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
@@ -2665,8 +2665,8 @@
         activePlaylistId: null,
         searchQuery: '',
         libSort: safeLS.get('ritim_lib_sort', 'added_desc'),
-        shuffle: false,
-        repeat: 'all',
+        shuffle: !!safeLS.get('ritim_shuffle', false),
+        repeat: ['none', 'all', 'one'].includes(safeLS.get('ritim_repeat', 'all')) ? safeLS.get('ritim_repeat', 'all') : 'all',
         volume: safeLS.get('ritim_vol', 0.9),
         muted: false,
         speed: 1,
@@ -3123,6 +3123,7 @@
       function exitSingleRepeatIfManual() {
         if (state.repeat === 'one') {
           state.repeat = 'all';
+          safeLS.set('ritim_repeat', state.repeat);
           updateRepeatUI();
         }
       }
@@ -4752,6 +4753,7 @@
           const list = getFilteredTracks();
           if (!list.length) return;
           state.shuffle = true;
+          safeLS.set('ritim_shuffle', true);
           $('shuffleBtn').classList.add('active');
           setQueueAndPlay(list, Math.floor(Math.random() * list.length));
         });
@@ -4764,6 +4766,7 @@
 
         $('shuffleBtn').addEventListener('click', () => {
           state.shuffle = !state.shuffle;
+          safeLS.set('ritim_shuffle', state.shuffle);
           $('shuffleBtn').classList.toggle('active', state.shuffle);
           toast(state.shuffle ? 'Karışık çalma açık' : 'Karışık çalma kapalı');
         });
@@ -4771,6 +4774,7 @@
         $('repeatBtn').addEventListener('click', () => {
           const order = ['none', 'all', 'one'];
           state.repeat = order[(order.indexOf(state.repeat) + 1) % order.length];
+          safeLS.set('ritim_repeat', state.repeat);
           updateRepeatUI();
           const msg = state.repeat === 'one' ? 'Tek şarkı tekrarı (1)' : state.repeat === 'all' ? 'Tümünü tekrarla' : 'Tekrar kapalı';
           toast(msg);
@@ -5242,7 +5246,7 @@
 
         $('copyDiagBtn').addEventListener('click', async () => {
           const header = [
-            `Müzik Çalar Teşhis Raporu (v3.17)`,
+            `Müzik Çalar Teşhis Raporu (v3.18)`,
             `UA: ${navigator.userAgent}`,
             `canControlVolume=${canControlVolume} | crossfade=${state.crossfadeSec}s | liveAudioAnalysis=${state.liveAudioAnalysis}`,
             `queue=${state.queue.length} | currentIndex=${state.currentIndex} | repeat=${state.repeat} | shuffle=${state.shuffle}`,
@@ -5357,6 +5361,7 @@
         state.queue = restoredQueue.length ? restoredQueue : [...state.tracks];
 
         updateRepeatUI();
+        if ($('shuffleBtn')) $('shuffleBtn').classList.toggle('active', !!state.shuffle);
         updateBadges();
         updateFilterPills();
         renderTracks();

@@ -2025,6 +2025,221 @@ html[data-layout="home"][data-home-label="scroll"] #sec-fav #favGrid .card-name 
 }
 </style>
 
+
+<style id="sbm-fav-layouts-v270">
+/* Favori Görünümü Ayar Paneli */
+.sbm-favl-wrap {
+  grid-column: 1 / -1 !important;
+  justify-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 4px 0 6px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] .sbm-favl-wrap {
+  background: rgba(15, 23, 42, 0.03);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+.sbm-favl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text2, var(--text));
+  margin-bottom: 7px;
+  white-space: nowrap;
+}
+.sbm-favl-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.sbm-favl-btn {
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 6px 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.1;
+  transition: transform .12s ease, background .12s ease, border-color .12s ease;
+}
+html[data-theme="light"] .sbm-favl-btn {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+.sbm-favl-btn .fi { font-size: 13px; line-height: 1; }
+.sbm-favl-btn.active {
+  background: var(--accent, #5b8eff);
+  border-color: var(--accent, #5b8eff);
+  color: var(--on-accent, #fff);
+}
+.sbm-favl-btn:active { transform: scale(0.95); }
+
+/* --- Mode 1: 4'lü İkon Izgarası (grid4 - default) --- */
+html[data-fav-layout="grid4"] #sec-fav #favGrid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px 6px !important;
+}
+html[data-fav-layout="grid4"] #sec-fav #favGrid .app-card,
+html[data-fav-layout="grid4"][data-layout] #sec-fav #favGrid .app-card,
+html[data-fav-layout="grid4"][data-view] #sec-fav #favGrid .app-card {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  padding: 7px 3px 6px !important;
+  border-radius: 14px !important;
+  text-align: center !important;
+}
+html[data-fav-layout="grid4"] #sec-fav #favGrid .card-icon,
+html[data-fav-layout="grid4"][data-layout] #sec-fav #favGrid .card-icon,
+html[data-fav-layout="grid4"][data-view] #sec-fav #favGrid .card-icon {
+  width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important;
+  border-radius: 13px !important; font-size: 22px !important;
+}
+html[data-fav-layout="grid4"] #sec-fav #favGrid .card-icon svg { width: 22px !important; height: 22px !important; }
+html[data-fav-layout="grid4"] #sec-fav #favGrid .card-name,
+html[data-fav-layout="grid4"][data-layout] #sec-fav #favGrid .card-name,
+html[data-fav-layout="grid4"][data-view] #sec-fav #favGrid .card-name {
+  text-align: center !important;
+  font-size: calc(10.5px * var(--font-scale, 1)) !important;
+  line-height: 1.18 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  width: 100% !important;
+}
+
+/* --- Mode 2: 5'li Kompakt İkon Izgarası (grid5) --- */
+html[data-fav-layout="grid5"] #sec-fav #favGrid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 7px 4px !important;
+}
+html[data-fav-layout="grid5"] #sec-fav #favGrid .app-card,
+html[data-fav-layout="grid5"][data-layout] #sec-fav #favGrid .app-card,
+html[data-fav-layout="grid5"][data-view] #sec-fav #favGrid .app-card {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  padding: 6px 2px 5px !important;
+  border-radius: 12px !important;
+  text-align: center !important;
+}
+html[data-fav-layout="grid5"] #sec-fav #favGrid .card-icon,
+html[data-fav-layout="grid5"][data-layout] #sec-fav #favGrid .card-icon,
+html[data-fav-layout="grid5"][data-view] #sec-fav #favGrid .card-icon {
+  width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+  border-radius: 10px !important; font-size: 18px !important;
+}
+html[data-fav-layout="grid5"] #sec-fav #favGrid .card-icon svg { width: 18px !important; height: 18px !important; }
+html[data-fav-layout="grid5"] #sec-fav #favGrid .card-name,
+html[data-fav-layout="grid5"][data-layout] #sec-fav #favGrid .card-name,
+html[data-fav-layout="grid5"][data-view] #sec-fav #favGrid .card-name {
+  text-align: center !important;
+  font-size: calc(9.5px * var(--font-scale, 1)) !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  width: 100% !important;
+}
+
+/* --- Mode 3: Yatay Kaydırmalı Şerit (strip) --- */
+html[data-fav-layout="strip"] #sec-fav #favGrid {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  gap: 7px !important;
+  padding: 2px 2px 4px !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch !important;
+  scroll-snap-type: x proximity;
+}
+html[data-fav-layout="strip"] #sec-fav #favGrid::-webkit-scrollbar { display: none !important; }
+html[data-fav-layout="strip"] #sec-fav #favGrid .app-card,
+html[data-fav-layout="strip"][data-layout] #sec-fav #favGrid .app-card,
+html[data-fav-layout="strip"][data-view] #sec-fav #favGrid .app-card {
+  flex: 0 0 74px !important;
+  width: 74px !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  padding: 7px 4px 6px !important;
+  border-radius: 14px !important;
+  scroll-snap-align: start;
+}
+html[data-fav-layout="strip"] #sec-fav #favGrid .card-icon,
+html[data-fav-layout="strip"][data-layout] #sec-fav #favGrid .card-icon,
+html[data-fav-layout="strip"][data-view] #sec-fav #favGrid .card-icon {
+  width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important;
+  border-radius: 12px !important; font-size: 21px !important;
+}
+html[data-fav-layout="strip"] #sec-fav #favGrid .card-icon svg { width: 20px !important; height: 20px !important; }
+html[data-fav-layout="strip"] #sec-fav #favGrid .card-name,
+html[data-fav-layout="strip"][data-layout] #sec-fav #favGrid .card-name,
+html[data-fav-layout="strip"][data-view] #sec-fav #favGrid .card-name {
+  text-align: center !important;
+  font-size: calc(10px * var(--font-scale, 1)) !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  width: 100% !important;
+}
+
+/* --- Mode 4: Sadece İkon Minimal (icons) --- */
+html[data-fav-layout="icons"] #sec-fav #favGrid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+html[data-fav-layout="icons"] #sec-fav #favGrid .app-card,
+html[data-fav-layout="icons"][data-layout] #sec-fav #favGrid .app-card,
+html[data-fav-layout="icons"][data-view] #sec-fav #favGrid .app-card {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 7px 2px !important;
+  border-radius: 13px !important;
+  gap: 0 !important;
+}
+html[data-fav-layout="icons"] #sec-fav #favGrid .card-icon,
+html[data-fav-layout="icons"][data-layout] #sec-fav #favGrid .card-icon,
+html[data-fav-layout="icons"][data-view] #sec-fav #favGrid .card-icon {
+  width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important;
+  border-radius: 12px !important; font-size: 20px !important;
+}
+html[data-fav-layout="icons"] #sec-fav #favGrid .card-icon svg { width: 20px !important; height: 20px !important; }
+html[data-fav-layout="icons"] #sec-fav #favGrid .card-name,
+html[data-fav-layout="icons"][data-layout] #sec-fav #favGrid .card-name,
+html[data-fav-layout="icons"][data-view] #sec-fav #favGrid .card-name,
+html[data-fav-layout="icons"][data-layout="home"][data-home-label="none"] #sec-fav #favGrid .card-name {
+  display: none !important;
+}
+
+/* Mode 5: list2 -> mevcut #sbm-fav-pill-v151 stili korunur */
+</style>
+
 <style id="sbmSubcatStyle">
 .subcat-bar {
   display: flex; gap: 6px; flex-wrap: nowrap;
@@ -2427,7 +2642,7 @@ html[data-icons="color"] [data-ic="garantikasasi"] svg { opacity: 0 !important; 
 </style>
 </head>
 <body>
-<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.69 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
+<div id="sbmTopBar" role="banner"><div class="sbm-tb-stage"><span class="sbm-tb-slide is-on" id="sbmTbInfo">v2.71 | ©sebasmobil 2026 | AGPL v3.0</span><span class="sbm-tb-slide" id="sbmTbMem" title="12 Haziran 2025, 22:00"></span></div></div>
 
 <div id="sbmIntro" role="status" aria-label="Sebas Mobil açılıyor" onclick="window.__sbmCloseIntro && window.__sbmCloseIntro()">
   <div class="sbm-intro-icon">
@@ -4017,6 +4232,37 @@ function _clearCustom() {
 }
 
 
+
+const SBM_FAV_LAYOUTS = [
+  { id: 'grid4', icon: '⊞', label: "4'lü", desc: "4'lü İkon Izgarası" },
+  { id: 'grid5', icon: '▦', label: "5'li", desc: "5'li Kompakt Izgara" },
+  { id: 'list2', icon: '☰', label: "2'li", desc: "Mevcut 2'li Hap Liste" },
+  { id: 'strip', icon: '⇆', label: 'Şerit', desc: 'Yatay Kaydırmalı Şerit' },
+  { id: 'icons', icon: '◉', label: 'İkon', desc: 'Sadece İkon (Minimal)' }
+];
+function getFavLayout() {
+  try {
+    const v = localStorage.getItem('sbm_fav_layout');
+    return SBM_FAV_LAYOUTS.some(x => x.id === v) ? v : 'grid4';
+  } catch (e) { return 'grid4'; }
+}
+function setFavLayout(id, skipSave) {
+  const item = SBM_FAV_LAYOUTS.find(x => x.id === id) || SBM_FAV_LAYOUTS[0];
+  document.documentElement.setAttribute('data-fav-layout', item.id);
+  if (!skipSave) {
+    try { localStorage.setItem('sbm_fav_layout', item.id); } catch (e) {}
+  }
+  const lbl = document.getElementById('sbmFavLayoutLbl');
+  if (lbl) lbl.textContent = item.desc;
+  document.querySelectorAll('.sbm-favl-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.fl === item.id);
+  });
+}
+setFavLayout(getFavLayout(), true);
+window.addEventListener('storage', e => {
+  if (e && e.key === 'sbm_fav_layout') setFavLayout(getFavLayout(), true);
+});
+
 const SBM_FONT_SCALES = [
   { id:'xs',  label:'Daha Küçük', scale:0.85,  aaPx:14 },
   { id:'sm',  label:'Küçük',      scale:0.925, aaPx:16 },
@@ -4125,6 +4371,21 @@ function buildPalette() {
     setFontScale(f.id);
   });
   setFontScale(getFontScaleId(), true);
+  const favlWrap = document.createElement('div');
+  favlWrap.className = 'sbm-favl-wrap';
+  favlWrap.innerHTML =
+    '<div class="sbm-favl-head"><span>⭐ Favori Görünümü</span><span id="sbmFavLayoutLbl" style="color:var(--accent);"></span></div>' +
+    '<div class="sbm-favl-strip" role="radiogroup" aria-label="Favori görünüm seçenekleri">' +
+    SBM_FAV_LAYOUTS.map(m =>
+      '<button type="button" class="sbm-favl-btn" data-fl="' + m.id + '" title="' + m.desc + '">' +
+      '<span class="fi">' + m.icon + '</span><span>' + m.label + '</span></button>'
+    ).join('') +
+    '</div>';
+  panel.appendChild(favlWrap);
+  favlWrap.querySelectorAll('.sbm-favl-btn').forEach(btn => {
+    btn.addEventListener('click', (ev) => { ev.stopPropagation(); setFavLayout(btn.dataset.fl); });
+  });
+  setFavLayout(getFavLayout(), true);
   document.getElementById('paletteDots').innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
   _syncPanel();
 }

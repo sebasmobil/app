@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.21</title>
+<title>Program Matik v2.22</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -435,7 +435,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.21 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.22 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -800,8 +800,8 @@
       version: 2,
       school: {
         name: 'Örnek Ortaokulu',
-        city: 'Adana',
-        district: 'Seyhan',
+        city: 'Diyarbakır',
+        district: 'Kayapınar',
         year: '2026-2027',
         principal: '',
         vicePrincipal: '',
@@ -855,8 +855,8 @@
     s.school.name = 'Cumhuriyet Ortaokulu';
     s.school.principal = 'Ahmet Yılmaz';
     s.school.vicePrincipal = 'Ayşe Demir';
-    s.school.phone = '0322 555 00 00';
-    s.school.address = 'Seyhan / Adana';
+    s.school.phone = '0412 555 00 00';
+    s.school.address = 'Kayapınar / Diyarbakır';
     s.school.dailyPeriods = 7;
     s.school.bells = makeDefaultBells(7, 8, 30, 40, 10);
 
@@ -978,7 +978,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.21 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.22 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -1179,7 +1179,7 @@
         </div>
         <div class="row2">
           <div class="fld"><label>Eğitim Yılı</label><input class="inp" id="gYear" value="${esc(sc.year)}"></div>
-          <div class="fld"><label>Telefon</label><input class="inp" id="gPhone" value="${esc(sc.phone)}" placeholder="0322 ..."></div>
+          <div class="fld"><label>Telefon</label><input class="inp" id="gPhone" value="${esc(sc.phone)}" placeholder="0412 ..."></div>
         </div>
         <div class="fld"><label>Okul Adresi</label><textarea class="inp" id="gAddr" rows="2" placeholder="Mahalle, sokak, no...">${esc(sc.address)}</textarea></div>
         <button type="button" class="btn btn-pri btn-full" id="btnSaveSchool">💾 Okul Bilgilerini Kaydet</button>
@@ -3518,6 +3518,27 @@
     const wT = gRules.priority === 'teacher' ? 2.0 : gRules.priority === 'class' ? 0.7 : 1.0;
     const wC = gRules.priority === 'class' ? 2.0 : gRules.priority === 'teacher' ? 0.7 : 1.0;
 
+    // İkili öğretim (Sabahçı + Öğlenci) aracı öğretmen tespiti:
+    // Hem sabah hem öğlen sınıfına giren öğretmenlerin sabah derslerini sabahın SONUNA,
+    // öğlen derslerini öğlenin BAŞINA yığarak arada boşluk (pencere) oluşmasını önler.
+    const isDualMode = state.school.mode === 'dual';
+    const sabahEnd = isDualMode ? (Number(state.school.sabahPeriods) || 6) - 1 : -1;
+    const oglenStart = isDualMode ? (Number(state.school.sabahPeriods) || 6) : -1;
+    const bridgeTeachers = new Set();
+    if (isDualMode) {
+      const tShifts = {};
+      state.assignments.forEach(a => {
+        if (!a.teacherId) return;
+        const c = getCls(a.classId);
+        if (!c) return;
+        if (!tShifts[a.teacherId]) tShifts[a.teacherId] = new Set();
+        tShifts[a.teacherId].add(c.shift || 'normal');
+      });
+      Object.entries(tShifts).forEach(([tid, st]) => {
+        if (st.has('sabah') && st.has('oglen')) bridgeTeachers.add(tid);
+      });
+    }
+
     // Keep pinned/locked cells
     const keep = {};
     const keptAsgParts = new Set();
@@ -3713,9 +3734,24 @@
                   if (tas[i] - tas[i - 1] >= 3) { pen += 55 * wT; break; }
                 }
               }
-            } else {
+            } else if (!bridgeTeachers.has(blk.teacherId)) {
               // Slight bias toward compact block starts when opening a new day for teacher
               pen += p * 1.2;
+            }
+
+            // Aracı öğretmen (Sabahçı + Öğlenci) sıfır-boşluk kuralı:
+            // Sabah dersleri -> sabahın sonuna, öğlen dersleri -> öğlenin başına yığ!
+            if (isDualMode && bridgeTeachers.has(blk.teacherId)) {
+              const cShift = cls.shift || 'normal';
+              if (cShift === 'sabah') {
+                const distEnd = Math.max(0, sabahEnd - (p + blk.len - 1));
+                pen += distEnd * 28 * wT;
+                if ((p + blk.len - 1) === sabahEnd) pen -= 18 * wT;
+              } else if (cShift === 'oglen') {
+                const distStart = Math.max(0, p - oglenStart);
+                pen += distStart * 28 * wT;
+                if (p === oglenStart) pen -= 18 * wT;
+              }
             }
 
             pen += Math.random() * 4;
@@ -4499,6 +4535,7 @@
                   <div class="t-acc-badges">
                     <span class="badge">${st.hours} sa</span>
                     <span class="badge ${gapCls}">${st.gaps} pencere</span>
+                    ${state.school.mode === 'dual' && (() => { const ss = new Set(); state.assignments.filter(a => a.teacherId === t.id).forEach(a => { const cc = getCls(a.classId); if (cc) ss.add(cc.shift || 'normal'); }); return ss.has('sabah') && ss.has('oglen'); })() ? '<span class="badge" style="color:#0284c7;border-color:rgba(14,165,233,.45);background:rgba(14,165,233,.12);">🌉 Aracı</span>' : ''}
                     <span class="t-acc-chev">▾</span>
                   </div>
                 </button>

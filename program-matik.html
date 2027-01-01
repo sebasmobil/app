@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.26</title>
+<title>Program Matik v2.27</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -435,7 +435,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.26 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.27 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -645,7 +645,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uid = p => p + '_' + Math.random().toString(36).slice(2, 9);
   const trCmp = (a, b) => String(a || '').localeCompare(String(b || ''), 'tr-TR', { numeric: true, sensitivity: 'base' });
-  function teacherBranchName(t) { return (t && t.branchId && getSubj(t.branchId)?.name) || 'Branş yok'; }
+  function teacherBranchName(t) { return (t && t.branchId && getSubj(t.branchId)?.name) || (t && t.branchName) || 'Branş yok'; }
   function teacherOptTxt(t, matchSubjId) {
     const star = (matchSubjId && t.branchId === matchSubjId) ? '⭐ ' : '';
     return `${star}${t.name} — ${teacherBranchName(t)} (${getTeacherHours(t.id)}/${t.maxHours||24} sa)`;
@@ -1013,7 +1013,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.26 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.27 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -2324,6 +2324,7 @@
   /* ---- Smart Teacher Import (Excel .xlsx / CSV / TSV / Paste) ---- */
   const BRANCH_ALIASES = {
     'din': ['din kulturu', 'din kulturu ve ahlak bilgisi', 'dkab', 'din'],
+    'din kulturu': ['din kulturu', 'din kulturu ve ahlak bilgisi', 'dkab'],
     'dkab': ['din kulturu', 'din kulturu ve ahlak bilgisi', 'dkab'],
     'mat': ['matematik', 'mat'],
     'tur': ['turkce', 'turk dili ve edebiyati', 'tde'],
@@ -2335,8 +2336,10 @@
     'sos': ['sosyal bilgiler', 'sos'],
     'ink': ['inkilap tarihi', 't c inkilap tarihi', 'inkilap'],
     'ing': ['ingilizce', 'yabanci dil', 'ing'],
+    'ingilizce': ['ingilizce', 'yabanci dil'],
     'yabanci dil': ['ingilizce', 'almanca', 'fransizca'],
-    'bed': ['beden egitimi', 'beden egitimi ve spor', 'besyo'],
+    'bed': ['beden egitimi', 'beden egitimi ve spor', 'beden egitimi ve oyun', 'besyo'],
+    'beden egitimi': ['beden egitimi', 'beden egitimi ve spor', 'beden egitimi ve oyun'],
     'besyo': ['beden egitimi', 'beden egitimi ve spor'],
     'spor': ['beden egitimi', 'beden egitimi ve spor'],
     'gor': ['gorsel sanatlar', 'resim', 'gorsel'],
@@ -2344,6 +2347,7 @@
     'muz': ['muzik', 'muz'],
     'bil': ['bilisim tek', 'bilisim teknolojileri', 'bilisim teknolojileri ve yazilim', 'bilgisayar', 'bt', 'bty'],
     'bilisim': ['bilisim tek', 'bilisim teknolojileri', 'bilisim teknolojileri ve yazilim'],
+    'bilisim teknolojileri': ['bilisim tek', 'bilisim teknolojileri', 'bilisim teknolojileri ve yazilim'],
     'bt': ['bilisim teknolojileri', 'bilisim teknolojileri ve yazilim', 'bty'],
     'bty': ['bilisim teknolojileri', 'bilisim teknolojileri ve yazilim', 'bt'],
     'bilgisayar': ['bilisim teknolojileri', 'bilisim teknolojileri ve yazilim'],
@@ -2719,6 +2723,19 @@
         </div>
       </div>
 
+      ${(() => {
+        const unmBranches = [...new Set(impState.items.filter(x => x.checked && !x.branchId && x.rawBranch).map(x => x.rawBranch.trim()))];
+        if (!unmBranches.length) return '';
+        return `
+          <div style="background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.35);border-radius:10px;padding:8px 9px;margin-bottom:8px;">
+            ${!state.subjects.length ? `<div style="font-size:0.72rem;font-weight:700;margin-bottom:5px;color:var(--ok);">ℹ️ Ders listesi boş! Aşağıdaki seçeneği açık bırakırsan <b>${unmBranches.length}</b> farklı branş otomatik ders olarak oluşturulup öğretmenlere bağlanır.</div>` : ''}
+            <label class="rule-chk" style="margin:0;padding:2px 0;">
+              <input type="checkbox" id="impAutoCreateSubj" ${impState.autoCreateSubj !== false ? 'checked' : ''}>
+              <span style="font-size:0.76rem;font-weight:800;">Eşleşmeyen branşları otomatik ders olarak ekle ve bağla (${unmBranches.length} branş)</span>
+            </label>
+          </div>
+        `;
+      })()}
       <div class="chips" style="margin-bottom:7px;">
         <button type="button" class="chip ${impState.filter==='all'?'active':''}" data-impf="all">Tümü (${impState.items.length})</button>
         <button type="button" class="chip ${impState.filter==='suspect'?'active':''}" data-impf="suspect">⚠️ Şüpheli (${suspCnt})</button>
@@ -2781,15 +2798,45 @@
         it.reason = it.branchId ? 'Elle doğrulandı' : 'Eşleşme yok';
       }
     });
+    if ($('impAutoCreateSubj')) $('impAutoCreateSubj').onchange = e => { impState.autoCreateSubj = e.target.checked; };
     $('btnImpBack').onclick = () => { impState.rows = []; renderTeacherImportModal(); };
     $('btnImpCommit').onclick = () => {
       const toAdd = impState.items.filter(x => x.checked && x.name);
       if (!toAdd.length) { toast('İçe aktarılacak öğretmen seçilmedi'); return; }
+      const autoCreate = impState.autoCreateSubj !== false;
+      let createdSubjCnt = 0;
+      const makeShort = nm => {
+        const w = String(nm || '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/);
+        if (w.length >= 2) return (w[0].slice(0, 2) + w[1].slice(0, 1)).toLocaleUpperCase('tr-TR');
+        return String(nm || 'DRS').slice(0, 3).toLocaleUpperCase('tr-TR');
+      };
       toAdd.forEach(it => {
+        let bid = it.branchId || '';
+        const rawB = String(it.rawBranch || '').trim();
+        if (!bid && rawB && autoCreate) {
+          const reCheck = smartMatchBranch(rawB, state.subjects);
+          if (reCheck.status === 'exact' && reCheck.subjectId) {
+            bid = reCheck.subjectId;
+          } else {
+            const ns = {
+              id: uid('s'),
+              name: rawB,
+              short: makeShort(rawB),
+              color: COLORS[state.subjects.length % COLORS.length],
+              defaultHours: 2,
+              defaultSplit: [2],
+              room: ''
+            };
+            state.subjects.push(ns);
+            bid = ns.id;
+            createdSubjCnt++;
+          }
+        }
         state.teachers.push({
           id: uid('t'),
           name: it.name,
-          branchId: it.branchId || '',
+          branchId: bid,
+          branchName: rawB,
           maxHours: 24,
           maxDaily: 6,
           maxConsec: 4,
@@ -2800,7 +2847,10 @@
         });
       });
       saveState(); closeModal('impTchModal'); renderOgretmenler();
-      toast(`${toAdd.length} öğretmen içe aktarıldı ✓`);
+      if (typeof renderDersler === 'function' && createdSubjCnt) renderDersler();
+      toast(createdSubjCnt
+        ? `${toAdd.length} öğretmen ve ${createdSubjCnt} yeni branş dersi eklendi ✓`
+        : `${toAdd.length} öğretmen içe aktarıldı ✓`);
     };
   }
 
@@ -2808,7 +2858,7 @@
     const q = (state.ui.teacherSearch || '').toLowerCase();
     const tSort = state.ui.tchSort || 'name_asc';
     const list = state.teachers.filter(t => {
-      const b = getSubj(t.branchId)?.name || '';
+      const b = getSubj(t.branchId)?.name || t.branchName || '';
       return !q || t.name.toLowerCase().includes(q) || b.toLowerCase().includes(q);
     });
     if (tSort === 'name_asc') list.sort((a, b) => trCmp(a.name, b.name));
@@ -2859,7 +2909,7 @@
                 </div>
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
-                ${b ? `<span class="badge"><i class="dot" style="background:${esc(b.color)};width:7px;height:7px;"></i> ${esc(b.name)}</span>` : `<span class="badge warn">Branş yok</span>`}
+                ${b ? `<span class="badge"><i class="dot" style="background:${esc(b.color)};width:7px;height:7px;"></i> ${esc(b.name)}</span>` : (t.branchName ? `<span class="badge">${esc(t.branchName)}</span>` : `<span class="badge warn">Branş yok</span>`)}
                 <span class="badge ${over?'bad':'ok'}">${hrs} / ${t.maxHours||24} sa</span>
                 ${t.blocked?.length ? `<span class="badge bad">${t.blocked.length} kapalı saat</span>` : ''}
                 ${t.note ? `<span class="item-sub">${esc(t.note)}</span>` : ''}

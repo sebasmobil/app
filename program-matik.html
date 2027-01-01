@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.31</title>
+<title>Program Matik v2.32</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -448,7 +448,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.31 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.32 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1031,7 +1031,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.31 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.32 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -3391,6 +3391,17 @@
     const subj = getSubj(state.ui.asgSubjId);
     const hrs = getTeacherHours(t.id);
 
+    const tchSortMode = state.ui.asgTchSort || 'name_asc';
+    const sortedTeachers = [...state.teachers].sort((a, b) => {
+      if (tchSortMode === 'branch_asc') {
+        const ba = teacherBranchName(a) || 'zzz';
+        const bb = teacherBranchName(b) || 'zzz';
+        const bc = ba.localeCompare(bb, 'tr');
+        if (bc !== 0) return bc;
+      }
+      return (a.name || '').localeCompare(b.name || '', 'tr');
+    });
+
     const onlyEligible = state.ui.asgOnlyEligibleCls !== false;
     const eligibleSet = new Set(state.assignments.filter(a => a.subjectId === subj.id).map(a => a.classId));
     const eligibleCount = state.classes.filter(c => eligibleSet.has(c.id)).length;
@@ -3419,9 +3430,16 @@
 
     root.innerHTML = segHTML + `
       <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:0.72rem;font-weight:700;color:var(--muted);">Öğretmen Sırala:</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm ${tchSortMode==='name_asc'?'btn-pri':''}" data-at-tsort="name_asc" style="font-size:0.7rem;padding:4px 9px;">İsme Göre (A-Z)</button>
+            <button type="button" class="btn btn-sm ${tchSortMode==='branch_asc'?'btn-pri':''}" data-at-tsort="branch_asc" style="font-size:0.7rem;padding:4px 9px;">Branşa Göre (A-Z)</button>
+          </div>
+        </div>
         <div class="row2">
           <div class="fld"><label>Öğretmen</label>
-            <select class="sel" id="atTchSel">${state.teachers.map(x => `<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(teacherOptTxt(x, subj.id))}</option>`).join('')}</select>
+            <select class="sel" id="atTchSel">${sortedTeachers.map(x => `<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(teacherOptTxt(x, subj.id))}</option>`).join('')}</select>
           </div>
           <div class="fld"><label>Ders</label>
             <select class="sel" id="atSubjSel">${state.subjects.map(s => `<option value="${s.id}" ${s.id===subj.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
@@ -3451,6 +3469,11 @@
       renderAtama();
     };
     $('atSubjSel').onchange = e => { state.ui.asgSubjId = e.target.value; renderAtama(); };
+    root.querySelectorAll('[data-at-tsort]').forEach(b => b.onclick = () => {
+      state.ui.asgTchSort = b.dataset.atTsort;
+      saveState();
+      renderAtama();
+    });
     if ($('btnToggleEligibleCls')) $('btnToggleEligibleCls').onclick = () => {
       state.ui.asgOnlyEligibleCls = !onlyEligible;
       renderAtama();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.30</title>
+<title>Program Matik v2.31</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -220,6 +220,12 @@
   }
   html[data-theme="dark"] .pick-btn.other { color: #fbbf24; }
   .pick-btn.other .pick-main { display: flex; align-items: center; gap: 4px; width: 100%; }
+  .pick-btn.na {
+    opacity: 0.42; border-style: dashed; background: transparent; color: var(--muted);
+    cursor: not-allowed; flex-direction: column; align-items: flex-start; gap: 2px;
+  }
+  .pick-btn.na .pick-main { display: flex; align-items: center; gap: 4px; width: 100%; }
+  .pick-btn.na .pick-sub { font-size: 0.62rem; font-weight: 700; opacity: 0.9; }
   .pick-sub { font-size: 0.63rem; font-weight: 700; opacity: 0.94; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Split preset row */
@@ -442,7 +448,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.30 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.31 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1025,7 +1031,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.30 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.31 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -3385,6 +3391,32 @@
     const subj = getSubj(state.ui.asgSubjId);
     const hrs = getTeacherHours(t.id);
 
+    const onlyEligible = state.ui.asgOnlyEligibleCls !== false;
+    const eligibleSet = new Set(state.assignments.filter(a => a.subjectId === subj.id).map(a => a.classId));
+    const eligibleCount = state.classes.filter(c => eligibleSet.has(c.id)).length;
+    const shownClasses = onlyEligible ? state.classes.filter(c => eligibleSet.has(c.id)) : state.classes;
+
+    const gridHTML = eligibleCount === 0 && onlyEligible
+      ? `<div style="padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center;">
+          <div style="font-size:0.84rem;font-weight:800;margin-bottom:6px;">"${esc(subj.name)}" dersi henüz hiçbir sınıfa eklenmemiş</div>
+          <div class="sub" style="margin:0 0 10px;">Önce bu dersi ilgili sınıflara ekle; ardından sadece o sınıflar burada seçilebilir olur.</div>
+          <button type="button" class="btn btn-sm btn-pri" id="btnGoAsgSubjAdd">1. Ders Sekmesine Git →</button>
+        </div>`
+      : `<div class="picker-grid">
+          ${shownClasses.map(c => {
+            const ex = state.assignments.find(a => a.classId === c.id && a.subjectId === subj.id);
+            if (!ex) {
+              return `<button type="button" class="pick-btn na" disabled aria-disabled="true" title="Bu sınıfta ${esc(subj.name)} dersi tanımlı değil"><span class="pick-main"><span>⛔</span><span>${esc(c.name)}</span></span><span class="pick-sub">Ders yok</span></button>`;
+            }
+            const mine = ex.teacherId === t.id;
+            const otherTch = (ex.teacherId && ex.teacherId !== t.id) ? getTch(ex.teacherId) : null;
+            if (otherTch) {
+              return `<button type="button" class="pick-btn other" data-tog-tc="${c.id}" title="${esc(otherTch.name)} öğretmenine atanmış"><span class="pick-main"><span>⚠️</span><span>${esc(c.name)}</span></span><span class="pick-sub">${esc(otherTch.name)}</span></button>`;
+            }
+            return `<button type="button" class="pick-btn ${mine?'on':''}" data-tog-tc="${c.id}"><span>${mine?'✓':'＋'}</span><span>${esc(c.name)}</span></button>`;
+          }).join('')}
+        </div>`;
+
     root.innerHTML = segHTML + `
       <div class="card">
         <div class="row2">
@@ -3395,25 +3427,19 @@
             <select class="sel" id="atSubjSel">${state.subjects.map(s => `<option value="${s.id}" ${s.id===subj.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
           </div>
         </div>
-        <div class="item-sub">Branş: <b>${esc(teacherBranchName(t))}</b> · Toplam Yük: <b>${hrs} / ${t.maxHours||24} saat</b> — Aşağıdaki şubelere dokunarak doğrudan ata veya çıkar.</div>
+        <div class="item-sub">Branş: <b>${esc(teacherBranchName(t))}</b> · Toplam Yük: <b>${hrs} / ${t.maxHours||24} saat</b> · Bu dersi alan: <b>${eligibleCount} / ${state.classes.length} sınıf</b></div>
       </div>
       <div class="picker">
-        <div class="chips" style="margin-bottom:8px;">
-          <span class="imp-b ok">✓ Bu öğretmende</span>
-          <span class="imp-b warn">⚠️ Başka öğretmende</span>
-          <span class="imp-b dup">＋ Boş</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div class="chips" style="margin:0;">
+            <span class="imp-b ok">✓ Bu öğretmende</span>
+            <span class="imp-b warn">⚠️ Başka öğretmende</span>
+            <span class="imp-b dup">＋ Boş</span>
+            ${onlyEligible ? '' : '<span class="imp-b miss">⛔ Ders yok</span>'}
+          </div>
+          <button type="button" class="btn btn-sm ${onlyEligible?'btn-ok':''}" id="btnToggleEligibleCls" style="font-size:0.7rem;padding:4px 9px;">${onlyEligible ? `Sadece dersi olanlar (${eligibleCount})` : `Tüm sınıflar (${state.classes.length})`}</button>
         </div>
-        <div class="picker-grid">
-          ${state.classes.map(c => {
-            const ex = state.assignments.find(a => a.classId === c.id && a.subjectId === subj.id);
-            const mine = ex && ex.teacherId === t.id;
-            const otherTch = (ex && ex.teacherId && ex.teacherId !== t.id) ? getTch(ex.teacherId) : null;
-            if (otherTch) {
-              return `<button type="button" class="pick-btn other" data-tog-tc="${c.id}" title="${esc(otherTch.name)} öğretmenine atanmış"><span class="pick-main"><span>⚠️</span><span>${esc(c.name)}</span></span><span class="pick-sub">${esc(otherTch.name)}</span></button>`;
-            }
-            return `<button type="button" class="pick-btn ${mine?'on':''}" data-tog-tc="${c.id}"><span>${mine?'✓':'＋'}</span><span>${esc(c.name)}</span></button>`;
-          }).join('')}
-        </div>
+        ${gridHTML}
       </div>
     `;
     $('atTchSel').onchange = e => {
@@ -3425,13 +3451,26 @@
       renderAtama();
     };
     $('atSubjSel').onchange = e => { state.ui.asgSubjId = e.target.value; renderAtama(); };
+    if ($('btnToggleEligibleCls')) $('btnToggleEligibleCls').onclick = () => {
+      state.ui.asgOnlyEligibleCls = !onlyEligible;
+      renderAtama();
+    };
+    if ($('btnGoAsgSubjAdd')) $('btnGoAsgSubjAdd').onclick = () => {
+      state.ui.asgMode = 'subject';
+      state.ui.asgSubjId = subj.id;
+      renderAtama();
+    };
     root.querySelectorAll('[data-tog-tc]').forEach(b => b.onclick = async () => {
       const cid = b.dataset.togTc, c = getCls(cid);
       const ex = state.assignments.find(a => a.classId === cid && a.subjectId === subj.id);
-      if (ex && ex.teacherId === t.id) {
+      if (!ex) {
+        toast(`${c ? c.name : ''} sınıfında ${subj.name} dersi tanımlı değil`);
+        return;
+      }
+      if (ex.teacherId === t.id) {
         if (!await pmConfirm('Atamayı Kaldır?', `${t.name} öğretmeni ${c.name} — ${subj.name} dersinden çıkarılsın mı?`, 'Evet, Kaldır', true)) return;
         ex.teacherId = '';
-      } else if (ex && ex.teacherId && ex.teacherId !== t.id) {
+      } else if (ex.teacherId && ex.teacherId !== t.id) {
         const otherTch = getTch(ex.teacherId);
         const oName = otherTch ? otherTch.name : 'başka bir öğretmen';
         const ok = await pmConfirm(
@@ -3445,10 +3484,8 @@
         saveState(); renderAtama();
         toast(`${c.name} ${subj.name} → ${t.name} öğretmenine devredildi ✓`);
         return;
-      } else if (ex) {
-        ex.teacherId = t.id;
       } else {
-        state.assignments.push({ id: uid('a'), classId: cid, subjectId: subj.id, teacherId: t.id, hours: subj.defaultHours, split: [...(subj.defaultSplit||defaultSplit(subj.defaultHours))] });
+        ex.teacherId = t.id;
       }
       saveState(); renderAtama();
     });

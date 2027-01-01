@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.27</title>
+<title>Program Matik v2.28</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -435,7 +435,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.27 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.28 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -990,15 +990,20 @@
   }
   const activeDays = () => getActiveDayIndices().map(i => DAYS_ALL[i]);
   function shiftRange(cls) {
+    const clsMax = Number(cls && cls.rules && cls.rules.maxDaily || 0);
     if (state.school.mode !== 'dual') {
       const schMax = Number(state.school.dailyPeriods) || 7;
-      const clsMax = Number(cls && cls.rules && cls.rules.maxDaily || 0);
       const eff = (clsMax > 0 && clsMax < schMax) ? clsMax : schMax;
       return [0, eff - 1];
     }
     const s = Number(state.school.sabahPeriods)||6;
     const o = Number(state.school.oglenPeriods)||6;
-    return cls && cls.shift === 'oglen' ? [s, s + o - 1] : [0, s - 1];
+    if (cls && cls.shift === 'oglen') {
+      const eff = (clsMax > 0 && clsMax < o) ? clsMax : o;
+      return [s, s + eff - 1];
+    }
+    const eff = (clsMax > 0 && clsMax < s) ? clsMax : s;
+    return [0, eff - 1];
   }
   function sortedTeachersFor(subj) {
     const sid = subj ? subj.id : '';
@@ -1013,7 +1018,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.27 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.28 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -1249,39 +1254,40 @@
         </div>
         ${sc.mode === 'dual' ? `
           <div class="row2">
-            <div class="fld"><label>Sabahçı Ders Sayısı</label><input type="number" min="4" max="8" class="inp" id="gSabah" value="${sc.sabahPeriods}"></div>
-            <div class="fld"><label>Öğlenci Ders Sayısı</label><input type="number" min="4" max="8" class="inp" id="gOglen" value="${sc.oglenPeriods}"></div>
+            <div class="fld"><label>Sabahçı Ders Sayısı</label><input type="number" min="4" max="10" class="inp" id="gSabah" value="${sc.sabahPeriods}"></div>
+            <div class="fld"><label>Öğlenci Ders Sayısı</label><input type="number" min="4" max="10" class="inp" id="gOglen" value="${sc.oglenPeriods}"></div>
           </div>
         ` : `
           <div class="fld"><label>Günlük Ders Sayısı (Okul Tavanı)</label><input type="number" min="4" max="10" class="inp" id="gDaily" value="${sc.dailyPeriods}"></div>
-          ${(() => {
-            const gs = [...new Set(state.classes.map(c => Number(c.grade)))].filter(n => !isNaN(n)).sort((a, b) => a - b);
-            if (!gs.length) return '';
-            return `
-              <div style="background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:9px;">
-                <div style="font-size:0.78rem;font-weight:800;margin-bottom:6px;">🎯 Kademe Bazlı Günlük Ders Sayısı</div>
-                <p class="sub" style="margin:0 0 7px;font-size:0.7rem;">Proje okulu vb. için her kademeye farklı günlük saat belirle (ör: 5–6. sınıflar 8 saat, 7–8. sınıflar 7 saat).</p>
-                <div class="list" style="gap:5px;">
-                  ${gs.map(g => {
-                    const clsG = state.classes.filter(c => Number(c.grade) === g);
-                    const vals = [...new Set(clsG.map(c => Number(ensureClassRules(c).maxDaily || 0)))];
-                    const cur = vals.length === 1 ? vals[0] : -1;
-                    return `
-                      <div style="display:grid;grid-template-columns:1fr 135px;gap:6px;align-items:center;">
-                        <span style="font-size:0.76rem;font-weight:700;">${g}. Sınıf <span style="color:var(--muted);">(${clsG.length} şube)</span></span>
-                        <select class="sel" data-grade-daily="${g}" style="padding:5px 7px;">
-                          ${cur === -1 ? `<option value="-1" selected>Karışık</option>` : ''}
-                          <option value="0" ${cur===0?'selected':''}>Tavan (${sc.dailyPeriods} sa)</option>
-                          ${[4,5,6,7,8,9,10].map(n => `<option value="${n}" ${cur===n?'selected':''}>${n} saat/gün</option>`).join('')}
-                        </select>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            `;
-          })()}
         `}
+        ${(() => {
+          const gs = [...new Set(state.classes.map(c => Number(c.grade)))].filter(n => !isNaN(n)).sort((a, b) => a - b);
+          if (!gs.length) return '';
+          const tavanLbl = sc.mode === 'dual' ? `Devre Tavanı` : `Tavan (${sc.dailyPeriods} sa)`;
+          return `
+            <div style="background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:9px;">
+              <div style="font-size:0.78rem;font-weight:800;margin-bottom:6px;">🎯 Kademe Bazlı Günlük Ders Sayısı</div>
+              <p class="sub" style="margin:0 0 7px;font-size:0.7rem;">Proje okulu vb. için her kademeye farklı günlük saat belirle (ör: 5–6. sınıflar 8 saat, 7–8. sınıflar 7 saat). Tekli ve İkili öğretimde çalışır.</p>
+              <div class="list" style="gap:5px;">
+                ${gs.map(g => {
+                  const clsG = state.classes.filter(c => Number(c.grade) === g);
+                  const vals = [...new Set(clsG.map(c => Number(ensureClassRules(c).maxDaily || 0)))];
+                  const cur = vals.length === 1 ? vals[0] : -1;
+                  return `
+                    <div style="display:grid;grid-template-columns:1fr 140px;gap:6px;align-items:center;">
+                      <span style="font-size:0.76rem;font-weight:700;">${g}. Sınıf <span style="color:var(--muted);">(${clsG.length} şube)</span></span>
+                      <select class="sel" data-grade-daily="${g}" style="padding:5px 7px;">
+                        ${cur === -1 ? `<option value="-1" selected>Karışık</option>` : ''}
+                        <option value="0" ${cur===0?'selected':''}>${tavanLbl}</option>
+                        ${[4,5,6,7,8,9,10].map(n => `<option value="${n}" ${cur===n?'selected':''}>${n} saat/gün</option>`).join('')}
+                      </select>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        })()}
         <div style="margin-bottom:8px;">
           <button type="button" class="btn btn-sm" id="btnAutoBells">⚡ Saatleri Otomatik Doldur (08:30 / 40+10 dk)</button>
         </div>
@@ -1339,15 +1345,21 @@
       state.classes.filter(c => Number(c.grade) === g).forEach(c => {
         ensureClassRules(c).maxDaily = val;
       });
-      if (val > 0 && val > (Number(sc.dailyPeriods) || 7)) {
-        sc.dailyPeriods = Math.min(10, val);
-        while (sc.bells.length < sc.dailyPeriods) sc.bells.push({ start: '', end: '' });
+      if (val > 0) {
+        if (sc.mode === 'dual') {
+          const gClasses = state.classes.filter(c => Number(c.grade) === g);
+          if (gClasses.some(c => c.shift !== 'oglen') && val > (Number(sc.sabahPeriods) || 6)) sc.sabahPeriods = Math.min(10, val);
+          if (gClasses.some(c => c.shift === 'oglen') && val > (Number(sc.oglenPeriods) || 6)) sc.oglenPeriods = Math.min(10, val);
+        } else if (val > (Number(sc.dailyPeriods) || 7)) {
+          sc.dailyPeriods = Math.min(10, val);
+        }
+        while (sc.bells.length < totalPeriods()) sc.bells.push({ start: '', end: '' });
       }
       saveState(); renderGenel();
       toast(val === 0 ? `${g}. sınıflar okul tavanını (${sc.dailyPeriods} sa) kullanacak` : `${g}. sınıflar günde en fazla ${val} saat olarak ayarlandı ✓`);
     });
-    if ($('gSabah')) $('gSabah').onchange = () => { sc.sabahPeriods = Math.max(4, Math.min(8, Number($('gSabah').value)||6)); saveState(); renderGenel(); };
-    if ($('gOglen')) $('gOglen').onchange = () => { sc.oglenPeriods = Math.max(4, Math.min(8, Number($('gOglen').value)||6)); saveState(); renderGenel(); };
+    if ($('gSabah')) $('gSabah').onchange = () => { sc.sabahPeriods = Math.max(4, Math.min(10, Number($('gSabah').value)||6)); saveState(); renderGenel(); };
+    if ($('gOglen')) $('gOglen').onchange = () => { sc.oglenPeriods = Math.max(4, Math.min(10, Number($('gOglen').value)||6)); saveState(); renderGenel(); };
     $('btnAutoBells').onclick = () => {
       sc.bells = makeDefaultBells(totalPeriods(), 8, 30, 40, 10);
       saveState(); renderGenel(); toast('Ders saatleri otomatik dolduruldu ✓');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.22</title>
+<title>Program Matik v2.26</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -435,7 +435,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.22 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.26 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -531,6 +531,17 @@
   </div>
 </div>
 
+<!-- Unassigned Lessons Report Modal -->
+<div class="modal-bg" id="unassignedModal">
+  <div class="modal">
+    <div class="mhd">
+      <h3>📋 Atanmayan & Eksik Dersler Raporu</h3>
+      <button type="button" class="mclose" data-close="unassignedModal">×</button>
+    </div>
+    <div id="unassignedModalBody"></div>
+  </div>
+</div>
+
 <button type="button" class="scroll-top-btn no-print" id="btnScrollTop" aria-label="Yukarı çık" title="Yukarı çık">↑</button>
 <div class="toast" id="toast"></div>
 
@@ -538,7 +549,8 @@
 (() => {
   'use strict';
   const STORE_KEY = 'akilli_ders_prog_v2';
-  const DAYS_ALL = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+  const DAYS_ALL = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  const DAYS_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
   const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#a855f7','#06b6d4','#f97316','#ec4899','#14b8a6','#84cc16','#6366f1','#64748b'];
   const PAL = {
     blue:'#3b82f6', rose:'#ff6b9d', amber:'#f59e0b', green:'#10b981',
@@ -779,6 +791,14 @@
     });
     out.school.rules = Object.assign(defaultSchoolRules(), (out.school && out.school.rules) || {});
     if (!Array.isArray(out.school.rules.commonBlocked)) out.school.rules.commonBlocked = [];
+    if (!Array.isArray(out.school.activeDayIndices) || !out.school.activeDayIndices.length) {
+      const cntD = Math.max(1, Math.min(7, Number(out.school.days) || 5));
+      out.school.activeDayIndices = Array.from({ length: cntD }, (_, i) => i);
+    } else {
+      out.school.activeDayIndices = [...new Set(out.school.activeDayIndices.map(Number).filter(n => n >= 0 && n <= 6))].sort((a, b) => a - b);
+      if (!out.school.activeDayIndices.length) out.school.activeDayIndices = [0, 1, 2, 3, 4];
+    }
+    out.school.days = out.school.activeDayIndices.length;
     if (Array.isArray(out.teachers)) out.teachers.forEach(t => {
       t.rules = Object.assign(defaultTeacherRules(), t.rules || {});
       if (!Array.isArray(t.rules.prefFreeDays)) t.rules.prefFreeDays = [];
@@ -809,6 +829,7 @@
         address: '',
         mode: 'normal', // normal | dual
         days: 5,
+        activeDayIndices: [0, 1, 2, 3, 4],
         dailyPeriods: 7,
         sabahPeriods: 6,
         oglenPeriods: 6,
@@ -958,9 +979,23 @@
   const totalPeriods = () => state.school.mode === 'dual'
     ? (Number(state.school.sabahPeriods)||6) + (Number(state.school.oglenPeriods)||6)
     : (Number(state.school.dailyPeriods)||7);
-  const activeDays = () => DAYS_ALL.slice(0, Math.max(1, Math.min(5, Number(state.school.days)||5)));
+  function getActiveDayIndices() {
+    const raw = state.school && Array.isArray(state.school.activeDayIndices) ? state.school.activeDayIndices : null;
+    if (raw && raw.length) {
+      const cleaned = [...new Set(raw.map(Number).filter(n => n >= 0 && n <= 6))].sort((a, b) => a - b);
+      if (cleaned.length) return cleaned;
+    }
+    const cnt = Math.max(1, Math.min(7, Number(state.school && state.school.days) || 5));
+    return Array.from({ length: cnt }, (_, i) => i);
+  }
+  const activeDays = () => getActiveDayIndices().map(i => DAYS_ALL[i]);
   function shiftRange(cls) {
-    if (state.school.mode !== 'dual') return [0, (Number(state.school.dailyPeriods)||7) - 1];
+    if (state.school.mode !== 'dual') {
+      const schMax = Number(state.school.dailyPeriods) || 7;
+      const clsMax = Number(cls && cls.rules && cls.rules.maxDaily || 0);
+      const eff = (clsMax > 0 && clsMax < schMax) ? clsMax : schMax;
+      return [0, eff - 1];
+    }
     const s = Number(state.school.sabahPeriods)||6;
     const o = Number(state.school.oglenPeriods)||6;
     return cls && cls.shift === 'oglen' ? [s, s + o - 1] : [0, s - 1];
@@ -978,7 +1013,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.22 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.26 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -1196,11 +1231,20 @@
             </select>
           </div>
           <div class="fld">
-            <label>Haftalık Gün</label>
-            <select class="sel" id="gDays">
-              <option value="5" ${Number(sc.days)===5?'selected':''}>5 Gün (Pzt–Cum)</option>
-              <option value="4" ${Number(sc.days)===4?'selected':''}>4 Gün</option>
-            </select>
+            <label>Aktif Gün (${getActiveDayIndices().length} gün)</label>
+            <div style="font-size:0.72rem;color:var(--muted);padding-top:9px;font-weight:700;">${getActiveDayIndices().map(i => DAYS_SHORT[i]).join(', ')}</div>
+          </div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:9px;">
+          <div style="font-size:0.76rem;font-weight:800;margin-bottom:6px;">📅 Program Günleri (Hafta İçi / Hafta Sonu / Özel)</div>
+          <div class="chips" style="margin-bottom:6px;">
+            <button type="button" class="chip" data-daypreset="0,1,2,3,4">Hafta İçi (5)</button>
+            <button type="button" class="chip" data-daypreset="0,1,2,3,4,5,6">Tüm Hafta (7)</button>
+            <button type="button" class="chip" data-daypreset="5,6">Hafta Sonu (2)</button>
+            <button type="button" class="chip" data-daypreset="0,5,6">Cmt+Paz+Pzt (3)</button>
+          </div>
+          <div class="rchips">
+            ${DAYS_SHORT.map((dn, idx) => `<button type="button" class="rchip ${getActiveDayIndices().includes(idx)?'active':''}" data-daytog="${idx}">${dn}</button>`).join('')}
           </div>
         </div>
         ${sc.mode === 'dual' ? `
@@ -1209,7 +1253,34 @@
             <div class="fld"><label>Öğlenci Ders Sayısı</label><input type="number" min="4" max="8" class="inp" id="gOglen" value="${sc.oglenPeriods}"></div>
           </div>
         ` : `
-          <div class="fld"><label>Günlük Ders Sayısı</label><input type="number" min="4" max="10" class="inp" id="gDaily" value="${sc.dailyPeriods}"></div>
+          <div class="fld"><label>Günlük Ders Sayısı (Okul Tavanı)</label><input type="number" min="4" max="10" class="inp" id="gDaily" value="${sc.dailyPeriods}"></div>
+          ${(() => {
+            const gs = [...new Set(state.classes.map(c => Number(c.grade)))].filter(n => !isNaN(n)).sort((a, b) => a - b);
+            if (!gs.length) return '';
+            return `
+              <div style="background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:9px;">
+                <div style="font-size:0.78rem;font-weight:800;margin-bottom:6px;">🎯 Kademe Bazlı Günlük Ders Sayısı</div>
+                <p class="sub" style="margin:0 0 7px;font-size:0.7rem;">Proje okulu vb. için her kademeye farklı günlük saat belirle (ör: 5–6. sınıflar 8 saat, 7–8. sınıflar 7 saat).</p>
+                <div class="list" style="gap:5px;">
+                  ${gs.map(g => {
+                    const clsG = state.classes.filter(c => Number(c.grade) === g);
+                    const vals = [...new Set(clsG.map(c => Number(ensureClassRules(c).maxDaily || 0)))];
+                    const cur = vals.length === 1 ? vals[0] : -1;
+                    return `
+                      <div style="display:grid;grid-template-columns:1fr 135px;gap:6px;align-items:center;">
+                        <span style="font-size:0.76rem;font-weight:700;">${g}. Sınıf <span style="color:var(--muted);">(${clsG.length} şube)</span></span>
+                        <select class="sel" data-grade-daily="${g}" style="padding:5px 7px;">
+                          ${cur === -1 ? `<option value="-1" selected>Karışık</option>` : ''}
+                          <option value="0" ${cur===0?'selected':''}>Tavan (${sc.dailyPeriods} sa)</option>
+                          ${[4,5,6,7,8,9,10].map(n => `<option value="${n}" ${cur===n?'selected':''}>${n} saat/gün</option>`).join('')}
+                        </select>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          })()}
         `}
         <div style="margin-bottom:8px;">
           <button type="button" class="btn btn-sm" id="btnAutoBells">⚡ Saatleri Otomatik Doldur (08:30 / 40+10 dk)</button>
@@ -1239,8 +1310,42 @@
       saveState(); toast('Okul bilgileri kaydedildi ✓');
     };
     $('gMode').onchange = () => { sc.mode = $('gMode').value; saveState(); renderGenel(); };
-    $('gDays').onchange = () => { sc.days = Number($('gDays').value); saveState(); renderGenel(); };
+    $('view-genel').querySelectorAll('[data-daypreset]').forEach(btn => btn.onclick = () => {
+      sc.activeDayIndices = btn.dataset.daypreset.split(',').map(Number);
+      sc.days = sc.activeDayIndices.length;
+      saveState(); renderGenel();
+      toast(`Program günleri: ${sc.activeDayIndices.map(i => DAYS_SHORT[i]).join(', ')} (${sc.days} gün) ✓`);
+    });
+    $('view-genel').querySelectorAll('[data-daytog]').forEach(btn => btn.onclick = () => {
+      const idx = Number(btn.dataset.daytog);
+      const cur = getActiveDayIndices();
+      const pos = cur.indexOf(idx);
+      if (pos >= 0) {
+        if (cur.length <= 1) { toast('En az 1 gün seçili kalmalı'); return; }
+        cur.splice(pos, 1);
+      } else {
+        cur.push(idx);
+        cur.sort((a, b) => a - b);
+      }
+      sc.activeDayIndices = cur;
+      sc.days = cur.length;
+      saveState(); renderGenel();
+    });
     if ($('gDaily')) $('gDaily').onchange = () => { sc.dailyPeriods = Math.max(4, Math.min(10, Number($('gDaily').value)||7)); saveState(); renderGenel(); };
+    $('view-genel').querySelectorAll('[data-grade-daily]').forEach(sel => sel.onchange = () => {
+      const g = Number(sel.dataset.gradeDaily);
+      const val = Number(sel.value);
+      if (val < 0) return;
+      state.classes.filter(c => Number(c.grade) === g).forEach(c => {
+        ensureClassRules(c).maxDaily = val;
+      });
+      if (val > 0 && val > (Number(sc.dailyPeriods) || 7)) {
+        sc.dailyPeriods = Math.min(10, val);
+        while (sc.bells.length < sc.dailyPeriods) sc.bells.push({ start: '', end: '' });
+      }
+      saveState(); renderGenel();
+      toast(val === 0 ? `${g}. sınıflar okul tavanını (${sc.dailyPeriods} sa) kullanacak` : `${g}. sınıflar günde en fazla ${val} saat olarak ayarlandı ✓`);
+    });
     if ($('gSabah')) $('gSabah').onchange = () => { sc.sabahPeriods = Math.max(4, Math.min(8, Number($('gSabah').value)||6)); saveState(); renderGenel(); };
     if ($('gOglen')) $('gOglen').onchange = () => { sc.oglenPeriods = Math.max(4, Math.min(8, Number($('gOglen').value)||6)); saveState(); renderGenel(); };
     $('btnAutoBells').onclick = () => {
@@ -1709,6 +1814,84 @@
     return true;
   }
 
+  function findOrCreateMebSubject(it, gradeLabel) {
+    const [name, short, hours, kind, color, room] = it;
+    const nName = name.toLocaleLowerCase('tr-TR');
+    const nShort = String(short || '').toLocaleLowerCase('tr-TR');
+    let subj = state.subjects.find(s => s.name.toLocaleLowerCase('tr-TR') === nName);
+    if (!subj && nShort === 'ing') {
+      subj = state.subjects.find(s => s.name.toLocaleLowerCase('tr-TR') === 'ingilizce');
+    }
+    if (!subj && nShort === 'din') {
+      subj = state.subjects.find(s => s.name.toLocaleLowerCase('tr-TR').startsWith('din kültürü'));
+    }
+    if (!subj && nShort) {
+      subj = state.subjects.find(s => String(s.short || '').toLocaleLowerCase('tr-TR') === nShort);
+    }
+    if (subj) {
+      if (!subj.room && room) subj.room = room;
+      return { subj, created: false };
+    }
+    subj = {
+      id: uid('s'), name, short, color: color || '#3b82f6',
+      defaultHours: hours, defaultSplit: mebSplit(hours), room: room || '',
+      note: `${gradeLabel}. Sınıf · ${kind === 'z' ? 'Zorunlu' : 'Seçmeli'}`
+    };
+    state.subjects.push(subj);
+    return { subj, created: true };
+  }
+  function assignMebGradeToClasses(gObj, gradeStr) {
+    const gNum = Number(gradeStr);
+    let targetClasses = state.classes.filter(c => Number(c.grade) === gNum);
+    let createdClass = null;
+    if (!targetClasses.length) {
+      createdClass = {
+        id: uid('c'),
+        name: `${gNum}A`,
+        grade: gNum,
+        shift: state.school.mode === 'dual' ? 'sabah' : 'normal',
+        blocked: [],
+        locked: false
+      };
+      state.classes.push(createdClass);
+      targetClasses = [createdClass];
+    }
+    const zItems = gObj.items.filter(it => it[3] === 'z');
+    let newSubj = 0, newAsg = 0, updAsg = 0;
+    zItems.forEach(it => {
+      const { subj, created } = findOrCreateMebSubject(it, gradeStr);
+      if (created) newSubj++;
+      const exactHours = Number(it[2]) || 1;
+      const exactSplit = mebSplit(exactHours);
+      targetClasses.forEach(cls => {
+        const ex = state.assignments.find(a => a.classId === cls.id && a.subjectId === subj.id);
+        if (ex) {
+          ex.hours = exactHours;
+          ex.split = [...exactSplit];
+          updAsg++;
+        } else {
+          state.assignments.push({
+            id: uid('asg'),
+            classId: cls.id,
+            subjectId: subj.id,
+            teacherId: '',
+            hours: exactHours,
+            split: [...exactSplit]
+          });
+          newAsg++;
+        }
+      });
+    });
+    return {
+      targetNames: targetClasses.map(c => c.name),
+      createdClassName: createdClass ? createdClass.name : '',
+      newSubj,
+      newAsg,
+      updAsg,
+      zCount: zItems.length
+    };
+  }
+
   function renderMebModal(preserveScroll = false) {
     const prevScroll = preserveScroll ? ($('mebScrollList')?.scrollTop || 0) : 0;
     const lvlObj = MEB_2026_2027[mebLvl] || MEB_2026_2027.ortaokul;
@@ -1754,9 +1937,12 @@
       <div class="item-sub" style="margin-bottom:8px;">
         <b>${mebGrade}. Sınıf</b> haftalık toplam: <b>${gObj.total} sa</b> (Zorunlu/Ortak: ${zSum} sa) · Bloklar otomatik ayarlanır.
       </div>
-      <div class="row2" style="margin-bottom:10px;">
+      <div class="row2" style="margin-bottom:7px;">
         <button type="button" class="btn btn-pri btn-sm" id="btnMebAddZ">⚡ Zorunluları Ekle (${zCount})</button>
         <button type="button" class="btn btn-sm" id="btnMebAddAll">📥 Tümünü Ekle (${gObj.items.length})</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <button type="button" class="btn btn-ok btn-sm btn-full" id="btnMebAssignGrade">🎯 ${mebGrade}. Sınıflara Otomatik Ata (Zorunlu: ${zSum} sa)</button>
       </div>
       <div id="mebScrollList" style="max-height:46dvh;overflow-y:auto;padding-right:2px;">
         ${filtered.map((it, idx) => {
@@ -1799,6 +1985,24 @@
       saveState(); renderDersler();
       toast(added ? `"${it[0]}" eklendi ✓` : `"${it[0]}" güncellendi ✓`);
     });
+    $('btnMebAssignGrade').onclick = async () => {
+      const gNum = Number(mebGrade);
+      const existing = state.classes.filter(c => Number(c.grade) === gNum);
+      const targetMsg = existing.length
+        ? `Mevcut ${existing.map(c => c.name).join(', ')} sınıflarının tamamına`
+        : `${gNum}. sınıf henüz yok; otomatik "${gNum}A" sınıfı oluşturularak bu sınıfa`;
+      const ok = await pmConfirm(
+        `${mebGrade}. Sınıflara Otomatik Ata?`,
+        `${targetMsg} ${mebGrade}. sınıf MEB zorunlu dersleri (${zCount} ders, toplam ${zSum} sa) kademeye özel ders saatleriyle atanacak. Mevcut öğretmen atamaları korunur.`,
+        'Evet, Otomatik Ata',
+        false
+      );
+      if (!ok) return;
+      const r = assignMebGradeToClasses(gObj, mebGrade);
+      saveState(); renderDersler(); renderMebModal(true);
+      const clsTxt = r.createdClassName ? `${r.createdClassName} oluşturuldu ve ` : '';
+      toast(`${clsTxt}${r.targetNames.join(', ')} sınıflarına ${r.zCount} zorunlu ders (${zSum} sa) atandı ✓ (${r.newAsg} yeni, ${r.updAsg} güncellendi)`);
+    };
     $('btnMebAddZ').onclick = () => {
       let added = 0, upd = 0;
       gObj.items.filter(it => it[3] === 'z').forEach(it => { if (addMebItem(it, mebGrade)) added++; else upd++; });
@@ -1913,26 +2117,38 @@
   function openClassModal(cls) {
     const isEdit = !!cls;
     const c = cls || { name:'', grade:5, shift: state.school.mode==='dual'?'sabah':'normal' };
+    let pickedShift = c.shift || 'normal';
+    const shiftSegHTML = () => `
+      <div class="fld">
+        <label>Vardiya</label>
+        <div class="seg c3" id="mcShiftSeg" style="margin:0;">
+          <button type="button" data-msh="normal" class="${pickedShift==='normal'?'active':''}">Normal</button>
+          <button type="button" data-msh="sabah" class="${pickedShift==='sabah'?'active':''}">Sabahçı</button>
+          <button type="button" data-msh="oglen" class="${pickedShift==='oglen'?'active':''}">Öğlenci</button>
+        </div>
+      </div>`;
     $('editModalTitle').textContent = isEdit ? 'Sınıfı Düzenle' : 'Yeni Sınıf / Toplu Şube Ekle';
     $('editModalBody').innerHTML = isEdit ? `
       <div class="fld"><label>Şube Adı</label><input class="inp" id="mcName" value="${esc(c.name)}"></div>
-      <div class="row2">
-        <div class="fld"><label>Kademe</label><input type="number" min="1" max="12" class="inp" id="mcGrade" value="${c.grade}"></div>
-        <div class="fld"><label>Vardiya</label><select class="sel" id="mcShift"><option value="normal" ${c.shift==='normal'?'selected':''}>Normal</option><option value="sabah" ${c.shift==='sabah'?'selected':''}>Sabahçı</option><option value="oglen" ${c.shift==='oglen'?'selected':''}>Öğlenci</option></select></div>
-      </div>
+      <div class="fld"><label>Kademe</label><input type="number" min="1" max="12" class="inp" id="mcGrade" value="${c.grade}"></div>
+      ${shiftSegHTML()}
       <button type="button" class="btn btn-pri btn-full" id="mcSave">💾 Kaydet</button>
     ` : `
       <div class="row2">
         <div class="fld"><label>Kademe</label><input type="number" min="1" max="12" class="inp" id="mcGrade" value="5"></div>
         <div class="fld"><label>Şube Sayısı / Harf</label><input class="inp" id="mcRange" value="A-D" placeholder="Örn: A-D veya 5A"></div>
       </div>
-      <div class="fld"><label>Vardiya</label><select class="sel" id="mcShift"><option value="normal">Normal</option><option value="sabah">Sabahçı</option><option value="oglen">Öğlenci</option></select></div>
+      ${shiftSegHTML()}
       <p class="sub">İpucu: <b>A-D</b> yazarsan 5A, 5B, 5C, 5D şubelerinin hepsini tek seferde oluşturur.</p>
       <button type="button" class="btn btn-pri btn-full" id="mcSave">+ Ekle</button>
     `;
+    $('editModalBody').querySelectorAll('[data-msh]').forEach(btn => btn.onclick = () => {
+      pickedShift = btn.dataset.msh;
+      $('editModalBody').querySelectorAll('[data-msh]').forEach(b => b.classList.toggle('active', b === btn));
+    });
     $('mcSave').onclick = () => {
       const grade = Math.max(1, Math.min(12, Number($('mcGrade').value)||5));
-      const shift = $('mcShift').value || 'normal';
+      const shift = pickedShift || 'normal';
       if (isEdit) {
         c.name = $('mcName').value.trim() || c.name;
         c.grade = grade; c.shift = shift;
@@ -2698,15 +2914,167 @@
     if (state.lastReport) state.lastReport = null;
   }
 
+  let unRepTab = 'all';
+  function buildUnassignedReport() {
+    const daysCnt = activeDays().length;
+    const noTeacher = state.assignments
+      .filter(a => !a.teacherId || !getTch(a.teacherId))
+      .map(a => {
+        const c = getCls(a.classId), s = getSubj(a.subjectId);
+        return {
+          asgId: a.id, classId: a.classId, subjectId: a.subjectId,
+          className: c ? c.name : '?', grade: c ? Number(c.grade) : 99,
+          subjName: s ? s.name : '?', color: s ? s.color : '#64748b',
+          hours: Number(a.hours) || 0
+        };
+      });
+    const noTeacherHours = noTeacher.reduce((sum, x) => sum + x.hours, 0);
+
+    // Group teacherless assignments by class
+    const byClassMap = {};
+    noTeacher.forEach(x => {
+      if (!byClassMap[x.classId]) byClassMap[x.classId] = { classId: x.classId, className: x.className, grade: x.grade, totalHours: 0, items: [] };
+      byClassMap[x.classId].totalHours += x.hours;
+      byClassMap[x.classId].items.push(x);
+    });
+    const noTeacherByClass = Object.values(byClassMap)
+      .sort((a, b) => (a.grade - b.grade) || trCmp(a.className, b.className))
+      .map(g => { g.items.sort((a, b) => trCmp(a.subjName, b.subjName)); return g; });
+
+    // Class capacity vs assigned hours (honors proje okulu grade maxDaily via shiftRange!)
+    const classStatus = [...state.classes]
+      .sort((a, b) => (Number(a.grade) - Number(b.grade)) || trCmp(a.name, b.name))
+      .map(c => {
+        const [pMin, pMax] = shiftRange(c);
+        const dailyCap = Math.max(0, pMax - pMin + 1);
+        const blockedCnt = Array.isArray(c.blocked) ? c.blocked.length : 0;
+        const cap = Math.max(0, (dailyCap * daysCnt) - blockedCnt);
+        const asgs = state.assignments.filter(a => a.classId === c.id);
+        const assigned = asgs.reduce((sum, a) => sum + (Number(a.hours) || 0), 0);
+        const withTch = asgs.filter(a => a.teacherId && getTch(a.teacherId)).reduce((sum, a) => sum + (Number(a.hours) || 0), 0);
+        const diff = assigned - cap; // <0 eksik, >0 fazla, 0 tam
+        return { classId: c.id, name: c.name, grade: c.grade, dailyCap, cap, assigned, withTch, diff, missingTchHours: assigned - withTch };
+      });
+    const missingClasses = classStatus.filter(c => c.diff < 0);
+    const overClasses = classStatus.filter(c => c.diff > 0);
+
+    // Subjects not assigned to any class at all
+    const usedSubjIds = new Set(state.assignments.map(a => a.subjectId));
+    const unusedSubjects = state.subjects
+      .filter(s => !usedSubjIds.has(s.id))
+      .sort((a, b) => trCmp(a.name, b.name));
+
+    return {
+      noTeacher, noTeacherHours, noTeacherByClass,
+      classStatus, missingClasses, overClasses,
+      unusedSubjects,
+      issueCount: noTeacher.length + missingClasses.length + overClasses.length + unusedSubjects.length
+    };
+  }
+  function openUnassignedReportModal() {
+    renderUnassignedReportModal();
+    openModal('unassignedModal');
+  }
+  function renderUnassignedReportModal() {
+    const r = buildUnassignedReport();
+    const body = $('unassignedModalBody');
+    const showNT = unRepTab === 'all' || unRepTab === 'noteach';
+    const showCS = unRepTab === 'all' || unRepTab === 'class';
+    const showUS = unRepTab === 'all' || unRepTab === 'unused';
+
+    body.innerHTML = `
+      <div class="chips" style="margin-bottom:8px;">
+        <span class="imp-b ${r.noTeacher.length ? 'bad' : 'ok'}">Öğretmensiz: ${r.noTeacher.length} ders (${r.noTeacherHours} sa)</span>
+        <span class="imp-b ${r.missingClasses.length ? 'warn' : 'ok'}">Eksik Sınıf: ${r.missingClasses.length}</span>
+        ${r.overClasses.length ? `<span class="imp-b bad">Fazla Sınıf: ${r.overClasses.length}</span>` : ''}
+        <span class="imp-b ${r.unusedSubjects.length ? 'warn' : 'ok'}">Hiç Eklenmeyen: ${r.unusedSubjects.length}</span>
+      </div>
+      <div class="seg c4" style="margin-bottom:9px;">
+        <button type="button" data-urt="all" class="${unRepTab==='all'?'active':''}">Tümü</button>
+        <button type="button" data-urt="noteach" class="${unRepTab==='noteach'?'active':''}">Öğrt. Yok</button>
+        <button type="button" data-urt="class" class="${unRepTab==='class'?'active':''}">Sınıf</button>
+        <button type="button" data-urt="unused" class="${unRepTab==='unused'?'active':''}">Boş Ders</button>
+      </div>
+      <div style="max-height:54vh;overflow-y:auto;padding-right:2px;">
+        ${showNT ? `
+          <div style="font-size:0.78rem;font-weight:800;margin:4px 0 6px;">👩‍🏫 Öğretmeni Boş Bırakılan Dersler (${r.noTeacher.length} atama · ${r.noTeacherHours} sa)</div>
+          ${r.noTeacherByClass.length ? r.noTeacherByClass.map(g => `
+            <div class="imp-row suspect" style="margin-bottom:7px;">
+              <div class="imp-hd">
+                <span class="imp-name">🏫 ${esc(g.className)} <span style="font-weight:600;color:var(--muted);">(${g.items.length} ders · ${g.totalHours} sa)</span></span>
+                <button type="button" class="btn btn-sm btn-pri" data-ur-goc="${g.classId}">Sınıfa Git →</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                ${g.items.map(it => `<span class="badge" style="border-left:3px solid ${esc(it.color)};">${esc(it.subjName)} · <b>${it.hours} sa</b></span>`).join('')}
+              </div>
+            </div>
+          `).join('') : `<div class="imp-row"><span style="font-size:0.78rem;color:var(--ok);font-weight:700;">Harika! Tüm eklenen derslere öğretmen atanmış ✓</span></div>`}
+        ` : ''}
+
+        ${showCS ? `
+          <div style="font-size:0.78rem;font-weight:800;margin:10px 0 6px;">🏫 Sınıf Haftalık Saat Durumu (${r.classStatus.length} sınıf)</div>
+          ${r.classStatus.length ? r.classStatus.map(c => {
+            const cls = c.diff < 0 ? 'suspect' : c.diff > 0 ? 'none' : '';
+            const badge = c.diff < 0
+              ? `<span class="imp-b warn">${Math.abs(c.diff)} sa eksik</span>`
+              : c.diff > 0
+                ? `<span class="imp-b bad">+${c.diff} sa fazla</span>`
+                : `<span class="imp-b ok">Tam ✓</span>`;
+            return `
+              <div class="imp-row ${cls}">
+                <div class="imp-hd">
+                  <span class="imp-name">${esc(c.name)} <span style="font-weight:600;color:var(--muted);">(${c.assigned}/${c.cap} sa · ${c.dailyCap} sa/gün)</span></span>
+                  ${badge}
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                  <span style="font-size:0.7rem;color:var(--muted);">Öğretmenli: <b>${c.withTch} sa</b>${c.missingTchHours ? ` · Öğretmensiz: <b style="color:#d97706;">${c.missingTchHours} sa</b>` : ''}</span>
+                  <button type="button" class="btn btn-sm" data-ur-goc="${c.classId}">Düzenle →</button>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="imp-row"><span class="sub">Henüz sınıf eklenmemiş.</span></div>`}
+        ` : ''}
+
+        ${showUS ? `
+          <div style="font-size:0.78rem;font-weight:800;margin:10px 0 6px;">📚 Hiçbir Sınıfa Eklenmeyen Dersler (${r.unusedSubjects.length})</div>
+          ${r.unusedSubjects.length ? `
+            <div class="imp-row">
+              <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                ${r.unusedSubjects.map(s => `<button type="button" class="chip" data-ur-gos="${s.id}" style="border-left:3px solid ${esc(s.color)};">${esc(s.name)} (${s.defaultHours||1} sa) →</button>`).join('')}
+              </div>
+            </div>
+          ` : `<div class="imp-row"><span style="font-size:0.78rem;color:var(--ok);font-weight:700;">Tüm dersler en az bir sınıfa eklenmiş ✓</span></div>`}
+        ` : ''}
+      </div>
+    `;
+    body.querySelectorAll('[data-urt]').forEach(b => b.onclick = () => { unRepTab = b.dataset.urt; renderUnassignedReportModal(); });
+    body.querySelectorAll('[data-ur-goc]').forEach(b => b.onclick = () => {
+      closeModal('unassignedModal');
+      state.ui.asgMode = 'class';
+      state.ui.asgClassId = b.dataset.urGoc;
+      renderAtama();
+    });
+    body.querySelectorAll('[data-ur-gos]').forEach(b => b.onclick = () => {
+      closeModal('unassignedModal');
+      state.ui.asgMode = 'subject';
+      state.ui.asgSubjId = b.dataset.urGos;
+      renderAtama();
+    });
+  }
+
   function renderAtama() {
     const m = state.ui.asgMode || 'subject';
     const totalAsg = state.assignments.length;
+    const unRep = buildUnassignedReport();
     const scopeLabel = m === 'subject' ? 'Bu Dersin Atamalarını Sil' : m === 'class' ? 'Bu Sınıfın Atamalarını Sil' : 'Bu Öğretmenin Atamalarını Sil';
     const segHTML = `
       <div class="seg c3">
         <button type="button" data-am="subject" class="${m==='subject'?'active':''}">1. 📚 Ders</button>
         <button type="button" data-am="class" class="${m==='class'?'active':''}">2. 🏫 Sınıf</button>
         <button type="button" data-am="teacher" class="${m==='teacher'?'active':''}">3. 👩‍🏫 Öğrt.</button>
+      </div>
+      <div style="margin-bottom:8px;">
+        <button type="button" class="btn btn-sm btn-full ${unRep.issueCount ? 'btn-warn' : 'btn-ok'}" id="btnUnassignedRep">📋 Atanmayan & Eksik Dersler Raporu ${unRep.noTeacher.length ? `(${unRep.noTeacher.length} öğretmensiz · ${unRep.noTeacherHours} sa)` : unRep.issueCount ? `(${unRep.issueCount} uyarı)` : '(Tamam ✓)'}</button>
       </div>
       ${totalAsg ? `
         <div class="row2" style="margin-bottom:9px;">
@@ -2720,6 +3088,7 @@
     else if (m === 'class') renderAtamaClass(root, segHTML);
     else renderAtamaTeacher(root, segHTML);
     root.querySelectorAll('[data-am]').forEach(b => b.onclick = () => { state.ui.asgMode = b.dataset.am; renderAtama(); });
+    if ($('btnUnassignedRep')) $('btnUnassignedRep').onclick = () => openUnassignedReportModal();
 
     const btnScope = $('btnAsgClearScope');
     if (btnScope) btnScope.onclick = async () => {
@@ -3885,6 +4254,9 @@
           for (let d = 0; d < daysCount; d++) {
             const tdArr = tDaySet[d] || [];
             if (Number(tch.maxDaily || 0) > 0 && tdArr.length + blk.len > Number(tch.maxDaily)) continue;
+            const cdArr = cDaySet[d] || [];
+            const cMaxD = Number(ensureClassRules(cls).maxDaily || 0);
+            if (cMaxD > 0 && cdArr.length + blk.len > cMaxD) continue;
             if (d !== curDay && tdArr.length === 0) {
               const usedDays = Object.keys(tDaySet).filter(k => tDaySet[k].length > 0).length;
               const effMinFD = Number(tRules.minFreeDays) >= 0 ? Number(tRules.minFreeDays) : Number(gRules.minFreeDays || 0);

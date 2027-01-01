@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.20</title>
+<title>Program Matik v2.21</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -401,6 +401,23 @@
   .meb-row-l { min-width: 0; flex: 1; }
   .meb-row-t { font-size: 0.8rem; font-weight: 800; color: var(--txt); }
   .meb-row-s { font-size: 0.68rem; color: var(--muted); font-weight: 700; margin-top: 2px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .imp-row {
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 9px; margin-bottom: 6px;
+  }
+  .imp-row.suspect { border-color: rgba(245,158,11,.55); background: rgba(245,158,11,.07); }
+  .imp-row.none { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.06); }
+  .imp-row.dup { opacity: 0.72; }
+  .imp-hd { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 5px; }
+  .imp-name { font-size: 0.84rem; font-weight: 800; flex: 1; min-width: 120px; word-break: break-word; }
+  .imp-b { font-size: 0.66rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .imp-b.ok { background: rgba(16,185,129,.18); color: #059669; }
+  .imp-b.warn { background: rgba(245,158,11,.22); color: #b45309; }
+  .imp-b.bad { background: rgba(239,68,68,.18); color: #b91c1c; }
+  .imp-b.dup { background: rgba(148,163,184,.25); color: var(--muted); }
+  html[data-theme="dark"] .imp-b.ok { color: #34d399; }
+  html[data-theme="dark"] .imp-b.warn { color: #fbbf24; }
+  html[data-theme="dark"] .imp-b.bad { color: #f87171; }
 
   @media print {
     .topbar, .bnav, .no-print, .toast { display: none !important; }
@@ -418,7 +435,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.20 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.21 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -500,6 +517,17 @@
       <button type="button" class="mclose" data-close="cellModal">×</button>
     </div>
     <div id="cellModalBody"></div>
+  </div>
+</div>
+
+<!-- Bulk Teacher Excel/CSV Import Modal -->
+<div class="modal-bg" id="impTchModal">
+  <div class="modal">
+    <div class="mhd">
+      <h3>📊 Excel / CSV'den Öğretmen İçe Aktar</h3>
+      <button type="button" class="mclose" data-close="impTchModal">×</button>
+    </div>
+    <div id="impTchModalBody"></div>
   </div>
 </div>
 
@@ -950,7 +978,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.20 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.21 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -1810,6 +1838,7 @@
         <div style="margin-bottom:9px;">
           <button type="button" class="btn btn-meb" id="btnMebCatalog">📋 2026–2027 MEB Müfredatı<br><span style="font-size:0.68rem;font-weight:700;opacity:0.9;">İlkokul · Ortaokul · Lise Derslerini Ekle</span></button>
         </div>
+        ${state.subjects.length ? `<div style="margin-bottom:8px;"><button type="button" class="btn btn-bad btn-sm btn-full" id="btnDelAllSubj">🗑️ Tüm Dersleri Sil (${state.subjects.length})</button></div>` : ''}
         <div class="fld" style="margin-bottom:7px;">
           <input class="inp" id="subjSearchInp" placeholder="Ders ara…" value="${esc(state.ui.subjSearch)}">
         </div>
@@ -1848,6 +1877,15 @@
     `;
     $('btnAddSubj').onclick = () => openSubjectModal(null);
     $('btnMebCatalog').onclick = () => { renderMebModal(); openModal('mebModal'); };
+    if ($('btnDelAllSubj')) $('btnDelAllSubj').onclick = async () => {
+      if (!await pmConfirm('Tüm Dersler Silinsin mi?', `Kayıtlı ${state.subjects.length} ders, tüm ders atamaları ve program silinecek. Öğretmenlerin branş seçimleri temizlenecek.`, 'Evet, Tümünü Sil', true)) return;
+      state.subjects = [];
+      state.assignments = [];
+      state.schedule = {};
+      state.lastReport = null;
+      state.teachers.forEach(t => { t.branchId = ''; });
+      saveState(); renderDersler(); toast('Tüm dersler silindi');
+    };
     $('subjSortSel').onchange = e => { state.ui.subjSort = e.target.value; saveState(); renderDersler(); };
     $('subjSearchInp').oninput = e => {
       state.ui.subjSearch = e.target.value;
@@ -1943,6 +1981,7 @@
           <span>🚪 Sınıflar (${state.classes.length})</span>
           <button type="button" class="btn btn-pri btn-sm" id="btnAddCls">+ Sınıf / Toplu Ekle</button>
         </h2>
+        ${state.classes.length ? `<div style="margin-bottom:8px;"><button type="button" class="btn btn-bad btn-sm btn-full" id="btnDelAllCls">🗑️ Tüm Sınıfları Sil (${state.classes.length})</button></div>` : ''}
         <div class="chips" style="margin-bottom:7px;">
           <button type="button" class="chip ${f==='all'?'active':''}" data-cgf="all">Tümü</button>
           ${grades.map(g => `<button type="button" class="chip ${String(f)===String(g)?'active':''}" data-cgf="${g}">${g}. Sınıf</button>`).join('')}
@@ -1979,6 +2018,14 @@
       </div>
     `;
     $('btnAddCls').onclick = () => openClassModal(null);
+    if ($('btnDelAllCls')) $('btnDelAllCls').onclick = async () => {
+      if (!await pmConfirm('Tüm Sınıflar Silinsin mi?', `Kayıtlı ${state.classes.length} sınıf, tüm ders atamaları ve program silinecek.`, 'Evet, Tümünü Sil', true)) return;
+      state.classes = [];
+      state.assignments = [];
+      state.schedule = {};
+      state.lastReport = null;
+      saveState(); renderSiniflar(); toast('Tüm sınıflar silindi');
+    };
     $('clsSortSel').onchange = e => { state.ui.clsSort = e.target.value; saveState(); renderSiniflar(); };
     $('view-siniflar').querySelectorAll('[data-cgf]').forEach(b => b.onclick = () => { state.ui.clsGradeFilter = b.dataset.cgf; renderSiniflar(); });
     $('view-siniflar').querySelectorAll('[data-ed-c]').forEach(b => b.onclick = () => openClassModal(getCls(b.dataset.edC)));
@@ -2058,6 +2105,489 @@
     openModal('editModal');
   }
 
+  /* ---- Smart Teacher Import (Excel .xlsx / CSV / TSV / Paste) ---- */
+  const BRANCH_ALIASES = {
+    'din': ['din kulturu', 'din kulturu ve ahlak bilgisi', 'dkab', 'din'],
+    'dkab': ['din kulturu', 'din kulturu ve ahlak bilgisi', 'dkab'],
+    'mat': ['matematik', 'mat'],
+    'tur': ['turkce', 'turk dili ve edebiyati', 'tde'],
+    'turk': ['turkce', 'turk dili ve edebiyati'],
+    'edeb': ['turk dili ve edebiyati', 'edebiyat', 'tde'],
+    'tde': ['turk dili ve edebiyati', 'edebiyat', 'tde'],
+    'fen': ['fen bilimleri', 'fen bilgisi', 'fen'],
+    'fkb': ['fen bilimleri', 'fizik'],
+    'sos': ['sosyal bilgiler', 'sos'],
+    'ink': ['inkilap tarihi', 't c inkilap tarihi', 'inkilap'],
+    'ing': ['ingilizce', 'yabanci dil', 'ing'],
+    'yabanci dil': ['ingilizce', 'almanca', 'fransizca'],
+    'bed': ['beden egitimi', 'beden egitimi ve spor', 'besyo'],
+    'besyo': ['beden egitimi', 'beden egitimi ve spor'],
+    'spor': ['beden egitimi', 'beden egitimi ve spor'],
+    'gor': ['gorsel sanatlar', 'resim', 'gorsel'],
+    'resim': ['gorsel sanatlar', 'resim'],
+    'muz': ['muzik', 'muz'],
+    'bil': ['bilisim tek', 'bilisim teknolojileri', 'bilisim teknolojileri ve yazilim', 'bilgisayar', 'bt', 'bty'],
+    'bilisim': ['bilisim tek', 'bilisim teknolojileri', 'bilisim teknolojileri ve yazilim'],
+    'bt': ['bilisim teknolojileri', 'bilisim teknolojileri ve yazilim', 'bty'],
+    'bty': ['bilisim teknolojileri', 'bilisim teknolojileri ve yazilim', 'bt'],
+    'bilgisayar': ['bilisim teknolojileri', 'bilisim teknolojileri ve yazilim'],
+    'fiz': ['fizik'],
+    'kim': ['kimya'],
+    'biy': ['biyoloji'],
+    'tar': ['tarih'],
+    'cog': ['cografya'],
+    'fel': ['felsefe'],
+    'reh': ['rehberlik', 'rehberlik ve psikolojik danismanlik', 'pdr'],
+    'pdr': ['rehberlik', 'rehberlik ve psikolojik danismanlik', 'pdr'],
+    'tek tas': ['teknoloji ve tasarim', 'teknoloji tasarim'],
+    'teknoloji': ['teknoloji ve tasarim', 'teknoloji tasarim'],
+    'alm': ['almanca'],
+    'fra': ['fransizca'],
+    'arap': ['arapca'],
+    'okul oncesi': ['okul oncesi', 'anasinifi'],
+    'sinif': ['sinif ogretmenligi', 'sinif']
+  };
+  function trNorm(s) {
+    return String(s || '')
+      .replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
+      .replace(/Ş/g, 's').replace(/ş/g, 's')
+      .replace(/Ğ/g, 'g').replace(/ğ/g, 'g')
+      .replace(/Ü/g, 'u').replace(/ü/g, 'u')
+      .replace(/Ö/g, 'o').replace(/ö/g, 'o')
+      .replace(/Ç/g, 'c').replace(/ç/g, 'c')
+      .toLowerCase()
+      .replace(/\bogretmeni\b|\bogrt\.?\b|\bbransi\b|\bdersi\b/g, ' ')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function diceSim(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    if (a.length < 2 || b.length < 2) return 0;
+    const g = new Map();
+    for (let i = 0; i < a.length - 1; i++) { const k = a.slice(i, i + 2); g.set(k, (g.get(k) || 0) + 1); }
+    let hit = 0;
+    for (let i = 0; i < b.length - 1; i++) {
+      const k = b.slice(i, i + 2);
+      const c = g.get(k) || 0;
+      if (c > 0) { hit++; g.set(k, c - 1); }
+    }
+    return (2 * hit) / ((a.length - 1) + (b.length - 1));
+  }
+  function smartMatchBranch(rawBranch, subjects) {
+    const raw = String(rawBranch || '').trim();
+    if (!raw || !subjects || !subjects.length) return { status: 'none', subjectId: '', score: 0, reason: raw ? 'Ders listesinde eşleşme yok' : 'Branş boş' };
+    const nRaw = trNorm(raw);
+    if (!nRaw) return { status: 'none', subjectId: '', score: 0, reason: 'Branş boş' };
+
+    const scored = subjects.map(s => {
+      const nName = trNorm(s.name);
+      const nShort = trNorm(s.short);
+      let score = 0, reason = '';
+      if (nRaw === nName || (nShort && nRaw === nShort)) {
+        score = 1.0; reason = 'Tam eşleşme';
+      } else {
+        // Check alias map
+        const aliasTargets = BRANCH_ALIASES[nRaw] || [];
+        for (const t of aliasTargets) {
+          if (nName === t || nName.startsWith(t + ' ') || nName.includes(t)) {
+            score = Math.max(score, nName === t ? 0.96 : 0.91);
+            reason = `Kısaltma/takma ad: "${raw}" → ${s.name}`;
+            break;
+          }
+        }
+        // Prefix / substring
+        if (score < 0.85 && nName.startsWith(nRaw) && nRaw.length >= 3) {
+          score = 0.86; reason = `Başlangıç eşleşmesi: "${raw}"`;
+        } else if (score < 0.80 && (nName.includes(nRaw) || nRaw.includes(nName)) && Math.min(nRaw.length, nName.length) >= 3) {
+          score = 0.78; reason = `Benzer ad: "${raw}"`;
+        }
+        // Token overlap
+        const tR = new Set(nRaw.split(' ').filter(Boolean));
+        const tN = new Set(nName.split(' ').filter(Boolean));
+        let common = 0;
+        tR.forEach(tok => { if (tN.has(tok)) common++; });
+        if (common > 0) {
+          const ts = common / Math.max(tR.size, tN.size);
+          if (ts > score) { score = ts * 0.9; reason = `Kelime eşleşmesi (${common})`; }
+        }
+        // Dice similarity fallback
+        const ds = diceSim(nRaw, nName);
+        if (ds > score) { score = ds; reason = `Yazım benzerliği (%${Math.round(ds * 100)})`; }
+      }
+      return { id: s.id, name: s.name, score, reason };
+    }).sort((a, b) => b.score - a.score);
+
+    const top = scored[0];
+    const second = scored[1] || { score: 0 };
+    if (!top || top.score < 0.50) return { status: 'none', subjectId: '', score: top ? top.score : 0, reason: 'Eşleşme bulunamadı' };
+    // Ambiguous if second candidate is very close
+    if (top.score >= 0.90 && second.score < top.score - 0.08) {
+      return { status: 'exact', subjectId: top.id, score: top.score, reason: top.reason };
+    }
+    return {
+      status: 'suspect',
+      subjectId: top.id,
+      score: top.score,
+      reason: second.score >= top.score - 0.08 && second.score >= 0.42
+        ? `Birden fazla aday (${top.name} / ${second.name})`
+        : top.reason
+    };
+  }
+  function parseDelimitedText(text) {
+    const lines = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim().length > 0);
+    if (!lines.length) return [];
+    const sample = lines.slice(0, 5).join('\n');
+    const cTab = (sample.match(/\t/g) || []).length;
+    const cSemi = (sample.match(/;/g) || []).length;
+    const cComma = (sample.match(/,/g) || []).length;
+    const delim = cTab >= cSemi && cTab >= cComma && cTab > 0 ? '\t' : (cSemi >= cComma && cSemi > 0 ? ';' : ',');
+    return lines.map(line => {
+      const out = []; let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === delim && !inQ) {
+          out.push(cur.trim()); cur = '';
+        } else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    });
+  }
+  async function parseXlsxBuffer(buf) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('NO_DECOMPRESS');
+    }
+    const bytes = new Uint8Array(buf);
+    const dv = new DataView(buf);
+    const dec = new TextDecoder('utf-8');
+    // Find EOCD
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('BAD_ZIP');
+    const cdSize = dv.getUint32(eocd + 12, true);
+    const cdOff = dv.getUint32(eocd + 16, true);
+    const entries = {};
+    let p = cdOff;
+    while (p < cdOff + cdSize && dv.getUint32(p, true) === 0x02014b50) {
+      const method = dv.getUint16(p + 10, true);
+      const compSize = dv.getUint32(p + 20, true);
+      const nameLen = dv.getUint16(p + 28, true);
+      const extraLen = dv.getUint16(p + 30, true);
+      const cmtLen = dv.getUint16(p + 32, true);
+      const lfhOff = dv.getUint32(p + 42, true);
+      const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+      entries[name] = { method, compSize, lfhOff };
+      p += 46 + nameLen + extraLen + cmtLen;
+    }
+    async function readEntry(name) {
+      const e = entries[name]; if (!e) return null;
+      const fnLen = dv.getUint16(e.lfhOff + 26, true);
+      const exLen = dv.getUint16(e.lfhOff + 28, true);
+      const start = e.lfhOff + 30 + fnLen + exLen;
+      const comp = bytes.subarray(start, start + e.compSize);
+      if (e.method === 0) return dec.decode(comp);
+      if (e.method === 8) {
+        const ds = new DecompressionStream('deflate-raw');
+        const w = ds.writable.getWriter();
+        w.write(comp); w.close();
+        const ab = await new Response(ds.readable).arrayBuffer();
+        return dec.decode(ab);
+      }
+      throw new Error('UNSUP_METHOD');
+    }
+    const ssXml = await readEntry('xl/sharedStrings.xml');
+    const shared = [];
+    if (ssXml) {
+      const doc = new DOMParser().parseFromString(ssXml, 'application/xml');
+      doc.querySelectorAll('si').forEach(si => {
+        const txt = Array.from(si.querySelectorAll('t')).map(t => t.textContent || '').join('');
+        shared.push(txt);
+      });
+    }
+    const sheetName = Object.keys(entries).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/i.test(n)).sort()[0];
+    if (!sheetName) throw new Error('NO_SHEET');
+    const shXml = await readEntry(sheetName);
+    const sdoc = new DOMParser().parseFromString(shXml, 'application/xml');
+    const colToIdx = ref => {
+      const m = String(ref || '').match(/^([A-Z]+)/i);
+      if (!m) return 0;
+      let idx = 0;
+      for (const ch of m[1].toUpperCase()) idx = idx * 26 + (ch.charCodeAt(0) - 64);
+      return idx - 1;
+    };
+    const rows = [];
+    sdoc.querySelectorAll('sheetData > row').forEach(rowEl => {
+      const arr = [];
+      rowEl.querySelectorAll('c').forEach(c => {
+        const ref = c.getAttribute('r') || '';
+        const t = c.getAttribute('t') || '';
+        const ci = ref ? colToIdx(ref) : arr.length;
+        let val = '';
+        if (t === 's') {
+          const v = c.querySelector('v');
+          val = v ? (shared[Number(v.textContent)] || '') : '';
+        } else if (t === 'inlineStr') {
+          val = Array.from(c.querySelectorAll('t')).map(x => x.textContent || '').join('');
+        } else {
+          const v = c.querySelector('v');
+          val = v ? (v.textContent || '') : '';
+        }
+        arr[ci] = String(val).trim();
+      });
+      if (arr.some(x => x && x.length)) rows.push(arr.map(x => x || ''));
+    });
+    return rows;
+  }
+
+  let impState = { rows: [], hasHeader: true, nameMode: 'full', cFull: 0, cFirst: 0, cLast: 1, cBranch: 1, cNote: -1, filter: 'all', items: [] };
+  function autoDetectImpCols(rows) {
+    const hdr = rows[0] || [];
+    const nHdr = hdr.map(trNorm);
+    const isHdr = nHdr.some(h => ['ad', 'isim', 'adi', 'soyad', 'soyadi', 'ad soyad', 'ogretmen', 'brans', 'ders', 'not', 'aciklama'].some(k => h === k || h.includes(k)));
+    impState.hasHeader = isHdr;
+    const findCol = keys => nHdr.findIndex(h => keys.some(k => h === k || h.includes(k)));
+    const iFull = findCol(['ad soyad', 'adi soyadi', 'ogretmen', 'isim soyisim']);
+    const iFirst = findCol(['adi', 'ad', 'isim']);
+    const iLast = findCol(['soyadi', 'soyad']);
+    const iBranch = findCol(['brans', 'ders', 'alan', 'bolum']);
+    const iNote = findCol(['not', 'aciklama', 'tel', 'gorev']);
+    if (isHdr && iFirst >= 0 && iLast >= 0 && iFirst !== iLast) {
+      impState.nameMode = 'split';
+      impState.cFirst = iFirst;
+      impState.cLast = iLast;
+    } else {
+      impState.nameMode = 'full';
+      impState.cFull = iFull >= 0 ? iFull : (iFirst >= 0 ? iFirst : 0);
+    }
+    impState.cBranch = iBranch >= 0 ? iBranch : Math.min(1, Math.max(0, (hdr.length || 1) - 1));
+    impState.cNote = iNote;
+    if (impState.nameMode === 'split' && impState.cBranch === impState.cFirst) impState.cBranch = Math.min(2, (hdr.length || 1) - 1);
+  }
+  function buildImpPreviewItems() {
+    const existing = new Set(state.teachers.map(t => trNorm(t.name)));
+    const seenNew = new Set();
+    const start = impState.hasHeader ? 1 : 0;
+    const items = [];
+    for (let i = start; i < impState.rows.length; i++) {
+      const r = impState.rows[i] || [];
+      const nm = (impState.nameMode === 'split'
+        ? `${r[impState.cFirst] || ''} ${r[impState.cLast] || ''}`
+        : String(r[impState.cFull] || '')
+      ).replace(/\s+/g, ' ').trim();
+      if (!nm) continue;
+      const rawB = impState.cBranch >= 0 ? String(r[impState.cBranch] || '').trim() : '';
+      const note = impState.cNote >= 0 ? String(r[impState.cNote] || '').trim() : '';
+      const m = smartMatchBranch(rawB, state.subjects);
+      const nName = trNorm(nm);
+      const isDup = existing.has(nName) || seenNew.has(nName);
+      seenNew.add(nName);
+      items.push({
+        idx: items.length, name: nm, rawBranch: rawB, note,
+        branchId: m.subjectId, status: m.status, reason: m.reason,
+        isDup, checked: !isDup
+      });
+    }
+    impState.items = items;
+  }
+  function openTeacherImportModal() {
+    impState = { rows: [], hasHeader: true, nameMode: 'full', cFull: 0, cFirst: 0, cLast: 1, cBranch: 1, cNote: -1, filter: 'all', items: [] };
+    renderTeacherImportModal();
+    openModal('impTchModal');
+  }
+  function renderTeacherImportModal() {
+    const body = $('impTchModalBody');
+    if (!impState.rows.length) {
+      body.innerHTML = `
+        <p class="sub" style="margin:0 0 10px;">Excel (<b>.xlsx</b>), <b>.csv/.tsv</b> dosyası seç veya Excel'den tabloyu kopyalayıp aşağıya yapıştır. <b>Ad + Soyad</b> ayrıysa birleştirilir, <b>Branş</b> mevcut derslerinle akıllı eşleştirilir.</p>
+        <div class="fld">
+          <input type="file" id="impTchFile" accept=".xlsx,.csv,.tsv,.txt" style="display:none;">
+          <button type="button" class="btn btn-ok btn-full" id="btnImpPickFile">📁 Excel (.xlsx) / CSV Dosyası Seç</button>
+        </div>
+        <div class="fld">
+          <label>Veya Excel'den Kopyala-Yapıştır</label>
+          <textarea class="inp" id="impTchPaste" rows="5" placeholder="Ad\tSoyad\tBranş&#10;Ali\tYılmaz\tDin&#10;Ayşe\tDemir\tMatematik" style="font-size:16px !important;"></textarea>
+        </div>
+        <button type="button" class="btn btn-pri btn-full" id="btnImpParsePaste">🔍 Önizle & Akıllı Eşleştir</button>
+      `;
+      $('btnImpPickFile').onclick = () => $('impTchFile').click();
+      $('impTchFile').onchange = async e => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        try {
+          let rows = [];
+          if (/\.xlsx$/i.test(f.name)) {
+            const buf = await f.arrayBuffer();
+            rows = await parseXlsxBuffer(buf);
+          } else {
+            const buf = await f.arrayBuffer();
+            let txt = new TextDecoder('utf-8').decode(buf);
+            if (txt.includes('\uFFFD')) {
+              try { txt = new TextDecoder('windows-1254').decode(buf); } catch {}
+            }
+            rows = parseDelimitedText(txt);
+          }
+          if (!rows.length) { toast('Dosyada okunabilir satır bulunamadı'); return; }
+          impState.rows = rows;
+          autoDetectImpCols(rows);
+          buildImpPreviewItems();
+          renderTeacherImportModal();
+        } catch (err) {
+          toast(err && err.message === 'NO_DECOMPRESS'
+            ? 'Bu tarayıcı .xlsx açamıyor; Excel’den kopyalayıp yapıştır veya CSV olarak kaydet.'
+            : 'Dosya okunamadı. Excel’den kopyala-yapıştır veya CSV kullanabilirsin.');
+        }
+        e.target.value = '';
+      };
+      $('btnImpParsePaste').onclick = () => {
+        const txt = $('impTchPaste').value.trim();
+        if (!txt) { toast('Önce tablo verisi yapıştır veya dosya seç'); return; }
+        const rows = parseDelimitedText(txt);
+        if (!rows.length) { toast('Okunabilir satır bulunamadı'); return; }
+        impState.rows = rows;
+        autoDetectImpCols(rows);
+        buildImpPreviewItems();
+        renderTeacherImportModal();
+      };
+      return;
+    }
+
+    const maxCols = Math.max(...impState.rows.map(r => r.length), 1);
+    const colOpts = (selIdx, allowNone = false) =>
+      (allowNone ? `<option value="-1" ${selIdx===-1?'selected':''}>— Yok —</option>` : '') +
+      Array.from({ length: maxCols }).map((_, i) => {
+        const sample = (impState.rows[0]?.[i] || `Sütun ${i + 1}`).slice(0, 24);
+        return `<option value="${i}" ${selIdx===i?'selected':''}>Sütun ${i + 1}: ${esc(sample)}</option>`;
+      }).join('');
+
+    const exactCnt = impState.items.filter(x => x.status === 'exact').length;
+    const suspCnt = impState.items.filter(x => x.status === 'suspect').length;
+    const noneCnt = impState.items.filter(x => x.status === 'none').length;
+    const dupCnt = impState.items.filter(x => x.isDup).length;
+    const selCnt = impState.items.filter(x => x.checked).length;
+
+    const shown = impState.items.filter(x =>
+      impState.filter === 'all' ? true :
+      impState.filter === 'suspect' ? x.status === 'suspect' :
+      impState.filter === 'none' ? x.status === 'none' : true
+    );
+
+    const subjOpts = selId =>
+      `<option value="">— Seçilmedi —</option>` +
+      state.subjects.map(s => `<option value="${s.id}" ${s.id===selId?'selected':''}>${esc(s.name)}</option>`).join('');
+
+    body.innerHTML = `
+      <div class="card" style="padding:9px;margin-bottom:8px;background:var(--bg2);">
+        <div class="row2" style="margin-bottom:6px;">
+          <label class="rule-chk" style="margin:0;padding:4px 0;"><input type="checkbox" id="impHasHdr" ${impState.hasHeader?'checked':''}><span>İlk satır başlık</span></label>
+          <select class="sel" id="impNameMode" style="padding:6px;">
+            <option value="full" ${impState.nameMode==='full'?'selected':''}>Ad Soyad (tek sütun)</option>
+            <option value="split" ${impState.nameMode==='split'?'selected':''}>Ad + Soyad (ayrı)</option>
+          </select>
+        </div>
+        ${impState.nameMode === 'split'
+          ? `<div class="row2" style="margin-bottom:6px;">
+              <div class="fld" style="margin:0;"><label>Ad Sütunu</label><select class="sel" id="impCFirst">${colOpts(impState.cFirst)}</select></div>
+              <div class="fld" style="margin:0;"><label>Soyad Sütunu</label><select class="sel" id="impCLast">${colOpts(impState.cLast)}</select></div>
+            </div>`
+          : `<div class="fld" style="margin-bottom:6px;"><label>Ad Soyad Sütunu</label><select class="sel" id="impCFull">${colOpts(impState.cFull)}</select></div>`
+        }
+        <div class="row2">
+          <div class="fld" style="margin:0;"><label>Branş Sütunu</label><select class="sel" id="impCBranch">${colOpts(impState.cBranch, true)}</select></div>
+          <div class="fld" style="margin:0;"><label>Not Sütunu</label><select class="sel" id="impCNote">${colOpts(impState.cNote, true)}</select></div>
+        </div>
+      </div>
+
+      <div class="chips" style="margin-bottom:7px;">
+        <button type="button" class="chip ${impState.filter==='all'?'active':''}" data-impf="all">Tümü (${impState.items.length})</button>
+        <button type="button" class="chip ${impState.filter==='suspect'?'active':''}" data-impf="suspect">⚠️ Şüpheli (${suspCnt})</button>
+        <button type="button" class="chip ${impState.filter==='none'?'active':''}" data-impf="none">❓ Yok (${noneCnt})</button>
+        <span class="imp-b ok" style="align-self:center;">✓ Tam: ${exactCnt}</span>
+        ${dupCnt ? `<span class="imp-b dup" style="align-self:center;">Mevcut: ${dupCnt}</span>` : ''}
+      </div>
+
+      <div style="max-height:42vh;overflow-y:auto;padding-right:2px;margin-bottom:8px;">
+        ${shown.length ? shown.map(it => {
+          const cls = it.isDup ? 'dup' : (it.status === 'suspect' ? 'suspect' : (it.status === 'none' ? 'none' : ''));
+          const badge = it.isDup
+            ? `<span class="imp-b dup">Mevcut</span>`
+            : it.status === 'exact'
+              ? `<span class="imp-b ok">✓ Tam</span>`
+              : it.status === 'suspect'
+                ? `<span class="imp-b warn">⚠️ Şüpheli</span>`
+                : `<span class="imp-b bad">❓ Eşleşmedi</span>`;
+          return `
+            <div class="imp-row ${cls}">
+              <div class="imp-hd">
+                <input type="checkbox" data-impchk="${it.idx}" ${it.checked?'checked':''} style="width:18px;height:18px;flex-shrink:0;">
+                <span class="imp-name">${esc(it.name)}</span>
+                ${badge}
+              </div>
+              <div style="font-size:0.7rem;color:var(--muted);margin-bottom:4px;">
+                Excel: <b>${esc(it.rawBranch || '—')}</b>${it.reason ? ` · ${esc(it.reason)}` : ''}${it.note ? ` · Not: ${esc(it.note)}` : ''}
+              </div>
+              <select class="sel" data-impsubj="${it.idx}" style="padding:6px 8px;">${subjOpts(it.branchId)}</select>
+            </div>
+          `;
+        }).join('') : `<p class="sub" style="text-align:center;margin:14px 0;">Bu filtrede kayıt yok.</p>`}
+      </div>
+
+      <div class="row2">
+        <button type="button" class="btn btn-sm" id="btnImpBack">← Farklı Dosya</button>
+        <button type="button" class="btn btn-pri btn-sm" id="btnImpCommit">✓ İçe Aktar (${selCnt})</button>
+      </div>
+    `;
+
+    const rebuild = () => { buildImpPreviewItems(); renderTeacherImportModal(); };
+    $('impHasHdr').onchange = e => { impState.hasHeader = e.target.checked; rebuild(); };
+    $('impNameMode').onchange = e => { impState.nameMode = e.target.value; rebuild(); };
+    if ($('impCFull')) $('impCFull').onchange = e => { impState.cFull = Number(e.target.value); rebuild(); };
+    if ($('impCFirst')) $('impCFirst').onchange = e => { impState.cFirst = Number(e.target.value); rebuild(); };
+    if ($('impCLast')) $('impCLast').onchange = e => { impState.cLast = Number(e.target.value); rebuild(); };
+    $('impCBranch').onchange = e => { impState.cBranch = Number(e.target.value); rebuild(); };
+    $('impCNote').onchange = e => { impState.cNote = Number(e.target.value); rebuild(); };
+    body.querySelectorAll('[data-impf]').forEach(b => b.onclick = () => { impState.filter = b.dataset.impf; renderTeacherImportModal(); });
+    body.querySelectorAll('[data-impchk]').forEach(chk => chk.onchange = e => {
+      const it = impState.items[Number(chk.dataset.impchk)]; if (it) it.checked = e.target.checked;
+      const btn = $('btnImpCommit');
+      if (btn) btn.textContent = `✓ İçe Aktar (${impState.items.filter(x => x.checked).length})`;
+    });
+    body.querySelectorAll('[data-impsubj]').forEach(sel => sel.onchange = e => {
+      const it = impState.items[Number(sel.dataset.impsubj)];
+      if (it) {
+        it.branchId = e.target.value || '';
+        it.status = it.branchId ? 'exact' : 'none';
+        it.reason = it.branchId ? 'Elle doğrulandı' : 'Eşleşme yok';
+      }
+    });
+    $('btnImpBack').onclick = () => { impState.rows = []; renderTeacherImportModal(); };
+    $('btnImpCommit').onclick = () => {
+      const toAdd = impState.items.filter(x => x.checked && x.name);
+      if (!toAdd.length) { toast('İçe aktarılacak öğretmen seçilmedi'); return; }
+      toAdd.forEach(it => {
+        state.teachers.push({
+          id: uid('t'),
+          name: it.name,
+          branchId: it.branchId || '',
+          maxHours: 24,
+          maxDaily: 6,
+          maxConsec: 4,
+          note: it.note || '',
+          blocked: [],
+          locked: false,
+          rules: defaultTeacherRules()
+        });
+      });
+      saveState(); closeModal('impTchModal'); renderOgretmenler();
+      toast(`${toAdd.length} öğretmen içe aktarıldı ✓`);
+    };
+  }
+
   function renderOgretmenler() {
     const q = (state.ui.teacherSearch || '').toLowerCase();
     const tSort = state.ui.tchSort || 'name_asc';
@@ -2077,6 +2607,10 @@
           <span>👩‍🏫 Öğretmenler (${state.teachers.length})</span>
           <button type="button" class="btn btn-pri btn-sm" id="btnAddTch">+ Öğretmen Ekle</button>
         </h2>
+        <div class="${state.teachers.length ? 'row2' : ''}" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-ok btn-sm ${state.teachers.length ? '' : 'btn-full'}" id="btnImpTch">📊 Excel / CSV İçe Aktar</button>
+          ${state.teachers.length ? `<button type="button" class="btn btn-bad btn-sm" id="btnDelAllTch">🗑️ Tümünü Sil (${state.teachers.length})</button>` : ''}
+        </div>
         <div class="fld" style="margin-bottom:7px;">
           <input class="inp" id="tchSearchInp" placeholder="Ad veya branş ara…" value="${esc(state.ui.teacherSearch)}">
         </div>
@@ -2120,6 +2654,15 @@
       </div>
     `;
     $('btnAddTch').onclick = () => openTeacherModal(null);
+    $('btnImpTch').onclick = () => openTeacherImportModal();
+    if ($('btnDelAllTch')) $('btnDelAllTch').onclick = async () => {
+      if (!await pmConfirm('Tüm Öğretmenler Silinsin mi?', `Kayıtlı ${state.teachers.length} öğretmen ve dağıtılan program silinecek. Ders–sınıf atama saatleri korunup öğretmensiz bırakılır (yeni liste içe aktarabilirsin).`, 'Evet, Tümünü Sil', true)) return;
+      state.teachers = [];
+      state.assignments.forEach(a => { a.teacherId = ''; });
+      state.schedule = {};
+      state.lastReport = null;
+      saveState(); renderOgretmenler(); toast('Tüm öğretmenler silindi');
+    };
     $('tchSortSel').onchange = e => { state.ui.tchSort = e.target.value; saveState(); renderOgretmenler(); };
     $('tchSearchInp').oninput = e => {
       state.ui.teacherSearch = e.target.value;
@@ -2962,7 +3505,8 @@
     };
   }
 
-  function runSolver(effort = 'balanced') {
+  function runSolver(effort = 'balanced', opts = {}) {
+    const onlyTid = (opts && opts.onlyTeacherId) ? String(opts.onlyTeacherId) : '';
     const gRules = ensureSchoolRules();
     const daysCount = activeDays().length;
     const lockedClasses = new Set(state.classes.filter(c => c.locked).map(c => c.id));
@@ -2979,7 +3523,8 @@
     const keptAsgParts = new Set();
     Object.entries(state.schedule || {}).forEach(([k, v]) => {
       if (!v) return;
-      if (v.pinned || lockedClasses.has(v.classId) || (v.teacherId && lockedTeachers.has(v.teacherId))) {
+      const freezeOther = onlyTid && v.teacherId !== onlyTid;
+      if (freezeOther || v.pinned || lockedClasses.has(v.classId) || (v.teacherId && lockedTeachers.has(v.teacherId))) {
         keep[k] = v;
         if (v.blockId) keptAsgParts.add(v.blockId);
       }
@@ -2989,6 +3534,7 @@
     const blocks = [];
     state.assignments.forEach(a => {
       if (!a.teacherId) return;
+      if (onlyTid && a.teacherId !== onlyTid) return;
       const parts = (a.split && a.split.length ? a.split : defaultSplit(a.hours));
       parts.forEach((len, pi) => {
         const bid = `${a.id}_${pi}`;
@@ -3244,7 +3790,7 @@
         if (!blockId) return false;
         const cells = Object.entries(sc).filter(([, v]) => v && v.blockId === blockId);
         if (!cells.length) return false;
-        return cells.every(([, v]) => !v.pinned && !lockedClasses.has(v.classId) && !lockedTeachers.has(v.teacherId));
+        return cells.every(([, v]) => (!onlyTid || v.teacherId === onlyTid) && !v.pinned && !lockedClasses.has(v.classId) && !lockedTeachers.has(v.teacherId));
       };
 
       for (let pass = 0; pass < 3; pass++) {
@@ -3742,6 +4288,9 @@
           </select>
           <button type="button" class="btn btn-bad" id="btnClearSched">Kilitsizleri Boşalt</button>
         </div>
+        <div style="margin-bottom:8px;">
+          <button type="button" class="btn btn-bad btn-sm btn-full" id="btnResetAllSched">🗑️ Tüm Programı Sıfırla (Sabit/Kilitli Dahil)</button>
+        </div>
         <div class="seg c4" style="margin-bottom:8px;">
           <button type="button" data-pm="class" class="${pm==='class'?'active':''}">🚪 Sınıf</button>
           <button type="button" data-pm="teacher" class="${pm==='teacher'?'active':''}">👩‍🏫 Öğrt.</button>
@@ -3798,6 +4347,14 @@
       });
       state.lastReport = null;
       saveState(); renderProgram(); toast('Kilitsiz dersler boşaltıldı');
+    };
+    $('btnResetAllSched').onclick = async () => {
+      const cnt = Object.keys(state.schedule || {}).length;
+      if (!cnt) { toast('Program zaten boş'); return; }
+      if (!await pmConfirm('Tüm Programı Sıfırla?', `Sabitlenen (📌) ve kilitli (🔒) hücreler dahil ${cnt} saatlik tüm program silinecek. Ders, sınıf, öğretmen, atama ve kurallar korunur.`, 'Evet, Sıfırla', true)) return;
+      state.schedule = {};
+      state.lastReport = null;
+      saveState(); renderProgram(); toast('Tüm program sıfırlandı');
     };
     $('btnExpCsv').onclick = () => {
       const days = activeDays();
@@ -3992,6 +4549,10 @@
                     <button type="button" class="btn btn-sm ${t.locked?'btn-warn':''}" data-tlock="${t.id}">${t.locked?'🔓 Kilidi Aç':'🔒 Öğretmeni Kilitle'}</button>
                     <button type="button" class="btn btn-sm" data-trule="${t.id}">⚖️ Kurallarını Aç</button>
                   </div>
+                  <div class="row2 no-print" style="margin-top:6px;">
+                    <button type="button" class="btn btn-sm btn-bad" data-tclear="${t.id}">🧹 Programını Sıfırla</button>
+                    <button type="button" class="btn btn-sm btn-pri" data-tresolve="${t.id}">🔄 Sadece Bu Öğrt. Dağıt</button>
+                  </div>
                 </div>
               </div>
             `;
@@ -4040,6 +4601,29 @@
         state.ui.ruleMode = 'teacher';
         state.ui.ruleTeacherId = btn.dataset.trule;
         switchTab('kurallar');
+      });
+      body.querySelectorAll('[data-tclear]').forEach(btn => btn.onclick = async () => {
+        const tid = btn.dataset.tclear, t = getTch(tid); if (!t) return;
+        const tKeys = Object.keys(state.schedule || {}).filter(k => state.schedule[k] && state.schedule[k].teacherId === tid);
+        if (!tKeys.length) { toast(`${t.name} için yerleşmiş ders yok`); return; }
+        if (!await pmConfirm('Öğretmen Programı Sıfırlansın mı?', `${t.name} adlı öğretmenin ${tKeys.length} saatlik programı temizlenecek. Diğer öğretmenlerin programına dokunulmaz.`, 'Evet, Sıfırla', true)) return;
+        tKeys.forEach(k => delete state.schedule[k]);
+        state.lastReport = null;
+        saveState(); renderProgram();
+        toast(`${t.name} programı sıfırlandı`);
+      });
+      body.querySelectorAll('[data-tresolve]').forEach(btn => btn.onclick = async () => {
+        const tid = btn.dataset.tresolve, t = getTch(tid); if (!t) return;
+        if (t.locked) { toast('Önce öğretmenin kilidini açın 🔒'); return; }
+        const asgCnt = state.assignments.filter(a => a.teacherId === tid).length;
+        if (!asgCnt) { toast(`${t.name} için ders ataması bulunmuyor`); return; }
+        if (!await pmConfirm('Sadece Bu Öğretmen Yeniden Dağıtılsın mı?', `Diğer tüm öğretmenlerin mevcut programı sabit tutulur; sadece ${t.name} öğretmeninin sabitlenmemiş (📌 olmayan) dersleri yeniden dağıtılır.`, 'Evet, Dağıt', false)) return;
+        const res = runSolver(state.ui.solverEffort, { onlyTeacherId: tid });
+        state.schedule = res.schedule;
+        saveState(); renderProgram();
+        toast(res.report.unplacedCount === 0
+          ? `${t.name}: ${res.report.placedBlocks} blok tamamen yerleşti ✓`
+          : `${t.name}: ${res.report.placedBlocks}/${res.report.totalBlocks} yerleşti (${res.report.unplacedCount} blok uygun yer bulamadı)`);
       });
     } else if (pm === 'sat') {
       if (!Object.keys(state.schedule || {}).length) {

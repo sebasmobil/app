@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.51</title>
+<title>Program Matik v2.53</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -499,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.51 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.53 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1167,7 +1167,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.51 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.53 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -4917,16 +4917,27 @@
     const daysCount = activeDays().length;
     const lockedClasses = new Set(state.classes.filter(c => c.locked).map(c => c.id));
     const lockedTeachers = new Set(state.teachers.filter(t => t.locked).map(t => t.id));
-    const classBlk = {}; state.classes.forEach(c => { classBlk[c.id] = new Set(c.blocked || []); ensureClassRules(c); });
-    const tchBlk = {}; state.teachers.forEach(t => { tchBlk[t.id] = new Set(t.blocked || []); ensureTeacherRules(t); });
+    const classMap = {}, tchMap = {}, subjMap = {};
+    const classBlk = {}, cRulesMap = {}, cRangeMap = {};
+    const tchBlk = {}, tRulesMap = {};
+    state.classes.forEach(c => {
+      classMap[c.id] = c;
+      classBlk[c.id] = new Set(c.blocked || []);
+      cRulesMap[c.id] = ensureClassRules(c);
+      cRangeMap[c.id] = shiftRange(c);
+    });
+    state.teachers.forEach(t => {
+      tchMap[t.id] = t;
+      tchBlk[t.id] = new Set(t.blocked || []);
+      tRulesMap[t.id] = ensureTeacherRules(t);
+    });
+    state.subjects.forEach(s => { subjMap[s.id] = s; });
     const commonBlk = new Set(gRules.commonBlocked || []);
 
     const wT = gRules.priority === 'teacher' ? 2.0 : gRules.priority === 'class' ? 0.7 : 1.0;
     const wC = gRules.priority === 'class' ? 2.0 : gRules.priority === 'teacher' ? 0.7 : 1.0;
 
-    // İkili öğretim (Sabahçı + Öğlenci) aracı öğretmen tespiti:
-    // Hem sabah hem öğlen sınıfına giren öğretmenlerin sabah derslerini sabahın SONUNA,
-    // öğlen derslerini öğlenin BAŞINA yığarak arada boşluk (pencere) oluşmasını önler.
+    // İkili öğretim (Sabahçı + Öğlenci) aracı öğretmen tespiti
     const isDualMode = state.school.mode === 'dual';
     const sabahEnd = isDualMode ? (Number(state.school.sabahPeriods) || 6) - 1 : -1;
     const oglenStart = isDualMode ? (Number(state.school.sabahPeriods) || 6) : -1;
@@ -4935,7 +4946,7 @@
       const tShifts = {};
       state.assignments.forEach(a => {
         if (!a.teacherId) return;
-        const c = getCls(a.classId);
+        const c = classMap[a.classId];
         if (!c) return;
         if (!tShifts[a.teacherId]) tShifts[a.teacherId] = new Set();
         tShifts[a.teacherId].add(c.shift || 'normal');
@@ -4972,578 +4983,784 @@
     });
 
     const tries = effort === 'fast' ? 16 : effort === 'deep' ? 80 : 40;
-    let bestSched = null, bestScore = -1e9, bestUnplaced = blocks;
+    const maxPGlobal = Math.max(
+      isDualMode ? (Number(state.school.sabahPeriods) || 6) + (Number(state.school.oglenPeriods) || 6) : (Number(state.school.dailyPeriods) || 7),
+      16
+    );
+    let bestSched = null, bestScore = -1e12, bestUnplaced = blocks;
 
-    for (let tr = 0; tr < tries; tr++) {
-      const sched = Object.assign({}, keep);
-      const tBusy = new Set();
-      const rBusy = new Set();
-      const tDayMap = {}; // tid -> day -> Set(periods)
-      const cDayMap = {}; // cid -> day -> Set(periods)
-      const cSubjDay = {}; // cid|sid -> day -> count
+    // Precompute total teacher & class weekly loads
+    const tTotalLoad = {}, cTotalLoad = {}, cTwoPlusTotal = {};
+    blocks.forEach(bl => {
+      if (bl.teacherId) tTotalLoad[bl.teacherId] = (tTotalLoad[bl.teacherId] || 0) + bl.len;
+      cTotalLoad[bl.classId] = (cTotalLoad[bl.classId] || 0) + bl.len;
+      if (bl.len >= 2) cTwoPlusTotal[bl.classId] = (cTwoPlusTotal[bl.classId] || 0) + 1;
+    });
 
-      const addTrack = (cid, tid, sid, d, p) => {
-        if (tid) {
-          tBusy.add(`${tid}|${d}|${p}`);
-          if (!tDayMap[tid]) tDayMap[tid] = {};
-          if (!tDayMap[tid][d]) tDayMap[tid][d] = new Set();
-          tDayMap[tid][d].add(p);
-        }
-        if (!cDayMap[cid]) cDayMap[cid] = {};
-        if (!cDayMap[cid][d]) cDayMap[cid][d] = new Set();
-        cDayMap[cid][d].add(p);
-        const sk = `${cid}|${sid}`;
-        if (!cSubjDay[sk]) cSubjDay[sk] = {};
-        cSubjDay[sk][d] = (cSubjDay[sk][d] || 0) + 1;
-        if (gRules.roomCapacityCheck) {
-          const sj = getSubj(sid);
-          const rm = sj && sj.room ? String(sj.room).trim() : '';
-          if (rm) rBusy.add(`${rm}|${d}|${p}`);
-        }
+    const roomOf = (sid) => {
+      if (!gRules.roomCapacityCheck) return '';
+      const sj = subjMap[sid];
+      return sj && sj.room ? String(sj.room).trim() : '';
+    };
+
+    const isFixedBlock = (v) => {
+      if (!v) return true;
+      return Boolean((onlyTid && v.teacherId !== onlyTid) || v.pinned || lockedClasses.has(v.classId) || (v.teacherId && lockedTeachers.has(v.teacherId)));
+    };
+
+    // O(1) indexed grid builder for ultra-fast greedy, repair & compaction
+    const createGrid = (srcSched) => {
+      const cGrid = {}; // cid -> Array[daysCount] of Array[maxP]
+      const tGrid = {}; // tid -> Array[daysCount] of Array[maxP]
+      const rGrid = {}; // room -> Set("d|p")
+      const cSubjDay = {}; // cid|sid -> Array[daysCount]
+      const bMap = new Map(); // blockId -> { blockId, asgId, classId, subjectId, teacherId, len, d, p, pinned, fixed }
+      const sched = {};
+
+      const ensureC = (cid) => {
+        if (!cGrid[cid]) cGrid[cid] = Array.from({ length: daysCount }, () => new Array(maxPGlobal).fill(null));
+        return cGrid[cid];
+      };
+      const ensureT = (tid) => {
+        if (!tGrid[tid]) tGrid[tid] = Array.from({ length: daysCount }, () => new Array(maxPGlobal).fill(null));
+        return tGrid[tid];
+      };
+      const ensureS = (sk) => {
+        if (!cSubjDay[sk]) cSubjDay[sk] = new Array(daysCount).fill(0);
+        return cSubjDay[sk];
       };
 
-      Object.entries(sched).forEach(([k, v]) => {
-        const [cid, d, p] = k.split('|');
-        addTrack(cid, v.teacherId, v.subjectId, Number(d), Number(p));
+      const placeRaw = (blk, d, pStart, pinnedFlag = false) => {
+        const cg = ensureC(blk.classId)[d];
+        const tg = blk.teacherId ? ensureT(blk.teacherId)[d] : null;
+        const rm = roomOf(blk.subjectId);
+        const sArr = ensureS(`${blk.classId}|${blk.subjectId}`);
+        const fixed = pinnedFlag || isFixedBlock({ teacherId: blk.teacherId, classId: blk.classId, pinned: pinnedFlag });
+        const meta = {
+          blockId: blk.blockId, asgId: blk.asgId, classId: blk.classId,
+          subjectId: blk.subjectId, teacherId: blk.teacherId, len: blk.len,
+          d, p: pStart, pinned: pinnedFlag, fixed
+        };
+        bMap.set(blk.blockId, meta);
+        for (let i = 0; i < blk.len; i++) {
+          const pp = pStart + i;
+          const cell = {
+            asgId: blk.asgId, classId: blk.classId, subjectId: blk.subjectId,
+            teacherId: blk.teacherId, len: blk.len, partIdx: i, blockId: blk.blockId, pinned: pinnedFlag
+          };
+          sched[`${blk.classId}|${d}|${pp}`] = cell;
+          cg[pp] = meta;
+          if (tg) tg[pp] = meta;
+          if (rm) {
+            if (!rGrid[rm]) rGrid[rm] = new Set();
+            rGrid[rm].add(`${d}|${pp}`);
+          }
+        }
+        sArr[d] += blk.len;
+        return meta;
+      };
+
+      const removeRaw = (bid) => {
+        const meta = bMap.get(bid);
+        if (!meta) return null;
+        const cg = ensureC(meta.classId)[meta.d];
+        const tg = meta.teacherId ? ensureT(meta.teacherId)[meta.d] : null;
+        const rm = roomOf(meta.subjectId);
+        const sArr = ensureS(`${meta.classId}|${meta.subjectId}`);
+        for (let i = 0; i < meta.len; i++) {
+          const pp = meta.p + i;
+          delete sched[`${meta.classId}|${meta.d}|${pp}`];
+          if (cg[pp] && cg[pp].blockId === bid) cg[pp] = null;
+          if (tg && tg[pp] && tg[pp].blockId === bid) tg[pp] = null;
+          if (rm && rGrid[rm]) rGrid[rm].delete(`${meta.d}|${pp}`);
+        }
+        sArr[meta.d] = Math.max(0, sArr[meta.d] - meta.len);
+        bMap.delete(bid);
+        return meta;
+      };
+
+      const canHard = (blk, d, pStart, ignoreSet = null) => {
+        const cls = classMap[blk.classId];
+        if (!cls) return false;
+        const [pMin, pMax] = cRangeMap[blk.classId];
+        if (pStart < pMin || pStart + blk.len - 1 > pMax) return false;
+        const tRules = blk.teacherId ? (tRulesMap[blk.teacherId] || defaultTeacherRules()) : defaultTeacherRules();
+        const cRules = cRulesMap[blk.classId] || defaultClassRules();
+        const cg = cGrid[blk.classId]?.[d];
+        const tg = blk.teacherId ? tGrid[blk.teacherId]?.[d] : null;
+        const rm = roomOf(blk.subjectId);
+        const rg = rm ? rGrid[rm] : null;
+        for (let i = 0; i < blk.len; i++) {
+          const pp = pStart + i, dk = `${d}_${pp}`;
+          if (commonBlk.has(dk) || classBlk[blk.classId]?.has(dk) || tchBlk[blk.teacherId]?.has(dk)) return false;
+          if (tRules.noFirst && pp === pMin) return false;
+          if (tRules.noLast && pp === pMax) return false;
+          if (cRules.noFirst && pp === pMin) return false;
+          if (cRules.noLast && pp === pMax) return false;
+          const occC = cg ? cg[pp] : null;
+          if (occC && (!ignoreSet || !ignoreSet.has(occC.blockId))) return false;
+          const occT = tg ? tg[pp] : null;
+          if (occT && (!ignoreSet || !ignoreSet.has(occT.blockId))) return false;
+          if (rg && rg.has(`${d}|${pp}`)) {
+            if (!ignoreSet) return false;
+            // Verify room blocker isn't only from ignored blocks
+            let realRoomBlock = false;
+            for (const bm of bMap.values()) {
+              if (bm.d === d && !ignoreSet.has(bm.blockId) && roomOf(bm.subjectId) === rm && pp >= bm.p && pp < bm.p + bm.len) {
+                realRoomBlock = true; break;
+              }
+            }
+            if (realRoomBlock) return false;
+          }
+        }
+        return true;
+      };
+
+      const collectBlockers = (blk, d, pStart) => {
+        const cls = classMap[blk.classId];
+        if (!cls) return null;
+        const [pMin, pMax] = cRangeMap[blk.classId];
+        if (pStart < pMin || pStart + blk.len - 1 > pMax) return null;
+        const tRules = blk.teacherId ? (tRulesMap[blk.teacherId] || defaultTeacherRules()) : defaultTeacherRules();
+        const cRules = cRulesMap[blk.classId] || defaultClassRules();
+        const cg = cGrid[blk.classId]?.[d];
+        const tg = blk.teacherId ? tGrid[blk.teacherId]?.[d] : null;
+        const rm = roomOf(blk.subjectId);
+        const rg = rm ? rGrid[rm] : null;
+        const set = new Set();
+        for (let i = 0; i < blk.len; i++) {
+          const pp = pStart + i, dk = `${d}_${pp}`;
+          if (commonBlk.has(dk) || classBlk[blk.classId]?.has(dk) || tchBlk[blk.teacherId]?.has(dk)) return null;
+          if (tRules.noFirst && pp === pMin) return null;
+          if (tRules.noLast && pp === pMax) return null;
+          if (cRules.noFirst && pp === pMin) return null;
+          if (cRules.noLast && pp === pMax) return null;
+          const occC = cg ? cg[pp] : null;
+          if (occC) { if (occC.fixed) return null; set.add(occC); }
+          const occT = tg ? tg[pp] : null;
+          if (occT) { if (occT.fixed) return null; set.add(occT); }
+          if (rg && rg.has(`${d}|${pp}`)) {
+            for (const bm of bMap.values()) {
+              if (bm.d === d && roomOf(bm.subjectId) === rm && pp >= bm.p && pp < bm.p + bm.len) {
+                if (bm.fixed) return null;
+                set.add(bm);
+              }
+            }
+          }
+        }
+        return [...set];
+      };
+
+      // Seed with keep cells grouped by blockId (or per-cell key)
+      const grouped = new Map();
+      Object.entries(srcSched || {}).forEach(([k, v]) => {
+        if (!v) return;
+        const [cid, ds, ps] = k.split('|');
+        const d = Number(ds), p = Number(ps);
+        const gid = v.blockId || `__cell_${k}`;
+        if (!grouped.has(gid)) grouped.set(gid, []);
+        grouped.get(gid).push({ d, p, v, cid });
+      });
+      grouped.forEach((arr, gid) => {
+        arr.sort((a, b) => a.p - b.p);
+        const first = arr[0];
+        placeRaw({
+          blockId: first.v.blockId || gid,
+          asgId: first.v.asgId,
+          classId: first.v.classId || first.cid,
+          subjectId: first.v.subjectId,
+          teacherId: first.v.teacherId,
+          len: arr.length
+        }, first.d, first.p, Boolean(first.v.pinned));
       });
 
-      // Pick target free day(s) per teacher on this restart (specific prefFreeDays or random for minFreeDays)
+      const dayPeriods = (arr) => {
+        const res = [];
+        if (!arr) return res;
+        for (let i = 0; i < arr.length; i++) if (arr[i]) res.push(i);
+        return res;
+      };
+      const tDayGaps = (tid, d) => {
+        const tg = tGrid[tid]?.[d];
+        return tg ? countWindows(dayPeriods(tg)) : 0;
+      };
+      const cDayGaps = (cid, d) => {
+        const cg = cGrid[cid]?.[d];
+        return cg ? countWindows(dayPeriods(cg)) : 0;
+      };
+      const cDayEmptyCount = (cid, d) => {
+        const [pMin, pMax] = cRangeMap[cid];
+        const cg = cGrid[cid]?.[d];
+        let cnt = 0;
+        for (let p = pMin; p <= pMax; p++) if (!cg || !cg[p]) cnt++;
+        return cnt;
+      };
+      const cDayTwoCap = (cid, d, occStart = -1, occLen = 0) => {
+        const [pMin, pMax] = cRangeMap[cid];
+        const cg = cGrid[cid]?.[d];
+        let cap = 0, run = 0;
+        for (let p = pMin; p <= pMax; p++) {
+          const busy = (cg && cg[p]) || (occStart >= 0 && p >= occStart && p < occStart + occLen);
+          if (!busy) run++;
+          else { cap += (run >> 1); run = 0; }
+        }
+        return cap + (run >> 1);
+      };
+      const findBestFreeSpot = (blk, skipD = -1, skipP = -1, preferLowWindow = true) => {
+        const [pMin, pMax] = cRangeMap[blk.classId];
+        let best = null, bestPen = 1e9;
+        for (let d = 0; d < daysCount; d++) {
+          for (let p = pMin; p <= pMax - blk.len + 1; p++) {
+            if (d === skipD && p === skipP) continue;
+            if (!canHard(blk, d, p, null)) continue;
+            if (!preferLowWindow) return { d, p };
+            const sCnt = cSubjDay[`${blk.classId}|${blk.subjectId}`]?.[d] || 0;
+            let pen = sCnt > 0 ? 40 : 0;
+            if (blk.teacherId) {
+              const prevG = tDayGaps(blk.teacherId, d);
+              const tg = tGrid[blk.teacherId]?.[d];
+              const ps = dayPeriods(tg);
+              for (let i = 0; i < blk.len; i++) ps.push(p + i);
+              const added = countWindows(ps) - prevG;
+              pen += added * 30;
+              if (tg && ((p > 0 && tg[p - 1]) || (p + blk.len < maxPGlobal && tg[p + blk.len]))) pen -= 10;
+            }
+            if (gRules.classNoGaps) {
+              const cg = cGrid[blk.classId]?.[d];
+              const cps = dayPeriods(cg);
+              for (let i = 0; i < blk.len; i++) cps.push(p + i);
+              pen += countWindows(cps) * 15;
+            }
+            if (pen < bestPen) { bestPen = pen; best = { d, p }; }
+          }
+        }
+        return best;
+      };
+
+      const totalTeacherGaps = () => {
+        let tot = 0;
+        for (const tid of Object.keys(tGrid)) {
+          for (let d = 0; d < daysCount; d++) tot += tDayGaps(tid, d);
+        }
+        return tot;
+      };
+      const totalClassGaps = () => {
+        let tot = 0;
+        for (const cid of Object.keys(cGrid)) {
+          for (let d = 0; d < daysCount; d++) tot += cDayGaps(cid, d);
+        }
+        return tot;
+      };
+
+      return { sched, cGrid, tGrid, rGrid, cSubjDay, bMap, placeRaw, removeRaw, canHard, collectBlockers, dayPeriods, tDayGaps, cDayGaps, cDayEmptyCount, cDayTwoCap, findBestFreeSpot, totalTeacherGaps, totalClassGaps };
+    };
+
+    const tStartMs = Date.now();
+    const greedyBudgetMs = effort === 'fast' ? 1200 : effort === 'deep' ? 4500 : 2500;
+
+    for (let tr = 0; tr < tries; tr++) {
+      if (tr >= 4 && Date.now() - tStartMs > greedyBudgetMs) break;
+      const g = createGrid(keep);
+
+      // Pick target free day(s) per teacher on this restart
       const tryTargetFree = {};
       state.teachers.forEach(t => {
-        const tr = ensureTeacherRules(t);
-        const effMinFree = Number(tr.minFreeDays) >= 0 ? Number(tr.minFreeDays) : Number(gRules.minFreeDays || 0);
-        const fixed = (tr.prefFreeDays || []).filter(di => di >= 0 && di < daysCount);
+        const tRules = tRulesMap[t.id];
+        const effMinFree = Number(tRules.minFreeDays) >= 0 ? Number(tRules.minFreeDays) : Number(gRules.minFreeDays || 0);
+        const fixed = (tRules.prefFreeDays || []).filter(di => di >= 0 && di < daysCount);
         if (fixed.length) {
           tryTargetFree[t.id] = new Set(fixed);
         } else if (effMinFree > 0) {
-          const pool = Array.from({length: daysCount}, (_, i) => i).sort(() => Math.random() - 0.5);
+          const pool = Array.from({ length: daysCount }, (_, i) => i).sort(() => Math.random() - 0.5);
           tryTargetFree[t.id] = new Set(pool.slice(0, Math.min(effMinFree, daysCount - 1)));
         } else {
           tryTargetFree[t.id] = new Set();
         }
       });
 
-      const tTotalLoad = {}, cTotalLoad = {};
-      blocks.forEach(bl => {
-        if (bl.teacherId) tTotalLoad[bl.teacherId] = (tTotalLoad[bl.teacherId] || 0) + bl.len;
-        cTotalLoad[bl.classId] = (cTotalLoad[bl.classId] || 0) + bl.len;
-      });
       const order = [...blocks].sort((a, b) => {
         if (b.len !== a.len) return b.len - a.len;
         const ab = bridgeTeachers.has(a.teacherId) ? 1 : 0;
         const bb = bridgeTeachers.has(b.teacherId) ? 1 : 0;
         if (bb !== ab) return bb - ab;
-        const ta = getTch(a.teacherId)?.rules || {};
-        const tb = getTch(b.teacherId)?.rules || {};
-        const sa = (tTotalLoad[a.teacherId] || 0) * 0.6 + (cTotalLoad[a.classId] || 0) * 0.35 + (ta.noFirst ? 6 : 0) + (ta.noLast ? 6 : 0) + (tchBlk[a.teacherId]?.size || 0) * 0.4 + Math.random() * 4;
-        const sb = (tTotalLoad[b.teacherId] || 0) * 0.6 + (cTotalLoad[b.classId] || 0) * 0.35 + (tb.noFirst ? 6 : 0) + (tb.noLast ? 6 : 0) + (tchBlk[b.teacherId]?.size || 0) * 0.4 + Math.random() * 4;
+        const ta = tRulesMap[a.teacherId] || {};
+        const tb = tRulesMap[b.teacherId] || {};
+        const sa = (tTotalLoad[a.teacherId] || 0) * 0.75 + (cTotalLoad[a.classId] || 0) * 0.45 + (ta.noFirst ? 6 : 0) + (ta.noLast ? 6 : 0) + (tchBlk[a.teacherId]?.size || 0) * 0.4 + Math.random() * 5.0;
+        const sb = (tTotalLoad[b.teacherId] || 0) * 0.75 + (cTotalLoad[b.classId] || 0) * 0.45 + (tb.noFirst ? 6 : 0) + (tb.noLast ? 6 : 0) + (tchBlk[b.teacherId]?.size || 0) * 0.4 + Math.random() * 5.0;
         return sb - sa;
       });
+
+      const cTwoPlusRem = Object.assign({}, cTwoPlusTotal);
       const unplaced = [];
+      const maxSameG = Number(gRules.maxDailySameSubj || 0);
 
-      for (const blk of order) {
-        const cls = getCls(blk.classId);
-        const subj = getSubj(blk.subjectId);
-        const tch = getTch(blk.teacherId);
-        const tRules = tch ? ensureTeacherRules(tch) : defaultTeacherRules();
-        const cRules = cls ? ensureClassRules(cls) : defaultClassRules();
-        const room = (gRules.roomCapacityCheck && subj && subj.room) ? String(subj.room).trim() : '';
+      const pickSpot = (blk, relaxed) => {
+        const cls = classMap[blk.classId];
+        const subj = subjMap[blk.subjectId];
+        const tch = tchMap[blk.teacherId];
+        const tRules = tch ? tRulesMap[tch.id] : defaultTeacherRules();
+        const cRules = cRulesMap[blk.classId] || defaultClassRules();
         const isHeavy = subj && Number(subj.defaultHours || 0) >= 4;
-        const [pMin, pMax] = shiftRange(cls);
+        const [pMin, pMax] = cRangeMap[blk.classId];
+        const hasMoreTwoPlus = (cTwoPlusRem[blk.classId] || 0) > (blk.len >= 2 ? 1 : 0);
+
+        let tDaysUsed = 0;
+        if (blk.teacherId && g.tGrid[blk.teacherId]) {
+          for (let di = 0; di < daysCount; di++) {
+            const arr = g.tGrid[blk.teacherId][di];
+            for (let pi = 0; pi < arr.length; pi++) if (arr[pi]) { tDaysUsed++; break; }
+          }
+        }
+        const effMinFreeD = Number(tRules.minFreeDays) >= 0 ? Number(tRules.minFreeDays) : Number(gRules.minFreeDays || 0);
+        const effMaxDays = Math.min(Number(tRules.maxDays || daysCount), effMinFreeD > 0 ? Math.max(1, daysCount - effMinFreeD) : daysCount);
+
         let bestSpot = null, bestPen = 1e9;
-
-        const tDaysUsed = tDayMap[blk.teacherId] ? Object.keys(tDayMap[blk.teacherId]).filter(dk => tDayMap[blk.teacherId][dk].size > 0).length : 0;
-
         for (let d = 0; d < daysCount; d++) {
-          const tTodaySet = (tDayMap[blk.teacherId] && tDayMap[blk.teacherId][d]) || new Set();
-          const cTodaySet = (cDayMap[blk.classId] && cDayMap[blk.classId][d]) || new Set();
-          const sameCntToday = (cSubjDay[`${blk.classId}|${blk.subjectId}`] && cSubjDay[`${blk.classId}|${blk.subjectId}`][d]) || 0;
-          const prevDaySame = d > 0 && ((cSubjDay[`${blk.classId}|${blk.subjectId}`] && cSubjDay[`${blk.classId}|${blk.subjectId}`][d-1]) || 0) > 0;
-          const nextDaySame = d < daysCount - 1 && ((cSubjDay[`${blk.classId}|${blk.subjectId}`] && cSubjDay[`${blk.classId}|${blk.subjectId}`][d+1]) || 0) > 0;
+          const tTodayArr = blk.teacherId ? g.dayPeriods(g.tGrid[blk.teacherId]?.[d]) : [];
+          const cTodayArr = g.dayPeriods(g.cGrid[blk.classId]?.[d]);
+          const sk = `${blk.classId}|${blk.subjectId}`;
+          const sameCntToday = g.cSubjDay[sk]?.[d] || 0;
+          const prevDaySame = d > 0 && (g.cSubjDay[sk]?.[d - 1] || 0) > 0;
+          const nextDaySame = d < daysCount - 1 && (g.cSubjDay[sk]?.[d + 1] || 0) > 0;
 
-          // Hard teacher/class day limits
-          if (Number(tch?.maxDaily || 0) > 0 && tTodaySet.size + blk.len > Number(tch.maxDaily)) continue;
-          const effMinFreeD = Number(tRules.minFreeDays) >= 0 ? Number(tRules.minFreeDays) : Number(gRules.minFreeDays || 0);
-          const effMaxDays = Math.min(Number(tRules.maxDays || daysCount), effMinFreeD > 0 ? Math.max(1, daysCount - effMinFreeD) : daysCount);
-          if (tTodaySet.size === 0 && effMaxDays > 0 && tDaysUsed >= effMaxDays) continue;
-          if (Number(cRules.maxDaily || 0) > 0 && cTodaySet.size + blk.len > Number(cRules.maxDaily)) continue;
-          const maxSameG = Number(gRules.maxDailySameSubj || 0);
-          if (maxSameG > 0 && sameCntToday + blk.len > maxSameG && blk.len <= maxSameG) continue;
+          if (!relaxed) {
+            if (Number(tch?.maxDaily || 0) > 0 && tTodayArr.length + blk.len > Number(tch.maxDaily)) continue;
+            if (tTodayArr.length === 0 && effMaxDays > 0 && tDaysUsed >= effMaxDays) continue;
+            if (Number(cRules.maxDaily || 0) > 0 && cTodayArr.length + blk.len > Number(cRules.maxDaily)) continue;
+            if (maxSameG > 0 && sameCntToday + blk.len > maxSameG && blk.len <= maxSameG) continue;
+          }
 
           for (let p = pMin; p <= pMax - blk.len + 1; p++) {
-            let ok = true;
-            for (let i = 0; i < blk.len; i++) {
-              const pp = p + i, dk = `${d}_${pp}`;
-              if (sched[`${blk.classId}|${d}|${pp}`]) { ok = false; break; }
-              if (classBlk[blk.classId]?.has(dk)) { ok = false; break; }
-              if (tchBlk[blk.teacherId]?.has(dk)) { ok = false; break; }
-              if (commonBlk.has(dk)) { ok = false; break; }
-              if (tBusy.has(`${blk.teacherId}|${d}|${pp}`)) { ok = false; break; }
-              if (room && rBusy.has(`${room}|${d}|${pp}`)) { ok = false; break; }
-              if (tRules.noFirst && pp === pMin) { ok = false; break; }
-              if (tRules.noLast && pp === pMax) { ok = false; break; }
-            }
-            if (!ok) continue;
+            if (!g.canHard(blk, d, p, null)) continue;
 
-            // Teacher max consecutive check
-            if (Number(tch?.maxConsec || 0) > 0) {
-              const arr = [...tTodaySet];
+            if (!relaxed && Number(tch?.maxConsec || 0) > 0) {
+              const arr = tTodayArr.slice();
               for (let i = 0; i < blk.len; i++) arr.push(p + i);
               arr.sort((a, b) => a - b);
               if (maxConsecRun(arr) > Number(tch.maxConsec)) continue;
             }
 
-            // Soft penalty calculation
-            let pen = 0;
+            let pen = relaxed ? 200 : 0;
+            if (relaxed && maxSameG > 0 && sameCntToday + blk.len > maxSameG) pen += 120 * (sameCntToday + blk.len - maxSameG);
             if (state.school.avoidSameDay && sameCntToday > 0) pen += 55 * wC;
             if ((gRules.avoidConsecDays || cRules.spreadNonConsec) && (prevDaySame || nextDaySame)) pen += 18 * wC;
             if (cRules.avoidFirstIds?.includes(blk.subjectId) && p === pMin) pen += 35 * wC;
             if (cRules.avoidLastIds?.includes(blk.subjectId) && (p + blk.len - 1) === pMax) pen += 35 * wC;
 
+            // Exact class 2-hour capacity preservation: never waste a 2h slot by splitting an even run!
+            if (hasMoreTwoPlus && blk.len >= 2) {
+              const capBefore = g.cDayTwoCap(blk.classId, d);
+              const capAfter = g.cDayTwoCap(blk.classId, d, p, blk.len);
+              const capLost = capBefore - capAfter;
+              if (capLost > 1) pen += 180 * (capLost - 1);
+            }
+            // Prefer contiguous filling within the class day
+            if (cTodayArr.length > 0) {
+              const ca = cTodayArr.slice();
+              for (let i = 0; i < blk.len; i++) ca.push(p + i);
+              const cGaps = countWindows(ca);
+              if (gRules.classNoGaps || cRules.noGaps) pen += cGaps * 36 * wC;
+              else pen += cGaps * 8 * wC;
+            } else {
+              pen += (p - pMin) * 5 * wC;
+            }
+
             // Class heavy balance
-            if (cRules.heavyBalance && isHeavy) {
+            if (cRules.heavyBalance && isHeavy && g.cGrid[blk.classId]?.[d]) {
               let hCnt = 0;
-              cTodaySet.forEach(pp => {
-                const ex = sched[`${blk.classId}|${d}|${pp}`];
-                const es = ex && getSubj(ex.subjectId);
+              const cg = g.cGrid[blk.classId][d];
+              for (let pp of cTodayArr) {
+                const es = cg[pp] && subjMap[cg[pp].subjectId];
                 if (es && Number(es.defaultHours || 0) >= 4) hCnt++;
-              });
+              }
               pen += hCnt * 8 * wC;
             }
 
-            // Class gap penalty
-            if (gRules.classNoGaps || cRules.noGaps) {
-              if (cTodaySet.size > 0) {
-                const ca = [...cTodaySet];
-                for (let i = 0; i < blk.len; i++) ca.push(p + i);
-                ca.sort((a, b) => a - b);
-                const cGaps = countWindows(ca);
-                if (cGaps > 0) pen += cGaps * 30 * wC;
-              } else if (p > pMin) {
-                pen += (p - pMin) * 4 * wC;
-              }
-            }
-
-            // Teacher preferred free day(s) (specific or auto-random) & duty day
+            // Teacher preferred free day(s) & duty day
             if (tryTargetFree[blk.teacherId]?.has(d)) pen += 65 * wT;
-            if (Number(tRules.dutyDay) === d && tTodaySet.size + blk.len > 4) pen += 18 * wT;
+            if (Number(tRules.dutyDay) === d && tTodayArr.length + blk.len > 4) pen += 18 * wT;
 
-            // Teacher window (pencere) minimization: strongly prefer zero-window compact days!
-            const prevBusy = tBusy.has(`${blk.teacherId}|${d}|${p-1}`);
-            const nextBusy = tBusy.has(`${blk.teacherId}|${d}|${p+blk.len}`);
-            if (prevBusy || nextBusy) pen -= 26 * wT;
-            if (prevBusy && nextBusy) pen -= 40 * wT; // fills an existing window directly!
-            if (tTodaySet.size > 0) {
-              const prevGaps = countWindows([...tTodaySet]);
-              const ta = [...tTodaySet];
-              for (let i = 0; i < blk.len; i++) ta.push(p + i);
-              const newGaps = countWindows(ta);
-              const addedGaps = newGaps - prevGaps;
-              const maxDG = Number(tRules.maxDailyGaps);
-              if (addedGaps > 0) pen += addedGaps * 95 * wT;
-              else if (addedGaps < 0) pen += addedGaps * 110 * wT; // huge reward for closing a window!
-              if (maxDG >= 0 && newGaps > maxDG) pen += (newGaps - maxDG) * 120 * wT;
-              if (tRules.noConsecGaps) {
-                const tas = [...new Set(ta)].sort((a, b) => a - b);
-                for (let i = 1; i < tas.length; i++) {
-                  if (tas[i] - tas[i - 1] >= 3) { pen += 55 * wT; break; }
+            // Teacher window (pencere) minimization
+            if (blk.teacherId) {
+              const tg = g.tGrid[blk.teacherId]?.[d];
+              const prevBusy = tg && p > 0 && Boolean(tg[p - 1]);
+              const nextBusy = tg && p + blk.len < maxPGlobal && Boolean(tg[p + blk.len]);
+              if (prevBusy || nextBusy) pen -= 26 * wT;
+              if (prevBusy && nextBusy) pen -= 42 * wT;
+              if (tTodayArr.length > 0) {
+                const prevGaps = countWindows(tTodayArr);
+                const ta = tTodayArr.slice();
+                for (let i = 0; i < blk.len; i++) ta.push(p + i);
+                const newGaps = countWindows(ta);
+                const addedGaps = newGaps - prevGaps;
+                const maxDG = Number(tRules.maxDailyGaps);
+                if (addedGaps > 0) pen += addedGaps * 95 * wT;
+                else if (addedGaps < 0) pen += addedGaps * 115 * wT;
+                if (maxDG >= 0 && newGaps > maxDG) pen += (newGaps - maxDG) * 120 * wT;
+                if (tRules.noConsecGaps) {
+                  const tas = [...new Set(ta)].sort((a, b) => a - b);
+                  for (let i = 1; i < tas.length; i++) {
+                    if (tas[i] - tas[i - 1] >= 3) { pen += 55 * wT; break; }
+                  }
                 }
+              } else if (!bridgeTeachers.has(blk.teacherId)) {
+                pen += (p - pMin) * 1.1;
               }
-            } else if (!bridgeTeachers.has(blk.teacherId)) {
-              // Slight bias toward compact block starts when opening a new day for teacher
-              pen += p * 1.2;
             }
 
-            // Aracı öğretmen (Sabahçı + Öğlenci) sıfır-boşluk kuralı:
-            // Sabah dersleri -> sabahın sonuna, öğlen dersleri -> öğlenin başına yığ!
+            // Bridge teacher dual-shift clustering
             if (isDualMode && bridgeTeachers.has(blk.teacherId)) {
               const cShift = cls.shift || 'normal';
               if (cShift === 'sabah') {
-                const distEnd = Math.max(0, sabahEnd - (p + blk.len - 1));
-                pen += distEnd * 28 * wT;
+                pen += Math.max(0, sabahEnd - (p + blk.len - 1)) * 28 * wT;
                 if ((p + blk.len - 1) === sabahEnd) pen -= 18 * wT;
               } else if (cShift === 'oglen') {
-                const distStart = Math.max(0, p - oglenStart);
-                pen += distStart * 28 * wT;
+                pen += Math.max(0, p - oglenStart) * 28 * wT;
                 if (p === oglenStart) pen -= 18 * wT;
               }
             }
 
-            pen += Math.random() * 4;
+            pen += Math.random() * 3.5;
             if (pen < bestPen) { bestPen = pen; bestSpot = { d, p }; }
           }
         }
+        return bestSpot;
+      };
 
-        if (bestSpot) {
-          for (let i = 0; i < blk.len; i++) {
-            const pp = bestSpot.p + i;
-            sched[`${blk.classId}|${bestSpot.d}|${pp}`] = {
-              asgId: blk.asgId, classId: blk.classId, subjectId: blk.subjectId,
-              teacherId: blk.teacherId, len: blk.len, partIdx: i, blockId: blk.blockId, pinned: false
-            };
-            addTrack(blk.classId, blk.teacherId, blk.subjectId, bestSpot.d, pp);
-          }
+      for (const blk of order) {
+        let spot = pickSpot(blk, false);
+        if (!spot) spot = pickSpot(blk, true);
+        if (spot) {
+          g.placeRaw(blk, spot.d, spot.p, false);
         } else {
           unplaced.push(blk);
         }
+        if (blk.len >= 2 && cTwoPlusRem[blk.classId] > 0) cTwoPlusRem[blk.classId]--;
       }
 
-      // Compute teacher & class gaps for global score
-      let tGapsTotal = 0, cGapsTotal = 0, rulePen = 0;
+      const tGapsTotal = g.totalTeacherGaps();
+      const cGapsTotal = g.totalClassGaps();
+      let rulePen = 0;
       state.teachers.forEach(t => {
-        const trRules = ensureTeacherRules(t);
+        const trRules = tRulesMap[t.id];
         let twGaps = 0;
         for (let d = 0; d < daysCount; d++) {
-          const st = tDayMap[t.id]?.[d];
-          if (st && st.size > 0) {
-            const ps = [...st].sort((a, b) => a - b);
-            const dg = countWindows(ps);
-            twGaps += dg;
+          const ps = g.dayPeriods(g.tGrid[t.id]?.[d]);
+          if (ps.length > 0) {
+            twGaps += countWindows(ps);
             if (Number(trRules.minDaily) > 0 && ps.length < Number(trRules.minDaily)) rulePen += 8;
           }
         }
-        tGapsTotal += twGaps;
         if (Number(trRules.maxWeeklyGaps) >= 0 && twGaps > Number(trRules.maxWeeklyGaps)) {
           rulePen += (twGaps - Number(trRules.maxWeeklyGaps)) * 12;
         }
       });
-      state.classes.forEach(c => {
-        for (let d = 0; d < daysCount; d++) {
-          const st = cDayMap[c.id]?.[d];
-          if (st && st.size >= 2) {
-            const ps = [...st].sort((a, b) => a - b);
-            cGapsTotal += countWindows(ps);
-          }
-        }
-      });
 
-      const score = -unplaced.length * 10000 - tGapsTotal * (60 * wT) - cGapsTotal * (22 * wC) - rulePen;
-      if (score > bestScore) { bestScore = score; bestSched = sched; bestUnplaced = unplaced; }
+      const score = -unplaced.length * 10000 - tGapsTotal * (55 * wT) - cGapsTotal * (25 * wC) - rulePen;
+      if (score > bestScore) { bestScore = score; bestSched = g.sched; bestUnplaced = unplaced; }
       if (bestUnplaced.length === 0 && tGapsTotal === 0 && cGapsTotal === 0 && rulePen === 0) break;
     }
 
-    // Unplaced-block Ejection / Bump-and-Reinsert Repair Pass
-    if (bestSched && bestUnplaced && bestUnplaced.length > 0) {
-      const canPlaceOn = (sc, blk, d, pStart, ignoreBlockIds) => {
-        const cls = getCls(blk.classId), subj = getSubj(blk.subjectId), tch = getTch(blk.teacherId);
-        if (!cls) return false;
-        const [pMin, pMax] = shiftRange(cls);
-        if (pStart < pMin || pStart + blk.len - 1 > pMax) return false;
-        const tRules = tch ? ensureTeacherRules(tch) : defaultTeacherRules();
-        const cRules = ensureClassRules(cls);
-        const room = (gRules.roomCapacityCheck && subj && subj.room) ? String(subj.room).trim() : '';
-        // Hard block checks per period
-        for (let k = 0; k < blk.len; k++) {
-          const p = pStart + k;
-          const slotKey = `${d}_${p}`;
-          if (commonBlk.has(slotKey) || classBlk[blk.classId]?.has(slotKey) || tchBlk[blk.teacherId]?.has(slotKey)) return false;
-          if (tRules.noFirst && p === 0) return false;
-          if (tRules.noLast && p === pMax) return false;
-          if (cRules.noFirst && p === pMin) return false;
-          if (cRules.noLast && p === pMax) return false;
-          const ck = `${blk.classId}|${d}|${p}`;
-          const cur = sc[ck];
-          if (cur && (!ignoreBlockIds || !ignoreBlockIds.has(cur.blockId))) return false;
-        }
-        // Teacher & Room conflict checks across schedule
-        for (const [sk, sv] of Object.entries(sc)) {
-          if (!sv || (ignoreBlockIds && ignoreBlockIds.has(sv.blockId))) continue;
-          const [, sds, sps] = sk.split('|');
-          if (Number(sds) !== d) continue;
-          const sp = Number(sps);
-          if (sp < pStart || sp >= pStart + blk.len) continue;
-          if (blk.teacherId && sv.teacherId === blk.teacherId) return false;
-          if (room) {
-            const sj = getSubj(sv.subjectId);
-            if (sj && String(sj.room || '').trim() === room) return false;
+    // Build O(1) grid on bestSched for multi-level repair + compaction
+    const rg = createGrid(bestSched);
+    const repairBudgetMs = effort === 'fast' ? 1800 : effort === 'deep' ? 5000 : 3200;
+    const repairStartMs = Date.now();
+
+    const tryPlaceLevel01 = (blk) => {
+      // Level 0: direct free slot
+      const direct = rg.findBestFreeSpot(blk, -1, -1, true);
+      if (direct) { rg.placeRaw(blk, direct.d, direct.p, false); return true; }
+
+      // Level 1: bump 1..3 movable conflicting blocks directly to free slots
+      const [pMin, pMax] = cRangeMap[blk.classId];
+      for (let d = 0; d < daysCount; d++) {
+        for (let p = pMin; p <= pMax - blk.len + 1; p++) {
+          const blockers = rg.collectBlockers(blk, d, p);
+          if (!blockers || blockers.length === 0 || blockers.length > 3) continue;
+          const saved = blockers.map(b => rg.removeRaw(b.blockId));
+          rg.placeRaw(blk, d, p, false);
+          const placedSubs = [];
+          let okAll = true;
+          for (const sb of saved) {
+            const sp = rg.findBestFreeSpot(sb, d, p, false);
+            if (!sp) { okAll = false; break; }
+            rg.placeRaw(sb, sp.d, sp.p, false);
+            placedSubs.push(sb.blockId);
           }
+          if (okAll) return true;
+          rg.removeRaw(blk.blockId);
+          placedSubs.forEach(bid => rg.removeRaw(bid));
+          saved.forEach(sb => rg.placeRaw(sb, sb.d, sb.p, false));
         }
-        return true;
-      };
+      }
+      return false;
+    };
 
-      const findFreeSpotFor = (sc, blk, skipD, skipP) => {
-        const cls = getCls(blk.classId); if (!cls) return null;
-        const [pMin, pMax] = shiftRange(cls);
-        for (let d = 0; d < daysCount; d++) {
-          for (let p = pMin; p <= pMax - blk.len + 1; p++) {
-            if (d === skipD && p === skipP) continue;
-            if (canPlaceOn(sc, blk, d, p, null)) return { d, p };
+    const tryPlaceLevel2Chain = (blk) => {
+      // Level 2: 2-step ejection chain (blk -> ejects b1 -> b1 ejects b2 -> b2 to free slot!)
+      // Crucially resolves classes with 2 isolated 1-hour holes on different days!
+      const [pMin, pMax] = cRangeMap[blk.classId];
+      let tried = 0;
+      const maxTries = 1200;
+      for (let d = 0; d < daysCount && tried < maxTries; d++) {
+        for (let p = pMin; p <= pMax - blk.len + 1 && tried < maxTries; p++) {
+          const blockers = rg.collectBlockers(blk, d, p);
+          if (!blockers || blockers.length !== 1) continue;
+          const b1 = blockers[0];
+          const [b1Min, b1Max] = cRangeMap[b1.classId];
+          rg.removeRaw(b1.blockId);
+          rg.placeRaw(blk, d, p, false);
+
+          // Try placing b1 by bumping ONE movable b2 into a free slot
+          let solved = false;
+          for (let d1 = 0; d1 < daysCount && !solved && tried < maxTries; d1++) {
+            for (let p1 = b1Min; p1 <= b1Max - b1.len + 1 && !solved && tried < maxTries; p1++) {
+              if (d1 === d && p1 === p) continue;
+              const b2List = rg.collectBlockers(b1, d1, p1);
+              if (!b2List || b2List.length === 0 || b2List.length > 2) continue;
+              if (b2List.some(bx => bx.blockId === blk.blockId)) continue;
+              tried++;
+              const saved2 = b2List.map(bx => rg.removeRaw(bx.blockId));
+              rg.placeRaw(b1, d1, p1, false);
+              const placed2 = [];
+              let ok2 = true;
+              for (const bx of saved2) {
+                const sp2 = rg.findBestFreeSpot(bx, d1, p1, false);
+                if (!sp2) { ok2 = false; break; }
+                rg.placeRaw(bx, sp2.d, sp2.p, false);
+                placed2.push(bx.blockId);
+              }
+              if (ok2) {
+                solved = true;
+              } else {
+                rg.removeRaw(b1.blockId);
+                placed2.forEach(bid => rg.removeRaw(bid));
+                saved2.forEach(bx => rg.placeRaw(bx, bx.d, bx.p, false));
+              }
+            }
           }
+          if (solved) return true;
+          rg.removeRaw(blk.blockId);
+          rg.placeRaw(b1, b1.d, b1.p, false);
         }
-        return null;
-      };
+      }
+      return false;
+    };
 
-      const isMovableBid = (sc, bid) => {
-        if (!bid) return false;
-        const cells = Object.values(sc).filter(v => v && v.blockId === bid);
-        if (!cells.length) return false;
-        return cells.every(v => (!onlyTid || v.teacherId === onlyTid) && !v.pinned && !lockedClasses.has(v.classId) && !lockedTeachers.has(v.teacherId));
-      };
-
-      const removeBid = (sc, bid) => {
-        const removed = [];
-        Object.keys(sc).forEach(k => {
-          if (sc[k] && sc[k].blockId === bid) {
-            removed.push({ k, v: sc[k] });
-            delete sc[k];
-          }
-        });
-        return removed;
-      };
-
-      const placeBlock = (sc, blk, d, pStart) => {
-        for (let k = 0; k < blk.len; k++) {
-          sc[`${blk.classId}|${d}|${pStart + k}`] = {
-            blockId: blk.blockId,
-            asgId: blk.asgId,
-            classId: blk.classId,
-            subjectId: blk.subjectId,
-            teacherId: blk.teacherId,
-            len: blk.len
-          };
-        }
-      };
-
-      const stillUnplaced = [];
+    if (bestUnplaced.length > 0) {
+      let rem = [];
       for (const blk of bestUnplaced) {
-        const cls = getCls(blk.classId);
-        if (!cls) { stillUnplaced.push(blk); continue; }
-        // First try direct free spot (relaxed soft limits)
-        const direct = findFreeSpotFor(bestSched, blk, -1, -1);
-        if (direct) { placeBlock(bestSched, blk, direct.d, direct.p); continue; }
+        if (!classMap[blk.classId]) { rem.push(blk); continue; }
+        if (!tryPlaceLevel01(blk)) rem.push(blk);
+      }
+      if (rem.length > 0 && Date.now() - repairStartMs < repairBudgetMs) {
+        const rem2 = [];
+        for (const blk of rem) {
+          if (Date.now() - repairStartMs > repairBudgetMs || !tryPlaceLevel2Chain(blk)) rem2.push(blk);
+        }
+        rem = rem2;
+      }
 
-        // Otherwise try bumping 1 movable conflicting block to another free slot
-        const [pMin, pMax] = shiftRange(cls);
-        let placed = false;
-        for (let d = 0; d < daysCount && !placed; d++) {
-          for (let p = pMin; p <= pMax - blk.len + 1 && !placed; p++) {
-            // Check hard non-occupancy blocks first
-            const tch = getTch(blk.teacherId);
-            const tRules = tch ? ensureTeacherRules(tch) : defaultTeacherRules();
-            let hardOk = true;
-            const blockers = new Set();
-            for (let k = 0; k < blk.len; k++) {
-              const pk = p + k, sk = `${d}_${pk}`;
-              if (commonBlk.has(sk) || classBlk[blk.classId]?.has(sk) || tchBlk[blk.teacherId]?.has(sk)) { hardOk = false; break; }
-              if ((tRules.noFirst && pk === 0) || (tRules.noLast && pk === pMax)) { hardOk = false; break; }
-              const cur = bestSched[`${blk.classId}|${d}|${pk}`];
-              if (cur) blockers.add(cur.blockId);
+      // Level 3: Ruin-and-Recreate targeted around each remaining unplaced block
+      if (rem.length > 0 && Date.now() - repairStartMs < repairBudgetMs) {
+        const stillRem = [];
+        for (const u of rem) {
+          if (Date.now() - repairStartMs > repairBudgetMs) { stillRem.push(u); continue; }
+          let placed = false;
+          // Gather candidate movable blocks in u's class or taught by u's teacher
+          const pool = [];
+          rg.bMap.forEach(m => {
+            if (!m.fixed && (m.classId === u.classId || (u.teacherId && m.teacherId === u.teacherId))) pool.push(m);
+          });
+          for (let attempt = 0; attempt < 18 && !placed && Date.now() - repairStartMs < repairBudgetMs; attempt++) {
+            if (pool.length === 0) break;
+            const kRem = Math.min(pool.length, 2 + (attempt % 3));
+            const picked = [];
+            const used = new Set();
+            // Favor blocks in u's class on early attempts
+            const clsPool = pool.filter(x => x.classId === u.classId);
+            const srcPool = (attempt % 2 === 0 && clsPool.length >= 2) ? clsPool : pool;
+            for (let j = 0; j < kRem * 3 && picked.length < kRem; j++) {
+              const cand = srcPool[Math.floor(Math.random() * srcPool.length)];
+              if (!used.has(cand.blockId) && rg.bMap.has(cand.blockId)) { used.add(cand.blockId); picked.push(cand); }
             }
-            if (!hardOk) continue;
-            // Also find teacher conflicts
-            const room = (gRules.roomCapacityCheck && getSubj(blk.subjectId)?.room) ? String(getSubj(blk.subjectId).room).trim() : '';
-            for (const [sk, sv] of Object.entries(bestSched)) {
-              if (!sv) continue;
-              const [, sds, sps] = sk.split('|');
-              if (Number(sds) !== d) continue;
-              const sp = Number(sps);
-              if (sp < p || sp >= p + blk.len) continue;
-              if (blk.teacherId && sv.teacherId === blk.teacherId) blockers.add(sv.blockId);
-              if (room && String(getSubj(sv.subjectId)?.room || '').trim() === room) blockers.add(sv.blockId);
-            }
-            if (blockers.size === 0 || blockers.size > 2) continue;
-            const bIds = [...blockers];
-            if (!bIds.every(bid => isMovableBid(bestSched, bid))) continue;
-
-            // Attempt bump & reinsert
-            const saved = bIds.map(bid => ({ bid, cells: removeBid(bestSched, bid) }));
-            placeBlock(bestSched, blk, d, p);
-            const reinsertedBids = [];
+            if (!picked.length) continue;
+            const saved = picked.map(m => rg.removeRaw(m.blockId)).filter(Boolean);
+            const queue = [u, ...saved.sort((a, b) => b.len - a.len)];
+            const placedHere = [];
             let allOk = true;
-            for (const svItem of saved) {
-              const first = svItem.cells[0];
-              const subBlk = {
-                blockId: svItem.bid,
-                asgId: first.v.asgId,
-                classId: first.v.classId,
-                subjectId: first.v.subjectId,
-                teacherId: first.v.teacherId,
-                len: svItem.cells.length
-              };
-              const spot = findFreeSpotFor(bestSched, subBlk, d, p);
-              if (!spot) { allOk = false; break; }
-              placeBlock(bestSched, subBlk, spot.d, spot.p);
-              reinsertedBids.push(subBlk.blockId);
+            for (const q of queue) {
+              const sp = rg.findBestFreeSpot(q, -1, -1, false);
+              if (sp) { rg.placeRaw(q, sp.d, sp.p, false); placedHere.push(q.blockId); }
+              else { allOk = false; break; }
             }
             if (allOk) {
               placed = true;
             } else {
-              // Rollback cleanly
-              removeBid(bestSched, blk.blockId);
-              reinsertedBids.forEach(bid => removeBid(bestSched, bid));
-              saved.forEach(svItem => svItem.cells.forEach(({ k, v }) => { bestSched[k] = v; }));
+              // Full safe rollback using snapshot of all touched blocks
+              // Remove u and restore only original saved positions cleanly
+              placedHere.forEach(bid => { if (rg.bMap.has(bid)) rg.removeRaw(bid); });
+              // Restore any side-effect bumped blocks wasn't tracked if Level01 ran;
+              // so ONLY use findBestFreeSpot inside ruin-recreate for guaranteed lossless rollback!
+              saved.forEach(sb => { if (!rg.bMap.has(sb.blockId)) rg.placeRaw(sb, sb.d, sb.p, false); });
             }
           }
+          if (!placed) stillRem.push(u);
         }
-        if (!placed) stillUnplaced.push(blk);
+        rem = stillRem;
       }
-      bestUnplaced = stillUnplaced;
-    }
 
-    // Post-placement compaction: move non-pinned blocks to close remaining teacher windows safely
-    if (bestSched) {
-      const calcTotalTGaps = (sc) => {
-        let tot = 0;
-        const m = {};
-        Object.entries(sc).forEach(([k, v]) => {
-          if (!v || !v.teacherId) return;
-          const [, kd, kp] = k.split('|');
-          const tk = `${v.teacherId}|${kd}`;
-          if (!m[tk]) m[tk] = [];
-          m[tk].push(Number(kp));
-        });
-        Object.values(m).forEach(arr => { tot += countWindows(arr); });
-        return tot;
-      };
-      const isBlockMovable = (blockId, sc) => {
-        if (!blockId) return false;
-        const cells = Object.entries(sc).filter(([, v]) => v && v.blockId === blockId);
-        if (!cells.length) return false;
-        return cells.every(([, v]) => (!onlyTid || v.teacherId === onlyTid) && !v.pinned && !lockedClasses.has(v.classId) && !lockedTeachers.has(v.teacherId));
-      };
-
-      for (let pass = 0; pass < 3; pass++) {
-        let improved = false;
-        const seenBlocks = new Set();
-        const blockList = [];
-        Object.entries(bestSched).forEach(([k, v]) => {
-          if (!v || !v.blockId || seenBlocks.has(v.blockId)) return;
-          if (!isBlockMovable(v.blockId, bestSched)) return;
-          seenBlocks.add(v.blockId);
-          const cells = Object.entries(bestSched).filter(([, x]) => x && x.blockId === v.blockId)
-            .map(([ck, cv]) => ({ ck, d: Number(ck.split('|')[1]), p: Number(ck.split('|')[2]), v: cv }))
-            .sort((a, b) => a.p - b.p);
-          blockList.push({ blockId: v.blockId, cells, v, len: cells.length });
-        });
-
-        for (const blk of blockList) {
-          const curDay = blk.cells[0].d;
-          const curPs = blk.cells.map(c => c.p);
-          const tId = blk.v.teacherId, cId = blk.v.classId, sId = blk.v.subjectId;
-          const cls = getCls(cId), tch = getTch(tId), subj = getSubj(sId);
-          if (!cls || !tch) continue;
-          const tRules = ensureTeacherRules(tch);
-          const [pMin, pMax] = shiftRange(cls);
-          const room = (gRules.roomCapacityCheck && subj && subj.room) ? String(subj.room).trim() : '';
-
-          // Only try moving blocks whose teacher actually has a window on curDay (or overall)
-          const tCurDayPs = [];
-          Object.entries(bestSched).forEach(([k, x]) => {
-            if (x && x.teacherId === tId && Number(k.split('|')[1]) === curDay) tCurDayPs.push(Number(k.split('|')[2]));
-          });
-          if (countWindows(tCurDayPs) === 0) continue;
-
-          // Temporarily remove block
-          blk.cells.forEach(c => delete bestSched[c.ck]);
-          let bestMove = null;
-          let bestDelta = 0;
-
-          // Snapshot teacher/class day periods after removal
-          const baseTWin = calcTotalTGaps(bestSched);
-          const tDaySet = {}, cDaySet = {};
-          Object.entries(bestSched).forEach(([k, x]) => {
-            if (!x) return;
-            const [xc, xd, xp] = k.split('|');
-            const dNum = Number(xd), pNum = Number(xp);
-            if (x.teacherId === tId) { if (!tDaySet[dNum]) tDaySet[dNum] = []; tDaySet[dNum].push(pNum); }
-            if (xc === cId) { if (!cDaySet[dNum]) cDaySet[dNum] = []; cDaySet[dNum].push(pNum); }
-          });
-
-          const curTWinFull = (() => {
-            const arr = [...(tDaySet[curDay] || []), ...curPs];
-            return baseTWin + (countWindows(arr) - countWindows(tDaySet[curDay] || []));
-          })();
-          const curCWin = countWindows([...(cDaySet[curDay] || []), ...curPs]);
-
+      // Level 3a: Class 2-hole consolidation (when a class has >=2 isolated single-hour slots on different days,
+      // try sliding a movable len=1 block adjacent to one hole into another hole, or shifting a len=2 block onto two len=1 blocks)
+      if (rem.length > 0 && Date.now() - repairStartMs < repairBudgetMs) {
+        const tryHoleMerge = (u) => {
+          if (u.len !== 2) return false;
+          const [pMin, pMax] = cRangeMap[u.classId];
+          const cg = rg.cGrid[u.classId];
+          if (!cg) return false;
+          const holes = [];
           for (let d = 0; d < daysCount; d++) {
-            const tdArr = tDaySet[d] || [];
-            if (Number(tch.maxDaily || 0) > 0 && tdArr.length + blk.len > Number(tch.maxDaily)) continue;
-            const cdArr = cDaySet[d] || [];
-            const cMaxD = Number(ensureClassRules(cls).maxDaily || 0);
-            if (cMaxD > 0 && cdArr.length + blk.len > cMaxD) continue;
-            if (d !== curDay && tdArr.length === 0) {
-              const usedDays = Object.keys(tDaySet).filter(k => tDaySet[k].length > 0).length;
-              const effMinFD = Number(tRules.minFreeDays) >= 0 ? Number(tRules.minFreeDays) : Number(gRules.minFreeDays || 0);
-              const effMaxD = Math.min(Number(tRules.maxDays || daysCount), effMinFD > 0 ? Math.max(1, daysCount - effMinFD) : daysCount);
-              if (effMaxD > 0 && usedDays >= effMaxD) continue;
-            }
-            if ((tRules.prefFreeDays || []).includes(d) && d !== curDay) continue;
-            for (let pp = pMin; pp <= pMax - blk.len + 1; pp++) {
-              if (d === curDay && pp === curPs[0]) continue;
-              let ok = true;
-              for (let i = 0; i < blk.len; i++) {
-                const cp = pp + i, dk = `${d}_${cp}`;
-                if (bestSched[`${cId}|${d}|${cp}`]) { ok = false; break; }
-                if (classBlk[cId]?.has(dk) || tchBlk[tId]?.has(dk) || commonBlk.has(dk)) { ok = false; break; }
-                if (tRules.noFirst && cp === pMin) { ok = false; break; }
-                if (tRules.noLast && cp === pMax) { ok = false; break; }
-                // Teacher busy & room busy check
-                for (const [xk, xv] of Object.entries(bestSched)) {
-                  if (!xv) continue;
-                  const [, xds, xps] = xk.split('|');
-                  if (Number(xds) === d && Number(xps) === cp) {
-                    if (xv.teacherId === tId) { ok = false; break; }
-                    if (room && String(getSubj(xv.subjectId)?.room || '').trim() === room) { ok = false; break; }
+            for (let p = pMin; p <= pMax; p++) if (!cg[d] || !cg[d][p]) holes.push({ d, p });
+          }
+          if (holes.length < 2) return false;
+          // Try every hole h1: find an adjacent movable block b1 (len=1) or pair (p-1, p+1)
+          for (let hi = 0; hi < holes.length; hi++) {
+            const h1 = holes[hi];
+            for (const dir of [-1, 1]) {
+              const adjP = h1.p + dir;
+              if (adjP < pMin || adjP > pMax) continue;
+              const b1 = cg[h1.d]?.[adjP];
+              if (!b1 || b1.fixed || b1.len !== 1) continue;
+              // Move b1 to another hole h2 (or swap with another len=1 block b2 whose teacher is free at h2)
+              const startP = Math.min(h1.p, adjP);
+              for (let hj = 0; hj < holes.length; hj++) {
+                if (hj === hi) continue;
+                const h2 = holes[hj];
+                const savedB1 = rg.removeRaw(b1.blockId);
+                if (rg.canHard(savedB1, h2.d, h2.p, null)) {
+                  rg.placeRaw(savedB1, h2.d, h2.p, false);
+                  if (rg.canHard(u, h1.d, startP, null)) {
+                    rg.placeRaw(u, h1.d, startP, false);
+                    return true;
                   }
+                  rg.removeRaw(savedB1.blockId);
                 }
-                if (!ok) break;
-              }
-              if (!ok) continue;
-
-              const newTd = [...tdArr, ...Array.from({length:blk.len}, (_, i) => pp + i)].sort((a,b)=>a-b);
-              if (Number(tch.maxConsec || 0) > 0 && maxConsecRun(newTd) > Number(tch.maxConsec)) continue;
-              const newTWinFull = baseTWin + (countWindows(newTd) - countWindows(tdArr));
-              const newCWin = countWindows([...(cDaySet[d] || []), ...Array.from({length:blk.len}, (_, i) => pp + i)]);
-              const tImp = curTWinFull - newTWinFull;
-              const cReg = Math.max(0, newCWin - curCWin);
-              if (tImp > 0 && cReg <= 0 && tImp > bestDelta) {
-                bestDelta = tImp;
-                bestMove = { d, p: pp };
+                rg.placeRaw(savedB1, savedB1.d, savedB1.p, false);
               }
             }
           }
-
-          if (bestMove) {
-            for (let i = 0; i < blk.len; i++) {
-              const np = bestMove.p + i;
-              bestSched[`${cId}|${bestMove.d}|${np}`] = Object.assign({}, blk.v, { partIdx: i });
-            }
-            improved = true;
-          } else {
-            blk.cells.forEach(c => { bestSched[c.ck] = c.v; });
-          }
+          return false;
+        };
+        const remHole = [];
+        for (const u of rem) {
+          if (Date.now() - repairStartMs < repairBudgetMs && tryHoleMerge(u)) continue;
+          remHole.push(u);
         }
-        if (!improved) break;
+        rem = remHole;
       }
+
+      // Level 3b: Second sweep of Level 0/1/2 after graph shifts + final sync
+      if (rem.length > 0 && Date.now() - repairStartMs < repairBudgetMs) {
+        const remFinal = [];
+        for (const blk of rem) {
+          if (Date.now() - repairStartMs < repairBudgetMs && (tryPlaceLevel01(blk) || tryPlaceLevel2Chain(blk))) continue;
+          remFinal.push(blk);
+        }
+        rem = remFinal;
+      }
+      bestUnplaced = rem;
+      bestSched = rg.sched;
     }
 
-    // Final stats
-    let finalGaps = 0, finalClassGaps = 0;
-    state.teachers.forEach(t => {
-      for (let d = 0; d < daysCount; d++) {
-        const ps = [];
-        Object.entries(bestSched).forEach(([k, v]) => {
-          if (v.teacherId === t.id) {
-            const [, kd, kp] = k.split('|');
-            if (Number(kd) === d) ps.push(Number(kp));
-          }
-        });
-        finalGaps += countWindows(ps);
-      }
-    });
-    state.classes.forEach(c => {
-      for (let d = 0; d < daysCount; d++) {
-        const ps = [];
-        Object.entries(bestSched).forEach(([k, v]) => {
-          if (v.classId === c.id) {
-            const [, kd, kp] = k.split('|');
-            if (Number(kd) === d) ps.push(Number(kp));
-          }
-        });
-        finalClassGaps += countWindows(ps);
-      }
-    });
+    // Fast O(1) Post-placement compaction: move non-pinned blocks to close teacher windows safely
+    const maxCompactPasses = 6;
+    const compactStartMs = Date.now();
+    for (let pass = 0; pass < maxCompactPasses; pass++) {
+      if (Date.now() - compactStartMs > 1600) break;
+      let improved = false;
+      const blockList = [...rg.bMap.values()].filter(m => !m.fixed);
 
+      for (const meta of blockList) {
+        if (Date.now() - compactStartMs > 1600) break;
+        if (!rg.bMap.has(meta.blockId)) continue;
+        const tId = meta.teacherId, cId = meta.classId;
+        if (!tId || !classMap[cId] || !tchMap[tId]) continue;
+        const curDay = meta.d, curP = meta.p;
+        if (rg.tDayGaps(tId, curDay) === 0) continue;
+
+        const tRules = tRulesMap[tId] || defaultTeacherRules();
+        const tch = tchMap[tId];
+        const cls = classMap[cId];
+        const [pMin, pMax] = cRangeMap[cId];
+
+        const curTDayG = rg.tDayGaps(tId, curDay);
+        const curCDayG = rg.cDayGaps(cId, curDay);
+
+        rg.removeRaw(meta.blockId);
+        const curTDayAfterRem = rg.tDayGaps(tId, curDay);
+        const curCDayAfterRem = rg.cDayGaps(cId, curDay);
+
+        let bestMove = null, bestDelta = 0;
+        for (let d = 0; d < daysCount; d++) {
+          const tdArr = rg.dayPeriods(rg.tGrid[tId]?.[d]);
+          if (Number(tch.maxDaily || 0) > 0 && tdArr.length + meta.len > Number(tch.maxDaily)) continue;
+          const cdArr = rg.dayPeriods(rg.cGrid[cId]?.[d]);
+          const cMaxD = Number(cRulesMap[cId]?.maxDaily || 0);
+          if (cMaxD > 0 && cdArr.length + meta.len > cMaxD) continue;
+          if (d !== curDay && tdArr.length === 0) {
+            let usedDays = 0;
+            for (let di = 0; di < daysCount; di++) if (rg.dayPeriods(rg.tGrid[tId]?.[di]).length > 0) usedDays++;
+            const effMinFD = Number(tRules.minFreeDays) >= 0 ? Number(tRules.minFreeDays) : Number(gRules.minFreeDays || 0);
+            const effMaxD = Math.min(Number(tRules.maxDays || daysCount), effMinFD > 0 ? Math.max(1, daysCount - effMinFD) : daysCount);
+            if (effMaxD > 0 && usedDays >= effMaxD) continue;
+          }
+          if ((tRules.prefFreeDays || []).includes(d) && d !== curDay) continue;
+
+          const baseTD = d === curDay ? curTDayAfterRem : rg.tDayGaps(tId, d);
+          const baseCD = d === curDay ? curCDayAfterRem : rg.cDayGaps(cId, d);
+          for (let pp = pMin; pp <= pMax - meta.len + 1; pp++) {
+            if (d === curDay && pp === curP) continue;
+            if (!rg.canHard(meta, d, pp, null)) continue;
+
+            const newTd = tdArr.slice();
+            for (let i = 0; i < meta.len; i++) newTd.push(pp + i);
+            newTd.sort((a, b) => a - b);
+            if (Number(tch.maxConsec || 0) > 0 && maxConsecRun(newTd) > Number(tch.maxConsec)) continue;
+            const newTD = countWindows(newTd);
+
+            const tImp = (d === curDay)
+              ? (curTDayG - newTD)
+              : ((curTDayG - curTDayAfterRem) + (baseTD - newTD));
+            if (tImp <= bestDelta) continue;
+
+            const newCd = cdArr.slice();
+            for (let i = 0; i < meta.len; i++) newCd.push(pp + i);
+            const newCD = countWindows(newCd);
+            const cImp = (d === curDay)
+              ? (curCDayG - newCD)
+              : ((curCDayG - curCDayAfterRem) + (baseCD - newCD));
+            if (cImp >= 0) {
+              bestDelta = tImp;
+              bestMove = { d, p: pp };
+            }
+          }
+        }
+
+        if (bestMove) {
+          rg.placeRaw(meta, bestMove.d, bestMove.p, false);
+          improved = true;
+        } else {
+          rg.placeRaw(meta, curDay, curP, false);
+        }
+      }
+      if (!improved) break;
+    }
+
+    bestSched = rg.sched;
+
+    // Final stats (O(1) via rg)
+    const finalGaps = rg.totalTeacherGaps();
+    const finalClassGaps = rg.totalClassGaps();
     const totalBlocks = blocks.length + keptAsgParts.size;
     const placedBlocks = totalBlocks - bestUnplaced.length;
     const pct = totalBlocks > 0 ? Math.round((placedBlocks / totalBlocks) * 100) : 0;
@@ -6431,14 +6648,20 @@
     } else {
       body.innerHTML = r ? `
         <div class="card">
-          <h2>📊 Dağıtım Raporu</h2>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">📊 Dağıtım Raporu</h2>
+            <button type="button" class="btn btn-sm" id="btnCopyDiagReport">📋 Raporu Kopyala</button>
+          </div>
           <div class="kpis" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px;">
             <div class="kpi"><b>%${r.pct}</b><span>Yerleşim</span></div>
             <div class="kpi"><b>${r.gaps}</b><span>Pencere</span></div>
             <div class="kpi"><b>${r.unplacedCount}</b><span>Eksik Blok</span></div>
           </div>
           ${r.unplaced.length ? `
-            <h2 style="margin-top:8px;color:#f87171;">⚠️ Yerleşemeyen Bloklar (${r.unplaced.length})</h2>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;margin-bottom:6px;flex-wrap:wrap;">
+              <h2 style="margin:0;color:#f87171;">⚠️ Yerleşemeyen Bloklar (${r.unplaced.length})</h2>
+              <button type="button" class="btn btn-sm btn-warn" id="btnCopyUnplacedReport">📋 Sebepleri Kopyala</button>
+            </div>
             <div class="list">
               ${r.unplaced.map(u => `
                 <div class="item" style="padding:10px;border-color:rgba(239,68,68,.45);">
@@ -6477,6 +6700,85 @@
       body.querySelectorAll('[data-diag-rt]').forEach(b => b.onclick = () => { state.ui.ruleMode = 'teacher'; state.ui.ruleTeacherId = b.dataset.diagRt; switchTab('kurallar'); });
       body.querySelectorAll('[data-diag-rc]').forEach(b => b.onclick = () => { state.ui.ruleMode = 'class'; state.ui.ruleClassId = b.dataset.diagRc; switchTab('kurallar'); });
       body.querySelectorAll('[data-diag-ac]').forEach(b => b.onclick = () => { state.ui.asgMode = 'class'; state.ui.asgClassId = b.dataset.diagAc; switchTab('atama'); });
+      const copyDiagText = async (onlyUnplaced) => {
+        if (!r) return;
+        const gR = ensureSchoolRules();
+        const days = activeDays();
+        const sch = state.school || {};
+        const lines = [];
+        lines.push(`PROGRAM MATİK — DAĞITIM RAPORU (v2.53)`);
+        lines.push(`Okul: ${sch.name || 'Okul'} | Mod: ${sch.mode === 'dual' ? `İkili (${sch.sabahPeriods||6}+${sch.oglenPeriods||6})` : `Tekli (${sch.dailyPeriods||7})`} | Gün: ${days.length}`);
+        lines.push(`Özet: ${state.classes.length} sınıf, ${state.teachers.length} öğrt., ${state.assignments.reduce((a,b)=>a+(Number(b.hours)||0),0)} sa`);
+        lines.push(`Sonuç: %${r.pct} (${r.placedBlocks}/${r.totalBlocks} blok), Eksik: ${r.unplacedCount}, Öğrt. Pencere: ${r.gaps}, Sınıf Boşluk: ${r.classGaps ?? 0}`);
+        lines.push(`Kurallar: derslikKontrol=${gR.roomCapacityCheck?'AÇIK':'kapalı'}, sinifBosluksuz=${gR.classNoGaps?'AÇIK':'kapalı'}, ayniGunKacin=${sch.avoidSameDay?'AÇIK':'kapalı'}, gunlukAyniDersMax=${gR.maxDailySameSubj||0}, minBosGun=${gR.minFreeDays||0}, ortakKapali=${(gR.commonBlocked||[]).length}`);
+        if (r.unplaced && r.unplaced.length) {
+          lines.push('');
+          lines.push(`YERLEŞEMEYEN BLOKLAR (${r.unplaced.length}):`);
+          const tLoadMap = {};
+          state.assignments.forEach(a => { if (a.teacherId) tLoadMap[a.teacherId] = (tLoadMap[a.teacherId] || 0) + (Number(a.hours)||0); });
+          r.unplaced.forEach((u, idx) => {
+            const cls = getCls(u.classId);
+            const tch = getTch(u.teacherId);
+            const shiftLbl = cls && sch.mode === 'dual' ? ` (${cls.shift === 'oglen' ? 'Öğl' : 'Sab'})` : '';
+            const tRules = tch ? ensureTeacherRules(tch) : null;
+            const tFlags = [];
+            if (tch && tch.maxDaily) tFlags.push(`günMax:${tch.maxDaily}`);
+            if (tch && tch.maxConsec) tFlags.push(`ardMax:${tch.maxConsec}`);
+            if (tRules && tRules.noFirst) tFlags.push('ilkBoş');
+            if (tRules && tRules.noLast) tFlags.push('sonBoş');
+            if (tRules && (tRules.prefFreeDays||[]).length) tFlags.push(`tercihBoş:${tRules.prefFreeDays.join(',')}`);
+            if (tch && (tch.blocked||[]).length) tFlags.push(`kapalı:${tch.blocked.length}`);
+            const tInfo = tch ? `${u.tch} [${tLoadMap[tch.id]||0}/${tch.maxHours||30}sa${tFlags.length ? ', '+tFlags.join('/') : ''}]` : (u.tch || '—');
+            // Find exact empty slots of u.classId
+            let emptyStr = '';
+            if (cls) {
+              const [pMin, pMax] = shiftRange(cls);
+              const em = [];
+              for (let d = 0; d < days.length; d++) {
+                for (let p = pMin; p <= pMax; p++) {
+                  if (!(state.schedule && state.schedule[`${cls.id}|${d}|${p}`])) {
+                    const dn = typeof days[d] === 'string' ? days[d].slice(0, 3) : ((days[d] && days[d].short) ? days[d].short : `G${d+1}`);
+                    em.push(`${dn} ${p+1}.s`);
+                  }
+                }
+              }
+              if (em.length) emptyStr = ` | SınıfBoş: ${em.slice(0, 10).join(', ')}${em.length > 10 ? '...' : ''}`;
+            }
+            lines.push(`${idx+1}. ${u.cls}${shiftLbl} · ${u.subj} (${u.len}sa) · ${tInfo}`);
+            lines.push(`   Boş: Sınıf ${u.cFree??'?'} / Öğrt ${u.tFree??'?'} / Ortak ${u.commonSingle??'?'}${emptyStr}`);
+            if (u.reasons && u.reasons.length) lines.push(`   Sebep: ${u.reasons.join(' ; ')}`);
+            if (!onlyUnplaced && u.tips && u.tips.length) lines.push(`   Öneri: ${u.tips.join(' ; ')}`);
+          });
+        } else {
+          lines.push('Tüm bloklar çakışmasız yerleştirildi!');
+        }
+        const out = lines.join('\n');
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(out);
+            ok = true;
+          }
+        } catch {}
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = out;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ok = document.execCommand('copy');
+            ta.remove();
+          } catch {}
+        }
+        toast(ok ? 'Rapor panoya kopyalandı ✓ Buraya yapıştırıp gönderebilirsin' : 'Kopyalama başarısız oldu');
+      };
+      const btnCR = $('btnCopyDiagReport');
+      if (btnCR) btnCR.onclick = () => copyDiagText(false);
+      const btnCU = $('btnCopyUnplacedReport');
+      if (btnCU) btnCU.onclick = () => copyDiagText(true);
     }
   }
 

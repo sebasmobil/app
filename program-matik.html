@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.42</title>
+<title>Program Matik v2.45</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -354,6 +354,17 @@
   .cell-move-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
   .seg.c4 { grid-template-columns: repeat(4, 1fr); }
   .seg.c4 button { font-size: 0.68rem; padding: 7px 2px; }
+  .seg.c5 { grid-template-columns: repeat(5, 1fr); }
+  .seg.c5 button { font-size: 0.61rem; padding: 7px 1px; }
+  .csf-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 10px; }
+  .csf-tbl { border-collapse: collapse; width: max-content; min-width: 100%; font-size: 0.62rem; }
+  .csf-tbl th, .csf-tbl td { border: 1px solid var(--line); padding: 2px 3px; text-align: center; white-space: nowrap; }
+  .csf-tbl thead th { background: var(--card2); font-weight: 800; position: sticky; top: 0; z-index: 2; }
+  .csf-tbl .csf-row-hd { position: sticky; left: 0; z-index: 1; background: var(--card); font-weight: 800; text-align: left; padding: 2px 6px; }
+  .csf-tbl thead .csf-row-hd { z-index: 3; background: var(--card2); }
+  .csf-day-sep { border-left: 2px solid var(--accent) !important; }
+  .csf-code { font-weight: 900; line-height: 1.05; display: block; }
+  .csf-sub { font-size: 0.54rem; opacity: 0.82; line-height: 1.05; display: block; }
   .sat-bar { width: 100%; height: 7px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--line); overflow: hidden; margin-top: 5px; }
   .sat-bar i { display: block; height: 100%; border-radius: 999px; transition: width .2s; }
   .sat-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
@@ -477,7 +488,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.42 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.45 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -718,6 +729,33 @@
   const uid = p => p + '_' + Math.random().toString(36).slice(2, 9);
   const trCmp = (a, b) => String(a || '').localeCompare(String(b || ''), 'tr-TR', { numeric: true, sensitivity: 'base' });
   function teacherBranchName(t) { return (t && t.branchId && getSubj(t.branchId)?.name) || (t && t.branchName) || 'Branş yok'; }
+  function autoShortCode(name, maxLen = 4) {
+    const clean = String(name || '')
+      .replace(/\([^)]*\)/g, '')
+      .replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9\s]/g, ' ')
+      .trim()
+      .toLocaleUpperCase('tr-TR');
+    if (!clean) return '—';
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length === 1) return parts[0].slice(0, maxLen);
+    if (parts.length === 2) {
+      const rem = Math.max(2, maxLen - 1);
+      return (parts[0][0] + parts[1].slice(0, rem)).slice(0, maxLen);
+    }
+    const initials = parts.slice(0, -1).map(p => p[0]).join('');
+    const rem = Math.max(1, maxLen - initials.length);
+    return (initials + parts[parts.length - 1].slice(0, rem)).slice(0, maxLen);
+  }
+  function subjShort(s) {
+    if (!s) return '—';
+    const custom = (s.short || s.code || '').trim().toLocaleUpperCase('tr-TR').slice(0, 4);
+    return custom || autoShortCode(s.name, 4);
+  }
+  function tchShort(t) {
+    if (!t) return '—';
+    const custom = (t.short || '').trim().toLocaleUpperCase('tr-TR').slice(0, 4);
+    return custom || autoShortCode(t.name, 4);
+  }
   function teacherOptTxt(t, matchSubjId) {
     const star = (matchSubjId && t.branchId === matchSubjId) ? '⭐ ' : '';
     return `${star}${t.name} — ${teacherBranchName(t)} (${getTeacherHours(t.id)}/${t.maxHours||24} sa)`;
@@ -1118,7 +1156,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.42 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.45 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -1483,7 +1521,7 @@
     $('editModalBody').innerHTML = `
       <div class="fld"><label>Ders Adı *</label><input class="inp" id="msName" value="${esc(s.name)}" placeholder="Örn: Türkçe"></div>
       <div class="row2">
-        <div class="fld"><label>Kısa Kod</label><input class="inp" id="msShort" value="${esc(s.short)}" maxlength="5" placeholder="TÜR"></div>
+        <div class="fld"><label>Kısa Kod</label><input class="inp" id="msShort" value="${esc(s.short)}" maxlength="4" placeholder="TÜR"></div>
         <div class="fld"><label>Renk</label><input type="color" class="inp" id="msColor" value="${esc(s.color)}" style="height:38px;padding:3px;"></div>
       </div>
       <div class="row2">
@@ -2398,7 +2436,10 @@
 
     $('editModalTitle').textContent = isEdit ? 'Öğretmeni Düzenle' : 'Yeni Öğretmen Ekle';
     $('editModalBody').innerHTML = `
-      <div class="fld"><label>Ad Soyad *</label><input class="inp" id="mtName" value="${esc(t.name)}" placeholder="Örn: Mehmet Kaya"></div>
+      <div class="row2">
+        <div class="fld"><label>Ad Soyad *</label><input class="inp" id="mtName" value="${esc(t.name)}" placeholder="Örn: Mehmet Kaya"></div>
+        <div class="fld"><label>Kısa Kod (Çarşaf)</label><input class="inp" id="mtShort" value="${esc(t.short||'')}" maxlength="4" placeholder="${esc(t.name ? autoShortCode(t.name, 4) : 'MKAY')}" style="text-transform:uppercase;"></div>
+      </div>
       <div class="fld">
         <label>Ana Branş (Ders)</label>
         <select class="sel" id="mtBranch">
@@ -2436,6 +2477,7 @@
       const obj = isEdit
         ? Object.assign({}, t, {
             name,
+            short: ($('mtShort')?.value || '').trim().toLocaleUpperCase('tr-TR'),
             branchId: nextBranchId,
             branchName: nextBranchName,
             note: $('mtNote').value.trim(),
@@ -2446,6 +2488,7 @@
         : {
             id: uid('t'),
             name,
+            short: ($('mtShort')?.value || '').trim().toLocaleUpperCase('tr-TR'),
             branchId: nextBranchId,
             branchName: nextBranchName,
             maxHours: 24,
@@ -2979,6 +3022,7 @@
         state.teachers.push({
           id: uid('t'),
           name: it.name,
+          short: autoShortCode(it.name, 4),
           branchId: bid,
           branchName: rawB,
           maxHours: 24,
@@ -3044,7 +3088,7 @@
             <div class="item">
               <div class="item-hd">
                 <div class="item-title">
-                  <span>${t.locked ? '🔒 ' : ''}${esc(t.name)}</span>
+                  <span>${t.locked ? '🔒 ' : ''}${esc(t.name)}</span><span class="badge" style="font-size:0.62rem;padding:2px 5px;opacity:0.9;">${esc(tchShort(t))}</span>
                 </div>
                 <div style="display:flex;gap:5px;flex-shrink:0;">
                   <button type="button" class="btn btn-sm" data-lck-t="${t.id}" title="Kilitle">${t.locked ? '🔓' : '🔒'}</button>
@@ -5540,9 +5584,10 @@
         <div style="margin-bottom:8px;">
           <button type="button" class="btn btn-bad btn-sm btn-full" id="btnResetAllSched">🗑️ Tüm Programı Sıfırla (Sabit/Kilitli Dahil)</button>
         </div>
-        <div class="seg c4" style="margin-bottom:8px;">
+        <div class="seg c5" style="margin-bottom:8px;">
           <button type="button" data-pm="class" class="${pm==='class'?'active':''}">🚪 Sınıf</button>
           <button type="button" data-pm="teacher" class="${pm==='teacher'?'active':''}">👩‍🏫 Öğrt.</button>
+          <button type="button" data-pm="sheet" class="${pm==='sheet'?'active':''}">📋 Çarşaf</button>
           <button type="button" data-pm="sat" class="${pm==='sat'?'active':''}">😊 Memn.</button>
           <button type="button" data-pm="report" class="${pm==='report'?'active':''}">📊 Rapor</button>
         </div>
@@ -5874,6 +5919,79 @@
         toast(res.report.unplacedCount === 0
           ? `${t.name}: ${res.report.placedBlocks} blok tamamen yerleşti ✓`
           : `${t.name}: ${res.report.placedBlocks}/${res.report.totalBlocks} yerleşti (${res.report.unplacedCount} blok uygun yer bulamadı)`);
+      });
+    } else if (pm === 'sheet') {
+      const shScope = state.ui.sheetScope || 'class';
+      const days = activeDayNames();
+      const nPer = totalPeriods();
+      const hasSched = Object.keys(state.schedule || {}).length > 0;
+      const scopeToggle = `<div class="seg c2 no-print" style="margin-bottom:9px;">
+        <button type="button" data-shs="class" class="${shScope==='class'?'active':''}">🚪 Sınıf Çarşafı</button>
+        <button type="button" data-shs="teacher" class="${shScope==='teacher'?'active':''}">👩‍🏫 Öğretmen Çarşafı</button>
+      </div>`;
+      if (!hasSched) {
+        body.innerHTML = scopeToggle + `<div class="card"><p class="sub" style="margin:0;">Henüz dağıtılmış program yok. Üstteki <b>🚀 Programı Dağıt</b> butonuna dokunun.</p></div>`;
+      } else {
+        // Build lookup map: classId_d_p -> entry, teacherId_d_p -> entry
+        const clsMap = {}, tchMap = {};
+        Object.entries(state.schedule || {}).forEach(([k, val]) => {
+          if (!val) return;
+          const parts = k.split('_');
+          const d = Number(parts[parts.length - 2]), p = Number(parts[parts.length - 1]);
+          if (val.classId) clsMap[`${val.classId}_${d}_${p}`] = val;
+          if (val.teacherId) tchMap[`${val.teacherId}_${d}_${p}`] = val;
+        });
+        const sortedCls = [...state.classes].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr', { numeric: true }));
+        const sortedTch = [...state.teachers].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr'));
+        const rows = shScope === 'class' ? sortedCls : sortedTch;
+        const headDays = days.map((dn, di) => `<th colspan="${nPer}" class="${di>0?'csf-day-sep':''}">${esc(dn)}</th>`).join('');
+        const headPers = days.map((_, di) => Array.from({length: nPer}).map((__, p) => `<th class="${di>0 && p===0?'csf-day-sep':''}">${p+1}</th>`).join('')).join('');
+        const bodyRows = rows.map(row => {
+          const rowLabel = shScope === 'class' ? esc(row.name) : `${esc(tchShort(row))}`;
+          const rowTitle = shScope === 'class' ? esc(row.name) : esc(row.name);
+          const cells = days.map((_, di) => Array.from({length: nPer}).map((__, p) => {
+            const sep = (di > 0 && p === 0) ? ' csf-day-sep' : '';
+            const val = shScope === 'class' ? clsMap[`${row.id}_${di}_${p}`] : tchMap[`${row.id}_${di}_${p}`];
+            if (!val) return `<td class="${sep}"></td>`;
+            const s = getSubj(val.subjectId);
+            const t = getTch(val.teacherId);
+            const c = getCls(val.classId);
+            const bg = s && s.color ? `${s.color}22` : 'transparent';
+            const subTxt = shScope === 'class' ? tchShort(t) : (c ? c.name : '—');
+            return `<td class="${sep}" style="background:${bg};" title="${esc((s?.name||'')+' — '+(shScope==='class'?(t?.name||''):(c?.name||'')))}"><span class="csf-code">${esc(subjShort(s))}</span><span class="csf-sub">${esc(subTxt)}</span></td>`;
+          }).join('')).join('');
+          return `<tr><td class="csf-row-hd" title="${rowTitle}">${rowLabel}</td>${cells}</tr>`;
+        }).join('');
+
+        const subjLegend = state.subjects.map(s => `<span class="imp-b dup" style="font-size:0.62rem;"><b>${esc(subjShort(s))}</b>: ${esc(s.name)}</span>`).join('');
+        const tchLegend = sortedTch.map(t => `<span class="imp-b dup" style="font-size:0.62rem;"><b>${esc(tchShort(t))}</b>: ${esc(t.name)}</span>`).join('');
+
+        body.innerHTML = scopeToggle + `
+          <div class="card" style="padding:10px;">
+            <h2 style="margin-bottom:6px;">${shScope==='class'?'🚪 Sınıf Çarşaf Programı':'👩‍🏫 Öğretmen Çarşaf Programı'} <span class="badge">${rows.length} satır</span></h2>
+            <div class="sub no-print" style="margin:0 0 8px;">Kısa kodlar sayesinde tüm okul tek tabloda. Sağ-sol kaydırabilir veya PDF yazdırabilirsin. Öğretmen kodunu <b>Öğretmenler → Düzenle → Kısa Kod</b> alanından özelleştirebilirsin.</div>
+            <div class="csf-wrap">
+              <table class="csf-tbl">
+                <thead>
+                  <tr><th rowspan="2" class="csf-row-hd">${shScope==='class'?'Sınıf':'Öğrt.'}</th>${headDays}</tr>
+                  <tr>${headPers}</tr>
+                </thead>
+                <tbody>${bodyRows}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card" style="padding:10px;">
+            <h2 style="margin-bottom:6px;">📖 Kısa Kod Sözlüğü</h2>
+            <div class="item-sub" style="margin-bottom:4px;"><b>Dersler:</b></div>
+            <div class="chips" style="margin-bottom:8px;">${subjLegend}</div>
+            <div class="item-sub" style="margin-bottom:4px;"><b>Öğretmenler:</b></div>
+            <div class="chips" style="margin:0;">${tchLegend}</div>
+          </div>
+        `;
+      }
+      body.querySelectorAll('[data-shs]').forEach(b => b.onclick = () => {
+        state.ui.sheetScope = b.dataset.shs;
+        renderProgram();
       });
     } else if (pm === 'sat') {
       if (!Object.keys(state.schedule || {}).length) {

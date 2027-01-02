@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.38</title>
+<title>Program Matik v2.39</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -455,7 +455,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.38 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.39 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1076,7 +1076,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.38 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.39 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -3698,6 +3698,7 @@
     }
     if (!state.teachers.length) {
       root.innerHTML = segHTML + modeSegHTML + `<div class="card"><p class="sub" style="margin:0;">Önce <b>Öğretmen</b> sekmesinden öğretmen ekleyin.</p></div>`;
+      wireGMode();
       return;
     }
     if (!state.ui.asgTeacherId || !getTch(state.ui.asgTeacherId)) state.ui.asgTeacherId = state.teachers[0].id;
@@ -3716,8 +3717,8 @@
     const seenHrBtn = new Set();
 
     const rowsHTML = tAsgs.length
-      ? `<div class="tbl-wrap"><table class="tt" style="font-size:0.74rem;">
-          <thead><tr><th>Sınıf</th><th>Ders</th><th>Sa / Blok</th><th>Sınıf Rehberi</th></tr></thead>
+      ? `<div class="tbl-wrap"><table class="tt" style="font-size:0.70rem;table-layout:fixed;">
+          <thead><tr><th style="width:16%;padding:5px 3px;">Sınıf</th><th style="width:34%;padding:5px 3px;">Ders</th><th style="width:18%;padding:5px 3px;">Sa/Blok</th><th style="width:32%;padding:5px 3px;">Rehber</th></tr></thead>
           <tbody>
             ${tAsgs.map(({ a, c, s }) => {
               const splitTxt = (a.split || defaultSplit(a.hours)).join('+');
@@ -3742,7 +3743,7 @@
         </table></div>`
       : `<div style="padding:12px;border:1px dashed var(--line);border-radius:10px;text-align:center;" class="sub">Bu öğretmene henüz atanmış ders yok. <b>1. Ders</b>, <b>2. Sınıf</b> veya <b>3. Öğrt.</b> sekmesinden ders atadığında tablo burada oluşur.</div>`;
 
-    root.innerHTML = segHTML + `
+    root.innerHTML = segHTML + modeSegHTML + `
       <div class="card">
         ${asgTchSortBarHTML()}
         <div class="fld" style="margin-top:8px;"><label>Öğretmen Seç</label>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.35</title>
+<title>Program Matik v2.37</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -448,7 +448,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.35 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.37 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -552,6 +552,16 @@
       <button type="button" class="mclose" data-close="unassignedModal">×</button>
     </div>
     <div id="unassignedModalBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="bridgeModal">
+  <div class="modal">
+    <div class="mhd">
+      <h3>🌉 Aracı Öğretmenler (Sabah + Öğlen)</h3>
+      <button type="button" class="mclose" data-close="bridgeModal">×</button>
+    </div>
+    <div id="bridgeModalBody"></div>
   </div>
 </div>
 
@@ -1059,7 +1069,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.35 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.37 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -3197,20 +3207,110 @@
     });
   }
 
+  function getTeacherShiftBreakdown(teacherId) {
+    const empty = { sabahClasses: [], oglenClasses: [], sabahHours: 0, oglenHours: 0, isBridge: false };
+    if (!teacherId || state.school.mode !== 'dual') return empty;
+    const sabahSet = new Set(), oglenSet = new Set();
+    let sabahHours = 0, oglenHours = 0;
+    state.assignments.forEach(a => {
+      if (a.teacherId !== teacherId) return;
+      const c = getCls(a.classId); if (!c) return;
+      const h = Number(a.hours) || 0;
+      if (c.shift === 'oglen') { oglenSet.add(c.name); oglenHours += h; }
+      else { sabahSet.add(c.name); sabahHours += h; }
+    });
+    const sortCls = arr => [...arr].sort((a, b) => (a || '').localeCompare(b || '', 'tr', { numeric: true }));
+    return {
+      sabahClasses: sortCls(sabahSet),
+      oglenClasses: sortCls(oglenSet),
+      sabahHours,
+      oglenHours,
+      isBridge: sabahHours > 0 && oglenHours > 0
+    };
+  }
+  function getBridgeTeachersList() {
+    if (state.school.mode !== 'dual') return [];
+    const out = [];
+    state.teachers.forEach(t => {
+      const info = getTeacherShiftBreakdown(t.id);
+      if (info.isBridge) out.push({ t, ...info, totalHours: info.sabahHours + info.oglenHours });
+    });
+    return out.sort((a, b) => (a.t.name || '').localeCompare(b.t.name || '', 'tr'));
+  }
+  async function confirmIfBecomesBridge(teacherId, classId) {
+    if (state.school.mode !== 'dual' || !teacherId || !classId) return true;
+    const c = getCls(classId), t = getTch(teacherId);
+    if (!c || !t) return true;
+    const info = getTeacherShiftBreakdown(teacherId);
+    if (info.isBridge) return true;
+    const targetShift = c.shift === 'oglen' ? 'oglen' : 'sabah';
+    const crossesToOglen = targetShift === 'oglen' && info.sabahHours > 0;
+    const crossesToSabah = targetShift === 'sabah' && info.oglenHours > 0;
+    if (!crossesToOglen && !crossesToSabah) return true;
+    const exLabel = crossesToOglen ? 'Sabah' : 'Öğlen';
+    const newLabel = crossesToOglen ? 'Öğlen' : 'Sabah';
+    const exNames = (crossesToOglen ? info.sabahClasses : info.oglenClasses).join(', ');
+    return await pmConfirm(
+      '🌉 Aracı Öğretmen Uyarısı!',
+      `"${t.name}" öğretmeninde zaten ${exLabel} sınıf(lar) var (${exNames}). "${c.name}" (${newLabel}) sınıfını da atarsan bu öğretmen aracı öğretmen (hem Sabah hem Öğlen) olacak. Devam edilsin mi?`,
+      'Evet, Ata',
+      false
+    );
+  }
+  function openBridgeTeachersModal() {
+    const list = getBridgeTeachersList();
+    const body = $('bridgeModalBody');
+    if (!body) return;
+    if (!list.length) {
+      body.innerHTML = `<div class="sub" style="margin:0;padding:12px;text-align:center;">Şu anda hem Sabah hem Öğlen dersine giren aracı öğretmen yok ✓</div>`;
+    } else {
+      body.innerHTML = `
+        <p class="sub" style="margin:0 0 10px;">Aşağıdaki <b>${list.length} öğretmen</b> hem sabahçı hem öğlenci sınıflara giriyor. Dağıtıcı bu öğretmenlerde sabah sonu ile öğlen başı arasına boşluk bırakmamaya çalışır.</p>
+        <div class="list">
+          ${list.map(item => `
+            <div class="item">
+              <div class="item-hd">
+                <div class="item-title"><span>🌉 ${esc(item.t.name)}</span><span class="badge warn">${item.totalHours} / ${item.t.maxHours||24} sa</span></div>
+                <button type="button" class="btn btn-sm btn-pri" data-br-go="${item.t.id}">Tabloda Gör →</button>
+              </div>
+              <div class="item-sub" style="margin-bottom:4px;">Branş: <b>${esc(teacherBranchName(item.t))}</b></div>
+              <div class="chips" style="margin:0;">
+                <span class="imp-b ok">🌅 Sabah (${item.sabahHours} sa): ${esc(item.sabahClasses.join(', '))}</span>
+                <span class="imp-b warn">🌇 Öğlen (${item.oglenHours} sa): ${esc(item.oglenClasses.join(', '))}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      body.querySelectorAll('[data-br-go]').forEach(b => b.onclick = () => {
+        closeModal('bridgeModal');
+        state.ui.asgMode = 'guide';
+        state.ui.asgTeacherId = b.dataset.brGo;
+        renderAtama();
+      });
+    }
+    openModal('bridgeModal');
+  }
+
   function renderAtama() {
     const m = state.ui.asgMode || 'subject';
     const totalAsg = state.assignments.length;
     const unRep = buildUnassignedReport();
     const scopeLabel = m === 'subject' ? 'Bu Dersin Atamalarını Sil' : m === 'class' ? 'Bu Sınıfın Atamalarını Sil' : 'Bu Öğretmenin Atamalarını Sil';
     const segHTML = `
-      <div class="seg c3">
+      <div class="seg c4">
         <button type="button" data-am="subject" class="${m==='subject'?'active':''}">1. 📚 Ders</button>
         <button type="button" data-am="class" class="${m==='class'?'active':''}">2. 🏫 Sınıf</button>
         <button type="button" data-am="teacher" class="${m==='teacher'?'active':''}">3. 👩‍🏫 Öğrt.</button>
+        <button type="button" data-am="guide" class="${m==='guide'?'active':''}">4. 🧭 Rehber</button>
       </div>
       <div style="margin-bottom:8px;">
         <button type="button" class="btn btn-sm btn-full ${unRep.issueCount ? 'btn-warn' : 'btn-ok'}" id="btnUnassignedRep">📋 Atanmayan & Eksik Dersler Raporu ${unRep.noTeacher.length ? `(${unRep.noTeacher.length} öğretmensiz · ${unRep.noTeacherHours} sa)` : unRep.issueCount ? `(${unRep.issueCount} uyarı)` : '(Tamam ✓)'}</button>
       </div>
+      ${state.school.mode === 'dual' ? (() => {
+        const brCnt = getBridgeTeachersList().length;
+        return `<div style="margin-bottom:8px;"><button type="button" class="btn btn-sm btn-full ${brCnt ? 'btn-soft' : ''}" id="btnBridgeRep">🌉 Aracı Öğretmenler (${brCnt ? `${brCnt} öğretmen` : '0 — Yok ✓'})</button></div>`;
+      })() : ''}
       ${totalAsg ? `
         <div class="row2" style="margin-bottom:9px;">
           <button type="button" class="btn btn-sm btn-bad" id="btnAsgClearScope" style="white-space:normal;line-height:1.2;">🗑️ ${scopeLabel}</button>
@@ -3221,9 +3321,11 @@
     const root = $('view-atama');
     if (m === 'subject') renderAtamaSubject(root, segHTML);
     else if (m === 'class') renderAtamaClass(root, segHTML);
+    else if (m === 'guide') renderAtamaGuide(root, segHTML);
     else renderAtamaTeacher(root, segHTML);
     root.querySelectorAll('[data-am]').forEach(b => b.onclick = () => { state.ui.asgMode = b.dataset.am; if (b.dataset.am === 'teacher') state.ui.asgLastSyncedTchId = ''; renderAtama(); });
     if ($('btnUnassignedRep')) $('btnUnassignedRep').onclick = () => openUnassignedReportModal();
+    if ($('btnBridgeRep')) $('btnBridgeRep').onclick = () => openBridgeTeachersModal();
 
     const btnScope = $('btnAsgClearScope');
     if (btnScope) btnScope.onclick = async () => {
@@ -3318,9 +3420,14 @@
     $('asgSubjSel').onchange = e => { state.ui.asgSubjId = e.target.value; renderAtama(); };
     root.querySelectorAll('[data-agf]').forEach(b => b.onclick = () => { state.ui.asgGrade = b.dataset.agf; renderAtama(); });
     wireAsgTchSort(root);
-    root.querySelectorAll('[data-asg-st]').forEach(sel => sel.onchange = () => {
+    root.querySelectorAll('[data-asg-st]').forEach(sel => sel.onchange = async () => {
       const cid = sel.dataset.asgSt, tid = sel.value;
       const ex = state.assignments.find(a => a.classId === cid && a.subjectId === subj.id);
+      const prevTid = ex ? (ex.teacherId || '') : '';
+      if (tid && tid !== prevTid && !await confirmIfBecomesBridge(tid, cid)) {
+        sel.value = prevTid;
+        return;
+      }
       if (ex) ex.teacherId = tid;
       else if (tid) state.assignments.push({ id: uid('a'), classId: cid, subjectId: subj.id, teacherId: tid, hours: subj.defaultHours, split: [...(subj.defaultSplit||defaultSplit(subj.defaultHours))] });
       saveState(); renderAtama();
@@ -3403,9 +3510,16 @@
       }
       saveState(); renderAtama();
     });
-    root.querySelectorAll('[data-asg-ct]').forEach(sel => sel.onchange = () => {
+    root.querySelectorAll('[data-asg-ct]').forEach(sel => sel.onchange = async () => {
       const a = state.assignments.find(x => x.id === sel.dataset.asgCt);
-      if (a) { a.teacherId = sel.value; saveState(); renderAtama(); }
+      if (!a) return;
+      const prevTid = a.teacherId || '';
+      const nextTid = sel.value;
+      if (nextTid && nextTid !== prevTid && !await confirmIfBecomesBridge(nextTid, a.classId)) {
+        sel.value = prevTid;
+        return;
+      }
+      a.teacherId = nextTid; saveState(); renderAtama();
     });
     root.querySelectorAll('[data-asg-dec]').forEach(b => b.onclick = () => {
       const a = state.assignments.find(x => x.id === b.dataset.asgDec);
@@ -3494,7 +3608,7 @@
             <select class="sel" id="atSubjSel">${state.subjects.map(s => `<option value="${s.id}" ${s.id===subj.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
           </div>
         </div>
-        <div class="item-sub">Branş: <b>${esc(teacherBranchName(t))}</b> · Toplam Yük: <b>${hrs} / ${t.maxHours||24} saat</b> · Bu dersi alan: <b>${eligibleCount} / ${state.classes.length} sınıf</b></div>
+        <div class="item-sub">Branş: <b>${esc(teacherBranchName(t))}</b> · Toplam Yük: <b>${hrs} / ${t.maxHours||24} saat</b> · Bu dersi alan: <b>${eligibleCount} / ${state.classes.length} sınıf</b>${getTeacherShiftBreakdown(t.id).isBridge ? ' · <span class="badge warn" style="font-size:0.65rem;">🌉 Aracı</span>' : ''}</div>
       </div>
       <div class="picker">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -3548,14 +3662,145 @@
           false
         );
         if (!ok) return;
+        if (!await confirmIfBecomesBridge(t.id, cid)) return;
         ex.teacherId = t.id;
         saveState(); renderAtama();
         toast(`${c.name} ${subj.name} → ${t.name} öğretmenine devredildi ✓`);
         return;
       } else {
+        if (!await confirmIfBecomesBridge(t.id, cid)) return;
         ex.teacherId = t.id;
       }
       saveState(); renderAtama();
+    });
+  }
+
+  function renderAtamaGuide(root, segHTML) {
+    if (!state.teachers.length) {
+      root.innerHTML = segHTML + `<div class="card"><p class="sub" style="margin:0;">Önce <b>Öğretmen</b> sekmesinden öğretmen ekleyin.</p></div>`;
+      return;
+    }
+    if (!state.ui.asgTeacherId || !getTch(state.ui.asgTeacherId)) state.ui.asgTeacherId = state.teachers[0].id;
+    const t = getTch(state.ui.asgTeacherId);
+    const sortedTeachers = sortedTeachersFor(null);
+    const tAsgs = state.assignments
+      .filter(a => a.teacherId === t.id)
+      .map(a => ({ a, c: getCls(a.classId), s: getSubj(a.subjectId) }))
+      .filter(x => x.c && x.s)
+      .sort((x, y) => (x.c.name || '').localeCompare(y.c.name || '', 'tr', { numeric: true }) || (x.s.name || '').localeCompare(y.s.name || '', 'tr'));
+    const hrs = tAsgs.reduce((sum, x) => sum + (Number(x.a.hours) || 0), 0);
+    const distinctClsIds = new Set(tAsgs.map(x => x.c.id));
+    const myHomerooms = state.classes.filter(c => c.homeroomTeacherId === t.id);
+    const assignedHrCount = state.classes.filter(c => c.homeroomTeacherId && getTch(c.homeroomTeacherId)).length;
+    const missingHrClasses = state.classes.filter(c => !c.homeroomTeacherId || !getTch(c.homeroomTeacherId));
+    const seenHrBtn = new Set();
+
+    const rowsHTML = tAsgs.length
+      ? `<div class="tbl-wrap"><table class="tt" style="font-size:0.74rem;">
+          <thead><tr><th>Sınıf</th><th>Ders</th><th>Sa / Blok</th><th>Sınıf Rehberi</th></tr></thead>
+          <tbody>
+            ${tAsgs.map(({ a, c, s }) => {
+              const splitTxt = (a.split || defaultSplit(a.hours)).join('+');
+              const isFirstForCls = !seenHrBtn.has(c.id);
+              seenHrBtn.add(c.id);
+              const isMine = c.homeroomTeacherId === t.id;
+              const otherHr = (c.homeroomTeacherId && c.homeroomTeacherId !== t.id) ? getTch(c.homeroomTeacherId) : null;
+              let hrCell = `<span class="item-sub" style="opacity:.6;">↑ yukarıda</span>`;
+              if (isFirstForCls) {
+                if (isMine) hrCell = `<button type="button" class="btn btn-sm btn-ok" data-hr-tog="${c.id}" style="font-size:0.66rem;padding:4px 7px;">✓ Rehber</button>`;
+                else if (otherHr) hrCell = `<button type="button" class="btn btn-sm btn-warn" data-hr-tog="${c.id}" style="font-size:0.66rem;padding:4px 7px;white-space:normal;line-height:1.15;">⚠️ ${esc(otherHr.name)}</button>`;
+                else hrCell = `<button type="button" class="btn btn-sm btn-pri" data-hr-tog="${c.id}" style="font-size:0.66rem;padding:4px 7px;">🧭 Rehber Yap</button>`;
+              }
+              return `<tr>
+                <td><b>${esc(c.name)}</b></td>
+                <td style="text-align:left;"><span class="dot" style="background:${esc(s.color)};display:inline-block;margin-right:4px;vertical-align:middle;"></span>${esc(s.name)}</td>
+                <td><b>${a.hours} sa</b><span class="tt-time">${esc(splitTxt)}</span></td>
+                <td>${hrCell}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table></div>`
+      : `<div style="padding:12px;border:1px dashed var(--line);border-radius:10px;text-align:center;" class="sub">Bu öğretmene henüz atanmış ders yok. <b>1. Ders</b>, <b>2. Sınıf</b> veya <b>3. Öğrt.</b> sekmesinden ders atadığında tablo burada oluşur.</div>`;
+
+    root.innerHTML = segHTML + `
+      <div class="card">
+        ${asgTchSortBarHTML()}
+        <div class="fld" style="margin-top:8px;"><label>Öğretmen Seç</label>
+          <select class="sel" id="agTchSel">${sortedTeachers.map(x => `<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(teacherOptTxt(x, null))}${state.classes.some(c=>c.homeroomTeacherId===x.id)?' · 🧭':''}</option>`).join('')}</select>
+        </div>
+        <div class="chips" style="margin-bottom:4px;">
+          <span class="imp-b dup">Branş: ${esc(teacherBranchName(t))}</span>
+          <span class="imp-b ok">Yük: ${hrs} / ${t.maxHours||24} sa</span>
+          <span class="imp-b dup">${distinctClsIds.size} sınıf · ${tAsgs.length} ders</span>
+          ${myHomerooms.length ? `<span class="imp-b ok">🧭 Rehber: ${myHomerooms.map(c=>esc(c.name)).join(', ')}</span>` : `<span class="imp-b warn">🧭 Rehber sınıfı yok</span>`}
+          ${getTeacherShiftBreakdown(t.id).isBridge ? `<span class="imp-b warn">🌉 Aracı Öğretmen</span>` : ''}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ders & Sınıf Özeti <span class="badge ${tAsgs.length?'ok':'warn'}">${tAsgs.length} ders</span></h2>
+        <p class="sub" style="margin:0 0 8px;">Öğretmenin girdiği sınıfları tek tabloda gör ve doğrudan <b>Sınıf Rehber Öğretmeni</b> olarak ata.</p>
+        ${rowsHTML}
+      </div>
+
+      <div class="card">
+        <h2>Sınıf Rehberliği Durumu <span class="badge ${missingHrClasses.length?'warn':'ok'}">${assignedHrCount} / ${state.classes.length}</span></h2>
+        ${missingHrClasses.length
+          ? `<div class="sub" style="margin:0 0 6px;">Henüz rehber öğretmeni atanmamış sınıflar (${missingHrClasses.length}):</div>
+             <div class="chips" style="margin:0;">${missingHrClasses.map(c => `<span class="imp-b warn">${esc(c.name)}</span>`).join('')}</div>`
+          : `<div class="sub" style="margin:0;color:var(--ok);">Tüm sınıfların rehber öğretmeni atanmış ✓</div>`}
+      </div>
+    `;
+
+    $('agTchSel').onchange = e => {
+      state.ui.asgTeacherId = e.target.value;
+      renderAtama();
+    };
+    wireAsgTchSort(root);
+    root.querySelectorAll('[data-hr-tog]').forEach(b => b.onclick = async () => {
+      const cid = b.dataset.hrTog;
+      const c = getCls(cid); if (!c) return;
+      if (c.homeroomTeacherId === t.id) {
+        if (!await pmConfirm('Rehberliği Kaldır?', `${t.name} öğretmeni ${c.name} sınıf rehberliğinden çıkarılsın mı?`, 'Evet, Kaldır', true)) return;
+        c.homeroomTeacherId = '';
+        saveState(); renderAtama(); toast(`${c.name} rehberliği kaldırıldı`);
+        return;
+      }
+      if (c.homeroomTeacherId && c.homeroomTeacherId !== t.id) {
+        const oldT = getTch(c.homeroomTeacherId);
+        const oName = oldT ? oldT.name : 'başka bir öğretmen';
+        if (!await pmConfirm('Rehberliği Devret?', `${c.name} sınıfının rehber öğretmeni zaten "${oName}". "${t.name}" öğretmenine devredilsin mi?`, 'Evet, Devret', false)) return;
+      }
+      const otherMine = state.classes.filter(x => x.id !== cid && x.homeroomTeacherId === t.id);
+      if (otherMine.length) {
+        const move = await pmConfirm(
+          'Zaten Başka Bir Sınıfın Rehberi',
+          `${t.name} zaten ${otherMine.map(x=>x.name).join(', ')} sınıfının rehber öğretmeni. Rehberliği ${c.name} sınıfına taşıyalım mı?`,
+          `${c.name}'ye Taşı`,
+          false
+        );
+        if (!move) return;
+        otherMine.forEach(x => { x.homeroomTeacherId = ''; });
+      }
+      c.homeroomTeacherId = t.id;
+      const rehAsg = state.assignments.find(a => {
+        if (a.classId !== cid) return false;
+        const s = getSubj(a.subjectId);
+        if (!s) return false;
+        const nm = (s.name || '').toLocaleLowerCase('tr-TR');
+        return nm.includes('rehber') || (s.code || '').toUpperCase() === 'REH';
+      });
+      if (rehAsg && rehAsg.teacherId !== t.id) {
+        const rSubj = getSubj(rehAsg.subjectId);
+        const linkReh = await pmConfirm(
+          'Rehberlik Dersini de Aktar?',
+          `${c.name} sınıfındaki "${rSubj?.name || 'Rehberlik'}" (${rehAsg.hours} sa) dersini de ${t.name} öğretmenine aktarmak ister misin?`,
+          'Evet, Aktar',
+          false
+        );
+        if (linkReh) rehAsg.teacherId = t.id;
+      }
+      saveState(); renderAtama(); toast(`${c.name} rehber öğretmeni: ${t.name} ✓`);
     });
   }
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.37</title>
+<title>Program Matik v2.38</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -226,6 +226,13 @@
   }
   .pick-btn.na .pick-main { display: flex; align-items: center; gap: 4px; width: 100%; }
   .pick-btn.na .pick-sub { font-size: 0.62rem; font-weight: 700; opacity: 0.9; }
+  .pick-btn.hr-ok {
+    background: rgba(16,185,129,.14); border-color: rgba(16,185,129,.65); color: #047857;
+    flex-direction: column; align-items: flex-start; gap: 2px;
+  }
+  html[data-theme="dark"] .pick-btn.hr-ok { color: #34d399; }
+  .pick-btn.hr-ok .pick-main { display: flex; align-items: center; gap: 4px; width: 100%; }
+  .pick-btn.hr-sel { box-shadow: 0 0 0 2px var(--accent); border-color: var(--accent); }
   .pick-sub { font-size: 0.63rem; font-weight: 700; opacity: 0.94; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Split preset row */
@@ -448,7 +455,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.37 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.38 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1069,7 +1076,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.37 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.38 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -3676,8 +3683,21 @@
   }
 
   function renderAtamaGuide(root, segHTML) {
+    const gMode = state.ui.asgGuideMode || 'teacher';
+    const modeSegHTML = `<div class="seg c2" style="margin-bottom:9px;">
+      <button type="button" data-gmode="teacher" class="${gMode==='teacher'?'active':''}">👩‍🏫 Öğretmene Göre</button>
+      <button type="button" data-gmode="class" class="${gMode==='class'?'active':''}">🏫 Sınıfa Göre (Kutucuklu)</button>
+    </div>`;
+    const wireGMode = () => root.querySelectorAll('[data-gmode]').forEach(b => b.onclick = () => {
+      state.ui.asgGuideMode = b.dataset.gmode;
+      renderAtama();
+    });
+    if (gMode === 'class') {
+      renderAtamaGuideByClass(root, segHTML + modeSegHTML, wireGMode);
+      return;
+    }
     if (!state.teachers.length) {
-      root.innerHTML = segHTML + `<div class="card"><p class="sub" style="margin:0;">Önce <b>Öğretmen</b> sekmesinden öğretmen ekleyin.</p></div>`;
+      root.innerHTML = segHTML + modeSegHTML + `<div class="card"><p class="sub" style="margin:0;">Önce <b>Öğretmen</b> sekmesinden öğretmen ekleyin.</p></div>`;
       return;
     }
     if (!state.ui.asgTeacherId || !getTch(state.ui.asgTeacherId)) state.ui.asgTeacherId = state.teachers[0].id;
@@ -3756,6 +3776,7 @@
       state.ui.asgTeacherId = e.target.value;
       renderAtama();
     };
+    wireGMode();
     wireAsgTchSort(root);
     root.querySelectorAll('[data-hr-tog]').forEach(b => b.onclick = async () => {
       const cid = b.dataset.hrTog;
@@ -3801,6 +3822,155 @@
         if (linkReh) rehAsg.teacherId = t.id;
       }
       saveState(); renderAtama(); toast(`${c.name} rehber öğretmeni: ${t.name} ✓`);
+    });
+  }
+
+  function renderAtamaGuideByClass(root, topHTML, wireGMode) {
+    if (!state.classes.length) {
+      root.innerHTML = topHTML + `<div class="card"><p class="sub" style="margin:0;">Önce <b>Sınıf</b> sekmesinden sınıf ekleyin.</p></div>`;
+      wireGMode();
+      return;
+    }
+    const sortedCls = [...state.classes].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr', { numeric: true }));
+    if (!state.ui.asgGuideClassId || !getCls(state.ui.asgGuideClassId)) {
+      const firstEmpty = sortedCls.find(c => !c.homeroomTeacherId || !getTch(c.homeroomTeacherId));
+      state.ui.asgGuideClassId = (firstEmpty || sortedCls[0]).id;
+    }
+    const cls = getCls(state.ui.asgGuideClassId);
+    const curHr = (cls.homeroomTeacherId && getTch(cls.homeroomTeacherId)) ? getTch(cls.homeroomTeacherId) : null;
+    const hideBusy = state.ui.asgGuideHideBusy !== false;
+    const assignedHrCount = sortedCls.filter(c => c.homeroomTeacherId && getTch(c.homeroomTeacherId)).length;
+    const missingCount = sortedCls.length - assignedHrCount;
+
+    // Aggregate ONLY teachers who teach at least 1 lesson in this class
+    const byTch = new Map();
+    state.assignments.forEach(a => {
+      if (a.classId !== cls.id || !a.teacherId) return;
+      const t = getTch(a.teacherId); if (!t) return;
+      const s = getSubj(a.subjectId);
+      if (!byTch.has(t.id)) byTch.set(t.id, { t, hours: 0, subjects: [] });
+      const rec = byTch.get(t.id);
+      rec.hours += Number(a.hours) || 0;
+      if (s && !rec.subjects.includes(s.name)) rec.subjects.push(s.name);
+    });
+    const allCandidates = [...byTch.values()].sort((a, b) => (b.hours - a.hours) || (a.t.name || '').localeCompare(b.t.name || '', 'tr'));
+    const busyOtherClassesOf = tid => sortedCls.filter(c => c.id !== cls.id && c.homeroomTeacherId === tid);
+    const busyCount = allCandidates.filter(item => busyOtherClassesOf(item.t.id).length > 0).length;
+    const visibleCandidates = hideBusy
+      ? allCandidates.filter(item => item.t.id === (curHr ? curHr.id : '') || busyOtherClassesOf(item.t.id).length === 0)
+      : allCandidates;
+
+    const gridHTML = sortedCls.map(c => {
+      const hr = (c.homeroomTeacherId && getTch(c.homeroomTeacherId)) ? getTch(c.homeroomTeacherId) : null;
+      const isSel = c.id === cls.id;
+      if (hr) {
+        return `<button type="button" class="pick-btn hr-ok ${isSel?'hr-sel':''}" data-gc="${c.id}"><span class="pick-main"><span>✓</span><span>${esc(c.name)}</span></span><span class="pick-sub">${esc(hr.name)}</span></button>`;
+      }
+      return `<button type="button" class="pick-btn ${isSel?'hr-sel':''}" data-gc="${c.id}" style="flex-direction:column;align-items:flex-start;gap:2px;"><span style="display:flex;align-items:center;gap:4px;"><span>＋</span><span>${esc(c.name)}</span></span><span class="pick-sub" style="color:var(--warn);">Rehber yok</span></button>`;
+    }).join('');
+
+    const candHTML = !allCandidates.length
+      ? `<div style="padding:12px;border:1px dashed var(--line);border-radius:10px;text-align:center;" class="sub"><b>${esc(cls.name)}</b> sınıfına henüz öğretmen atanmış ders yok. Önce ders ataması yapın.</div>`
+      : !visibleCandidates.length
+        ? `<div style="padding:12px;border:1px dashed var(--line);border-radius:10px;text-align:center;" class="sub">Bu sınıfa giren tüm öğretmenler (${busyCount}) zaten başka sınıfların rehberi. Görmek için yukarıdaki <b>Rehberliği olanları gizle</b> düğmesine dokunabilirsin.</div>`
+        : `<div class="list">
+            ${visibleCandidates.map(item => {
+              const isMine = curHr && curHr.id === item.t.id;
+              const otherHrCls = busyOtherClassesOf(item.t.id);
+              const btnHTML = isMine
+                ? `<button type="button" class="btn btn-sm btn-ok" data-gc-assign="${item.t.id}">✓ Rehber</button>`
+                : otherHrCls.length
+                  ? `<button type="button" class="btn btn-sm btn-warn" data-gc-assign="${item.t.id}" style="white-space:normal;line-height:1.15;">⚠️ ${esc(otherHrCls.map(x=>x.name).join(', '))} Rehberi</button>`
+                  : `<button type="button" class="btn btn-sm btn-pri" data-gc-assign="${item.t.id}">🧭 Rehber Yap</button>`;
+              return `<div class="item" style="padding:9px 11px;">
+                <div class="item-hd" style="margin:0;">
+                  <div>
+                    <div class="item-title"><span>${esc(item.t.name)}</span><span class="badge ok">${item.hours} sa</span></div>
+                    <div class="item-sub">${esc(teacherBranchName(item.t))} · ${esc(item.subjects.join(', '))}</div>
+                  </div>
+                  ${btnHTML}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>`;
+
+    root.innerHTML = topHTML + `
+      <div class="card">
+        <h2>Sınıflar <span class="badge ${missingCount?'warn':'ok'}">${assignedHrCount} / ${sortedCls.length} atandı</span></h2>
+        <div class="chips" style="margin-bottom:8px;">
+          <span class="imp-b ok">✓ Rehberi var</span>
+          <span class="imp-b warn">＋ Rehber yok (${missingCount})</span>
+        </div>
+        <div class="picker-grid">${gridHTML}</div>
+      </div>
+
+      <div class="card">
+        <div class="item-hd" style="margin-bottom:8px;">
+          <h2 style="margin:0;">${esc(cls.name)} — Derse Giren Öğretmenler <span class="badge">${visibleCandidates.length}</span></h2>
+          ${curHr ? `<button type="button" class="btn btn-sm btn-bad" id="btnGcClear">Kaldır</button>` : ''}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="item-sub" style="margin:0;">${curHr ? `Mevcut rehber: <b>${esc(curHr.name)}</b>` : 'Henüz rehber öğretmen atanmamış.'}</span>
+          ${busyCount ? `<button type="button" class="btn btn-sm ${hideBusy?'btn-ok':''}" id="btnGcToggleBusy" style="font-size:0.68rem;padding:4px 8px;">${hideBusy ? `Rehberliği olanları gizle (${busyCount})` : `Tüm adayları göster (${allCandidates.length})`}</button>` : ''}
+        </div>
+        ${candHTML}
+      </div>
+    `;
+
+    wireGMode();
+    root.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => {
+      state.ui.asgGuideClassId = b.dataset.gc;
+      renderAtama();
+    });
+    if ($('btnGcToggleBusy')) $('btnGcToggleBusy').onclick = () => {
+      state.ui.asgGuideHideBusy = !hideBusy;
+      renderAtama();
+    };
+    if ($('btnGcClear')) $('btnGcClear').onclick = async () => {
+      if (!curHr) return;
+      if (!await pmConfirm('Rehberliği Kaldır?', `${curHr.name} öğretmeni ${cls.name} sınıf rehberliğinden çıkarılsın mı?`, 'Evet, Kaldır', true)) return;
+      cls.homeroomTeacherId = '';
+      saveState(); renderAtama(); toast(`${cls.name} rehberliği kaldırıldı`);
+    };
+    root.querySelectorAll('[data-gc-assign]').forEach(b => b.onclick = async () => {
+      const tid = b.dataset.gcAssign;
+      const t = getTch(tid); if (!t) return;
+      if (cls.homeroomTeacherId === tid) {
+        if (!await pmConfirm('Rehberliği Kaldır?', `${t.name} öğretmeni ${cls.name} sınıf rehberliğinden çıkarılsın mı?`, 'Evet, Kaldır', true)) return;
+        cls.homeroomTeacherId = '';
+        saveState(); renderAtama(); toast(`${cls.name} rehberliği kaldırıldı`);
+        return;
+      }
+      const otherMine = busyOtherClassesOf(tid);
+      if (otherMine.length) {
+        const move = await pmConfirm(
+          'Zaten Başka Bir Sınıfın Rehberi',
+          `${t.name} zaten ${otherMine.map(x=>x.name).join(', ')} sınıfının rehber öğretmeni. Rehberliği ${cls.name} sınıfına taşıyalım mı?`,
+          `${cls.name}'ye Taşı`,
+          false
+        );
+        if (!move) return;
+        otherMine.forEach(x => { x.homeroomTeacherId = ''; });
+      }
+      cls.homeroomTeacherId = tid;
+      const rehAsg = state.assignments.find(a => {
+        if (a.classId !== cls.id) return false;
+        const s = getSubj(a.subjectId);
+        if (!s) return false;
+        const nm = (s.name || '').toLocaleLowerCase('tr-TR');
+        return nm.includes('rehber') || (s.code || '').toUpperCase() === 'REH';
+      });
+      if (rehAsg && rehAsg.teacherId !== tid) {
+        const rSubj = getSubj(rehAsg.subjectId);
+        const linkReh = await pmConfirm(
+          'Rehberlik Dersini de Aktar?',
+          `${cls.name} sınıfındaki "${rSubj?.name || 'Rehberlik'}" (${rehAsg.hours} sa) dersini de ${t.name} öğretmenine aktarmak ister misin?`,
+          'Evet, Aktar',
+          false
+        );
+        if (linkReh) rehAsg.teacherId = tid;
+      }
+      saveState(); renderAtama(); toast(`${cls.name} rehber öğretmeni: ${t.name} ✓`);
     });
   }
 

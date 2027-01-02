@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.48</title>
+<title>Program Matik v2.49</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -254,7 +254,18 @@
   .tp-btn .tp-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 0.64rem; color: var(--muted); font-weight: 700; flex-wrap: wrap; }
   .tp-btn .tp-load { padding: 1px 5px; border-radius: 999px; background: var(--bg2); color: var(--ok); font-weight: 800; }
   .tp-btn .tp-load.over { color: var(--bad); background: rgba(239,68,68,.14); }
-  .tp-btn .tp-br-warn { font-size: 0.61rem; color: var(--warn); font-weight: 800; }
+  .tp-btn .tp-br-new {
+    font-size: 0.61rem; font-weight: 800; color: #b91c1c;
+    background: rgba(239,68,68,.16); border: 1px solid rgba(239,68,68,.45);
+    padding: 1px 6px; border-radius: 999px; width: fit-content; margin-top: 1px;
+  }
+  html[data-theme="dark"] .tp-btn .tp-br-new { color: #fca5a5; }
+  .tp-btn .tp-br-cur {
+    font-size: 0.61rem; font-weight: 800; color: #0369a1;
+    background: rgba(56,189,248,.16); border: 1px solid rgba(56,189,248,.5);
+    padding: 1px 6px; border-radius: 999px; width: fit-content; margin-top: 1px;
+  }
+  html[data-theme="dark"] .tp-btn .tp-br-cur { color: #7dd3fc; }
   .pick-sub { font-size: 0.63rem; font-weight: 700; opacity: 0.94; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Split preset row */
@@ -488,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.48 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.49 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1156,7 +1167,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.48 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.49 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -3512,9 +3523,9 @@
       if (isDual && !isCur) {
         const info = getTeacherShiftBreakdown(t.id);
         if ((targetShift === 'oglen' && info.sabahHours > 0 && !info.isBridge) || (targetShift === 'sabah' && info.oglenHours > 0 && !info.isBridge)) {
-          warnBridge = `<span class="tp-br-warn">🌉 Aracı olur</span>`;
+          warnBridge = `<span class="tp-br-new">⚠️ Aracı olur</span>`;
         } else if (info.isBridge) {
-          warnBridge = `<span class="tp-br-warn">🌉 Aracı</span>`;
+          warnBridge = `<span class="tp-br-cur">🌉 Zaten aracı</span>`;
         }
       }
       return `<button type="button" class="tp-btn ${isCur?'on':''}" data-tp-pick="${t.id}">
@@ -3575,7 +3586,8 @@
           <button type="button" class="chip ${tpState.sort==='name_asc'?'active':''}" data-tp-sort="name_asc" style="flex:1;text-align:center;padding:5px 4px;font-size:0.68rem;">A-Z İsim</button>
           <button type="button" class="chip ${tpState.sort==='branch_asc'?'active':''}" data-tp-sort="branch_asc" style="flex:1;text-align:center;padding:5px 4px;font-size:0.68rem;">Branş</button>
         </div>
-        <div class="item-sub" style="margin-bottom:7px;">${shownCount} / ${state.teachers.length} öğretmen · Dokununca doğrudan atanır.</div>
+        <div class="item-sub" style="margin-bottom:${isDual?'4px':'7px'};">${shownCount} / ${state.teachers.length} öğretmen · Dokununca doğrudan atanır.</div>
+        ${isDual ? `<div class="chips" style="margin-bottom:7px;"><span class="imp-b miss" style="font-size:0.62rem;">⚠️ Aracı olur</span><span class="imp-b" style="font-size:0.62rem;background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.5);color:#38bdf8;">🌉 Zaten aracı</span></div>` : ''}
         ${gridHTML}
       `;
 

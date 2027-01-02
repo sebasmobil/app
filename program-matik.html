@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.50</title>
+<title>Program Matik v2.51</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -499,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.50 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.51 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1167,7 +1167,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.50 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.51 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -1198,11 +1198,23 @@
     const a = document.createElement('a');
     a.href = url; a.download = filename;
     document.body.appendChild(a); a.click();
-    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 400);
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 10000);
   }
-  function downloadJsonBackup() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    dlBlob(blob, `program-matik-yedek-${new Date().toISOString().slice(0,10)}.json`);
+  async function downloadJsonBackup() {
+    const fname = `program-matik-yedek-${new Date().toISOString().slice(0,10)}.json`;
+    const jsonStr = JSON.stringify(state, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    try {
+      const file = new File([blob], fname, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: fname });
+        toast('Yedek paylaşım menüsü açıldı ✓');
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    dlBlob(blob, fname);
     toast('JSON yedek indirildi ✓');
   }
   function renderSettingsModal() {

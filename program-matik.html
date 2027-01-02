@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.62</title>
+<title>Program Matik v2.63</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -499,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.62 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.63 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1167,7 +1167,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.62 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.63 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Scroll Position Preserver (prevents jump-to-top on edits in Atama & Program) ---- */
@@ -5031,6 +5031,29 @@
       if (bl.len >= 2) cTwoPlusTotal[bl.classId] = (cTwoPlusTotal[bl.classId] || 0) + 1;
     });
 
+    // Per-teacher mathematically feasible free-day calculator:
+    // If the global rule asks for 1..4 free days, apply the FULL requested free days to everyone
+    // who can fit their load, and automatically clamp ONLY the teachers whose load makes it impossible!
+    const defaultShiftDayCap = isDualMode
+      ? Math.max(Number(state.school.sabahPeriods) || 6, Number(state.school.oglenPeriods) || 6)
+      : (Number(state.school.dailyPeriods) || 7);
+    const tFeasFreeMap = {};
+    const tFeasMaxDaysMap = {};
+    state.teachers.forEach(t => {
+      const tr = tRulesMap[t.id] || defaultTeacherRules();
+      const reqFree = Number(tr.minFreeDays) >= 0 ? Number(tr.minFreeDays) : Number(gRules.minFreeDays || 0);
+      const load = tTotalLoad[t.id] || 0;
+      const dMax = Number(t.maxDaily || 0) > 0 ? Number(t.maxDaily) : defaultShiftDayCap;
+      const minWorkDays = load > 0 ? Math.max(1, Math.ceil(load / Math.max(1, dMax))) : 0;
+      const maxPossibleFree = Math.max(0, daysCount - minWorkDays);
+      const effFree = Math.max(0, Math.min(reqFree, maxPossibleFree));
+      tFeasFreeMap[t.id] = effFree;
+      const ruleMaxD = Number(tr.maxDays || daysCount);
+      const byFreeMaxD = effFree > 0 ? Math.max(1, daysCount - effFree) : daysCount;
+      // Never cap maxDays below minWorkDays needed for this teacher's actual weekly load!
+      tFeasMaxDaysMap[t.id] = Math.max(minWorkDays, Math.min(ruleMaxD, byFreeMaxD));
+    });
+
     const roomOf = (sid) => {
       if (!gRules.roomCapacityCheck) return '';
       const sj = subjMap[sid];
@@ -5302,9 +5325,11 @@
       const tryTargetFree = {};
       state.teachers.forEach(t => {
         const tRules = tRulesMap[t.id];
-        const effMinFree = Number(tRules.minFreeDays) >= 0 ? Number(tRules.minFreeDays) : Number(gRules.minFreeDays || 0);
+        const effMinFree = tFeasFreeMap[t.id] || 0;
         const fixed = (tRules.prefFreeDays || []).filter(di => di >= 0 && di < daysCount);
-        if (fixed.length) {
+        if (fixed.length && effMinFree > 0) {
+          tryTargetFree[t.id] = new Set(fixed.slice(0, effMinFree));
+        } else if (fixed.length && Number(tRules.minFreeDays) >= 0 && Number(tRules.minFreeDays) > 0) {
           tryTargetFree[t.id] = new Set(fixed);
         } else if (effMinFree > 0) {
           const pool = Array.from({ length: daysCount }, (_, i) => i).sort(() => Math.random() - 0.5);
@@ -5351,8 +5376,7 @@
             for (let pi = 0; pi < arr.length; pi++) if (arr[pi]) { tDaysUsed++; break; }
           }
         }
-        const effMinFreeD = Number(tRules.minFreeDays) >= 0 ? Number(tRules.minFreeDays) : Number(gRules.minFreeDays || 0);
-        const effMaxDays = Math.min(Number(tRules.maxDays || daysCount), effMinFreeD > 0 ? Math.max(1, daysCount - effMinFreeD) : daysCount);
+        const effMaxDays = tch ? (tFeasMaxDaysMap[tch.id] || daysCount) : daysCount;
 
         let bestSpot = null, bestPen = 1e9;
         for (let d = 0; d < daysCount; d++) {
@@ -5991,8 +6015,7 @@
           if (d !== curDay && tdArr.length === 0) {
             let usedDays = 0;
             for (let di = 0; di < daysCount; di++) if (rg.dayPeriods(rg.tGrid[tId]?.[di]).length > 0) usedDays++;
-            const effMinFD = Number(tRules.minFreeDays) >= 0 ? Number(tRules.minFreeDays) : Number(gRules.minFreeDays || 0);
-            const effMaxD = Math.min(Number(tRules.maxDays || daysCount), effMinFD > 0 ? Math.max(1, daysCount - effMinFD) : daysCount);
+            const effMaxD = tFeasMaxDaysMap[tId] || daysCount;
             if (effMaxD > 0 && usedDays >= effMaxD) continue;
           }
           if ((tRules.prefFreeDays || []).includes(d) && d !== curDay) continue;
@@ -6926,9 +6949,10 @@
           const gr = ensureSchoolRules();
           if (!fw.length) return '';
           const ex = fw.slice(0, 2).map(x => `<b>${esc(x.name)}</b> (${x.load}/${x.cap} sa)`).join(', ');
-          return `<div style="margin-bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);font-size:0.74rem;line-height:1.35;">
-            <b>⚠️ Boş Gün Sınırı Çakışması:</b> Genel <b>minBosGun=${gr.minFreeDays}</b> nedeniyle <b>${fw.length} öğretmen</b> günlük/haftalık kapasiteyi aşıyor: ${ex}${fw.length>2?` (+${fw.length-2} öğrt.)`:''}.
-            <button type="button" class="btn btn-sm btn-ok btn-full" id="btnDisableMinFreeSolve" style="margin-top:6px;">⚡ Genel Boş Günü Kapat (0) & Yeniden Dağıt</button>
+          const okCnt = Math.max(0, state.teachers.length - fw.length);
+          return `<div style="margin-bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);font-size:0.73rem;line-height:1.38;">
+            <b>ℹ️ Boş Gün Otomatik Esnetiliyor:</b> <b>minBosGun=${gr.minFreeDays}</b> kuralı mümkün olan <b>${okCnt} öğretmene</b> uygulanıyor. Yükü sığmayan <b>${fw.length} öğretmende</b> (${ex}${fw.length>2?` +${fw.length-2}`:''}) yalnızca o öğretmen için mümkün olan en yüksek boş gün hedeflenir.
+            <button type="button" class="btn btn-sm btn-full" id="btnDisableMinFreeSolve" style="margin-top:6px;">İstersen Genel Boş Günü 0 Yap</button>
           </div>`;
         })()}
         <div class="row2" style="margin-bottom:8px;">
@@ -7579,7 +7603,7 @@
         });
         const lenStr = Object.keys(lenCounts).sort((a,b)=>Number(a)-Number(b)).map(k => `${k}sa:${lenCounts[k]}`).join(', ');
 
-        lines.push(`PROGRAM MATİK — KAPSAMLI DAĞITIM RAPORU (v2.62)`);
+        lines.push(`PROGRAM MATİK — KAPSAMLI DAĞITIM RAPORU (v2.63)`);
         lines.push(`Okul: ${sch.name || 'Okul'} | Mod: ${sch.mode === 'dual' ? `İkili (${sch.sabahPeriods||6}+${sch.oglenPeriods||6})` : `Tekli (${sch.dailyPeriods||7})`} | Gün: ${days.length}`);
         lines.push(`Özet: ${state.classes.length} sınıf, ${state.teachers.length} öğrt., ${totalHrs} sa, Bloklar=[${lenStr}], AracıÖğrt=${bridgeSet.size}`);
         lines.push(`Sonuç: %${r.pct} (${r.placedBlocks}/${r.totalBlocks} blok), Eksik: ${r.unplacedCount}, Öğrt.Pencere: ${r.gaps}, SınıfBoşluk: ${r.classGaps ?? 0}, Deneme: ${state.ui.solverEffort}`);

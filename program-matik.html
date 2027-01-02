@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.49</title>
+<title>Program Matik v2.50</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -499,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.49 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.50 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -848,7 +848,7 @@
     return {
       priority: 'balanced',        // balanced | teacher | class
       commonBlocked: [],           // ['d_p'] okul geneli ortak kapalı saat
-      roomCapacityCheck: true,     // derslik/lab/salon aynı saat çakışma kontrolü
+      roomCapacityCheck: false,    // derslik/lab/salon aynı saat çakışma kontrolü (isteğe bağlı)
       classNoGaps: true,           // tüm sınıflarda ara boşluk olmasın
       avoidConsecDays: false,      // aynı ders blokları ardışık günlere gelmesin
       maxDailySameSubj: 2,         // bir sınıfta aynı dersten günde en fazla saat
@@ -1167,7 +1167,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.49 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.50 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -5011,12 +5011,21 @@
         }
       });
 
+      const tTotalLoad = {}, cTotalLoad = {};
+      blocks.forEach(bl => {
+        if (bl.teacherId) tTotalLoad[bl.teacherId] = (tTotalLoad[bl.teacherId] || 0) + bl.len;
+        cTotalLoad[bl.classId] = (cTotalLoad[bl.classId] || 0) + bl.len;
+      });
       const order = [...blocks].sort((a, b) => {
+        if (b.len !== a.len) return b.len - a.len;
+        const ab = bridgeTeachers.has(a.teacherId) ? 1 : 0;
+        const bb = bridgeTeachers.has(b.teacherId) ? 1 : 0;
+        if (bb !== ab) return bb - ab;
         const ta = getTch(a.teacherId)?.rules || {};
         const tb = getTch(b.teacherId)?.rules || {};
-        const ca = (ta.noFirst ? 1 : 0) + (ta.noLast ? 1 : 0) + (tchBlk[a.teacherId]?.size || 0) * 0.1;
-        const cb = (tb.noFirst ? 1 : 0) + (tb.noLast ? 1 : 0) + (tchBlk[b.teacherId]?.size || 0) * 0.1;
-        return (b.len - a.len) || (cb - ca) || (Math.random() - 0.5);
+        const sa = (tTotalLoad[a.teacherId] || 0) * 0.6 + (cTotalLoad[a.classId] || 0) * 0.35 + (ta.noFirst ? 6 : 0) + (ta.noLast ? 6 : 0) + (tchBlk[a.teacherId]?.size || 0) * 0.4 + Math.random() * 4;
+        const sb = (tTotalLoad[b.teacherId] || 0) * 0.6 + (cTotalLoad[b.classId] || 0) * 0.35 + (tb.noFirst ? 6 : 0) + (tb.noLast ? 6 : 0) + (tchBlk[b.teacherId]?.size || 0) * 0.4 + Math.random() * 4;
+        return sb - sa;
       });
       const unplaced = [];
 
@@ -5199,6 +5208,164 @@
       const score = -unplaced.length * 10000 - tGapsTotal * (60 * wT) - cGapsTotal * (22 * wC) - rulePen;
       if (score > bestScore) { bestScore = score; bestSched = sched; bestUnplaced = unplaced; }
       if (bestUnplaced.length === 0 && tGapsTotal === 0 && cGapsTotal === 0 && rulePen === 0) break;
+    }
+
+    // Unplaced-block Ejection / Bump-and-Reinsert Repair Pass
+    if (bestSched && bestUnplaced && bestUnplaced.length > 0) {
+      const canPlaceOn = (sc, blk, d, pStart, ignoreBlockIds) => {
+        const cls = getCls(blk.classId), subj = getSubj(blk.subjectId), tch = getTch(blk.teacherId);
+        if (!cls) return false;
+        const [pMin, pMax] = shiftRange(cls);
+        if (pStart < pMin || pStart + blk.len - 1 > pMax) return false;
+        const tRules = tch ? ensureTeacherRules(tch) : defaultTeacherRules();
+        const cRules = ensureClassRules(cls);
+        const room = (gRules.roomCapacityCheck && subj && subj.room) ? String(subj.room).trim() : '';
+        // Hard block checks per period
+        for (let k = 0; k < blk.len; k++) {
+          const p = pStart + k;
+          const slotKey = `${d}_${p}`;
+          if (commonBlk.has(slotKey) || classBlk[blk.classId]?.has(slotKey) || tchBlk[blk.teacherId]?.has(slotKey)) return false;
+          if (tRules.noFirst && p === 0) return false;
+          if (tRules.noLast && p === pMax) return false;
+          if (cRules.noFirst && p === pMin) return false;
+          if (cRules.noLast && p === pMax) return false;
+          const ck = `${blk.classId}|${d}|${p}`;
+          const cur = sc[ck];
+          if (cur && (!ignoreBlockIds || !ignoreBlockIds.has(cur.blockId))) return false;
+        }
+        // Teacher & Room conflict checks across schedule
+        for (const [sk, sv] of Object.entries(sc)) {
+          if (!sv || (ignoreBlockIds && ignoreBlockIds.has(sv.blockId))) continue;
+          const [, sds, sps] = sk.split('|');
+          if (Number(sds) !== d) continue;
+          const sp = Number(sps);
+          if (sp < pStart || sp >= pStart + blk.len) continue;
+          if (blk.teacherId && sv.teacherId === blk.teacherId) return false;
+          if (room) {
+            const sj = getSubj(sv.subjectId);
+            if (sj && String(sj.room || '').trim() === room) return false;
+          }
+        }
+        return true;
+      };
+
+      const findFreeSpotFor = (sc, blk, skipD, skipP) => {
+        const cls = getCls(blk.classId); if (!cls) return null;
+        const [pMin, pMax] = shiftRange(cls);
+        for (let d = 0; d < daysCount; d++) {
+          for (let p = pMin; p <= pMax - blk.len + 1; p++) {
+            if (d === skipD && p === skipP) continue;
+            if (canPlaceOn(sc, blk, d, p, null)) return { d, p };
+          }
+        }
+        return null;
+      };
+
+      const isMovableBid = (sc, bid) => {
+        if (!bid) return false;
+        const cells = Object.values(sc).filter(v => v && v.blockId === bid);
+        if (!cells.length) return false;
+        return cells.every(v => (!onlyTid || v.teacherId === onlyTid) && !v.pinned && !lockedClasses.has(v.classId) && !lockedTeachers.has(v.teacherId));
+      };
+
+      const removeBid = (sc, bid) => {
+        const removed = [];
+        Object.keys(sc).forEach(k => {
+          if (sc[k] && sc[k].blockId === bid) {
+            removed.push({ k, v: sc[k] });
+            delete sc[k];
+          }
+        });
+        return removed;
+      };
+
+      const placeBlock = (sc, blk, d, pStart) => {
+        for (let k = 0; k < blk.len; k++) {
+          sc[`${blk.classId}|${d}|${pStart + k}`] = {
+            blockId: blk.blockId,
+            asgId: blk.asgId,
+            classId: blk.classId,
+            subjectId: blk.subjectId,
+            teacherId: blk.teacherId,
+            len: blk.len
+          };
+        }
+      };
+
+      const stillUnplaced = [];
+      for (const blk of bestUnplaced) {
+        const cls = getCls(blk.classId);
+        if (!cls) { stillUnplaced.push(blk); continue; }
+        // First try direct free spot (relaxed soft limits)
+        const direct = findFreeSpotFor(bestSched, blk, -1, -1);
+        if (direct) { placeBlock(bestSched, blk, direct.d, direct.p); continue; }
+
+        // Otherwise try bumping 1 movable conflicting block to another free slot
+        const [pMin, pMax] = shiftRange(cls);
+        let placed = false;
+        for (let d = 0; d < daysCount && !placed; d++) {
+          for (let p = pMin; p <= pMax - blk.len + 1 && !placed; p++) {
+            // Check hard non-occupancy blocks first
+            const tch = getTch(blk.teacherId);
+            const tRules = tch ? ensureTeacherRules(tch) : defaultTeacherRules();
+            let hardOk = true;
+            const blockers = new Set();
+            for (let k = 0; k < blk.len; k++) {
+              const pk = p + k, sk = `${d}_${pk}`;
+              if (commonBlk.has(sk) || classBlk[blk.classId]?.has(sk) || tchBlk[blk.teacherId]?.has(sk)) { hardOk = false; break; }
+              if ((tRules.noFirst && pk === 0) || (tRules.noLast && pk === pMax)) { hardOk = false; break; }
+              const cur = bestSched[`${blk.classId}|${d}|${pk}`];
+              if (cur) blockers.add(cur.blockId);
+            }
+            if (!hardOk) continue;
+            // Also find teacher conflicts
+            const room = (gRules.roomCapacityCheck && getSubj(blk.subjectId)?.room) ? String(getSubj(blk.subjectId).room).trim() : '';
+            for (const [sk, sv] of Object.entries(bestSched)) {
+              if (!sv) continue;
+              const [, sds, sps] = sk.split('|');
+              if (Number(sds) !== d) continue;
+              const sp = Number(sps);
+              if (sp < p || sp >= p + blk.len) continue;
+              if (blk.teacherId && sv.teacherId === blk.teacherId) blockers.add(sv.blockId);
+              if (room && String(getSubj(sv.subjectId)?.room || '').trim() === room) blockers.add(sv.blockId);
+            }
+            if (blockers.size === 0 || blockers.size > 2) continue;
+            const bIds = [...blockers];
+            if (!bIds.every(bid => isMovableBid(bestSched, bid))) continue;
+
+            // Attempt bump & reinsert
+            const saved = bIds.map(bid => ({ bid, cells: removeBid(bestSched, bid) }));
+            placeBlock(bestSched, blk, d, p);
+            const reinsertedBids = [];
+            let allOk = true;
+            for (const svItem of saved) {
+              const first = svItem.cells[0];
+              const subBlk = {
+                blockId: svItem.bid,
+                asgId: first.v.asgId,
+                classId: first.v.classId,
+                subjectId: first.v.subjectId,
+                teacherId: first.v.teacherId,
+                len: svItem.cells.length
+              };
+              const spot = findFreeSpotFor(bestSched, subBlk, d, p);
+              if (!spot) { allOk = false; break; }
+              placeBlock(bestSched, subBlk, spot.d, spot.p);
+              reinsertedBids.push(subBlk.blockId);
+            }
+            if (allOk) {
+              placed = true;
+            } else {
+              // Rollback cleanly
+              removeBid(bestSched, blk.blockId);
+              reinsertedBids.forEach(bid => removeBid(bestSched, bid));
+              saved.forEach(svItem => svItem.cells.forEach(({ k, v }) => { bestSched[k] = v; }));
+            }
+          }
+        }
+        if (!placed) stillUnplaced.push(blk);
+      }
+      bestUnplaced = stillUnplaced;
     }
 
     // Post-placement compaction: move non-pinned blocks to close remaining teacher windows safely
@@ -5706,6 +5873,23 @@
     return { id: c.id, name: c.name, sub: `${c.grade}. Sınıf`, score, windows: totalWin, placedHours, assignedHours, notes, info };
   }
 
+  function getRoomOverflowWarnings() {
+    const gr = ensureSchoolRules();
+    if (!gr.roomCapacityCheck) return [];
+    const totalSlots = activeDays().length * totalPeriods();
+    const roomHrs = {};
+    state.assignments.forEach(a => {
+      const sj = getSubj(a.subjectId);
+      const rm = sj && sj.room ? String(sj.room).trim() : '';
+      if (!rm) return;
+      roomHrs[rm] = (roomHrs[rm] || 0) + (Number(a.hours) || 0);
+    });
+    return Object.entries(roomHrs)
+      .filter(([, hrs]) => hrs > totalSlots)
+      .map(([room, hrs]) => ({ room, hrs, totalSlots }))
+      .sort((a, b) => b.hrs - a.hrs);
+  }
+
   function renderProgram() {
     const pm = state.ui.progMode || 'class';
     const r = state.lastReport;
@@ -5713,6 +5897,15 @@
     root.innerHTML = `
       <div class="card no-print">
         <button type="button" class="btn btn-pri btn-full" id="btnRunSolve" style="padding:11px;font-size:0.88rem;margin-bottom:8px;">🚀 Programı Dağıt</button>
+        ${(() => {
+          const rw = getRoomOverflowWarnings();
+          if (!rw.length) return '';
+          const top = rw[0];
+          return `<div style="margin-bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45);font-size:0.74rem;line-height:1.35;">
+            <b>⚠️ Derslik Kapasite Çakışması:</b> "${esc(top.room)}" için <b>${top.hrs} sa</b> isteniyor ama haftada sadece <b>${top.totalSlots} saat</b> var${rw.length>1?` (+${rw.length-1} derslik daha)`:''}.
+            <button type="button" class="btn btn-sm btn-ok btn-full" id="btnDisableRoomSolve" style="margin-top:6px;">⚡ Derslik Kontrolünü Kapat & Yeniden Dağıt</button>
+          </div>`;
+        })()}
         <div class="row2" style="margin-bottom:8px;">
           <select class="sel" id="selEffort">
             <option value="fast" ${state.ui.solverEffort==='fast'?'selected':''}>Hızlı (16 deneme)</option>
@@ -5749,6 +5942,17 @@
     `;
 
     $('selEffort').onchange = e => { state.ui.solverEffort = e.target.value; saveState(); };
+    if ($('btnDisableRoomSolve')) $('btnDisableRoomSolve').onclick = () => {
+      const gr = ensureSchoolRules();
+      gr.roomCapacityCheck = false;
+      const res = runSolver(state.ui.solverEffort);
+      state.schedule = res.schedule;
+      state.lastReport = res.report;
+      saveState(); renderProgram();
+      toast(res.report.unplacedCount === 0
+        ? `Derslik kontrolü kapatıldı — ${res.report.placedBlocks} blok tamamen yerleşti ✓`
+        : `${res.report.placedBlocks}/${res.report.totalBlocks} yerleşti (${res.report.unplacedCount} eksik)`);
+    };
     $('btnRunSolve').onclick = async () => {
       const noT = state.assignments.filter(a => !a.teacherId).length;
       if (!state.assignments.length) { toast('Önce Atama sekmesinden ders/öğretmen atayın'); return; }

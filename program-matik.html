@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.54</title>
+<title>Program Matik v2.55</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -499,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.54 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.55 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1167,7 +1167,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.54 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.55 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -6142,6 +6142,29 @@
       .sort((a, b) => b.hrs - a.hrs);
   }
 
+  function getMinFreeDayOverflowWarnings() {
+    const gr = ensureSchoolRules();
+    const minFD = Number(gr.minFreeDays || 0);
+    if (minFD <= 0) return [];
+    const daysCount = activeDays().length;
+    const tLoad = {};
+    state.assignments.forEach(a => {
+      if (a.teacherId) tLoad[a.teacherId] = (tLoad[a.teacherId] || 0) + (Number(a.hours) || 0);
+    });
+    const out = [];
+    state.teachers.forEach(t => {
+      const tr = ensureTeacherRules(t);
+      const effMinFD = Number(tr.minFreeDays) >= 0 ? Number(tr.minFreeDays) : minFD;
+      if (effMinFD <= 0) return;
+      const effDays = Math.min(Number(tr.maxDays || daysCount), Math.max(1, daysCount - effMinFD));
+      const dMax = Number(t.maxDaily || 0) > 0 ? Number(t.maxDaily) : (state.school.mode === 'dual' ? Math.max(Number(state.school.sabahPeriods)||6, Number(state.school.oglenPeriods)||6) : (Number(state.school.dailyPeriods)||7));
+      const cap = effDays * dMax;
+      const load = tLoad[t.id] || 0;
+      if (load > cap) out.push({ id: t.id, name: t.name, load, cap, effDays, dMax, minFD: effMinFD });
+    });
+    return out.sort((a, b) => (b.load - b.cap) - (a.load - a.cap));
+  }
+
   function renderProgram() {
     const pm = state.ui.progMode || 'class';
     const r = state.lastReport;
@@ -6156,6 +6179,16 @@
           return `<div style="margin-bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45);font-size:0.74rem;line-height:1.35;">
             <b>⚠️ Derslik Kapasite Çakışması:</b> "${esc(top.room)}" için <b>${top.hrs} sa</b> isteniyor ama haftada sadece <b>${top.totalSlots} saat</b> var${rw.length>1?` (+${rw.length-1} derslik daha)`:''}.
             <button type="button" class="btn btn-sm btn-ok btn-full" id="btnDisableRoomSolve" style="margin-top:6px;">⚡ Derslik Kontrolünü Kapat & Yeniden Dağıt</button>
+          </div>`;
+        })()}
+        ${(() => {
+          const fw = getMinFreeDayOverflowWarnings();
+          const gr = ensureSchoolRules();
+          if (!fw.length) return '';
+          const ex = fw.slice(0, 2).map(x => `<b>${esc(x.name)}</b> (${x.load}/${x.cap} sa)`).join(', ');
+          return `<div style="margin-bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);font-size:0.74rem;line-height:1.35;">
+            <b>⚠️ Boş Gün Sınırı Çakışması:</b> Genel <b>minBosGun=${gr.minFreeDays}</b> nedeniyle <b>${fw.length} öğretmen</b> günlük/haftalık kapasiteyi aşıyor: ${ex}${fw.length>2?` (+${fw.length-2} öğrt.)`:''}.
+            <button type="button" class="btn btn-sm btn-ok btn-full" id="btnDisableMinFreeSolve" style="margin-top:6px;">⚡ Genel Boş Günü Kapat (0) & Yeniden Dağıt</button>
           </div>`;
         })()}
         <div class="row2" style="margin-bottom:8px;">
@@ -6203,6 +6236,17 @@
       saveState(); renderProgram();
       toast(res.report.unplacedCount === 0
         ? `Derslik kontrolü kapatıldı — ${res.report.placedBlocks} blok tamamen yerleşti ✓`
+        : `${res.report.placedBlocks}/${res.report.totalBlocks} yerleşti (${res.report.unplacedCount} eksik)`);
+    };
+    if ($('btnDisableMinFreeSolve')) $('btnDisableMinFreeSolve').onclick = () => {
+      const gr = ensureSchoolRules();
+      gr.minFreeDays = 0;
+      const res = runSolver(state.ui.solverEffort);
+      state.schedule = res.schedule;
+      state.lastReport = res.report;
+      saveState(); renderProgram();
+      toast(res.report.unplacedCount === 0
+        ? `Genel boş gün kapatıldı — ${res.report.placedBlocks} blok tamamen yerleşti ✓`
         : `${res.report.placedBlocks}/${res.report.totalBlocks} yerleşti (${res.report.unplacedCount} eksik)`);
     };
     $('btnRunSolve').onclick = async () => {
@@ -6729,7 +6773,7 @@
         const days = activeDays();
         const sch = state.school || {};
         const lines = [];
-        lines.push(`PROGRAM MATİK — DAĞITIM RAPORU (v2.54)`);
+        lines.push(`PROGRAM MATİK — DAĞITIM RAPORU (v2.55)`);
         lines.push(`Okul: ${sch.name || 'Okul'} | Mod: ${sch.mode === 'dual' ? `İkili (${sch.sabahPeriods||6}+${sch.oglenPeriods||6})` : `Tekli (${sch.dailyPeriods||7})`} | Gün: ${days.length}`);
         lines.push(`Özet: ${state.classes.length} sınıf, ${state.teachers.length} öğrt., ${state.assignments.reduce((a,b)=>a+(Number(b.hours)||0),0)} sa`);
         lines.push(`Sonuç: %${r.pct} (${r.placedBlocks}/${r.totalBlocks} blok), Eksik: ${r.unplacedCount}, Öğrt. Pencere: ${r.gaps}, Sınıf Boşluk: ${r.classGaps ?? 0}`);

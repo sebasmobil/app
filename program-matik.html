@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.60</title>
+<title>Program Matik v2.62</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -499,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.60 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.62 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1167,15 +1167,48 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.60 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.62 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+  }
+
+  /* ---- Scroll Position Preserver (prevents jump-to-top on edits in Atama & Program) ---- */
+  let _skipScrollRestore = false;
+  function withScrollPreserve(rootEl, fn) {
+    if (_skipScrollRestore || !rootEl) { fn(); return; }
+    const winY = window.scrollY || document.documentElement.scrollTop || 0;
+    const winX = window.scrollX || document.documentElement.scrollLeft || 0;
+    const scrollSel = '.tt-wrap, .tbl-wrap, .grid-wrap, .sheet-wrap, .guide-wrap, [style*="overflow-x:auto"], [style*="overflow:auto"]';
+    const savedInner = [];
+    try {
+      rootEl.querySelectorAll(scrollSel).forEach((el, idx) => {
+        savedInner.push({ idx, left: el.scrollLeft || 0, top: el.scrollTop || 0 });
+      });
+    } catch {}
+    fn();
+    const restore = () => {
+      try {
+        rootEl.querySelectorAll(scrollSel).forEach((el, idx) => {
+          const hit = savedInner[idx];
+          if (hit) { el.scrollLeft = hit.left; el.scrollTop = hit.top; }
+        });
+      } catch {}
+      if (winY > 0 || winX > 0) {
+        try { window.scrollTo({ top: winY, left: winX, behavior: 'instant' }); }
+        catch { window.scrollTo(winX, winY); }
+      }
+    };
+    restore();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(restore);
+    setTimeout(restore, 40);
   }
 
   /* ---- Tab Switching ---- */
   function switchTab(tab) {
+    _skipScrollRestore = true;
     state.ui.tab = tab;
     document.querySelectorAll('.bnav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
     renderCurrentTab();
+    _skipScrollRestore = false;
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
@@ -3637,6 +3670,7 @@
   }
 
   function renderAtama() {
+    withScrollPreserve($('view-atama'), () => {
     const m = state.ui.asgMode || 'subject';
     const totalAsg = state.assignments.length;
     const unRep = buildUnassignedReport();
@@ -3709,8 +3743,8 @@
       state.lastReport = null;
       saveState(); renderAtama(); toast('Tüm atamalar sıfırlandı ✓');
     };
+      });
   }
-
   function renderAtamaSubject(root, segHTML) {
     if (!state.subjects.length || !state.classes.length) {
       root.innerHTML = segHTML + `<div class="card"><p class="sub" style="margin:0;">Önce <b>Ders</b> ve <b>Sınıf</b> sekmelerinden kayıt ekleyin.</p></div>`;
@@ -4982,7 +5016,7 @@
       });
     });
 
-    const tries = effort === 'fast' ? 20 : effort === 'deep' ? 80 : 45;
+    const tries = effort === 'fast' ? 20 : effort === 'ultra' ? 110 : effort === 'deep' ? 75 : 45;
     const maxPGlobal = Math.max(
       isDualMode ? (Number(state.school.sabahPeriods) || 6) + (Number(state.school.oglenPeriods) || 6) : (Number(state.school.dailyPeriods) || 7),
       16
@@ -5256,7 +5290,7 @@
     };
 
     const tStartMs = Date.now();
-    const greedyBudgetMs = effort === 'fast' ? 1800 : effort === 'deep' ? 6000 : 3500;
+    const greedyBudgetMs = effort === 'fast' ? 1800 : effort === 'ultra' ? 8000 : effort === 'deep' ? 5500 : 3500;
     const failBoost = {}; // Squeaky-Wheel Optimization: failed blocks get placed FIRST on next restart!
     const classFailBoost = {}; // Also prioritize tight classes where blocks got stranded!
 
@@ -5791,9 +5825,9 @@
     // (fewest/lightest movable blockers + tabu-avoiding), kicks blockers into the unplaced queue,
     // and keeps the BEST-EVER full snapshot (guaranteed never to make the schedule worse!).
     if (bestUnplaced.length > 0) {
-      const tabuBudgetMs = effort === 'fast' ? 2200 : effort === 'deep' ? 6000 : 3800;
+      const tabuBudgetMs = effort === 'fast' ? 2200 : effort === 'ultra' ? 9000 : effort === 'deep' ? 5500 : 3800;
       const tabuStart = Date.now();
-      const maxSteps = effort === 'fast' ? 4000 : effort === 'deep' ? 14000 : 8000;
+      const maxSteps = effort === 'fast' ? 4000 : effort === 'ultra' ? 22000 : effort === 'deep' ? 14000 : 8000;
 
       // Snapshot helper (minimal representation: list of placed [bid, asgId, cid, sid, tid, len, d, p, pinned])
       const snapState = (grid, unpArr) => {
@@ -6549,7 +6583,329 @@
     return out.sort((a, b) => (b.load - b.cap) - (a.load - a.cap));
   }
 
+  function showSolveOverlay(title, desc, pct, stats) {
+    const ov = $('pmSolveOverlay');
+    if (!ov) return;
+    ov.classList.add('open');
+    if ($('pmSOTitle')) $('pmSOTitle').textContent = title || 'Program Hazırlanıyor';
+    if ($('pmSODesc')) $('pmSODesc').textContent = desc || 'Lütfen bekleyiniz...';
+    if ($('pmSOBar')) $('pmSOBar').style.width = `${Math.max(4, Math.min(100, pct || 0))}%`;
+    if ($('pmSOStats')) $('pmSOStats').textContent = stats || '';
+  }
+  function hideSolveOverlay() {
+    const ov = $('pmSolveOverlay');
+    if (ov) ov.classList.remove('open');
+  }
+  const nextFrame = () => new Promise(res => setTimeout(res, 16));
+
+  // Quadratic outlier-crushing window penalty:
+  // Strongly targets 0 windows per day, and hammers any teacher-day with >= 3 windows!
+  function dayGapPenaltySA(gaps, isBridge) {
+    if (gaps <= 0) return 0;
+    let c = gaps * 14;
+    if (gaps >= 2) c += (gaps - 1) * (gaps - 1) * 32;
+    if (gaps >= 3) c += (gaps - 2) * 165;
+    if (isBridge) c *= 1.5;
+    return c;
+  }
+
+  // Simulated Annealing Same-Class Swap Optimizer (100% lossless: never creates unplaced blocks or class gaps!)
+  async function crushTeacherWindowsSA(budgetMs, onProgress) {
+    const sc0 = state.schedule || {};
+    if (!Object.keys(sc0).length) return { swaps: 0, beforeGaps: 0, afterGaps: 0, maxDayGap: 0, days3Plus: 0 };
+
+    const gR = ensureSchoolRules();
+    const daysCount = activeDays().length;
+    const isDual = state.school.mode === 'dual';
+    const sEnd = isDual ? (Number(state.school.sabahPeriods) || 6) - 1 : -1;
+    const oStart = isDual ? (Number(state.school.sabahPeriods) || 6) : -1;
+    const maxP = isDual ? (Number(state.school.sabahPeriods)||6) + (Number(state.school.oglenPeriods)||6) : (Number(state.school.dailyPeriods)||7);
+    const lockedCls = new Set(state.classes.filter(c => c.locked).map(c => c.id));
+    const lockedTch = new Set(state.teachers.filter(t => t.locked).map(t => t.id));
+    const commonBlk = new Set(gR.commonBlocked || []);
+
+    const bridges = new Set();
+    if (isDual) {
+      const ts = {};
+      state.assignments.forEach(a => {
+        if (!a.teacherId) return;
+        const c = getCls(a.classId); if (!c) return;
+        if (!ts[a.teacherId]) ts[a.teacherId] = new Set();
+        ts[a.teacherId].add(c.shift || 'normal');
+      });
+      Object.entries(ts).forEach(([tid, st]) => { if (st.has('sabah') && st.has('oglen')) bridges.add(tid); });
+    }
+
+    const tchMap = {}, tchBlk = {}, tchRules = {}, clsRange = {};
+    state.teachers.forEach(t => {
+      tchMap[t.id] = t;
+      tchBlk[t.id] = new Set(t.blocked || []);
+      tchRules[t.id] = ensureTeacherRules(t);
+    });
+    state.classes.forEach(c => { clsRange[c.id] = shiftRange(c); });
+
+    // Group blocks cleanly
+    const bGroups = new Map();
+    Object.entries(sc0).forEach(([k, v]) => {
+      if (!v) return;
+      const [cid, ds, ps] = k.split('|');
+      const gid = v.blockId || `__solo_${k}`;
+      if (!bGroups.has(gid)) bGroups.set(gid, []);
+      bGroups.get(gid).push({ k, cid, d: Number(ds), p: Number(ps), v });
+    });
+
+    const blocks = [];
+    const byCL = {}; // cid|len -> array of block indices
+    bGroups.forEach((arr, bid) => {
+      arr.sort((a, b) => a.p - b.p);
+      const f = arr[0];
+      const fixed = !f.v.blockId || arr.some(x => x.v.pinned || lockedCls.has(x.cid) || (x.v.teacherId && lockedTch.has(x.v.teacherId)));
+      const idx = blocks.length;
+      blocks.push({ idx, bid, cid: f.cid, sid: f.v.subjectId, tid: f.v.teacherId, len: arr.length, d: f.d, p: f.p, fixed, v: f.v });
+      if (!fixed && f.v.teacherId) {
+        const key = `${f.cid}|${arr.length}`;
+        if (!byCL[key]) byCL[key] = [];
+        byCL[key].push(idx);
+      }
+    });
+    const pairKeys = Object.keys(byCL).filter(k => byCL[k].length >= 2);
+    if (!pairKeys.length) return { swaps: 0, beforeGaps: 0, afterGaps: 0, maxDayGap: 0, days3Plus: 0 };
+
+    // Fast O(1) teacher grid + subject-day counter
+    const tGrid = {};
+    const cSubjDay = {};
+    const ensureTG = tid => {
+      if (!tGrid[tid]) tGrid[tid] = Array.from({ length: daysCount }, () => new Array(maxP).fill(-1));
+      return tGrid[tid];
+    };
+    const ensureCS = (cid, sid) => {
+      const k = `${cid}|${sid}`;
+      if (!cSubjDay[k]) cSubjDay[k] = new Array(daysCount).fill(0);
+      return cSubjDay[k];
+    };
+    blocks.forEach(b => {
+      if (b.tid) {
+        const tg = ensureTG(b.tid)[b.d];
+        for (let i = 0; i < b.len; i++) tg[b.p + i] = b.idx;
+      }
+      ensureCS(b.cid, b.sid)[b.d] += b.len;
+    });
+
+    const tDayG = (tid, d) => {
+      const row = tGrid[tid]?.[d]; if (!row) return 0;
+      let first = -1, last = -1, cnt = 0;
+      for (let i = 0; i < row.length; i++) {
+        if (row[i] !== -1) { if (first === -1) first = i; last = i; cnt++; }
+      }
+      return cnt >= 2 ? (last - first + 1 - cnt) : 0;
+    };
+    const tDayCost = (tid, d) => {
+      const g = tDayG(tid, d);
+      const isBr = bridges.has(tid);
+      let c = dayGapPenaltySA(g, isBr);
+      if (isBr && g > 0) {
+        const row = tGrid[tid]?.[d];
+        if (row) {
+          for (let i = 0; i <= sEnd; i++) if (row[i] !== -1) c += (sEnd - i) * 0.4;
+          for (let i = oStart; i < maxP; i++) if (row[i] !== -1) c += (i - oStart) * 0.4;
+        }
+      }
+      return c;
+    };
+    const computeMetrics = () => {
+      let tot = 0, maxD = 0, d3 = 0, totCost = 0;
+      for (const tid of Object.keys(tGrid)) {
+        for (let d = 0; d < daysCount; d++) {
+          const g = tDayG(tid, d);
+          tot += g;
+          if (g > maxD) maxD = g;
+          if (g >= 3) d3++;
+          totCost += tDayCost(tid, d);
+        }
+      }
+      return { tot, maxD, d3, totCost };
+    };
+
+    const canTeacherTake = (tid, cid, d, p, len, ignoreIdx) => {
+      if (!tid) return true;
+      const [pMin, pMax] = clsRange[cid];
+      if (p < pMin || p + len - 1 > pMax) return false;
+      const tr = tchRules[tid] || {};
+      const row = tGrid[tid][d];
+      for (let i = 0; i < len; i++) {
+        const pp = p + i, dk = `${d}_${pp}`;
+        if (tchBlk[tid]?.has(dk) || commonBlk.has(dk)) return false;
+        if (tr.noFirst && pp === pMin) return false;
+        if (tr.noLast && pp === pMax) return false;
+        if (row[pp] !== -1 && row[pp] !== ignoreIdx) return false;
+      }
+      return true;
+    };
+    const checkDayLim = (tid, d) => {
+      const tch = tchMap[tid]; if (!tch) return true;
+      const md = Number(tch.maxDaily || 0), mc = Number(tch.maxConsec || 0);
+      if (md <= 0 && mc <= 0) return true;
+      const row = tGrid[tid][d];
+      let cnt = 0, run = 0, maxR = 0;
+      for (let i = 0; i < row.length; i++) {
+        if (row[i] !== -1) { cnt++; run++; if (run > maxR) maxR = run; }
+        else run = 0;
+      }
+      if (md > 0 && cnt > md) return false;
+      if (mc > 0 && maxR > mc) return false;
+      return true;
+    };
+
+    const initM = computeMetrics();
+    let bestCost = initM.totCost;
+    let bestGaps = initM.tot;
+    let bestPos = blocks.map(b => [b.d, b.p]);
+
+    const tStart = Date.now();
+    const totalBudget = Math.max(1500, budgetMs || 15000);
+    const tInit = 140.0, tFinal = 0.6;
+    let swaps = 0;
+    let lastYield = tStart;
+    const avoidSame = Boolean(state.school.avoidSameDay);
+
+    // Build weighted pool favoring classes containing teachers with windows >= 2!
+    const allSwappable = [];
+    pairKeys.forEach(pk => {
+      const arr = byCL[pk];
+      for (let i = 0; i < arr.length; i++) allSwappable.push({ idx: arr[i], pk });
+    });
+
+    while (true) {
+      const elapsed = Date.now() - tStart;
+      if (elapsed >= totalBudget) break;
+      const prog = elapsed / totalBudget;
+      const temp = tInit * Math.pow(tFinal / tInit, prog);
+
+      // Run a batch of 600 swaps per clock check for blistering speed
+      for (let step = 0; step < 600; step++) {
+        const pick = allSwappable[Math.floor(Math.random() * allSwappable.length)];
+        const arr = byCL[pick.pk];
+        const b1 = blocks[pick.idx];
+        const id2 = arr[Math.floor(Math.random() * arr.length)];
+        if (id2 === b1.idx) continue;
+        const b2 = blocks[id2];
+        if (b1.tid === b2.tid) continue;
+        const d1 = b1.d, p1 = b1.p, d2 = b2.d, p2 = b2.p;
+        if (d1 === d2 && p1 === p2) continue;
+        if (gR.roomCapacityCheck) {
+          const r1 = getSubj(b1.sid)?.room, r2 = getSubj(b2.sid)?.room;
+          if ((r1 && String(r1).trim()) || (r2 && String(r2).trim())) continue;
+        }
+        // Check hard teacher constraints
+        if (!canTeacherTake(b1.tid, b1.cid, d2, p2, b1.len, b2.idx)) continue;
+        if (!canTeacherTake(b2.tid, b2.cid, d1, p1, b2.len, b1.idx)) continue;
+
+        // Avoid placing same subject twice on same day (soft penalty, NOT hard ban when closing big windows!)
+        let sameDayPen = 0;
+        if (d1 !== d2 && avoidSame) {
+          const s1Arr = ensureCS(b1.cid, b1.sid);
+          const s2Arr = ensureCS(b2.cid, b2.sid);
+          if (b1.sid !== b2.sid) {
+            if (s1Arr[d2] > 0) sameDayPen += 45;
+            if (s2Arr[d1] > 0) sameDayPen += 45;
+          }
+        }
+
+        const cBefore = (tDayCost(b1.tid, d1) + (d1 !== d2 ? tDayCost(b1.tid, d2) : 0))
+                      + (tDayCost(b2.tid, d1) + (d1 !== d2 ? tDayCost(b2.tid, d2) : 0));
+
+        // Swap inside tGrid
+        for (let i = 0; i < b1.len; i++) {
+          tGrid[b1.tid][d1][p1 + i] = -1;
+          tGrid[b2.tid][d2][p2 + i] = -1;
+        }
+        for (let i = 0; i < b1.len; i++) {
+          tGrid[b1.tid][d2][p2 + i] = b1.idx;
+          tGrid[b2.tid][d1][p1 + i] = b2.idx;
+        }
+
+        const limOk = checkDayLim(b1.tid, d2) && checkDayLim(b2.tid, d1);
+        let accept = false;
+        let delta = 1e9;
+        if (limOk) {
+          const cAfter = (tDayCost(b1.tid, d1) + (d1 !== d2 ? tDayCost(b1.tid, d2) : 0))
+                       + (tDayCost(b2.tid, d1) + (d1 !== d2 ? tDayCost(b2.tid, d2) : 0));
+          delta = (cAfter - cBefore) + sameDayPen;
+          if (delta <= 0 || Math.random() < Math.exp(-delta / temp)) {
+            accept = true;
+          }
+        }
+
+        if (accept) {
+          b1.d = d2; b1.p = p2; b2.d = d1; b2.p = p1;
+          if (d1 !== d2) {
+            const s1Arr = ensureCS(b1.cid, b1.sid);
+            const s2Arr = ensureCS(b2.cid, b2.sid);
+            s1Arr[d1] -= b1.len; s1Arr[d2] += b1.len;
+            s2Arr[d2] -= b2.len; s2Arr[d1] += b2.len;
+          }
+          swaps++;
+        } else {
+          // Revert immediately
+          for (let i = 0; i < b1.len; i++) {
+            tGrid[b1.tid][d2][p2 + i] = -1;
+            tGrid[b2.tid][d1][p1 + i] = -1;
+          }
+          for (let i = 0; i < b1.len; i++) {
+            tGrid[b1.tid][d1][p1 + i] = b1.idx;
+            tGrid[b2.tid][d2][p2 + i] = b2.idx;
+          }
+        }
+      }
+
+      // Periodically snapshot best solution & update UI smoothly
+      if (Date.now() - lastYield >= 90) {
+        const curM = computeMetrics();
+        if (curM.totCost < bestCost) {
+          bestCost = curM.totCost;
+          bestGaps = curM.tot;
+          bestPos = blocks.map(b => [b.d, b.p]);
+        }
+        if (onProgress) onProgress(Math.round(prog * 100), initM.tot, curM.tot, curM.maxD, curM.d3);
+        lastYield = Date.now();
+        if (typeof window !== 'undefined' && window.requestAnimationFrame) await nextFrame();
+      }
+    }
+
+    // Restore best-ever snapshot!
+    const finalSc = {};
+    blocks.forEach((b, i) => {
+      const [bd, bp] = bestPos[i];
+      for (let k = 0; k < b.len; k++) {
+        finalSc[`${b.cid}|${bd}|${bp + k}`] = Object.assign({}, b.v, { partIdx: k });
+      }
+    });
+    state.schedule = finalSc;
+
+    // Recompute exact final stats from finalSc
+    const fGrid = {};
+    Object.entries(finalSc).forEach(([k, v]) => {
+      if (!v || !v.teacherId) return;
+      const [, ds, ps] = k.split('|');
+      const d = Number(ds), p = Number(ps);
+      if (!fGrid[v.teacherId]) fGrid[v.teacherId] = Array.from({ length: daysCount }, () => []);
+      fGrid[v.teacherId][d].push(p);
+    });
+    let afterGaps = 0, maxDayGap = 0, days3Plus = 0;
+    Object.values(fGrid).forEach(arr => {
+      arr.forEach(ps => {
+        const g = countWindows(ps);
+        afterGaps += g;
+        if (g > maxDayGap) maxDayGap = g;
+        if (g >= 3) days3Plus++;
+      });
+    });
+    if (state.lastReport) state.lastReport.gaps = afterGaps;
+    return { swaps, beforeGaps: initM.tot, afterGaps, maxDayGap, days3Plus };
+  }
+
   function renderProgram() {
+    withScrollPreserve($('view-program'), () => {
     const pm = state.ui.progMode || 'class';
     const r = state.lastReport;
     const root = $('view-program');
@@ -6579,7 +6935,8 @@
           <select class="sel" id="selEffort">
             <option value="fast" ${state.ui.solverEffort==='fast'?'selected':''}>Hızlı (16 deneme)</option>
             <option value="balanced" ${state.ui.solverEffort==='balanced'?'selected':''}>Dengeli (40 deneme)</option>
-            <option value="deep" ${state.ui.solverEffort==='deep'?'selected':''}>Derin (80 deneme)</option>
+            <option value="deep" ${state.ui.solverEffort==='deep'?'selected':''}>Derin (~12 sn)</option>
+            <option value="ultra" ${state.ui.solverEffort==='ultra'?'selected':''}>En İyi / Ultra (~35 sn)</option>
           </select>
           <button type="button" class="btn btn-bad" id="btnClearSched">Kilitsizleri Boşalt</button>
         </div>
@@ -6648,13 +7005,25 @@
         );
         if (!ok) return;
       }
+      showSolveOverlay('🚀 Program Yerleştiriliyor', 'Lütfen bekleyiniz (1/2) — Tüm ders blokları çakışmasız yerleştiriliyor...', 18, 'Tabu Ejection-Chain çalışıyor...');
+      await nextFrame();
       const res = runSolver(state.ui.solverEffort);
       state.schedule = res.schedule;
       state.lastReport = res.report;
+      const saBudget = state.ui.solverEffort === 'ultra' ? 30000 : state.ui.solverEffort === 'deep' ? 16000 : state.ui.solverEffort === 'fast' ? 4000 : 9000;
+      const saRes = await crushTeacherWindowsSA(saBudget, (pct, bG, cG, maxD, d3) => {
+        showSolveOverlay(
+          '⚡ Pencereler Sıkıştırılıyor (2/2)',
+          `Yerleşim: %${res.report.pct} · Lütfen bekleyiniz, günlük boşluklar en aza indiriliyor...`,
+          25 + Math.round(pct * 0.74),
+          `Pencere: ${bG} → ${cG} · Maks/Gün: ${maxD} · 3+ Gün: ${d3}`
+        );
+      });
+      hideSolveOverlay();
       saveState(); renderProgram();
       toast(res.report.unplacedCount === 0
-        ? `Harika! ${res.report.placedBlocks} blok tamamen yerleşti ✓`
-        : `${res.report.placedBlocks}/${res.report.totalBlocks} yerleşti (${res.report.unplacedCount} eksik)${noT?` · ${noT} atamada öğrt. boş`:''}`);
+        ? `Tamam! %100 yerleşti · Pencere: ${saRes.afterGaps} (Maks/Gün: ${saRes.maxDayGap}) ✓`
+        : `${res.report.placedBlocks}/${res.report.totalBlocks} yerleşti · Pencere: ${saRes.afterGaps}`);
     };
     $('btnClearSched').onclick = async () => {
       if (!await pmConfirm('Kilitsiz Programı Boşalt?', 'Sabitlenen (📌) hücreler ve kilitli öğretmen/sınıflar korunur, diğer tüm dersler boşaltılır.', 'Evet, Boşalt', true)) return;
@@ -6667,142 +7036,22 @@
       state.lastReport = null;
       saveState(); renderProgram(); toast('Kilitsiz dersler boşaltıldı');
     };
-    if ($('btnCompactWindows')) $('btnCompactWindows').onclick = () => {
+    if ($('btnCompactWindows')) $('btnCompactWindows').onclick = async () => {
       if (!Object.keys(state.schedule || {}).length) { toast('Önce programı dağıtın'); return; }
-      const beforeGaps = state.lastReport ? state.lastReport.gaps : 0;
-      const gR = ensureSchoolRules();
-      const daysCount = activeDays().length;
-      const isDual = state.school.mode === 'dual';
-      const sEnd = isDual ? (Number(state.school.sabahPeriods) || 6) - 1 : -1;
-      const oStart = isDual ? (Number(state.school.sabahPeriods) || 6) : -1;
-      const lockedCls = new Set(state.classes.filter(c => c.locked).map(c => c.id));
-      const lockedTch = new Set(state.teachers.filter(t => t.locked).map(t => t.id));
-      const bridges = new Set();
-      if (isDual) {
-        const ts = {};
-        state.assignments.forEach(a => {
-          if (!a.teacherId) return;
-          const c = getCls(a.classId); if (!c) return;
-          if (!ts[a.teacherId]) ts[a.teacherId] = new Set();
-          ts[a.teacherId].add(c.shift || 'normal');
-        });
-        Object.entries(ts).forEach(([tid, st]) => { if (st.has('sabah') && st.has('oglen')) bridges.add(tid); });
-      }
-      // Build block map from current schedule
-      const sc = state.schedule;
-      const bGroups = new Map();
-      Object.entries(sc).forEach(([k, v]) => {
-        if (!v || !v.blockId) return;
-        const [cid, ds, ps] = k.split('|');
-        if (!bGroups.has(v.blockId)) bGroups.set(v.blockId, []);
-        bGroups.get(v.blockId).push({ k, cid, d: Number(ds), p: Number(ps), v });
+      const budget = state.ui.solverEffort === 'ultra' ? 35000 : state.ui.solverEffort === 'deep' ? 20000 : state.ui.solverEffort === 'fast' ? 6000 : 12000;
+      showSolveOverlay('⚡ Pencereler Sıkıştırılıyor', 'Lütfen bekleyiniz, tüm öğretmenlerin günlük boşlukları 0–2 saate indiriliyor...', 5, 'Simulated Annealing başlıyor...');
+      await nextFrame();
+      const saRes = await crushTeacherWindowsSA(budget, (pct, bG, cG, maxD, d3) => {
+        showSolveOverlay(
+          '⚡ Pencereler Sıkıştırılıyor',
+          'Lütfen bekleyiniz, takaslarla günlük boşluklar eritiliyor...',
+          pct,
+          `Pencere: ${bG} → ${cG} · Maks/Gün: ${maxD} · 3+ Gün: ${d3}`
+        );
       });
-      const blocks = [];
-      bGroups.forEach((arr, bid) => {
-        arr.sort((a, b) => a.p - b.p);
-        const f = arr[0];
-        const fixed = arr.some(x => x.v.pinned || lockedCls.has(x.cid) || lockedTch.has(x.v.teacherId));
-        blocks.push({ bid, cid: f.cid, sid: f.v.subjectId, tid: f.v.teacherId, len: arr.length, d: f.d, p: f.p, fixed, v: f.v });
-      });
-      // Build teacher day period sets
-      const tGrid = {};
-      const maxP = isDual ? (Number(state.school.sabahPeriods)||6)+(Number(state.school.oglenPeriods)||6) : (Number(state.school.dailyPeriods)||7);
-      const ensureTG = tid => { if (!tGrid[tid]) tGrid[tid] = Array.from({length:daysCount}, () => new Array(maxP).fill(null)); return tGrid[tid]; };
-      blocks.forEach(b => { if (b.tid) for (let i=0;i<b.len;i++) ensureTG(b.tid)[b.d][b.p+i] = b.bid; });
-      const tDayG = (tid, d) => {
-        const row = tGrid[tid]?.[d]; if (!row) return 0;
-        const ps = []; for (let i=0;i<row.length;i++) if (row[i]) ps.push(i);
-        return countWindows(ps);
-      };
-      const tBr = (tid, d) => {
-        if (!isDual || !bridges.has(tid)) return 0;
-        const row = tGrid[tid]?.[d]; if (!row) return 0;
-        let pen = 0;
-        for (let i=0;i<=sEnd;i++) if (row[i]) pen += (sEnd - i);
-        for (let i=oStart;i<maxP;i++) if (row[i]) pen += (i - oStart);
-        return pen;
-      };
-      const evalT = (tid, d1, d2) => {
-        const w = bridges.has(tid) ? 3.5 : 1.0;
-        return (tDayG(tid, d1) + (d2!==d1?tDayG(tid, d2):0)) * 10 * w + (tBr(tid, d1) + (d2!==d1?tBr(tid, d2):0)) * 2.5;
-      };
-      const canT = (tid, cid, d, p, len, ignBid) => {
-        const cls = getCls(cid); const tch = getTch(tid); if (!cls || !tch) return false;
-        const [pMin, pMax] = shiftRange(cls);
-        if (p < pMin || p + len - 1 > pMax) return false;
-        const tr = ensureTeacherRules(tch);
-        const row = ensureTG(tid)[d];
-        for (let i=0;i<len;i++) {
-          const pp = p+i, dk = `${d}_${pp}`;
-          if ((tch.blocked||[]).includes(dk) || (gR.commonBlocked||[]).includes(dk)) return false;
-          if (tr.noFirst && pp === pMin) return false;
-          if (tr.noLast && pp === pMax) return false;
-          if (row[pp] && row[pp] !== ignBid) return false;
-        }
-        return true;
-      };
-      const byCL = {};
-      blocks.forEach(b => { if (!b.fixed && b.tid) { const k = `${b.cid}|${b.len}`; if (!byCL[k]) byCL[k] = []; byCL[k].push(b); } });
-      const t0 = Date.now(); let totalSwaps = 0;
-      for (let pass = 0; pass < 10 && Date.now() - t0 < 2800; pass++) {
-        let moved = 0;
-        blocks.sort((a,b) => (bridges.has(b.tid)?1:0) - (bridges.has(a.tid)?1:0));
-        for (const b1 of blocks) {
-          if (b1.fixed || !b1.tid) continue;
-          if (tDayG(b1.tid, b1.d) === 0 && !bridges.has(b1.tid)) continue;
-          const cands = byCL[`${b1.cid}|${b1.len}`] || [];
-          let bestB2 = null, bestDelta = -0.1;
-          for (const b2 of cands) {
-            if (b2.bid === b1.bid || b2.tid === b1.tid) continue;
-            if (!canT(b1.tid, b1.cid, b2.d, b2.p, b1.len, b2.bid)) continue;
-            if (!canT(b2.tid, b2.cid, b1.d, b1.p, b2.len, b1.bid)) continue;
-            const before = evalT(b1.tid, b1.d, b2.d) + evalT(b2.tid, b1.d, b2.d);
-            // Tentatively swap in tGrid
-            for (let i=0;i<b1.len;i++) { tGrid[b1.tid][b1.d][b1.p+i] = null; tGrid[b2.tid][b2.d][b2.p+i] = null; }
-            for (let i=0;i<b1.len;i++) { tGrid[b1.tid][b2.d][b2.p+i] = b1.bid; tGrid[b2.tid][b1.d][b1.p+i] = b2.bid; }
-            // Verify maxDaily / maxConsec
-            const limOk = [b1.tid, b2.tid].every((tid, idx) => {
-              const tch = getTch(tid); if (!tch) return true;
-              const dd = idx===0 ? b2.d : b1.d;
-              const row = tGrid[tid][dd]; const ps = []; for (let i=0;i<row.length;i++) if (row[i]) ps.push(i);
-              if (Number(tch.maxDaily||0)>0 && ps.length > Number(tch.maxDaily)) return false;
-              if (Number(tch.maxConsec||0)>0 && maxConsecRun(ps) > Number(tch.maxConsec)) return false;
-              return true;
-            });
-            let delta = 1e9;
-            if (limOk) delta = (evalT(b1.tid, b1.d, b2.d) + evalT(b2.tid, b1.d, b2.d)) - before;
-            // Revert
-            for (let i=0;i<b1.len;i++) { tGrid[b1.tid][b2.d][b2.p+i] = null; tGrid[b2.tid][b1.d][b1.p+i] = null; }
-            for (let i=0;i<b1.len;i++) { tGrid[b1.tid][b1.d][b1.p+i] = b1.bid; tGrid[b2.tid][b2.d][b2.p+i] = b2.bid; }
-            if (delta < bestDelta) { bestDelta = delta; bestB2 = b2; }
-          }
-          if (bestB2) {
-            const d1=b1.d, p1=b1.p, d2=bestB2.d, p2=bestB2.p;
-            for (let i=0;i<b1.len;i++) { tGrid[b1.tid][d1][p1+i] = null; tGrid[bestB2.tid][d2][p2+i] = null; }
-            for (let i=0;i<b1.len;i++) { tGrid[b1.tid][d2][p2+i] = b1.bid; tGrid[bestB2.tid][d1][p1+i] = bestB2.bid; }
-            b1.d=d2; b1.p=p2; bestB2.d=d1; bestB2.p=p1;
-            moved++; totalSwaps++;
-          }
-        }
-        if (!moved) break;
-      }
-      // Write back schedule cleanly
-      if (totalSwaps > 0) {
-        const nextSc = {};
-        blocks.forEach(b => {
-          for (let i=0;i<b.len;i++) {
-            nextSc[`${b.cid}|${b.d}|${b.p+i}`] = Object.assign({}, b.v, { partIdx: i });
-          }
-        });
-        state.schedule = nextSc;
-        let newGaps = 0;
-        state.teachers.forEach(t => { for (let d=0;d<daysCount;d++) newGaps += tDayG(t.id, d); });
-        if (state.lastReport) state.lastReport.gaps = newGaps;
-        saveState(); renderProgram();
-        toast(`${totalSwaps} takas yapıldı · Pencere: ${beforeGaps} → ${newGaps} ✓`);
-      } else {
-        toast('Daha fazla iyileştiren güvenli takas bulunamadı');
-      }
+      hideSolveOverlay();
+      saveState(); renderProgram();
+      toast(`Sıkıştırma bitti · Pencere: ${saRes.beforeGaps} → ${saRes.afterGaps} · Maks/Gün: ${saRes.maxDayGap} ✓`);
     };
     $('btnResetAllSched').onclick = async () => {
       const cnt = Object.keys(state.schedule || {}).length;
@@ -7330,7 +7579,7 @@
         });
         const lenStr = Object.keys(lenCounts).sort((a,b)=>Number(a)-Number(b)).map(k => `${k}sa:${lenCounts[k]}`).join(', ');
 
-        lines.push(`PROGRAM MATİK — KAPSAMLI DAĞITIM RAPORU (v2.60)`);
+        lines.push(`PROGRAM MATİK — KAPSAMLI DAĞITIM RAPORU (v2.62)`);
         lines.push(`Okul: ${sch.name || 'Okul'} | Mod: ${sch.mode === 'dual' ? `İkili (${sch.sabahPeriods||6}+${sch.oglenPeriods||6})` : `Tekli (${sch.dailyPeriods||7})`} | Gün: ${days.length}`);
         lines.push(`Özet: ${state.classes.length} sınıf, ${state.teachers.length} öğrt., ${totalHrs} sa, Bloklar=[${lenStr}], AracıÖğrt=${bridgeSet.size}`);
         lines.push(`Sonuç: %${r.pct} (${r.placedBlocks}/${r.totalBlocks} blok), Eksik: ${r.unplacedCount}, Öğrt.Pencere: ${r.gaps}, SınıfBoşluk: ${r.classGaps ?? 0}, Deneme: ${state.ui.solverEffort}`);
@@ -7473,6 +7722,7 @@
           : `${res.report.placedBlocks}/${res.report.totalBlocks} yerleşti (${res.report.unplacedCount} eksik)`);
       };
     }
+      });
   }
 
   /* ---- Initial Render ---- */
@@ -7490,5 +7740,14 @@
   updateScrollTopBtn();
 })();
 </script>
+  <div id="pmSolveOverlay" class="modal-bg" style="z-index:99999;background:rgba(2,6,23,.82);backdrop-filter:blur(6px);">
+    <div class="modal" style="max-width:340px;text-align:center;padding:22px 18px;border:1px solid rgba(56,189,248,.4);">
+      <div style="font-size:2rem;margin-bottom:6px;" id="pmSOIcon">⏳</div>
+      <h3 style="margin:0 0 6px;font-size:1.02rem;" id="pmSOTitle">Program Hazırlanıyor</h3>
+      <p class="sub" style="margin:0 0 12px;font-size:0.78rem;line-height:1.4;" id="pmSODesc">Lütfen bekleyiniz, en az pencereli dağıtım aranıyor...</p>
+      <div class="pbar" style="height:10px;border-radius:99px;margin-bottom:10px;"><i id="pmSOBar" style="width:8%;transition:width .18s ease;"></i></div>
+      <div style="font-size:0.76rem;color:var(--mut);font-weight:700;" id="pmSOStats">Başlatılıyor...</div>
+    </div>
+  </div>
 </body>
 </html>

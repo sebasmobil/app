@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.32</title>
+<title>Program Matik v2.33</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -448,7 +448,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.32 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.33 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1019,19 +1019,46 @@
     return [0, eff - 1];
   }
   function sortedTeachersFor(subj) {
+    const mode = state.ui.asgTchSort || 'name_asc';
     const sid = subj ? subj.id : '';
     return [...state.teachers].sort((a, b) => {
-      const am = a.branchId === sid ? 0 : 1;
-      const bm = b.branchId === sid ? 0 : 1;
-      if (am !== bm) return am - bm;
+      if (mode === 'branch_asc') {
+        const ba = teacherBranchName(a) || 'zzz';
+        const bb = teacherBranchName(b) || 'zzz';
+        const bc = ba.localeCompare(bb, 'tr');
+        if (bc !== 0) return bc;
+        return (a.name || '').localeCompare(b.name || '', 'tr');
+      }
+      if (sid) {
+        const am = a.branchId === sid ? 0 : 1;
+        const bm = b.branchId === sid ? 0 : 1;
+        if (am !== bm) return am - bm;
+      }
       return (a.name || '').localeCompare(b.name || '', 'tr');
+    });
+  }
+  function asgTchSortBarHTML() {
+    const mode = state.ui.asgTchSort || 'name_asc';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <span style="font-size:0.72rem;font-weight:700;color:var(--muted);">Öğretmen Sırala:</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-sm ${mode==='name_asc'?'btn-pri':''}" data-at-tsort="name_asc" style="font-size:0.7rem;padding:4px 9px;">İsme Göre (A-Z)</button>
+        <button type="button" class="btn btn-sm ${mode==='branch_asc'?'btn-pri':''}" data-at-tsort="branch_asc" style="font-size:0.7rem;padding:4px 9px;">Branşa Göre (A-Z)</button>
+      </div>
+    </div>`;
+  }
+  function wireAsgTchSort(root) {
+    root.querySelectorAll('[data-at-tsort]').forEach(b => b.onclick = () => {
+      state.ui.asgTchSort = b.dataset.atTsort;
+      saveState();
+      renderAtama();
     });
   }
   function updateHeader() {
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.32 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.33 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -3226,6 +3253,7 @@
           <button type="button" class="chip ${gf==='all'?'active':''}" data-agf="all">Tümü</button>
           ${grades.map(g => `<button type="button" class="chip ${String(gf)===String(g)?'active':''}" data-agf="${g}">${g}. Sınıflar</button>`).join('')}
         </div>
+        ${asgTchSortBarHTML()}
       </div>
       <div class="list">
         ${clsList.map(c => {
@@ -3256,6 +3284,7 @@
     `;
     $('asgSubjSel').onchange = e => { state.ui.asgSubjId = e.target.value; renderAtama(); };
     root.querySelectorAll('[data-agf]').forEach(b => b.onclick = () => { state.ui.asgGrade = b.dataset.agf; renderAtama(); });
+    wireAsgTchSort(root);
     root.querySelectorAll('[data-asg-st]').forEach(sel => sel.onchange = () => {
       const cid = sel.dataset.asgSt, tid = sel.value;
       const ex = state.assignments.find(a => a.classId === cid && a.subjectId === subj.id);
@@ -3285,6 +3314,7 @@
           <div><b>${esc(cls.name)}</b> <span class="badge ok">${asgs.length} ders · ${hrs} sa</span></div>
           ${siblings.length && asgs.length ? `<button type="button" class="btn btn-sm btn-warn" id="btnCopyGrade">📋 Tüm ${cls.grade}. Sınıflara Kopyala</button>` : ''}
         </div>
+        ${asgTchSortBarHTML()}
       </div>
 
       <div class="picker">
@@ -3327,6 +3357,7 @@
       </div>
     `;
     root.querySelectorAll('[data-ac]').forEach(b => b.onclick = () => { state.ui.asgClassId = b.dataset.ac; renderAtama(); });
+    wireAsgTchSort(root);
     root.querySelectorAll('[data-pick-s]').forEach(b => b.onclick = async () => {
       const sid = b.dataset.pickS, s = getSubj(sid);
       const ex = state.assignments.find(a => a.classId === cls.id && a.subjectId === sid);
@@ -3391,16 +3422,7 @@
     const subj = getSubj(state.ui.asgSubjId);
     const hrs = getTeacherHours(t.id);
 
-    const tchSortMode = state.ui.asgTchSort || 'name_asc';
-    const sortedTeachers = [...state.teachers].sort((a, b) => {
-      if (tchSortMode === 'branch_asc') {
-        const ba = teacherBranchName(a) || 'zzz';
-        const bb = teacherBranchName(b) || 'zzz';
-        const bc = ba.localeCompare(bb, 'tr');
-        if (bc !== 0) return bc;
-      }
-      return (a.name || '').localeCompare(b.name || '', 'tr');
-    });
+    const sortedTeachers = sortedTeachersFor(null);
 
     const onlyEligible = state.ui.asgOnlyEligibleCls !== false;
     const eligibleSet = new Set(state.assignments.filter(a => a.subjectId === subj.id).map(a => a.classId));
@@ -3430,13 +3452,7 @@
 
     root.innerHTML = segHTML + `
       <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <span style="font-size:0.72rem;font-weight:700;color:var(--muted);">Öğretmen Sırala:</span>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn btn-sm ${tchSortMode==='name_asc'?'btn-pri':''}" data-at-tsort="name_asc" style="font-size:0.7rem;padding:4px 9px;">İsme Göre (A-Z)</button>
-            <button type="button" class="btn btn-sm ${tchSortMode==='branch_asc'?'btn-pri':''}" data-at-tsort="branch_asc" style="font-size:0.7rem;padding:4px 9px;">Branşa Göre (A-Z)</button>
-          </div>
-        </div>
+        ${asgTchSortBarHTML()}
         <div class="row2">
           <div class="fld"><label>Öğretmen</label>
             <select class="sel" id="atTchSel">${sortedTeachers.map(x => `<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(teacherOptTxt(x, subj.id))}</option>`).join('')}</select>
@@ -3469,11 +3485,7 @@
       renderAtama();
     };
     $('atSubjSel').onchange = e => { state.ui.asgSubjId = e.target.value; renderAtama(); };
-    root.querySelectorAll('[data-at-tsort]').forEach(b => b.onclick = () => {
-      state.ui.asgTchSort = b.dataset.atTsort;
-      saveState();
-      renderAtama();
-    });
+    wireAsgTchSort(root);
     if ($('btnToggleEligibleCls')) $('btnToggleEligibleCls').onclick = () => {
       state.ui.asgOnlyEligibleCls = !onlyEligible;
       renderAtama();

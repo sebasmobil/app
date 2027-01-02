@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.57</title>
+<title>Program Matik v2.58</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -499,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.57 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.58 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1167,7 +1167,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.57 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.58 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -4982,7 +4982,7 @@
       });
     });
 
-    const tries = effort === 'fast' ? 16 : effort === 'deep' ? 80 : 40;
+    const tries = effort === 'fast' ? 20 : effort === 'deep' ? 80 : 45;
     const maxPGlobal = Math.max(
       isDualMode ? (Number(state.school.sabahPeriods) || 6) + (Number(state.school.oglenPeriods) || 6) : (Number(state.school.dailyPeriods) || 7),
       16
@@ -5572,17 +5572,48 @@
       return false;
     };
 
+    // Try placing a single len=1 block into any of its class's empty holes; if its teacher is busy there
+    // with a single movable block `conf`, try moving `conf` to a free spot!
+    const tryPlaceWithOneBump = (sub, skipD, skipP) => {
+      const sp = rg.findBestFreeSpot(sub, skipD, skipP, false);
+      if (sp) { rg.placeRaw(sub, sp.d, sp.p, false); return [sub.blockId, []]; }
+      const [pMin, pMax] = cRangeMap[sub.classId];
+      for (let d = 0; d < daysCount; d++) {
+        for (let p = pMin; p <= pMax - sub.len + 1; p++) {
+          if (d === skipD && p === skipP) continue;
+          const blks = rg.collectBlockers(sub, d, p);
+          if (!blks || blks.length !== 1) continue;
+          const conf = blks[0];
+          const savedC = rg.removeRaw(conf.blockId);
+          rg.placeRaw(sub, d, p, false);
+          const spC = rg.findBestFreeSpot(savedC, d, p, false);
+          if (spC) {
+            rg.placeRaw(savedC, spC.d, spC.p, false);
+            return [sub.blockId, [{ meta: savedC, placedId: savedC.blockId }]];
+          }
+          rg.removeRaw(sub.blockId);
+          rg.placeRaw(savedC, savedC.d, savedC.p, false);
+        }
+      }
+      return null;
+    };
+
+    const rollbackBumps = (res) => {
+      if (!res) return;
+      const [subId, bumped] = res;
+      if (rg.bMap.has(subId)) rg.removeRaw(subId);
+      for (const item of bumped) {
+        if (rg.bMap.has(item.placedId)) rg.removeRaw(item.placedId);
+        rg.placeRaw(item.meta, item.meta.d, item.meta.p, false);
+      }
+    };
+
     const tryTwoOneSwap = (u) => {
       if (u.len !== 2) return false;
       const [pMin, pMax] = cRangeMap[u.classId];
       const cg = rg.cGrid[u.classId];
       if (!cg) return false;
-      const holes = [];
-      for (let d = 0; d < daysCount; d++) {
-        for (let p = pMin; p <= pMax; p++) if (!cg[d] || !cg[d][p]) holes.push({ d, p });
-      }
-      if (holes.length < 2) return false;
-      // Find two adjacent movable len=1 blocks in the SAME class and move them into two different holes!
+      // Pass A: Two adjacent movable len=1 blocks in the same class (with up to 1 teacher bump per block!)
       for (let d = 0; d < daysCount; d++) {
         for (let p = pMin; p < pMax; p++) {
           const b1 = cg[d]?.[p];
@@ -5592,20 +5623,34 @@
           const s2 = rg.removeRaw(b2.blockId);
           if (rg.canHard(u, d, p, null)) {
             rg.placeRaw(u, d, p, false);
-            const sp1 = rg.findBestFreeSpot(s1, d, p, false);
-            if (sp1) {
-              rg.placeRaw(s1, sp1.d, sp1.p, false);
-              const sp2 = rg.findBestFreeSpot(s2, d, p, false);
-              if (sp2) {
-                rg.placeRaw(s2, sp2.d, sp2.p, false);
-                return true;
-              }
-              rg.removeRaw(s1.blockId);
+            const r1 = tryPlaceWithOneBump(s1, d, p);
+            if (r1) {
+              const r2 = tryPlaceWithOneBump(s2, d, p);
+              if (r2) return true;
+              rollbackBumps(r1);
             }
             rg.removeRaw(u.blockId);
           }
           rg.placeRaw(s1, s1.d, s1.p, false);
           rg.placeRaw(s2, s2.d, s2.p, false);
+        }
+      }
+      // Pass B: Empty slot adjacent to a movable len=1 block (with up to 1 teacher bump for that len=1 block!)
+      for (let d = 0; d < daysCount; d++) {
+        for (let p = pMin; p < pMax; p++) {
+          const b1 = cg[d]?.[p];
+          const b2 = cg[d]?.[p + 1];
+          if ((b1 && b2) || (!b1 && !b2)) continue;
+          const only = b1 || b2;
+          if (only.fixed || only.len !== 1) continue;
+          const s1 = rg.removeRaw(only.blockId);
+          if (rg.canHard(u, d, p, null)) {
+            rg.placeRaw(u, d, p, false);
+            const r1 = tryPlaceWithOneBump(s1, d, p);
+            if (r1) return true;
+            rg.removeRaw(u.blockId);
+          }
+          rg.placeRaw(s1, s1.d, s1.p, false);
         }
       }
       return false;
@@ -5618,13 +5663,16 @@
         if (!tryPlaceLevel01(blk) && !tryTwoOneSwap(blk)) rem.push(blk);
       }
       if (rem.length > 0) {
-        const rem2 = [];
-        for (const blk of rem) {
-          const bStart = Date.now();
-          if ((bStart - repairStartMs) < (repairBudgetMs + 1500) && (tryTwoOneSwap(blk) || tryPlaceLevel2Chain(blk))) continue;
-          rem2.push(blk);
+        for (let rPass = 0; rPass < 3 && rem.length > 0; rPass++) {
+          const before = rem.length;
+          const rem2 = [];
+          for (const blk of rem) {
+            if ((Date.now() - repairStartMs) < (repairBudgetMs + 2200) && (tryPlaceLevel01(blk) || tryTwoOneSwap(blk) || tryPlaceLevel2Chain(blk))) continue;
+            rem2.push(blk);
+          }
+          rem = rem2;
+          if (rem.length === before) break;
         }
-        rem = rem2;
       }
 
       // Level 3: Ruin-and-Recreate targeted around each remaining unplaced block
@@ -6851,7 +6899,7 @@
         });
         const lenStr = Object.keys(lenCounts).sort((a,b)=>Number(a)-Number(b)).map(k => `${k}sa:${lenCounts[k]}`).join(', ');
 
-        lines.push(`PROGRAM MATİK — KAPSAMLI DAĞITIM RAPORU (v2.57)`);
+        lines.push(`PROGRAM MATİK — KAPSAMLI DAĞITIM RAPORU (v2.58)`);
         lines.push(`Okul: ${sch.name || 'Okul'} | Mod: ${sch.mode === 'dual' ? `İkili (${sch.sabahPeriods||6}+${sch.oglenPeriods||6})` : `Tekli (${sch.dailyPeriods||7})`} | Gün: ${days.length}`);
         lines.push(`Özet: ${state.classes.length} sınıf, ${state.teachers.length} öğrt., ${totalHrs} sa, Bloklar=[${lenStr}], AracıÖğrt=${bridgeSet.size}`);
         lines.push(`Sonuç: %${r.pct} (${r.placedBlocks}/${r.totalBlocks} blok), Eksik: ${r.unplacedCount}, Öğrt.Pencere: ${r.gaps}, SınıfBoşluk: ${r.classGaps ?? 0}, Deneme: ${state.ui.solverEffort}`);

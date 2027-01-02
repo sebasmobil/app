@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.56</title>
+<title>Program Matik v2.57</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -499,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.56 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.57 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1167,7 +1167,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.56 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.57 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -6818,50 +6818,132 @@
         const gR = ensureSchoolRules();
         const days = activeDays();
         const sch = state.school || {};
+        const dShort = (di) => typeof days[di] === 'string' ? days[di].slice(0, 3) : ((days[di] && days[di].short) ? days[di].short : `G${di+1}`);
         const lines = [];
-        lines.push(`PROGRAM MATİK — DAĞITIM RAPORU (v2.56)`);
+
+        // Global block length & teacher constraint census
+        const lenCounts = {};
+        let totalHrs = 0;
+        state.assignments.forEach(a => {
+          totalHrs += Number(a.hours) || 0;
+          const sp = (a.split && a.split.length) ? a.split : defaultSplit(a.hours);
+          sp.forEach(l => { lenCounts[l] = (lenCounts[l] || 0) + 1; });
+        });
+        const bridgeSet = new Set();
+        if (sch.mode === 'dual') {
+          const ts = {};
+          state.assignments.forEach(a => {
+            if (!a.teacherId) return;
+            const c = getCls(a.classId); if (!c) return;
+            if (!ts[a.teacherId]) ts[a.teacherId] = new Set();
+            ts[a.teacherId].add(c.shift || 'normal');
+          });
+          Object.entries(ts).forEach(([tid, st]) => { if (st.has('sabah') && st.has('oglen')) bridgeSet.add(tid); });
+        }
+        let cntMaxD = 0, cntMaxC = 0, cntNF = 0, cntNL = 0, cntBlk = 0;
+        state.teachers.forEach(t => {
+          const tr = ensureTeacherRules(t);
+          if (Number(t.maxDaily || 0) > 0 && Number(t.maxDaily) < 7) cntMaxD++;
+          if (Number(t.maxConsec || 0) > 0 && Number(t.maxConsec) < 5) cntMaxC++;
+          if (tr.noFirst) cntNF++;
+          if (tr.noLast) cntNL++;
+          if ((t.blocked || []).length) cntBlk++;
+        });
+        const lenStr = Object.keys(lenCounts).sort((a,b)=>Number(a)-Number(b)).map(k => `${k}sa:${lenCounts[k]}`).join(', ');
+
+        lines.push(`PROGRAM MATİK — KAPSAMLI DAĞITIM RAPORU (v2.57)`);
         lines.push(`Okul: ${sch.name || 'Okul'} | Mod: ${sch.mode === 'dual' ? `İkili (${sch.sabahPeriods||6}+${sch.oglenPeriods||6})` : `Tekli (${sch.dailyPeriods||7})`} | Gün: ${days.length}`);
-        lines.push(`Özet: ${state.classes.length} sınıf, ${state.teachers.length} öğrt., ${state.assignments.reduce((a,b)=>a+(Number(b.hours)||0),0)} sa`);
-        lines.push(`Sonuç: %${r.pct} (${r.placedBlocks}/${r.totalBlocks} blok), Eksik: ${r.unplacedCount}, Öğrt. Pencere: ${r.gaps}, Sınıf Boşluk: ${r.classGaps ?? 0}`);
-        lines.push(`Kurallar: derslikKontrol=${gR.roomCapacityCheck?'AÇIK':'kapalı'}, sinifBosluksuz=${gR.classNoGaps?'AÇIK':'kapalı'}, ayniGunKacin=${sch.avoidSameDay?'AÇIK':'kapalı'}, gunlukAyniDersMax=${gR.maxDailySameSubj||0}, minBosGun=${gR.minFreeDays||0}, ortakKapali=${(gR.commonBlocked||[]).length}`);
+        lines.push(`Özet: ${state.classes.length} sınıf, ${state.teachers.length} öğrt., ${totalHrs} sa, Bloklar=[${lenStr}], AracıÖğrt=${bridgeSet.size}`);
+        lines.push(`Sonuç: %${r.pct} (${r.placedBlocks}/${r.totalBlocks} blok), Eksik: ${r.unplacedCount}, Öğrt.Pencere: ${r.gaps}, SınıfBoşluk: ${r.classGaps ?? 0}, Deneme: ${state.ui.solverEffort}`);
+        lines.push(`Genel Kurallar: derslik=${gR.roomCapacityCheck?'AÇIK':'kapalı'}, sinifBosluksuz=${gR.classNoGaps?'AÇIK':'kapalı'}, ayniGunKacin=${sch.avoidSameDay?'AÇIK':'kapalı'}, ayniDersMax=${gR.maxDailySameSubj||0}, minBosGun=${gR.minFreeDays||0}, ortakKapali=${(gR.commonBlocked||[]).length}, oncelik=${gR.priority||'balanced'}`);
+        lines.push(`Öğrt. Kısıt Sayısı: günMax<7:${cntMaxD}, ardMax<5:${cntMaxC}, ilkBoş:${cntNF}, sonBoş:${cntNL}, kapalıSaatli:${cntBlk}`);
+
+        // Build teacher busy lookup for fast X-Ray
+        const tLoadMap = {};
+        state.assignments.forEach(a => { if (a.teacherId) tLoadMap[a.teacherId] = (tLoadMap[a.teacherId] || 0) + (Number(a.hours)||0); });
+        const tBusyAt = {};
+        Object.entries(state.schedule || {}).forEach(([k, v]) => {
+          if (!v || !v.teacherId) return;
+          const [, ds, ps] = k.split('|');
+          tBusyAt[`${v.teacherId}|${ds}|${ps}`] = v;
+        });
+
         if (r.unplaced && r.unplaced.length) {
           lines.push('');
-          lines.push(`YERLEŞEMEYEN BLOKLAR (${r.unplaced.length}):`);
-          const tLoadMap = {};
-          state.assignments.forEach(a => { if (a.teacherId) tLoadMap[a.teacherId] = (tLoadMap[a.teacherId] || 0) + (Number(a.hours)||0); });
-          r.unplaced.forEach((u, idx) => {
+          lines.push(`YERLEŞEMEYEN BLOKLAR X-RAY (${r.unplaced.length}):`);
+          const limit = onlyUnplaced ? r.unplaced.length : Math.min(r.unplaced.length, 30);
+          for (let idx = 0; idx < limit; idx++) {
+            const u = r.unplaced[idx];
             const cls = getCls(u.classId);
             const tch = getTch(u.teacherId);
             const shiftLbl = cls && sch.mode === 'dual' ? ` (${cls.shift === 'oglen' ? 'Öğl' : 'Sab'})` : '';
             const tRules = tch ? ensureTeacherRules(tch) : null;
             const tFlags = [];
-            if (tch && tch.maxDaily) tFlags.push(`günMax:${tch.maxDaily}`);
-            if (tch && tch.maxConsec) tFlags.push(`ardMax:${tch.maxConsec}`);
+            if (tch && tch.maxDaily) tFlags.push(`gMax:${tch.maxDaily}`);
+            if (tch && tch.maxConsec) tFlags.push(`aMax:${tch.maxConsec}`);
             if (tRules && tRules.noFirst) tFlags.push('ilkBoş');
             if (tRules && tRules.noLast) tFlags.push('sonBoş');
-            if (tRules && (tRules.prefFreeDays||[]).length) tFlags.push(`tercihBoş:${tRules.prefFreeDays.join(',')}`);
-            if (tch && (tch.blocked||[]).length) tFlags.push(`kapalı:${tch.blocked.length}`);
+            if (tRules && (tRules.prefFreeDays||[]).length) tFlags.push(`tBoş:${tRules.prefFreeDays.join(',')}`);
+            if (tch && (tch.blocked||[]).length) tFlags.push(`kap:${tch.blocked.length}`);
+            if (tch && bridgeSet.has(tch.id)) tFlags.push('ARACI');
             const tInfo = tch ? `${u.tch} [${tLoadMap[tch.id]||0}/${tch.maxHours||30}sa${tFlags.length ? ', '+tFlags.join('/') : ''}]` : (u.tch || '—');
-            // Find exact empty slots of u.classId
-            let emptyStr = '';
+
+            lines.push(`${idx+1}. ${u.cls}${shiftLbl} · ${u.subj} (${u.len}sa) · ${tInfo}`);
+            lines.push(`   Boş Sayı: Sınıf ${u.cFree??'?'} / Öğrt ${u.tFree??'?'} / Ortak ${u.commonSingle??'?'}`);
+
             if (cls) {
               const [pMin, pMax] = shiftRange(cls);
-              const em = [];
+              const dayMaps = [];
+              const singleList = [];
+              const adjInfo = [];
+              const tFreeSameShift = [];
               for (let d = 0; d < days.length; d++) {
-                for (let p = pMin; p <= pMax; p++) {
-                  if (!(state.schedule && state.schedule[`${cls.id}|${d}|${p}`])) {
-                    const dn = typeof days[d] === 'string' ? days[d].slice(0, 3) : ((days[d] && days[d].short) ? days[d].short : `G${d+1}`);
-                    em.push(`${dn} ${p+1}.s`);
+                const dn = dShort(d);
+                const tokens = [];
+                let p = pMin;
+                while (p <= pMax) {
+                  const cell = state.schedule && state.schedule[`${cls.id}|${d}|${p}`];
+                  if (tch && !tBusyAt[`${tch.id}|${d}|${p}`]) tFreeSameShift.push(`${dn}${p+1}`);
+                  if (!cell) {
+                    tokens.push('_');
+                    const prev = p > pMin ? (state.schedule && state.schedule[`${cls.id}|${d}|${p-1}`]) : null;
+                    const next = p < pMax ? (state.schedule && state.schedule[`${cls.id}|${d}|${p+1}`]) : null;
+                    const tOcc = tch ? tBusyAt[`${tch.id}|${d}|${p}`] : null;
+                    const tOccCls = tOcc ? (getCls(tOcc.classId)?.name || '?') : 'BOŞ';
+                    const prevS = prev ? `${subjShort(getSubj(prev.subjectId))}(${prev.len||1})` : 'yok';
+                    const nextS = next ? `${subjShort(getSubj(next.subjectId))}(${next.len||1})` : 'yok';
+                    adjInfo.push(`${dn}${p+1}[öğrt:${tOccCls}, sol:${prevS}, sağ:${nextS}]`);
+                    p++;
+                  } else {
+                    const blen = Number(cell.len || 1);
+                    const sc = subjShort(getSubj(cell.subjectId));
+                    tokens.push(`${sc}:${blen}`);
+                    if (blen === 1) singleList.push(`${dn}${p+1}:${sc}`);
+                    // Advance by contiguous same blockId if possible
+                    let step = 1;
+                    while (p + step <= pMax) {
+                      const nx = state.schedule && state.schedule[`${cls.id}|${d}|${p+step}`];
+                      if (nx && nx.blockId && nx.blockId === cell.blockId) step++;
+                      else break;
+                    }
+                    if (step > 1 && blen !== step) { tokens[tokens.length-1] = `${sc}:${step}`; }
+                    p += step;
                   }
                 }
+                dayMaps.push(`${dn}[${tokens.join(',')}]`);
               }
-              if (em.length) emptyStr = ` | SınıfBoş: ${em.slice(0, 10).join(', ')}${em.length > 10 ? '...' : ''}`;
+              lines.push(`   Sınıf Boş Detay: ${adjInfo.join(' | ') || 'yok'}`);
+              if (!onlyUnplaced) {
+                lines.push(`   Sınıf Blok Harita: ${dayMaps.join(' ')}`);
+                lines.push(`   Sınıftaki 1sa Bloklar (${singleList.length}): ${singleList.join(', ') || 'yok'}`);
+                if (tch) lines.push(`   Öğrt. Boş (${tFreeSameShift.length}, aynı vardiya): ${tFreeSameShift.slice(0, 18).join(', ')}${tFreeSameShift.length > 18 ? '...' : ''}`);
+              } else {
+                lines.push(`   1sa Sayı: ${singleList.length} (${singleList.slice(0, 6).join(', ')})`);
+              }
             }
-            lines.push(`${idx+1}. ${u.cls}${shiftLbl} · ${u.subj} (${u.len}sa) · ${tInfo}`);
-            lines.push(`   Boş: Sınıf ${u.cFree??'?'} / Öğrt ${u.tFree??'?'} / Ortak ${u.commonSingle??'?'}${emptyStr}`);
             if (u.reasons && u.reasons.length) lines.push(`   Sebep: ${u.reasons.join(' ; ')}`);
-            if (!onlyUnplaced && u.tips && u.tips.length) lines.push(`   Öneri: ${u.tips.join(' ; ')}`);
-          });
+          }
+          if (r.unplaced.length > limit) lines.push(`... (+${r.unplaced.length - limit} blok daha)`);
         } else {
           lines.push('Tüm bloklar çakışmasız yerleştirildi!');
         }
@@ -6886,7 +6968,7 @@
             ta.remove();
           } catch {}
         }
-        toast(ok ? 'Rapor panoya kopyalandı ✓ Buraya yapıştırıp gönderebilirsin' : 'Kopyalama başarısız oldu');
+        toast(ok ? 'Kapsamlı rapor kopyalandı ✓ Buraya yapıştırıp gönderebilirsin' : 'Kopyalama başarısız oldu');
       };
       const btnCR = $('btnCopyDiagReport');
       if (btnCR) btnCR.onclick = () => copyDiagText(false);

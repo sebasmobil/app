@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.46</title>
+<title>Program Matik v2.48</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -488,7 +488,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.46 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.48 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -758,7 +758,7 @@
   }
   function teacherOptTxt(t, matchSubjId) {
     const star = (matchSubjId && t.branchId === matchSubjId) ? '⭐ ' : '';
-    return `${star}${t.name} — ${teacherBranchName(t)} (${getTeacherHours(t.id)}/${t.maxHours||24} sa)`;
+    return `${star}${t.name} — ${teacherBranchName(t)} (${getTeacherHours(t.id)}/${t.maxHours||30} sa)`;
   }
 
   function defaultSplit(h) {
@@ -1015,13 +1015,13 @@
     ];
 
     s.teachers = [
-      {id:'t_1',name:'Mehmet Kaya',branchId:'s_tr',maxHours:24,maxDaily:6,maxConsec:4,blocked:['4_5','4_6'],locked:false,note:'Cuma son 2 saat kapalı'},
-      {id:'t_2',name:'Elif Şahin',branchId:'s_tr',maxHours:24,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
-      {id:'t_3',name:'Kemal Arslan',branchId:'s_mat',maxHours:24,maxDaily:6,maxConsec:4,blocked:['0_0'],locked:false,note:''},
-      {id:'t_4',name:'Zeynep Çelik',branchId:'s_mat',maxHours:24,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
-      {id:'t_5',name:'Hasan Özdemir',branchId:'s_fen',maxHours:24,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
-      {id:'t_6',name:'Selin Aydın',branchId:'s_sos',maxHours:24,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
-      {id:'t_7',name:'Murat Yıldız',branchId:'s_ing',maxHours:24,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
+      {id:'t_1',name:'Mehmet Kaya',branchId:'s_tr',maxHours:30,maxDaily:6,maxConsec:4,blocked:['4_5','4_6'],locked:false,note:'Cuma son 2 saat kapalı'},
+      {id:'t_2',name:'Elif Şahin',branchId:'s_tr',maxHours:30,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
+      {id:'t_3',name:'Kemal Arslan',branchId:'s_mat',maxHours:30,maxDaily:6,maxConsec:4,blocked:['0_0'],locked:false,note:''},
+      {id:'t_4',name:'Zeynep Çelik',branchId:'s_mat',maxHours:30,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
+      {id:'t_5',name:'Hasan Özdemir',branchId:'s_fen',maxHours:30,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
+      {id:'t_6',name:'Selin Aydın',branchId:'s_sos',maxHours:30,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
+      {id:'t_7',name:'Murat Yıldız',branchId:'s_ing',maxHours:30,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
       {id:'t_8',name:'Fatma Koç',branchId:'s_din',maxHours:20,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
       {id:'t_9',name:'Burak Aksoy',branchId:'s_bed',maxHours:20,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:''},
       {id:'t_10',name:'Deniz Kurt',branchId:'s_gor',maxHours:20,maxDaily:6,maxConsec:4,blocked:[],locked:false,note:'Görsel + Müzik + Bilişim'}
@@ -1156,7 +1156,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.46 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.48 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -2484,7 +2484,7 @@
      ========================================================= */
   function openTeacherModal(tch) {
     const isEdit = !!tch;
-    const t = tch || { name:'', branchId: state.subjects[0]?.id || '', branchName:'', maxHours:24, maxDaily:6, maxConsec:4, note:'', locked:false, blocked:[] };
+    const t = tch || { name:'', branchId: state.subjects[0]?.id || '', branchName:'', maxHours:30, maxDaily:6, maxConsec:4, note:'', locked:false, blocked:[] };
     const rawBranch = (t.branchName || '').trim();
     let effBranchId = (t.branchId && getSubj(t.branchId)) ? t.branchId : '';
     let autoMatched = false;
@@ -2561,7 +2561,7 @@
             short: ($('mtShort')?.value || '').trim().toLocaleUpperCase('tr-TR'),
             branchId: nextBranchId,
             branchName: nextBranchName,
-            maxHours: 24,
+            maxHours: 30,
             maxDaily: 6,
             maxConsec: 4,
             note: $('mtNote').value.trim(),
@@ -3095,7 +3095,7 @@
           short: autoShortCode(it.name, 4),
           branchId: bid,
           branchName: rawB,
-          maxHours: 24,
+          maxHours: 30,
           maxDaily: 6,
           maxConsec: 4,
           note: it.note || '',
@@ -3153,7 +3153,7 @@
         ${list.length ? list.map(t => {
           const b = getSubj(t.branchId);
           const hrs = getTeacherHours(t.id);
-          const over = hrs > (t.maxHours || 24);
+          const over = hrs > (t.maxHours || 30);
           return `
             <div class="item">
               <div class="item-hd">
@@ -3168,7 +3168,7 @@
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
                 ${b ? `<span class="badge"><i class="dot" style="background:${esc(b.color)};width:7px;height:7px;"></i> ${esc(b.name)}</span>` : (t.branchName ? `<span class="badge">${esc(t.branchName)}</span>` : `<span class="badge warn">Branş yok</span>`)}
-                <span class="badge ${over?'bad':'ok'}">${hrs} / ${t.maxHours||24} sa</span>
+                <span class="badge ${over?'bad':'ok'}">${hrs} / ${t.maxHours||30} sa</span>
                 ${t.blocked?.length ? `<span class="badge bad">${t.blocked.length} kapalı saat</span>` : ''}
                 ${t.note ? `<span class="item-sub">${esc(t.note)}</span>` : ''}
               </div>
@@ -3433,7 +3433,7 @@
           ${list.map(item => `
             <div class="item">
               <div class="item-hd">
-                <div class="item-title"><span>🌉 ${esc(item.t.name)}</span><span class="badge warn">${item.totalHours} / ${item.t.maxHours||24} sa</span></div>
+                <div class="item-title"><span>🌉 ${esc(item.t.name)}</span><span class="badge warn">${item.totalHours} / ${item.t.maxHours||30} sa</span></div>
                 <button type="button" class="btn btn-sm btn-pri" data-br-go="${item.t.id}">Tabloda Gör →</button>
               </div>
               <div class="item-sub" style="margin-bottom:4px;">Branş: <b>${esc(teacherBranchName(item.t))}</b></div>
@@ -3468,7 +3468,7 @@
       return `<button type="button" class="tp-trigger empty" ${attr}="${esc(val)}"><span class="tp-tr-main">＋ Öğretmen seçmek için dokun...</span><span style="font-size:0.75rem;">▾</span></button>`;
     }
     const hrs = getTeacherHours(teacherObj.id);
-    const maxH = teacherObj.maxHours || maxDefault || 24;
+    const maxH = teacherObj.maxHours || maxDefault || 30;
     const over = hrs > maxH;
     const star = (subjObj && isTeacherBranchMatch(teacherObj, subjObj)) ? '⭐ ' : '';
     const br = teacherBranchName(teacherObj);
@@ -3503,7 +3503,7 @@
     const targetShift = cls.shift === 'oglen' ? 'oglen' : 'sabah';
     const cardHTML = (t, hrsMap) => {
       const h = hrsMap[t.id];
-      const maxH = t.maxHours || 24;
+      const maxH = t.maxHours || 30;
       const over = h > maxH;
       const isCur = currentTeacherId === t.id;
       const star = isTeacherBranchMatch(t, subj) ? '⭐ ' : '';
@@ -3698,12 +3698,28 @@
     const gf = state.ui.asgGrade || 'all';
     const clsList = gf === 'all' ? state.classes : state.classes.filter(c => String(c.grade) === String(gf));
     const tList = sortedTeachersFor(subj);
+    const subjHoursLabel = s => {
+      const hs = state.assignments.filter(a => a.subjectId === s.id).map(a => Number(a.hours) || 0).filter(Boolean);
+      if (!hs.length) return `vars. ${s.defaultHours} sa`;
+      const mn = Math.min(...hs), mx = Math.max(...hs);
+      return mn === mx ? `${mn} sa` : `${mn}–${mx} sa`;
+    };
+    const gradeHourSummary = grades.map(g => {
+      const hs = state.assignments
+        .filter(a => a.subjectId === subj.id && (getCls(a.classId)?.grade === g))
+        .map(a => Number(a.hours) || 0).filter(Boolean);
+      if (!hs.length) return '';
+      const mn = Math.min(...hs), mx = Math.max(...hs);
+      const txtH = mn === mx ? `${mn} sa` : `${mn}–${mx} sa`;
+      return `<span class="imp-b ok" style="font-size:0.65rem;">${g}. Sın: ${txtH}</span>`;
+    }).filter(Boolean).join('');
 
     root.innerHTML = segHTML + `
       <div class="card">
         <div class="fld"><label>Ders Seç</label>
-          <select class="sel" id="asgSubjSel">${state.subjects.map(s => `<option value="${s.id}" ${s.id===subj.id?'selected':''}>${esc(s.name)} (${s.defaultHours} sa · ${(s.defaultSplit||defaultSplit(s.defaultHours)).join('+')})</option>`).join('')}</select>
+          <select class="sel" id="asgSubjSel">${state.subjects.map(s => `<option value="${s.id}" ${s.id===subj.id?'selected':''}>${esc(s.name)} (${subjHoursLabel(s)})</option>`).join('')}</select>
         </div>
+        ${gradeHourSummary ? `<div class="chips" style="margin-bottom:8px;">${gradeHourSummary}</div>` : ''}
         <div class="chips" style="margin-bottom:0;">
           <button type="button" class="chip ${gf==='all'?'active':''}" data-agf="all">Tümü</button>
           ${grades.map(g => `<button type="button" class="chip ${String(gf)===String(g)?'active':''}" data-agf="${g}">${g}. Sınıflar</button>`).join('')}
@@ -3924,7 +3940,7 @@
             <select class="sel" id="atSubjSel">${state.subjects.map(s => `<option value="${s.id}" ${s.id===subj.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
           </div>
         </div>
-        <div class="item-sub">Branş: <b>${esc(teacherBranchName(t))}</b> · Toplam Yük: <b>${hrs} / ${t.maxHours||24} saat</b> · Bu dersi alan: <b>${eligibleCount} / ${state.classes.length} sınıf</b>${getTeacherShiftBreakdown(t.id).isBridge ? ' · <span class="badge warn" style="font-size:0.65rem;">🌉 Aracı</span>' : ''}</div>
+        <div class="item-sub">Branş: <b>${esc(teacherBranchName(t))}</b> · Toplam Yük: <b>${hrs} / ${t.maxHours||30} saat</b> · Bu dersi alan: <b>${eligibleCount} / ${state.classes.length} sınıf</b>${getTeacherShiftBreakdown(t.id).isBridge ? ' · <span class="badge warn" style="font-size:0.65rem;">🌉 Aracı</span>' : ''}</div>
       </div>
       <div class="picker">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -4060,7 +4076,7 @@
         </div>
         <div class="chips" style="margin-bottom:4px;">
           <span class="imp-b dup">Branş: ${esc(teacherBranchName(t))}</span>
-          <span class="imp-b ok">Yük: ${hrs} / ${t.maxHours||24} sa</span>
+          <span class="imp-b ok">Yük: ${hrs} / ${t.maxHours||30} sa</span>
           <span class="imp-b dup">${distinctClsIds.size} sınıf · ${tAsgs.length} ders</span>
           ${myHomerooms.length ? `<span class="imp-b ok">🧭 Rehber: ${myHomerooms.map(c=>esc(c.name)).join(', ')}</span>` : `<span class="imp-b warn">🧭 Rehber sınıfı yok</span>`}
           ${getTeacherShiftBreakdown(t.id).isBridge ? `<span class="imp-b warn">🌉 Aracı Öğretmen</span>` : ''}
@@ -4388,6 +4404,17 @@
           <p class="sub" style="margin:6px 0 0;">Kapalı saatler, okul geneli ortak kapalı saatler, derslik çakışmaları ile öğretmenin ilk/son ders ve günlük/ardışık sınırları <b>kesin kural</b> olarak uygulanır. Boşluk, tercih ve denge ayarları <b>esnek (puanlı)</b> uygulanır.</p>
         </div>
         <div class="card">
+          <h2>⏱️ Haftalık Üst Sınır (Tüm Öğretmenler) <span class="badge ok">${state.teachers.length} öğrt.</span></h2>
+          <p class="sub" style="margin:0 0 8px;">Yeni eklenen öğretmenler için varsayılanı belirler ve istersen kayıtlı tüm öğretmenlerin haftalık üst sınırını tek tıkla günceller.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            ${[21,24,28,30].map(v => `<button type="button" class="chip ${Number(state.school.defaultMaxHours||30)===v?'active':''}" data-rg-maxp="${v}">${v} sa</button>`).join('')}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="number" min="1" max="40" class="inp" id="rgDefMaxH" value="${Number(state.school.defaultMaxHours||30)}" style="width:82px;text-align:center;font-weight:800;">
+            <button type="button" class="btn btn-pri" id="btnApplyAllMaxH" style="flex:1;white-space:normal;line-height:1.15;">⚡ Tüm Öğretmenlere Uygula (${state.teachers.length})</button>
+          </div>
+        </div>
+        <div class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
             <h2 style="margin:0;">🏫 Okul Geneli Kapalı Saatler</h2>
             <button type="button" class="btn btn-bad" id="btnRuleGlobClear" style="padding:5px 10px;font-size:0.72rem;">Temizle (<span id="ruleGlobBlkCnt">${gblk.size}</span>)</button>
@@ -4418,6 +4445,37 @@
       $('chkGlobalClassNoGaps').onchange = e => { gr.classNoGaps = e.target.checked; saveState(); toast('Kural kaydedildi ✓'); };
       $('gMinFreeDays').onchange = e => { gr.minFreeDays = Number(e.target.value); saveState(); toast('Boş gün kuralı kaydedildi ✓'); };
       $('gMaxSameSubj').onchange = e => { gr.maxDailySameSubj = Number(e.target.value); saveState(); toast('Kural kaydedildi ✓'); };
+      root.querySelectorAll('[data-rg-maxp]').forEach(b => b.onclick = () => {
+        const v = Number(b.dataset.rgMaxp) || 30;
+        const inp = $('rgDefMaxH');
+        if (inp) inp.value = String(v);
+        state.school.defaultMaxHours = v;
+        root.querySelectorAll('[data-rg-maxp]').forEach(x => x.classList.toggle('active', Number(x.dataset.rgMaxp) === v));
+        saveState();
+      });
+      if ($('rgDefMaxH')) $('rgDefMaxH').onchange = e => {
+        const v = Math.max(1, Math.min(40, Number(e.target.value) || 30));
+        e.target.value = String(v);
+        state.school.defaultMaxHours = v;
+        root.querySelectorAll('[data-rg-maxp]').forEach(x => x.classList.toggle('active', Number(x.dataset.rgMaxp) === v));
+        saveState();
+      };
+      if ($('btnApplyAllMaxH')) $('btnApplyAllMaxH').onclick = async () => {
+        const v = Math.max(1, Math.min(40, Number($('rgDefMaxH')?.value) || 30));
+        if (!state.teachers.length) { toast('Önce öğretmen ekleyin'); return; }
+        const ok = await pmConfirm(
+          'Tüm Öğretmenlere Uygula?',
+          `Kayıtlı ${state.teachers.length} öğretmenin haftalık üst sınırı ${v} saat olarak güncellenecek. Devam edilsin mi?`,
+          `Evet, ${v} Saat Yap`,
+          false
+        );
+        if (!ok) return;
+        state.school.defaultMaxHours = v;
+        state.teachers.forEach(t => { t.maxHours = v; });
+        saveState();
+        renderKurallar();
+        toast(`${state.teachers.length} öğretmenin haftalık sınırı ${v} saat yapıldı ✓`);
+      };
       $('btnRuleGlobClear').onclick = () => { gr.commonBlocked = []; saveState(); renderKurallar(); toast('Ortak kapalı saatler temizlendi'); };
       root.querySelectorAll('[data-gblk]').forEach(td => td.onclick = () => {
         const k = td.dataset.gblk;
@@ -4496,7 +4554,7 @@
           </div>
           <div class="row2">
             <div class="fld"><label>Haftalık Maks. Ders</label>
-              <input type="number" min="1" max="40" class="inp" id="rtMaxHours" value="${Number(t.maxHours||24)}">
+              <input type="number" min="1" max="40" class="inp" id="rtMaxHours" value="${Number(t.maxHours||30)}">
             </div>
             <div class="fld"><label>Günlük Min. Ders</label>
               <select class="sel" id="rtMinDaily">

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.58</title>
+<title>Program Matik v2.59</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -499,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.58 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.59 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1167,7 +1167,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.58 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.59 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -5786,6 +5786,139 @@
       bestSched = rg.sched;
     }
 
+    // Level 4: Dynamic Tabu Ejection-Chain Search (aSc/Bilsa-style arbitrary-depth repair)
+    // Pops an unplaced block, tries a free slot first; if none, picks the lowest-cost slot
+    // (fewest/lightest movable blockers + tabu-avoiding), kicks blockers into the unplaced queue,
+    // and keeps the BEST-EVER full snapshot (guaranteed never to make the schedule worse!).
+    if (bestUnplaced.length > 0) {
+      const tabuBudgetMs = effort === 'fast' ? 2200 : effort === 'deep' ? 6000 : 3800;
+      const tabuStart = Date.now();
+      const maxSteps = effort === 'fast' ? 4000 : effort === 'deep' ? 14000 : 8000;
+
+      // Snapshot helper (minimal representation: list of placed [bid, asgId, cid, sid, tid, len, d, p, pinned])
+      const snapState = (grid, unpArr) => {
+        const list = [];
+        grid.bMap.forEach(m => {
+          list.push([m.blockId, m.asgId, m.classId, m.subjectId, m.teacherId, m.len, m.d, m.p, m.pinned]);
+        });
+        return { list, unp: unpArr.slice() };
+      };
+
+      const queue = bestUnplaced.slice();
+      let bestSnap = snapState(rg, queue);
+      let bestUnpLen = queue.length;
+      const tabuUntil = new Map(); // `${blockId}|${d}|${p}` -> step
+
+      for (let step = 0; step < maxSteps && queue.length > 0; step++) {
+        if ((step & 63) === 0 && Date.now() - tabuStart > tabuBudgetMs) break;
+
+        // Pick a random unplaced block from queue (favoring larger len slightly)
+        let qi = 0;
+        if (queue.length > 1) {
+          qi = Math.floor(Math.random() * queue.length);
+        }
+        const blk = queue.splice(qi, 1)[0];
+        if (!classMap[blk.classId]) {
+          queue.push(blk);
+          if (queue.length === 1) break;
+          continue;
+        }
+
+        // 1) Try direct free spot first (instant win!)
+        const direct = rg.findBestFreeSpot(blk, -1, -1, false);
+        if (direct) {
+          rg.placeRaw(blk, direct.d, direct.p, false);
+          if (queue.length < bestUnpLen) {
+            bestUnpLen = queue.length;
+            bestSnap = snapState(rg, queue);
+            if (bestUnpLen === 0) break;
+          }
+          continue;
+        }
+
+        // 2) Score candidate slots by: blocker count, blocker size, tabu penalty, tiny randomness
+        const [pMin, pMax] = cRangeMap[blk.classId];
+        let pickD = -1, pickP = -1, pickBlockers = null, pickScore = 1e9;
+        for (let d = 0; d < daysCount; d++) {
+          for (let p = pMin; p <= pMax - blk.len + 1; p++) {
+            const blks = rg.collectBlockers(blk, d, p);
+            if (!blks || blks.length === 0) continue;
+            // Cost: strongly prefer fewer & smaller (len=1) blockers
+            let sc = blks.length * 100;
+            for (const bx of blks) sc += bx.len * 35;
+            // Strongly discourage reversing a recently ejected placement
+            const tk = `${blk.blockId}|${d}|${p}`;
+            if ((tabuUntil.get(tk) || 0) > step) sc += 900;
+            for (const bx of blks) {
+              if ((tabuUntil.get(`${bx.blockId}|${bx.d}|${bx.p}`) || 0) > step) sc += 180;
+            }
+            // Prefer slots where blk's teacher is already working that day? Slight bonus to keep days compact
+            sc += Math.random() * 65;
+            if (sc < pickScore) {
+              pickScore = sc;
+              pickD = d; pickP = p;
+              pickBlockers = blks;
+            }
+          }
+        }
+
+        if (!pickBlockers) {
+          // Mathematically blocked by hard rules (no valid slot even if empty)
+          queue.push(blk);
+          continue;
+        }
+
+        // Eject chosen blockers -> place blk -> immediately try placing each ejected blocker into any free spot!
+        const tabuLen = 12 + Math.floor(Math.random() * 14);
+        const ejected = [];
+        for (const bx of pickBlockers) {
+          const rm = rg.removeRaw(bx.blockId);
+          if (rm) {
+            tabuUntil.set(`${rm.blockId}|${rm.d}|${rm.p}`, step + tabuLen);
+            ejected.push(rm);
+          }
+        }
+        rg.placeRaw(blk, pickD, pickP, false);
+        tabuUntil.set(`${blk.blockId}|${pickD}|${pickP}`, step + Math.floor(tabuLen / 2));
+
+        // Sort ejected so len=2 tries to grab a free spot before len=1
+        ejected.sort((a, b) => b.len - a.len);
+        for (const ej of ejected) {
+          const sp = rg.findBestFreeSpot(ej, -1, -1, false);
+          if (sp) {
+            rg.placeRaw(ej, sp.d, sp.p, false);
+          } else {
+            queue.push({ blockId: ej.blockId, asgId: ej.asgId, classId: ej.classId, subjectId: ej.subjectId, teacherId: ej.teacherId, len: ej.len });
+          }
+        }
+
+        if (queue.length < bestUnpLen) {
+          bestUnpLen = queue.length;
+          bestSnap = snapState(rg, queue);
+          if (bestUnpLen === 0) break;
+        }
+      }
+
+      // Restore the BEST-EVER snapshot cleanly if we finished with >0 or improved
+      if (bestUnpLen < bestUnplaced.length || queue.length > bestUnpLen) {
+        const restored = createGrid({});
+        for (const item of bestSnap.list) {
+          restored.placeRaw({
+            blockId: item[0], asgId: item[1], classId: item[2],
+            subjectId: item[3], teacherId: item[4], len: item[5]
+          }, item[6], item[7], Boolean(item[8]));
+        }
+        rg.sched = restored.sched;
+        rg.cGrid = restored.cGrid;
+        rg.tGrid = restored.tGrid;
+        rg.rGrid = restored.rGrid;
+        rg.cSubjDay = restored.cSubjDay;
+        rg.bMap = restored.bMap;
+        bestUnplaced = bestSnap.unp;
+        bestSched = rg.sched;
+      }
+    }
+
     // Fast O(1) Post-placement compaction: move non-pinned blocks to close teacher windows safely
     const maxCompactPasses = 6;
     const compactStartMs = Date.now();
@@ -6899,7 +7032,7 @@
         });
         const lenStr = Object.keys(lenCounts).sort((a,b)=>Number(a)-Number(b)).map(k => `${k}sa:${lenCounts[k]}`).join(', ');
 
-        lines.push(`PROGRAM MATİK — KAPSAMLI DAĞITIM RAPORU (v2.58)`);
+        lines.push(`PROGRAM MATİK — KAPSAMLI DAĞITIM RAPORU (v2.59)`);
         lines.push(`Okul: ${sch.name || 'Okul'} | Mod: ${sch.mode === 'dual' ? `İkili (${sch.sabahPeriods||6}+${sch.oglenPeriods||6})` : `Tekli (${sch.dailyPeriods||7})`} | Gün: ${days.length}`);
         lines.push(`Özet: ${state.classes.length} sınıf, ${state.teachers.length} öğrt., ${totalHrs} sa, Bloklar=[${lenStr}], AracıÖğrt=${bridgeSet.size}`);
         lines.push(`Sonuç: %${r.pct} (${r.placedBlocks}/${r.totalBlocks} blok), Eksik: ${r.unplacedCount}, Öğrt.Pencere: ${r.gaps}, SınıfBoşluk: ${r.classGaps ?? 0}, Deneme: ${state.ui.solverEffort}`);

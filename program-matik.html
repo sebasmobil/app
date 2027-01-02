@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.53</title>
+<title>Program Matik v2.54</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -499,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.53 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.54 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1167,7 +1167,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.53 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.54 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -5256,7 +5256,8 @@
     };
 
     const tStartMs = Date.now();
-    const greedyBudgetMs = effort === 'fast' ? 1200 : effort === 'deep' ? 4500 : 2500;
+    const greedyBudgetMs = effort === 'fast' ? 1400 : effort === 'deep' ? 5000 : 2800;
+    const failBoost = {}; // Squeaky-Wheel Optimization: failed blocks get placed FIRST on next restart!
 
     for (let tr = 0; tr < tries; tr++) {
       if (tr >= 4 && Date.now() - tStartMs > greedyBudgetMs) break;
@@ -5279,6 +5280,10 @@
       });
 
       const order = [...blocks].sort((a, b) => {
+        // SWO: blocks that failed previously get jumped to the very front!
+        const fa = failBoost[a.blockId] || 0;
+        const fb = failBoost[b.blockId] || 0;
+        if (fa !== fb) return fb - fa;
         if (b.len !== a.len) return b.len - a.len;
         const ab = bridgeTeachers.has(a.teacherId) ? 1 : 0;
         const bb = bridgeTeachers.has(b.teacherId) ? 1 : 0;
@@ -5456,6 +5461,11 @@
         }
       });
 
+      if (unplaced.length > 0) {
+        for (const ub of unplaced) {
+          failBoost[ub.blockId] = (failBoost[ub.blockId] || 0) + 100;
+        }
+      }
       const score = -unplaced.length * 10000 - tGapsTotal * (55 * wT) - cGapsTotal * (25 * wC) - rulePen;
       if (score > bestScore) { bestScore = score; bestSched = g.sched; bestUnplaced = unplaced; }
       if (bestUnplaced.length === 0 && tGapsTotal === 0 && cGapsTotal === 0 && rulePen === 0) break;
@@ -5505,43 +5515,56 @@
       for (let d = 0; d < daysCount && tried < maxTries; d++) {
         for (let p = pMin; p <= pMax - blk.len + 1 && tried < maxTries; p++) {
           const blockers = rg.collectBlockers(blk, d, p);
-          if (!blockers || blockers.length !== 1) continue;
-          const b1 = blockers[0];
-          const [b1Min, b1Max] = cRangeMap[b1.classId];
-          rg.removeRaw(b1.blockId);
+          if (!blockers || blockers.length === 0 || blockers.length > 2) continue;
+          const saved1 = blockers.map(bx => rg.removeRaw(bx.blockId));
           rg.placeRaw(blk, d, p, false);
 
-          // Try placing b1 by bumping ONE movable b2 into a free slot
+          // Try placing each blocker directly; if exactly 1 cannot find a free spot, run 1-step chain ejection for it!
+          const placed1 = [];
+          let hardBlocked = null;
+          let failCount = 0;
+          for (const bx of saved1) {
+            const sp = rg.findBestFreeSpot(bx, d, p, false);
+            if (sp) { rg.placeRaw(bx, sp.d, sp.p, false); placed1.push(bx.blockId); }
+            else { hardBlocked = bx; failCount++; }
+          }
+          if (failCount === 0) return true;
+
           let solved = false;
-          for (let d1 = 0; d1 < daysCount && !solved && tried < maxTries; d1++) {
-            for (let p1 = b1Min; p1 <= b1Max - b1.len + 1 && !solved && tried < maxTries; p1++) {
-              if (d1 === d && p1 === p) continue;
-              const b2List = rg.collectBlockers(b1, d1, p1);
-              if (!b2List || b2List.length === 0 || b2List.length > 2) continue;
-              if (b2List.some(bx => bx.blockId === blk.blockId)) continue;
-              tried++;
-              const saved2 = b2List.map(bx => rg.removeRaw(bx.blockId));
-              rg.placeRaw(b1, d1, p1, false);
-              const placed2 = [];
-              let ok2 = true;
-              for (const bx of saved2) {
-                const sp2 = rg.findBestFreeSpot(bx, d1, p1, false);
-                if (!sp2) { ok2 = false; break; }
-                rg.placeRaw(bx, sp2.d, sp2.p, false);
-                placed2.push(bx.blockId);
-              }
-              if (ok2) {
-                solved = true;
-              } else {
-                rg.removeRaw(b1.blockId);
-                placed2.forEach(bid => rg.removeRaw(bid));
-                saved2.forEach(bx => rg.placeRaw(bx, bx.d, bx.p, false));
+          if (failCount === 1 && hardBlocked) {
+            const b1 = hardBlocked;
+            const [b1Min, b1Max] = cRangeMap[b1.classId];
+            for (let d1 = 0; d1 < daysCount && !solved && tried < maxTries; d1++) {
+              for (let p1 = b1Min; p1 <= b1Max - b1.len + 1 && !solved && tried < maxTries; p1++) {
+                if (d1 === d && p1 === p) continue;
+                const b2List = rg.collectBlockers(b1, d1, p1);
+                if (!b2List || b2List.length === 0 || b2List.length > 2) continue;
+                if (b2List.some(bx => bx.blockId === blk.blockId)) continue;
+                tried++;
+                const saved2 = b2List.map(bx => rg.removeRaw(bx.blockId));
+                rg.placeRaw(b1, d1, p1, false);
+                const placed2 = [];
+                let ok2 = true;
+                for (const bx of saved2) {
+                  const sp2 = rg.findBestFreeSpot(bx, d1, p1, false);
+                  if (!sp2) { ok2 = false; break; }
+                  rg.placeRaw(bx, sp2.d, sp2.p, false);
+                  placed2.push(bx.blockId);
+                }
+                if (ok2) {
+                  solved = true;
+                } else {
+                  rg.removeRaw(b1.blockId);
+                  placed2.forEach(bid => rg.removeRaw(bid));
+                  saved2.forEach(bx => rg.placeRaw(bx, bx.d, bx.p, false));
+                }
               }
             }
           }
           if (solved) return true;
           rg.removeRaw(blk.blockId);
-          rg.placeRaw(b1, b1.d, b1.p, false);
+          placed1.forEach(bid => rg.removeRaw(bid));
+          saved1.forEach(bx => rg.placeRaw(bx, bx.d, bx.p, false));
         }
       }
       return false;
@@ -6706,7 +6729,7 @@
         const days = activeDays();
         const sch = state.school || {};
         const lines = [];
-        lines.push(`PROGRAM MATİK — DAĞITIM RAPORU (v2.53)`);
+        lines.push(`PROGRAM MATİK — DAĞITIM RAPORU (v2.54)`);
         lines.push(`Okul: ${sch.name || 'Okul'} | Mod: ${sch.mode === 'dual' ? `İkili (${sch.sabahPeriods||6}+${sch.oglenPeriods||6})` : `Tekli (${sch.dailyPeriods||7})`} | Gün: ${days.length}`);
         lines.push(`Özet: ${state.classes.length} sınıf, ${state.teachers.length} öğrt., ${state.assignments.reduce((a,b)=>a+(Number(b.hours)||0),0)} sa`);
         lines.push(`Sonuç: %${r.pct} (${r.placedBlocks}/${r.totalBlocks} blok), Eksik: ${r.unplacedCount}, Öğrt. Pencere: ${r.gaps}, Sınıf Boşluk: ${r.classGaps ?? 0}`);

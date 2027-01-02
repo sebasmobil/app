@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.41</title>
+<title>Program Matik v2.42</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -477,7 +477,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.41 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.42 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1118,7 +1118,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.41 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.42 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -3365,6 +3365,7 @@
     const cls = getCls(classId), subj = getSubj(subjectId);
     if (!cls || !subj) return;
     const branchMatchCount = state.teachers.filter(t => isTeacherBranchMatch(t, subj)).length;
+    const otherCount = state.teachers.length - branchMatchCount;
     const tpState = {
       q: '',
       onlyBranch: branchMatchCount > 0,
@@ -3373,68 +3374,94 @@
     const body = $('teacherPickModalBody');
     $('teacherPickModalTitle').textContent = `👩‍🏫 ${cls.name} — ${subj.name}`;
 
+    const sortList = (arr, hrsMap) => [...arr].sort((a, b) => {
+      if (tpState.sort === 'load_asc') {
+        const d = hrsMap[a.id] - hrsMap[b.id];
+        if (d !== 0) return d;
+      } else if (tpState.sort === 'branch_asc') {
+        const bc = (teacherBranchName(a) || 'zzz').localeCompare(teacherBranchName(b) || 'zzz', 'tr');
+        if (bc !== 0) return bc;
+      }
+      return (a.name || '').localeCompare(b.name || '', 'tr');
+    });
+
+    const isDual = state.school.mode === 'dual';
+    const targetShift = cls.shift === 'oglen' ? 'oglen' : 'sabah';
+    const cardHTML = (t, hrsMap) => {
+      const h = hrsMap[t.id];
+      const maxH = t.maxHours || 24;
+      const over = h > maxH;
+      const isCur = currentTeacherId === t.id;
+      const star = isTeacherBranchMatch(t, subj) ? '⭐ ' : '';
+      const br = teacherBranchName(t) || '—';
+      let warnBridge = '';
+      if (isDual && !isCur) {
+        const info = getTeacherShiftBreakdown(t.id);
+        if ((targetShift === 'oglen' && info.sabahHours > 0 && !info.isBridge) || (targetShift === 'sabah' && info.oglenHours > 0 && !info.isBridge)) {
+          warnBridge = `<span class="tp-br-warn">🌉 Aracı olur</span>`;
+        } else if (info.isBridge) {
+          warnBridge = `<span class="tp-br-warn">🌉 Aracı</span>`;
+        }
+      }
+      return `<button type="button" class="tp-btn ${isCur?'on':''}" data-tp-pick="${t.id}">
+        <span class="tp-name">${isCur?'✓ ':star}${esc(t.name)}</span>
+        <span class="tp-meta"><span>${esc(br)}</span><span class="tp-load ${over?'over':''}">${h}/${maxH} sa</span></span>
+        ${warnBridge}
+      </button>`;
+    };
+
     const renderBody = () => {
       const q = tpState.q.trim().toLocaleLowerCase('tr-TR');
-      let list = state.teachers.filter(t => {
-        if (tpState.onlyBranch && !isTeacherBranchMatch(t, subj)) return false;
-        if (q) {
-          const br = (teacherBranchName(t) || '').toLocaleLowerCase('tr-TR');
-          if (!(t.name || '').toLocaleLowerCase('tr-TR').includes(q) && !br.includes(q)) return false;
-        }
-        return true;
-      });
+      const matchesQ = t => {
+        if (!q) return true;
+        const br = (teacherBranchName(t) || '').toLocaleLowerCase('tr-TR');
+        return (t.name || '').toLocaleLowerCase('tr-TR').includes(q) || br.includes(q);
+      };
       const hrsMap = {};
-      list.forEach(t => { hrsMap[t.id] = getTeacherHours(t.id); });
-      list.sort((a, b) => {
-        if (tpState.sort === 'load_asc') {
-          const d = (hrsMap[a.id] - hrsMap[b.id]);
-          if (d !== 0) return d;
-        } else if (tpState.sort === 'branch_asc') {
-          const bc = (teacherBranchName(a) || 'zzz').localeCompare(teacherBranchName(b) || 'zzz', 'tr');
-          if (bc !== 0) return bc;
-        }
-        return (a.name || '').localeCompare(b.name || '', 'tr');
-      });
+      state.teachers.forEach(t => { hrsMap[t.id] = getTeacherHours(t.id); });
 
-      const isDual = state.school.mode === 'dual';
-      const targetShift = cls.shift === 'oglen' ? 'oglen' : 'sabah';
-      const gridHTML = list.length
-        ? `<div class="tp-grid">${list.map(t => {
-            const h = hrsMap[t.id];
-            const maxH = t.maxHours || 24;
-            const over = h > maxH;
-            const isCur = currentTeacherId === t.id;
-            const star = isTeacherBranchMatch(t, subj) ? '⭐ ' : '';
-            const br = teacherBranchName(t) || '—';
-            let warnBridge = '';
-            if (isDual && !isCur) {
-              const info = getTeacherShiftBreakdown(t.id);
-              if ((targetShift === 'oglen' && info.sabahHours > 0 && !info.isBridge) || (targetShift === 'sabah' && info.oglenHours > 0 && !info.isBridge)) {
-                warnBridge = `<span class="tp-br-warn">🌉 Aracı olur</span>`;
-              } else if (info.isBridge) {
-                warnBridge = `<span class="tp-br-warn">🌉 Aracı</span>`;
-              }
-            }
-            return `<button type="button" class="tp-btn ${isCur?'on':''}" data-tp-pick="${t.id}">
-              <span class="tp-name">${isCur?'✓ ':star}${esc(t.name)}</span>
-              <span class="tp-meta"><span>${esc(br)}</span><span class="tp-load ${over?'over':''}">${h}/${maxH} sa</span></span>
-              ${warnBridge}
-            </button>`;
-          }).join('')}</div>`
-        : `<div style="padding:12px;border:1px dashed var(--line);border-radius:10px;text-align:center;" class="sub">Eşleşen öğretmen bulunamadı. Aramayı temizle veya <b>Tüm Öğrt.</b> düğmesine bas.</div>`;
+      const branchList = sortList(state.teachers.filter(t => isTeacherBranchMatch(t, subj) && matchesQ(t)), hrsMap);
+      const otherList = sortList(state.teachers.filter(t => !isTeacherBranchMatch(t, subj) && matchesQ(t)), hrsMap);
+      const shownCount = tpState.onlyBranch ? branchList.length : (branchList.length + otherList.length);
+
+      let gridHTML = '';
+      if (tpState.onlyBranch) {
+        gridHTML = branchList.length
+          ? `<div class="tp-grid">${branchList.map(t => cardHTML(t, hrsMap)).join('')}</div>`
+          : `<div style="padding:12px;border:1px dashed var(--line);border-radius:10px;text-align:center;" class="sub">Bu branşta aramaya uyan öğretmen yok.</div>`;
+        if (otherCount > 0) {
+          gridHTML += `<button type="button" class="btn btn-soft btn-full" id="btnTpShowOthers" style="margin-top:10px;font-size:0.74rem;padding:8px 10px;">👥 Diğer Branş Öğretmenlerini de Göster (+${otherCount})</button>`;
+        }
+      } else {
+        if (!branchList.length && !otherList.length) {
+          gridHTML = `<div style="padding:12px;border:1px dashed var(--line);border-radius:10px;text-align:center;" class="sub">Eşleşen öğretmen bulunamadı.</div>`;
+        } else {
+          if (branchList.length) {
+            gridHTML += `<div style="font-size:0.70rem;font-weight:800;color:var(--ok);margin:2px 0 6px;">⭐ Bu Branş (${branchList.length})</div>`;
+            gridHTML += `<div class="tp-grid" style="margin-bottom:10px;">${branchList.map(t => cardHTML(t, hrsMap)).join('')}</div>`;
+          }
+          if (otherList.length) {
+            gridHTML += `<div style="font-size:0.70rem;font-weight:800;color:var(--muted);margin:${branchList.length?'4px':'2px'} 0 6px;">Diğer Branş Öğretmenleri (${otherList.length})</div>`;
+            gridHTML += `<div class="tp-grid">${otherList.map(t => cardHTML(t, hrsMap)).join('')}</div>`;
+          }
+        }
+      }
 
       body.innerHTML = `
         <div style="display:flex;gap:6px;margin-bottom:8px;">
           <input class="inp" id="tpSearch" placeholder="Ad veya branş ara..." value="${esc(tpState.q)}" style="flex:1;min-width:0;">
           ${currentTeacherId ? `<button type="button" class="btn btn-sm btn-bad" id="btnTpClear" style="white-space:nowrap;flex-shrink:0;">Kaldır</button>` : ''}
         </div>
-        <div class="chips" style="margin-bottom:8px;">
-          ${branchMatchCount ? `<button type="button" class="chip ${tpState.onlyBranch?'active':''}" id="btnTpBranch">⭐ Branş (${branchMatchCount})</button>` : ''}
-          <button type="button" class="chip ${tpState.sort==='load_asc'?'active':''}" data-tp-sort="load_asc">En Az Yük</button>
-          <button type="button" class="chip ${tpState.sort==='name_asc'?'active':''}" data-tp-sort="name_asc">A-Z İsim</button>
-          <button type="button" class="chip ${tpState.sort==='branch_asc'?'active':''}" data-tp-sort="branch_asc">Branş</button>
+        ${branchMatchCount ? `<div class="seg c2" style="margin-bottom:8px;">
+          <button type="button" id="btnTpModeBranch" class="${tpState.onlyBranch?'active':''}">⭐ Bu Branş (${branchMatchCount})</button>
+          <button type="button" id="btnTpModeAll" class="${!tpState.onlyBranch?'active':''}">👥 Tüm Öğrt. (${state.teachers.length})</button>
+        </div>` : ''}
+        <div style="display:flex;gap:5px;align-items:center;margin-bottom:7px;">
+          <button type="button" class="chip ${tpState.sort==='load_asc'?'active':''}" data-tp-sort="load_asc" style="flex:1;text-align:center;padding:5px 4px;font-size:0.68rem;">En Az Yük</button>
+          <button type="button" class="chip ${tpState.sort==='name_asc'?'active':''}" data-tp-sort="name_asc" style="flex:1;text-align:center;padding:5px 4px;font-size:0.68rem;">A-Z İsim</button>
+          <button type="button" class="chip ${tpState.sort==='branch_asc'?'active':''}" data-tp-sort="branch_asc" style="flex:1;text-align:center;padding:5px 4px;font-size:0.68rem;">Branş</button>
         </div>
-        <div class="item-sub" style="margin-bottom:7px;">${list.length} / ${state.teachers.length} öğretmen listeleniyor · Dokununca doğrudan atanır.</div>
+        <div class="item-sub" style="margin-bottom:7px;">${shownCount} / ${state.teachers.length} öğretmen · Dokununca doğrudan atanır.</div>
         ${gridHTML}
       `;
 
@@ -3446,7 +3473,9 @@
         const ni = $('tpSearch');
         if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch(_) {} }
       };
-      if ($('btnTpBranch')) $('btnTpBranch').onclick = () => { tpState.onlyBranch = !tpState.onlyBranch; renderBody(); };
+      if ($('btnTpModeBranch')) $('btnTpModeBranch').onclick = () => { tpState.onlyBranch = true; renderBody(); };
+      if ($('btnTpModeAll')) $('btnTpModeAll').onclick = () => { tpState.onlyBranch = false; renderBody(); };
+      if ($('btnTpShowOthers')) $('btnTpShowOthers').onclick = () => { tpState.onlyBranch = false; renderBody(); };
       body.querySelectorAll('[data-tp-sort]').forEach(b => b.onclick = () => {
         tpState.sort = b.dataset.tpSort;
         state.ui.tpSort = tpState.sort;

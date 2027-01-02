@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.33</title>
+<title>Program Matik v2.35</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -448,7 +448,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.33 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.35 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1047,18 +1047,19 @@
       </div>
     </div>`;
   }
-  function wireAsgTchSort(root) {
+  function wireAsgTchSort(root, rerenderFn) {
+    const fn = typeof rerenderFn === 'function' ? rerenderFn : renderAtama;
     root.querySelectorAll('[data-at-tsort]').forEach(b => b.onclick = () => {
       state.ui.asgTchSort = b.dataset.atTsort;
       saveState();
-      renderAtama();
+      fn();
     });
   }
   function updateHeader() {
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.33 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.35 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -2316,16 +2317,37 @@
      ========================================================= */
   function openTeacherModal(tch) {
     const isEdit = !!tch;
-    const t = tch || { name:'', branchId: state.subjects[0]?.id || '', maxHours:24, maxDaily:6, maxConsec:4, note:'', locked:false, blocked:[] };
+    const t = tch || { name:'', branchId: state.subjects[0]?.id || '', branchName:'', maxHours:24, maxDaily:6, maxConsec:4, note:'', locked:false, blocked:[] };
+    const rawBranch = (t.branchName || '').trim();
+    let effBranchId = (t.branchId && getSubj(t.branchId)) ? t.branchId : '';
+    let autoMatched = false;
+    if (!effBranchId && rawBranch) {
+      const mm = smartMatchBranch(rawBranch, state.subjects);
+      if (mm && mm.subjectId && getSubj(mm.subjectId)) {
+        effBranchId = mm.subjectId;
+        autoMatched = true;
+      }
+    }
+    const keepRawOpt = (!effBranchId && rawBranch)
+      ? `<option value="__keep_raw__" selected>${esc(rawBranch)} (Excel branşı)</option>`
+      : '';
+    const branchHint = (!effBranchId && rawBranch)
+      ? `<div class="item-sub" style="margin-top:4px;">Excel branşı: <b>${esc(rawBranch)}</b> (ders listesinde eşleşme yok; istersen listeden bir ders seçebilirsin).</div>`
+      : (autoMatched && rawBranch)
+        ? `<div class="item-sub" style="margin-top:4px;color:var(--ok);">Excel branşı <b>${esc(rawBranch)}</b> otomatik eşleştirildi; kaydedince bağlanır.</div>`
+        : '';
+
     $('editModalTitle').textContent = isEdit ? 'Öğretmeni Düzenle' : 'Yeni Öğretmen Ekle';
     $('editModalBody').innerHTML = `
       <div class="fld"><label>Ad Soyad *</label><input class="inp" id="mtName" value="${esc(t.name)}" placeholder="Örn: Mehmet Kaya"></div>
       <div class="fld">
         <label>Ana Branş (Ders)</label>
         <select class="sel" id="mtBranch">
-          <option value="">— Seçilmedi —</option>
-          ${state.subjects.map(s => `<option value="${s.id}" ${s.id===t.branchId?'selected':''}>${esc(s.name)}</option>`).join('')}
+          <option value="" ${!effBranchId && !rawBranch ? 'selected' : ''}>— Seçilmedi —</option>
+          ${keepRawOpt}
+          ${state.subjects.map(s => `<option value="${s.id}" ${s.id===effBranchId?'selected':''}>${esc(s.name)}</option>`).join('')}
         </select>
+        ${branchHint}
       </div>
       <div class="fld"><label>Not</label><input class="inp" id="mtNote" value="${esc(t.note||'')}" placeholder="Örn: Cuma öğleden sonra kapalı"></div>
       ${isEdit ? `<button type="button" class="btn btn-soft btn-full" id="mtGoRules" style="margin-bottom:8px;">⚖️ Haftalık/Günlük Limitler & Kurallarını Düzenle</button>` : `<p class="sub" style="margin:0 0 10px;">Haftalık/günlük ders limitleri ve diğer kuralları <b>Kurallar → Öğretmen</b> bölümünden ayarlayabilirsin.</p>`}
@@ -2342,10 +2364,21 @@
     $('mtSave').onclick = () => {
       const name = $('mtName').value.trim();
       if (!name) { toast('Ad soyad gerekli'); return; }
+      const bVal = $('mtBranch').value || '';
+      let nextBranchId = '';
+      let nextBranchName = '';
+      if (bVal === '__keep_raw__') {
+        nextBranchId = '';
+        nextBranchName = rawBranch;
+      } else if (bVal) {
+        nextBranchId = bVal;
+        nextBranchName = (getSubj(bVal) && getSubj(bVal).name) || rawBranch;
+      }
       const obj = isEdit
         ? Object.assign({}, t, {
             name,
-            branchId: $('mtBranch').value || '',
+            branchId: nextBranchId,
+            branchName: nextBranchName,
             note: $('mtNote').value.trim(),
             blocked: Array.isArray(t.blocked) ? t.blocked : [],
             locked: !!t.locked,
@@ -2354,7 +2387,8 @@
         : {
             id: uid('t'),
             name,
-            branchId: $('mtBranch').value || '',
+            branchId: nextBranchId,
+            branchName: nextBranchName,
             maxHours: 24,
             maxDaily: 6,
             maxConsec: 4,
@@ -2367,8 +2401,7 @@
         const idx = state.teachers.findIndex(x => x.id === t.id);
         if (idx >= 0) state.teachers[idx] = obj;
       } else state.teachers.push(obj);
-      saveState(); closeModal('editModal'); renderOgretmenler();
-      toast(isEdit ? 'Öğretmen güncellendi ✓' : 'Öğretmen eklendi ✓');
+      saveState(); closeModal('editModal'); renderTeachers(); toast(isEdit ? 'Öğretmen güncellendi ✓' : 'Öğretmen eklendi ✓');
     };
     openModal('editModal');
   }
@@ -3660,10 +3693,12 @@
       const t = getTch(state.ui.ruleTeacherId);
       const tr = ensureTeacherRules(t);
       const blk = new Set(t.blocked || []);
+      const rSortedTeachers = sortedTeachersFor(null);
       root.innerHTML = seg + `
         <div class="card">
-          <div class="fld"><label>Öğretmen Seç</label>
-            <select class="sel" id="rTchSel">${state.teachers.map(x => `<option value="${x.id}" ${x.id===t.id?'selected':''}>${x.locked?'🔒 ':''}${esc(x.name)}</option>`).join('')}</select>
+          ${asgTchSortBarHTML()}
+          <div class="fld" style="margin-top:8px;"><label>Öğretmen Seç</label>
+            <select class="sel" id="rTchSel">${rSortedTeachers.map(x => `<option value="${x.id}" ${x.id===t.id?'selected':''}>${x.locked?'🔒 ':''}${esc(x.name)} — ${esc(teacherBranchName(x))}</option>`).join('')}</select>
           </div>
           <div class="row2">
             <button type="button" class="btn ${t.locked?'btn-warn':''}" id="btnRuleTchLock">${t.locked?'🔓 Kilidi Aç':'🔒 Öğretmeni Kilitle'}</button>
@@ -3768,6 +3803,7 @@
         </div>
       `;
       $('rTchSel').onchange = e => { state.ui.ruleTeacherId = e.target.value; renderKurallar(); };
+      wireAsgTchSort(root, renderKurallar);
       $('btnRuleTchLock').onclick = () => { t.locked = !t.locked; saveState(); renderKurallar(); toast(t.locked?'Öğretmen kilitlendi 🔒':'Kilit açıldı'); };
       $('btnRuleTchClear').onclick = () => { t.blocked = []; saveState(); renderKurallar(); toast('Kapalı saatler temizlendi'); };
       $('rtNoFirst').onchange = e => { tr.noFirst = e.target.checked; saveState(); };
@@ -5039,12 +5075,12 @@
       const ptSort = state.ui.progTchSort || 'name_asc';
       const list = state.teachers.filter(t => {
         if (!q) return true;
-        const br = getSubj(t.branchId)?.name || '';
+        const br = teacherBranchName(t) || '';
         return t.name.toLocaleLowerCase('tr-TR').includes(q) || br.toLocaleLowerCase('tr-TR').includes(q);
       });
       if (ptSort === 'name_asc') list.sort((a, b) => trCmp(a.name, b.name));
       else if (ptSort === 'name_desc') list.sort((a, b) => trCmp(b.name, a.name));
-      else if (ptSort === 'branch_asc') list.sort((a, b) => trCmp(getSubj(a.branchId)?.name||'zzz', getSubj(b.branchId)?.name||'zzz') || trCmp(a.name, b.name));
+      else if (ptSort === 'branch_asc') list.sort((a, b) => trCmp(teacherBranchName(a)||'zzz', teacherBranchName(b)||'zzz') || trCmp(a.name, b.name));
       else if (ptSort === 'hrs_desc') list.sort((a, b) => (tStats[b.id].hours - tStats[a.id].hours) || trCmp(a.name, b.name));
       else if (ptSort === 'gaps_desc') list.sort((a, b) => (tStats[b.id].gaps - tStats[a.id].gaps) || trCmp(a.name, b.name));
       else if (ptSort === 'gaps_asc') list.sort((a, b) => (tStats[a.id].gaps - tStats[b.id].gaps) || trCmp(a.name, b.name));

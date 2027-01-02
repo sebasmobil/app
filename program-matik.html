@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.55</title>
+<title>Program Matik v2.56</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -499,7 +499,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.55 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.56 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -1167,7 +1167,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.55 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.56 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -5256,11 +5256,12 @@
     };
 
     const tStartMs = Date.now();
-    const greedyBudgetMs = effort === 'fast' ? 1400 : effort === 'deep' ? 5000 : 2800;
+    const greedyBudgetMs = effort === 'fast' ? 1800 : effort === 'deep' ? 6000 : 3500;
     const failBoost = {}; // Squeaky-Wheel Optimization: failed blocks get placed FIRST on next restart!
+    const classFailBoost = {}; // Also prioritize tight classes where blocks got stranded!
 
     for (let tr = 0; tr < tries; tr++) {
-      if (tr >= 4 && Date.now() - tStartMs > greedyBudgetMs) break;
+      if (tr >= 12 && Date.now() - tStartMs > greedyBudgetMs) break;
       const g = createGrid(keep);
 
       // Pick target free day(s) per teacher on this restart
@@ -5281,8 +5282,8 @@
 
       const order = [...blocks].sort((a, b) => {
         // SWO: blocks that failed previously get jumped to the very front!
-        const fa = failBoost[a.blockId] || 0;
-        const fb = failBoost[b.blockId] || 0;
+        const fa = (failBoost[a.blockId] || 0) + (classFailBoost[a.classId] || 0);
+        const fb = (failBoost[b.blockId] || 0) + (classFailBoost[b.classId] || 0);
         if (fa !== fb) return fb - fa;
         if (b.len !== a.len) return b.len - a.len;
         const ab = bridgeTeachers.has(a.teacherId) ? 1 : 0;
@@ -5463,7 +5464,8 @@
 
       if (unplaced.length > 0) {
         for (const ub of unplaced) {
-          failBoost[ub.blockId] = (failBoost[ub.blockId] || 0) + 100;
+          failBoost[ub.blockId] = (failBoost[ub.blockId] || 0) + 120;
+          classFailBoost[ub.classId] = (classFailBoost[ub.classId] || 0) + 15;
         }
       }
       const score = -unplaced.length * 10000 - tGapsTotal * (55 * wT) - cGapsTotal * (25 * wC) - rulePen;
@@ -5570,16 +5572,57 @@
       return false;
     };
 
+    const tryTwoOneSwap = (u) => {
+      if (u.len !== 2) return false;
+      const [pMin, pMax] = cRangeMap[u.classId];
+      const cg = rg.cGrid[u.classId];
+      if (!cg) return false;
+      const holes = [];
+      for (let d = 0; d < daysCount; d++) {
+        for (let p = pMin; p <= pMax; p++) if (!cg[d] || !cg[d][p]) holes.push({ d, p });
+      }
+      if (holes.length < 2) return false;
+      // Find two adjacent movable len=1 blocks in the SAME class and move them into two different holes!
+      for (let d = 0; d < daysCount; d++) {
+        for (let p = pMin; p < pMax; p++) {
+          const b1 = cg[d]?.[p];
+          const b2 = cg[d]?.[p + 1];
+          if (!b1 || !b2 || b1.fixed || b2.fixed || b1.len !== 1 || b2.len !== 1 || b1.blockId === b2.blockId) continue;
+          const s1 = rg.removeRaw(b1.blockId);
+          const s2 = rg.removeRaw(b2.blockId);
+          if (rg.canHard(u, d, p, null)) {
+            rg.placeRaw(u, d, p, false);
+            const sp1 = rg.findBestFreeSpot(s1, d, p, false);
+            if (sp1) {
+              rg.placeRaw(s1, sp1.d, sp1.p, false);
+              const sp2 = rg.findBestFreeSpot(s2, d, p, false);
+              if (sp2) {
+                rg.placeRaw(s2, sp2.d, sp2.p, false);
+                return true;
+              }
+              rg.removeRaw(s1.blockId);
+            }
+            rg.removeRaw(u.blockId);
+          }
+          rg.placeRaw(s1, s1.d, s1.p, false);
+          rg.placeRaw(s2, s2.d, s2.p, false);
+        }
+      }
+      return false;
+    };
+
     if (bestUnplaced.length > 0) {
       let rem = [];
       for (const blk of bestUnplaced) {
         if (!classMap[blk.classId]) { rem.push(blk); continue; }
-        if (!tryPlaceLevel01(blk)) rem.push(blk);
+        if (!tryPlaceLevel01(blk) && !tryTwoOneSwap(blk)) rem.push(blk);
       }
-      if (rem.length > 0 && Date.now() - repairStartMs < repairBudgetMs) {
+      if (rem.length > 0) {
         const rem2 = [];
         for (const blk of rem) {
-          if (Date.now() - repairStartMs > repairBudgetMs || !tryPlaceLevel2Chain(blk)) rem2.push(blk);
+          const bStart = Date.now();
+          if ((bStart - repairStartMs) < (repairBudgetMs + 1500) && (tryTwoOneSwap(blk) || tryPlaceLevel2Chain(blk))) continue;
+          rem2.push(blk);
         }
         rem = rem2;
       }
@@ -6727,7 +6770,10 @@
           ${r.unplaced.length ? `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;margin-bottom:6px;flex-wrap:wrap;">
               <h2 style="margin:0;color:#f87171;">⚠️ Yerleşemeyen Bloklar (${r.unplaced.length})</h2>
-              <button type="button" class="btn btn-sm btn-warn" id="btnCopyUnplacedReport">📋 Sebepleri Kopyala</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-warn" id="btnCopyUnplacedReport">📋 Sebepleri Kopyala</button>
+                ${r.unplaced.some(u => Number(u.len) >= 2) ? `<button type="button" class="btn btn-sm btn-ok" id="btnSplitUnplacedSolve">✂️ 1+1 Böl & Yerleştir</button>` : ''}
+              </div>
             </div>
             <div class="list">
               ${r.unplaced.map(u => `
@@ -6773,7 +6819,7 @@
         const days = activeDays();
         const sch = state.school || {};
         const lines = [];
-        lines.push(`PROGRAM MATİK — DAĞITIM RAPORU (v2.55)`);
+        lines.push(`PROGRAM MATİK — DAĞITIM RAPORU (v2.56)`);
         lines.push(`Okul: ${sch.name || 'Okul'} | Mod: ${sch.mode === 'dual' ? `İkili (${sch.sabahPeriods||6}+${sch.oglenPeriods||6})` : `Tekli (${sch.dailyPeriods||7})`} | Gün: ${days.length}`);
         lines.push(`Özet: ${state.classes.length} sınıf, ${state.teachers.length} öğrt., ${state.assignments.reduce((a,b)=>a+(Number(b.hours)||0),0)} sa`);
         lines.push(`Sonuç: %${r.pct} (${r.placedBlocks}/${r.totalBlocks} blok), Eksik: ${r.unplacedCount}, Öğrt. Pencere: ${r.gaps}, Sınıf Boşluk: ${r.classGaps ?? 0}`);
@@ -6846,6 +6892,25 @@
       if (btnCR) btnCR.onclick = () => copyDiagText(false);
       const btnCU = $('btnCopyUnplacedReport');
       if (btnCU) btnCU.onclick = () => copyDiagText(true);
+      const btnSplitU = $('btnSplitUnplacedSolve');
+      if (btnSplitU) btnSplitU.onclick = async () => {
+        const targetIds = new Set(r.unplaced.filter(u => Number(u.len) >= 2 && u.asgId).map(u => u.asgId));
+        if (!targetIds.size) { toast('Bölünebilecek 2+ saatlik eksik blok yok'); return; }
+        const ok = await pmConfirm(`Yerleşemeyen ${targetIds.size} atamadaki 2+ saatlik bloklar 1+1 (tekli) olarak bölünüp program yeniden dağıtılacak. Onaylıyor musun?`, '✂️ Eksik Blokları Böl & Yerleştir');
+        if (!ok) return;
+        state.assignments.forEach(a => {
+          if (targetIds.has(a.id)) {
+            a.split = Array(Math.max(1, Number(a.hours) || 1)).fill(1);
+          }
+        });
+        const res = runSolver(state.ui.solverEffort);
+        state.schedule = res.schedule;
+        state.lastReport = res.report;
+        saveState(); renderProgram();
+        toast(res.report.unplacedCount === 0
+          ? `Tamam! ${res.report.placedBlocks}/${res.report.totalBlocks} blok yerleşti (%100) ✓`
+          : `${res.report.placedBlocks}/${res.report.totalBlocks} yerleşti (${res.report.unplacedCount} eksik)`);
+      };
     }
   }
 

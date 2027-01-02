@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Program Matik v2.40</title>
+<title>Program Matik v2.41</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -233,6 +233,28 @@
   html[data-theme="dark"] .pick-btn.hr-ok { color: #34d399; }
   .pick-btn.hr-ok .pick-main { display: flex; align-items: center; gap: 4px; width: 100%; }
   .pick-btn.hr-sel { box-shadow: 0 0 0 2px var(--accent); border-color: var(--accent); }
+  .tp-trigger {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg2); color: var(--txt); font-size: 0.80rem; font-weight: 700;
+    cursor: pointer; text-align: left;
+  }
+  .tp-trigger.empty { border-style: dashed; color: var(--muted); }
+  .tp-trigger .tp-tr-main { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tp-trigger .tp-tr-hrs { font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(16,185,129,.16); color: var(--ok); white-space: nowrap; flex-shrink: 0; }
+  .tp-trigger .tp-tr-hrs.over { background: rgba(239,68,68,.16); color: var(--bad); }
+  .tp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .tp-btn {
+    padding: 8px 9px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--txt); cursor: pointer; text-align: left;
+    display: flex; flex-direction: column; gap: 3px; min-width: 0;
+  }
+  .tp-btn.on { background: rgba(16,185,129,.16); border-color: var(--ok); }
+  .tp-btn .tp-name { font-size: 0.74rem; font-weight: 800; line-height: 1.2; word-break: break-word; }
+  .tp-btn .tp-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 0.64rem; color: var(--muted); font-weight: 700; flex-wrap: wrap; }
+  .tp-btn .tp-load { padding: 1px 5px; border-radius: 999px; background: var(--bg2); color: var(--ok); font-weight: 800; }
+  .tp-btn .tp-load.over { color: var(--bad); background: rgba(239,68,68,.14); }
+  .tp-btn .tp-br-warn { font-size: 0.61rem; color: var(--warn); font-weight: 800; }
   .pick-sub { font-size: 0.63rem; font-weight: 700; opacity: 0.94; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Split preset row */
@@ -455,7 +477,7 @@
     <div class="brand-ico">🗓</div>
     <div style="min-width:0;">
       <div class="brand-t" id="hdrSchool">Program Matik</div>
-      <div class="brand-s" id="hdrSub">v2.40 | ©sebasmobil 2026</div>
+      <div class="brand-s" id="hdrSub">v2.41 | ©sebasmobil 2026</div>
     </div>
   </div>
   <div class="top-acts">
@@ -579,6 +601,16 @@
       <button type="button" class="mclose" data-close="guideClassModal">×</button>
     </div>
     <div id="guideClassModalBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="teacherPickModal">
+  <div class="modal">
+    <div class="mhd">
+      <h3 id="teacherPickModalTitle">👩‍🏫 Öğretmen Seç</h3>
+      <button type="button" class="mclose" data-close="teacherPickModal">×</button>
+    </div>
+    <div id="teacherPickModalBody"></div>
   </div>
 </div>
 
@@ -1086,7 +1118,7 @@
     $('hdrSchool').textContent = state.school.name || 'Program Matik';
     const totH = state.assignments.reduce((s, a) => s + (Number(a.hours)||0), 0);
     const lck = state.teachers.filter(t => t.locked).length + state.classes.filter(c => c.locked).length;
-    $('hdrSub').textContent = `v2.40 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
+    $('hdrSub').textContent = `v2.41 · ${state.classes.length} Sınıf · ${state.teachers.length} Öğrt. · ${totH} sa${lck ? ` · ${lck} 🔒` : ''}`;
   }
 
   /* ---- Tab Switching ---- */
@@ -3309,6 +3341,134 @@
     openModal('bridgeModal');
   }
 
+  function isTeacherBranchMatch(t, subj) {
+    if (!t || !subj) return false;
+    if (t.branchId && t.branchId === subj.id) return true;
+    const bn = (t.branchName || '').trim();
+    if (!bn) return false;
+    const m = smartMatchBranch(bn, [subj]);
+    return !!(m && m.subjectId === subj.id);
+  }
+  function tpTriggerHTML(attr, val, teacherObj, maxDefault, subjObj) {
+    if (!teacherObj) {
+      return `<button type="button" class="tp-trigger empty" ${attr}="${esc(val)}"><span class="tp-tr-main">＋ Öğretmen seçmek için dokun...</span><span style="font-size:0.75rem;">▾</span></button>`;
+    }
+    const hrs = getTeacherHours(teacherObj.id);
+    const maxH = teacherObj.maxHours || maxDefault || 24;
+    const over = hrs > maxH;
+    const star = (subjObj && isTeacherBranchMatch(teacherObj, subjObj)) ? '⭐ ' : '';
+    const br = teacherBranchName(teacherObj);
+    return `<button type="button" class="tp-trigger" ${attr}="${esc(val)}"><span class="tp-tr-main">${star}${esc(teacherObj.name)}${br ? ` <span style="color:var(--muted);font-weight:600;">· ${esc(br)}</span>` : ''}</span><span class="tp-tr-hrs ${over?'over':''}">${hrs}/${maxH} sa</span></button>`;
+  }
+  function openTeacherPickModal(opts) {
+    const { classId, subjectId, currentTeacherId, onPick } = opts;
+    const cls = getCls(classId), subj = getSubj(subjectId);
+    if (!cls || !subj) return;
+    const branchMatchCount = state.teachers.filter(t => isTeacherBranchMatch(t, subj)).length;
+    const tpState = {
+      q: '',
+      onlyBranch: branchMatchCount > 0,
+      sort: state.ui.tpSort || (branchMatchCount > 0 ? 'load_asc' : 'name_asc')
+    };
+    const body = $('teacherPickModalBody');
+    $('teacherPickModalTitle').textContent = `👩‍🏫 ${cls.name} — ${subj.name}`;
+
+    const renderBody = () => {
+      const q = tpState.q.trim().toLocaleLowerCase('tr-TR');
+      let list = state.teachers.filter(t => {
+        if (tpState.onlyBranch && !isTeacherBranchMatch(t, subj)) return false;
+        if (q) {
+          const br = (teacherBranchName(t) || '').toLocaleLowerCase('tr-TR');
+          if (!(t.name || '').toLocaleLowerCase('tr-TR').includes(q) && !br.includes(q)) return false;
+        }
+        return true;
+      });
+      const hrsMap = {};
+      list.forEach(t => { hrsMap[t.id] = getTeacherHours(t.id); });
+      list.sort((a, b) => {
+        if (tpState.sort === 'load_asc') {
+          const d = (hrsMap[a.id] - hrsMap[b.id]);
+          if (d !== 0) return d;
+        } else if (tpState.sort === 'branch_asc') {
+          const bc = (teacherBranchName(a) || 'zzz').localeCompare(teacherBranchName(b) || 'zzz', 'tr');
+          if (bc !== 0) return bc;
+        }
+        return (a.name || '').localeCompare(b.name || '', 'tr');
+      });
+
+      const isDual = state.school.mode === 'dual';
+      const targetShift = cls.shift === 'oglen' ? 'oglen' : 'sabah';
+      const gridHTML = list.length
+        ? `<div class="tp-grid">${list.map(t => {
+            const h = hrsMap[t.id];
+            const maxH = t.maxHours || 24;
+            const over = h > maxH;
+            const isCur = currentTeacherId === t.id;
+            const star = isTeacherBranchMatch(t, subj) ? '⭐ ' : '';
+            const br = teacherBranchName(t) || '—';
+            let warnBridge = '';
+            if (isDual && !isCur) {
+              const info = getTeacherShiftBreakdown(t.id);
+              if ((targetShift === 'oglen' && info.sabahHours > 0 && !info.isBridge) || (targetShift === 'sabah' && info.oglenHours > 0 && !info.isBridge)) {
+                warnBridge = `<span class="tp-br-warn">🌉 Aracı olur</span>`;
+              } else if (info.isBridge) {
+                warnBridge = `<span class="tp-br-warn">🌉 Aracı</span>`;
+              }
+            }
+            return `<button type="button" class="tp-btn ${isCur?'on':''}" data-tp-pick="${t.id}">
+              <span class="tp-name">${isCur?'✓ ':star}${esc(t.name)}</span>
+              <span class="tp-meta"><span>${esc(br)}</span><span class="tp-load ${over?'over':''}">${h}/${maxH} sa</span></span>
+              ${warnBridge}
+            </button>`;
+          }).join('')}</div>`
+        : `<div style="padding:12px;border:1px dashed var(--line);border-radius:10px;text-align:center;" class="sub">Eşleşen öğretmen bulunamadı. Aramayı temizle veya <b>Tüm Öğrt.</b> düğmesine bas.</div>`;
+
+      body.innerHTML = `
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input class="inp" id="tpSearch" placeholder="Ad veya branş ara..." value="${esc(tpState.q)}" style="flex:1;min-width:0;">
+          ${currentTeacherId ? `<button type="button" class="btn btn-sm btn-bad" id="btnTpClear" style="white-space:nowrap;flex-shrink:0;">Kaldır</button>` : ''}
+        </div>
+        <div class="chips" style="margin-bottom:8px;">
+          ${branchMatchCount ? `<button type="button" class="chip ${tpState.onlyBranch?'active':''}" id="btnTpBranch">⭐ Branş (${branchMatchCount})</button>` : ''}
+          <button type="button" class="chip ${tpState.sort==='load_asc'?'active':''}" data-tp-sort="load_asc">En Az Yük</button>
+          <button type="button" class="chip ${tpState.sort==='name_asc'?'active':''}" data-tp-sort="name_asc">A-Z İsim</button>
+          <button type="button" class="chip ${tpState.sort==='branch_asc'?'active':''}" data-tp-sort="branch_asc">Branş</button>
+        </div>
+        <div class="item-sub" style="margin-bottom:7px;">${list.length} / ${state.teachers.length} öğretmen listeleniyor · Dokununca doğrudan atanır.</div>
+        ${gridHTML}
+      `;
+
+      const sInp = $('tpSearch');
+      if (sInp) sInp.oninput = e => {
+        tpState.q = e.target.value;
+        const pos = sInp.selectionStart || tpState.q.length;
+        renderBody();
+        const ni = $('tpSearch');
+        if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch(_) {} }
+      };
+      if ($('btnTpBranch')) $('btnTpBranch').onclick = () => { tpState.onlyBranch = !tpState.onlyBranch; renderBody(); };
+      body.querySelectorAll('[data-tp-sort]').forEach(b => b.onclick = () => {
+        tpState.sort = b.dataset.tpSort;
+        state.ui.tpSort = tpState.sort;
+        saveState();
+        renderBody();
+      });
+      if ($('btnTpClear')) $('btnTpClear').onclick = async () => {
+        closeModal('teacherPickModal');
+        await onPick('');
+      };
+      body.querySelectorAll('[data-tp-pick]').forEach(b => b.onclick = async () => {
+        const tid = b.dataset.tpPick;
+        if (tid !== currentTeacherId && !await confirmIfBecomesBridge(tid, classId)) return;
+        closeModal('teacherPickModal');
+        await onPick(tid);
+      });
+    };
+
+    renderBody();
+    openModal('teacherPickModal');
+  }
+
   function renderAtama() {
     const m = state.ui.asgMode || 'subject';
     const totalAsg = state.assignments.length;
@@ -3417,11 +3577,7 @@
                 <div class="item-title"><span>${esc(c.name)}</span><span class="badge ${ex?'ok':'warn'}">${ex ? ex.hours+' sa' : 'Atanmadı'}</span></div>
                 ${ex ? `<button type="button" class="btn btn-sm btn-bad" data-asg-rm="${ex.id}">Kaldır</button>` : ''}
               </div>
-              <select class="sel" data-asg-st="${c.id}">
-                <option value="">${ex ? '— Öğretmen Yok —' : '— Öğretmen Seçerek Ata —'}</option>
-                ${tList.map(t => `<option value="${t.id}" ${ex && ex.teacherId===t.id?'selected':''}>${esc(teacherOptTxt(t, subj.id))}</option>`).join('')}
-              </select>
-              ${ex && ex.teacherId && getTch(ex.teacherId) ? `<div class="item-sub" style="margin-top:3px;">Branş: <b>${esc(teacherBranchName(getTch(ex.teacherId)))}</b></div>` : ''}
+              ${tpTriggerHTML('data-asg-st-btn', c.id, (ex && ex.teacherId) ? getTch(ex.teacherId) : null, 24, subj)}
               ${ex ? `
                 <div class="split-row">
                   <span class="item-sub"><b>Blok:</b></span>
@@ -3437,17 +3593,19 @@
     $('asgSubjSel').onchange = e => { state.ui.asgSubjId = e.target.value; renderAtama(); };
     root.querySelectorAll('[data-agf]').forEach(b => b.onclick = () => { state.ui.asgGrade = b.dataset.agf; renderAtama(); });
     wireAsgTchSort(root);
-    root.querySelectorAll('[data-asg-st]').forEach(sel => sel.onchange = async () => {
-      const cid = sel.dataset.asgSt, tid = sel.value;
+    root.querySelectorAll('[data-asg-st-btn]').forEach(btn => btn.onclick = () => {
+      const cid = btn.dataset.asgStBtn;
       const ex = state.assignments.find(a => a.classId === cid && a.subjectId === subj.id);
-      const prevTid = ex ? (ex.teacherId || '') : '';
-      if (tid && tid !== prevTid && !await confirmIfBecomesBridge(tid, cid)) {
-        sel.value = prevTid;
-        return;
-      }
-      if (ex) ex.teacherId = tid;
-      else if (tid) state.assignments.push({ id: uid('a'), classId: cid, subjectId: subj.id, teacherId: tid, hours: subj.defaultHours, split: [...(subj.defaultSplit||defaultSplit(subj.defaultHours))] });
-      saveState(); renderAtama();
+      openTeacherPickModal({
+        classId: cid,
+        subjectId: subj.id,
+        currentTeacherId: ex ? (ex.teacherId || '') : '',
+        onPick: tid => {
+          if (ex) ex.teacherId = tid;
+          else if (tid) state.assignments.push({ id: uid('a'), classId: cid, subjectId: subj.id, teacherId: tid, hours: subj.defaultHours, split: [...(subj.defaultSplit||defaultSplit(subj.defaultHours))] });
+          saveState(); renderAtama();
+        }
+      });
     });
     wireAsgSplitAndRemove(root);
   }
@@ -3498,11 +3656,7 @@
                   <button type="button" class="btn btn-sm btn-bad" data-asg-rm="${a.id}">×</button>
                 </div>
               </div>
-              <select class="sel" data-asg-ct="${a.id}">
-                <option value="">— Öğretmen Seç —</option>
-                ${tList.map(t => `<option value="${t.id}" ${a.teacherId===t.id?'selected':''}>${esc(teacherOptTxt(t, s.id))}</option>`).join('')}
-              </select>
-              ${a.teacherId && getTch(a.teacherId) ? `<div class="item-sub" style="margin-top:3px;">Branş: <b>${esc(teacherBranchName(getTch(a.teacherId)))}</b></div>` : ''}
+              ${tpTriggerHTML('data-asg-ct-btn', a.id, a.teacherId ? getTch(a.teacherId) : null, 24, s)}
               <div class="split-row">
                 <span class="item-sub"><b>Blok:</b></span>
                 <input class="split-inp" data-asg-sp-i="${a.id}" value="${esc(curSplit)}">
@@ -3527,16 +3681,18 @@
       }
       saveState(); renderAtama();
     });
-    root.querySelectorAll('[data-asg-ct]').forEach(sel => sel.onchange = async () => {
-      const a = state.assignments.find(x => x.id === sel.dataset.asgCt);
+    root.querySelectorAll('[data-asg-ct-btn]').forEach(btn => btn.onclick = () => {
+      const a = state.assignments.find(x => x.id === btn.dataset.asgCtBtn);
       if (!a) return;
-      const prevTid = a.teacherId || '';
-      const nextTid = sel.value;
-      if (nextTid && nextTid !== prevTid && !await confirmIfBecomesBridge(nextTid, a.classId)) {
-        sel.value = prevTid;
-        return;
-      }
-      a.teacherId = nextTid; saveState(); renderAtama();
+      openTeacherPickModal({
+        classId: a.classId,
+        subjectId: a.subjectId,
+        currentTeacherId: a.teacherId || '',
+        onPick: nextTid => {
+          a.teacherId = nextTid;
+          saveState(); renderAtama();
+        }
+      });
     });
     root.querySelectorAll('[data-asg-dec]').forEach(b => b.onclick = () => {
       const a = state.assignments.find(x => x.id === b.dataset.asgDec);
